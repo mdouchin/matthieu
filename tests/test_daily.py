@@ -5,7 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import find_button, get_page_width, open_tab, press, read_card
+from browser import get_page_width, open_tab, press, read_card
 
 CURRENT_STEP = """
     (() => {
@@ -43,8 +43,8 @@ def test_session(browser, check):
     check("séance annoncée stable au rechargement", is_stable)
     press(page, "Programme")
     plan = read_card(page)
-    is_planned = all(x in plan for x in ("fiche de cours", "exercices", "problème guidé"))
-    check("programme : cours, exercices, problème", is_planned, plan)
+    is_planned = all(x in plan for x in ("Lire", "Formules", "Appliquer"))
+    check("programme : lire, formules, appliquer", is_planned, plan)
     press(page, "Commencer")
     is_lesson = page.is_visible("m-exercise-lesson .idea")
     press(page, "C’est lu")
@@ -54,7 +54,7 @@ def test_session(browser, check):
         page.evaluate("(isCorrect) => helpers.answer(isCorrect)", index % 2 == 0)
     step = page.evaluate(CURRENT_STEP)
     question = page.inner_text(".card .q")
-    open_tab(page, "tests")
+    open_tab(page, "path")
     open_tab(page, "home")
     press(page, "Reprendre")
     is_same_after_tab = page.evaluate(CURRENT_STEP) == step
@@ -89,7 +89,7 @@ def test_welcome(browser, check):
     """
     page = browser.open(is_first_visit=True)
     is_greeted = "je suis Matthieu" in read_card(page)
-    page.click("[data-value=methodes]")
+    page.click("[data-value=derivation]")
     press(page, "Suivant")
     page.click("[data-value=courte]")
     press(page, "Suivant")
@@ -98,30 +98,24 @@ def test_welcome(browser, check):
     press(page, "Suivant")
     press(page, "C’est parti")
     is_applied = page.evaluate("""
-        helpers.get('daily').level === 'methodes' &&
+        helpers.get('daily').sheetId === 'taux' &&
         helpers.get('dailySettings').size === 'courte' && helpers.find('.hday') !== null
     """)
-    check("premiers pas : niveau, durée et saisie", is_greeted and is_previewed and is_applied)
+    check("premiers pas : chapitre, durée et saisie", is_greeted and is_previewed and is_applied)
     page.reload()
     check("premiers pas montrés une seule fois", page.is_visible(".hday"))
 
 
 def test_welcome_variants(browser, check):
-    """Vérifie le test de niveau, les utilisateurs existants et les petits écrans.
+    """Vérifie le bouton « Passer », les utilisateurs existants et les petits écrans.
 
     @param browser: Navigateur de test.
     @param check: Fonction qui enregistre une vérification.
     @return: Rien.
     """
     page = browser.open(is_first_visit=True)
-    page.click("[data-value='?']")
-    for _ in range(3):
-        press(page, "Suivant")
-    find_button(page, "Faire le test").click()
-    is_testing = page.evaluate("""
-        helpers.get('series').kind === 'test' && helpers.get('runningTest').level === 'all'
-    """)
-    check("premiers pas : test de niveau si l'on ne sait pas", is_testing)
+    press(page, "Passer")
+    check("premiers pas que l'on peut passer", page.is_visible(".hday"))
     page = browser.open({"matthieu.journal": '{"2026-01-01":[5,4]}'}, is_first_visit=True)
     check("premiers pas absents si l'on a déjà travaillé", page.is_visible(".hday"))
     page = browser.open(width=320, is_first_visit=True)

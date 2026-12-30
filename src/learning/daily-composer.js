@@ -6,21 +6,23 @@
  */
 
 import { isInChapter } from '../content/chapters.js';
-import { createReference, EXERCISES, isLong } from '../content/exercises.js';
-import { getSheet, getSheetExercises, SHEETS } from '../content/sheets.js';
-import { listFamilySkills } from '../content/skills.js';
-import { LEVELS } from '../core/constants.js';
+import { EXERCISES, FORMULAS, getExercise, getExerciseId, isLong } from '../content/exercises.js';
+import { getSheet, SHEETS } from '../content/sheets.js';
 import { getDayKey } from '../core/dates.js';
 import { shuffle } from '../core/random.js';
-import { store } from '../core/state.js';
 import { getDailyLevel, getDailySettings, SESSION_SIZES } from './daily-settings.js';
-import { isWithinLevel } from './level.js';
-import { getEntry, hasBeenSeen, isAcquired, isDue, isRipe } from './progress.js';
+import { planStep, referToReview } from './path-plans.js';
+import { getLessonSteps, isStepPending, LESSON_STEPS } from './path.js';
+import { getEntry, hasBeenSeen, isDue } from './progress.js';
 
-/** Sortes d'étapes. Ces noms sont enregistrés : ne pas les changer. */
+/**
+ * Sortes d'étapes. Ces noms sont enregistrés : ne pas les changer. « curve » et « reasoning »
+ * viennent d'anciennes séances.
+ */
 export const STEP_MODES = {
     REVIEW: 'review',
     SHEET: 'sheet',
+    FORMULA: 'formula',
     PRACTICE: 'practice',
     CURVE: 'curve',
     REASONING: 'reasoning',
@@ -29,204 +31,185 @@ export const STEP_MODES = {
     RETRY: 'retry',
 };
 
-/** Exercices courts nécessaires pour qu'une fiche soit le sujet d'une séance. */
-const MIN_SHEET_EXERCISES = 3;
-
-/** Séances de révisions en attente à partir desquelles on ralentit les nouveautés. */
-const LATE_SESSIONS = 2;
+/** Durée moyenne d'une étape, en minutes. */
+export const STEP_MINUTES = {
+    [STEP_MODES.REVIEW]: 0.8,
+    [STEP_MODES.SHEET]: 2,
+    [STEP_MODES.FORMULA]: 0.4,
+    [STEP_MODES.PRACTICE]: 1,
+    [STEP_MODES.CURVE]: 0.8,
+    [STEP_MODES.REASONING]: 0.6,
+    [STEP_MODES.PROOF]: 3,
+    [STEP_MODES.PROBLEM]: 7,
+    [STEP_MODES.RETRY]: 1,
+};
 
 /**
- * Trie une liste selon une note calculée une seule fois par élément.
- *
- * @param {Array} list Liste.
- * @param {function(*): number} getScore Note ; les plus petites viennent d'abord.
- * @return {Array} Copie triée.
+ * Séances de révisions en attente à partir desquelles on ralentit : la moitié du temps de la leçon
+ * va aux révisions, puis presque tout.
  */
-function sortByScore(list, getScore) {
-    return list
-        .map((element) => ({ element, score: getScore(element) }))
-        .sort((first, second) => first.score - second.score)
-        .map(({ element }) => element);
-}
+const LATE_SESSIONS = 2;
+const VERY_LATE_SESSIONS = 4;
+
+/** Exercices courts d'une séance quand toutes les leçons sont validées, au moins et au plus. */
+const MIN_EXTRA = 2;
+const MAX_EXTRA = 8;
 
 /**
- * Liste les exercices à revoir.
+ * Liste les exercices et les formules à revoir.
  *
  * @return {import('../content/exercises.js').Exercise[]} Exercices, du plus en retard au moins.
  */
 function listReviews() {
-    return sortByScore(EXERCISES.filter(isDue), (exercise) => getEntry(exercise).dueAt);
+    return [...EXERCISES, ...FORMULAS]
+        .filter(isDue)
+        .sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
 }
 
 /**
- * Liste les exercices courts d'une fiche.
+ * Adapte la séance au retard : au-delà de quelques séances de révisions en attente, une partie du
+ * temps prévu pour la leçon va aux révisions. La durée ne change pas, et le parcours avance toujours
+ * d'une étape.
  *
- * @param {import('../content/sheets.js').Sheet} sheet Fiche.
- * @return {import('../content/exercises.js').Exercise[]} Exercices.
- */
-function listShortExercises(sheet) {
-    return getSheetExercises(sheet).filter((exercise) => !isLong(exercise));
-}
-
-/**
- * Choisit la fiche de la séance : la première jamais lue, dans l'ordre du cours, sinon la moins
- * bien sue, en changeant d'une séance à l'autre.
- *
- * @param {string} level Niveau.
- * @param {string} [previousId] Fiche de la séance précédente.
- * @return {import('../content/sheets.js').Sheet} Fiche.
- */
-function pickSheet(level, previousId) {
-    const candidates = SHEETS.filter(
-        (sheet) =>
-            isInChapter(sheet, getDailySettings().chapter) &&
-            isWithinLevel(sheet, level) &&
-            sheet.id !== previousId &&
-            listShortExercises(sheet).length >= MIN_SHEET_EXERCISES,
-    );
-    const readSheets = store.get('readSheets');
-    const unread = candidates.find((sheet) => !readSheets[sheet.id]);
-    if (unread) {
-        return unread;
-    }
-    const [weakest] = sortByScore(candidates, (sheet) => {
-        const exercises = listShortExercises(sheet);
-        return exercises.filter(isAcquired).length / exercises.length + Math.random() * 0.2;
-    });
-    return weakest;
-}
-
-/**
- * Choisit des exercices : à revoir d'abord, puis jamais vus, puis les autres. À égalité, ceux
- * du niveau de la séance passent devant.
- *
- * @param {import('../content/exercises.js').Exercise[]} candidates Exercices possibles.
- * @param {string} level Niveau.
- * @param {number} count Nombre d'exercices voulus.
- * @param {Set<string>} usedIds Exercices déjà dans la séance, complété au passage.
- * @return {import('../content/exercises.js').Exercise[]} Exercices choisis.
- */
-function pickExercises(candidates, level, count, usedIds) {
-    const suitable = candidates.filter(
-        (exercise) => isWithinLevel(exercise, level) && !usedIds.has(exercise.id),
-    );
-    const ranked = sortByScore(shuffle(suitable), (exercise) => {
-        const levelGap = LEVELS.indexOf(level) - LEVELS.indexOf(exercise.level);
-        if (isRipe(exercise)) {
-            return 0;
-        }
-        return (hasBeenSeen(exercise) ? 10 : 1) + levelGap;
-    });
-    const chosen = ranked.slice(0, count);
-    chosen.forEach(({ id }) => usedIds.add(id));
-    return chosen;
-}
-
-/**
- * Liste les chapitres où l'on peut proposer des exercices : celui de la fiche du jour, et ceux
- * dont une fiche est déjà lue. Un chapitre qui n'est pas commencé attend son tour.
- *
- * @param {import('../content/sheets.js').Sheet} sheet Fiche du jour.
- * @return {Set<string>} Chapitres.
- */
-function listStartedChapters(sheet) {
-    const readSheets = store.get('readSheets');
-    const { chapter } = getDailySettings();
-    const started = SHEETS.filter((item) => readSheets[item.id] && isInChapter(item, chapter));
-    return new Set([sheet, ...started].map((item) => item.chapter));
-}
-
-/**
- * Liste les exercices d'une activité.
- *
- * @param {string} family Activité (voir skills.js).
- * @param {function(import('../content/exercises.js').Exercise): boolean} isWanted Tri.
- * @return {import('../content/exercises.js').Exercise[]} Exercices.
- */
-function listFamily(family, isWanted) {
-    const skills = listFamilySkills(family);
-    return EXERCISES.filter((exercise) => skills.includes(exercise.skill) && isWanted(exercise));
-}
-
-/**
- * Transforme des exercices en étapes, avec leurs nombres.
- *
- * @param {string} mode Sorte d'étape.
- * @param {import('../content/exercises.js').Exercise[]} exercises Exercices.
- * @return {Object[]} Étapes.
- */
-export function createSteps(mode, exercises) {
-    return exercises.map((exercise) => ({ mode, exerciseId: createReference(exercise) }));
-}
-
-/**
- * Adapte la séance au retard : au-delà de quelques séances de révisions en attente, la moitié des
- * exercices de la fiche laisse la place à des révisions. La durée ne change pas.
- *
- * @param {{reviews: number, practice: number}} size Nombre d'exercices prévus.
+ * @param {{reviews: number, minutes: number}} size Révisions, et minutes pour la leçon.
  * @param {number} waitingCount Exercices à revoir.
- * @return {Object} Nombre d'exercices adapté.
+ * @return {{reviews: number, minutes: number}} Taille adaptée.
  */
 function balanceSize(size, waitingCount) {
     if (waitingCount <= size.reviews * LATE_SESSIONS) {
         return size;
     }
-    const moved = Math.floor(size.practice / 2);
-    return { ...size, reviews: size.reviews + moved, practice: size.practice - moved };
+    const isVeryLate = waitingCount > size.reviews * VERY_LATE_SESSIONS;
+    const moved = isVeryLate ? size.minutes : size.minutes / 2;
+    const { [STEP_MODES.REVIEW]: reviewMinutes } = STEP_MINUTES;
+    return {
+        reviews: size.reviews + Math.floor(moved / reviewMinutes),
+        minutes: size.minutes - moved,
+    };
 }
 
 /**
- * Compose une séance : révisions, une fiche de cours et ses exercices, une courbe à lire, un
- * raisonnement, puis un exercice long.
+ * Choisit la sorte d'étape d'un exercice de la leçon.
  *
- * @param {Object} [announced] Séance déjà annoncée, dont on garde la fiche.
+ * @param {string} reference Repère de l'exercice.
+ * @return {string} Sorte (voir STEP_MODES).
+ */
+function getMode(reference) {
+    const { type } = getExercise(reference);
+    const modes = {
+        formula: STEP_MODES.FORMULA,
+        proof: STEP_MODES.PROOF,
+        problem: STEP_MODES.PROBLEM,
+    };
+    return modes[type] || STEP_MODES.PRACTICE;
+}
+
+/**
+ * Additionne la durée de plusieurs étapes.
+ *
+ * @param {Object[]} steps Étapes de la séance.
+ * @return {number} Minutes.
+ */
+export function countMinutes(steps) {
+    return steps.reduce((total, { mode }) => total + STEP_MINUTES[mode], 0);
+}
+
+/**
+ * Transforme une étape de leçon en étapes de séance.
+ *
+ * @param {string} sheetId Fiche.
+ * @param {import('./path.js').LessonStep} step Étape de la leçon.
+ * @return {Object[]} Étapes de séance.
+ */
+function expandStep(sheetId, step) {
+    const place = { sheetId, stepKey: step.key };
+    return step.key === LESSON_STEPS.READ
+        ? [{ mode: STEP_MODES.SHEET, ...place }]
+        : planStep(step).map((exerciseId) => ({
+              mode: getMode(exerciseId),
+              exerciseId,
+              ...place,
+          }));
+}
+
+/**
+ * Avance dans le parcours : les étapes à valider, dans l'ordre, tant que la durée le permet. Une
+ * étape n'est jamais coupée, sauf les problèmes, qui sont longs.
+ *
+ * @param {number} budget Minutes.
+ * @return {Object[]} Étapes de séance, vides si toutes les leçons sont validées.
+ */
+function composeLessons(budget) {
+    const { chapter, problems } = getDailySettings();
+    const isWanted = ({ key }) => problems === 'avec' || key !== LESSON_STEPS.SOLVE;
+    const pending = SHEETS.filter((sheet) => isInChapter(sheet, chapter)).flatMap(({ id }) =>
+        getLessonSteps(id)
+            .filter((step) => isWanted(step) && isStepPending(id, step))
+            .map((step) => ({ id, step })),
+    );
+    const chosen = [];
+    for (const { id, step } of pending) {
+        const added = expandStep(id, step);
+        const parts = step.key === LESSON_STEPS.SOLVE ? added.map((item) => [item]) : [added];
+        for (const part of parts) {
+            // on arrondit au plus près : mieux vaut finir une étape que s'arrêter juste avant
+            if (chosen.length && countMinutes(chosen) + countMinutes(part) / 2 > budget) {
+                return chosen;
+            }
+            chosen.push(...part);
+        }
+    }
+    return chosen;
+}
+
+/**
+ * Compose l'entraînement quand toutes les leçons sont validées : ce que l'on n'a jamais vu, puis
+ * ce que l'on sait le moins, et un exercice long.
+ *
+ * @param {number} budget Minutes.
+ * @return {Object[]} Étapes de séance.
+ */
+function composeExtra(budget) {
+    const { chapter, problems } = getDailySettings();
+    const getRank = (exercise) => (hasBeenSeen(exercise) ? 1 + getEntry(exercise).box : 0);
+    const ranked = shuffle(EXERCISES.filter((exercise) => isInChapter(exercise, chapter))).sort(
+        (first, second) => getRank(first) - getRank(second),
+    );
+    const longCount = problems === 'avec' && budget > MIN_EXTRA ? 1 : 0;
+    const shortCount = Math.max(MIN_EXTRA, Math.min(MAX_EXTRA, budget));
+    const chosen = [
+        ...ranked.filter((exercise) => !isLong(exercise)).slice(0, shortCount),
+        ...ranked.filter(isLong).slice(0, longCount),
+    ];
+    return chosen.map((exercise) => {
+        const exerciseId = referToReview(exercise);
+        return { mode: getMode(exerciseId), exerciseId, sheetId: exercise.sheet };
+    });
+}
+
+/**
+ * Compose une séance : les révisions, puis la suite du parcours.
+ *
  * @return {Object} Séance, prête pour la tranche « daily ».
  */
-export function composeSession(announced) {
-    const level = getDailyLevel();
-    const settings = getDailySettings();
-    const kept = announced && announced.level === level ? getSheet(announced.sheetId) : undefined;
-    const isKept = kept && isInChapter(kept, settings.chapter);
-    const sheet = isKept
-        ? kept
-        : pickSheet(level, announced ? announced.previousSheetId : undefined);
-
+export function composeSession() {
     const allReviews = listReviews();
-    const size = balanceSize(SESSION_SIZES[settings.size], allReviews.length);
-    const reviews = shuffle(allReviews.slice(0, size.reviews));
-    const usedIds = new Set(reviews.map(({ id }) => id));
-    const pick = (candidates, count) => pickExercises(candidates, level, count, usedIds);
-    const chapters = listStartedChapters(sheet);
-    const isShort = (exercise) => !isLong(exercise) && chapters.has(exercise.chapter);
-    const isLongStarted = (exercise) => isLong(exercise) && chapters.has(exercise.chapter);
-    const hasLongExercise = settings.problems === 'avec';
-
-    const practice = pick(listShortExercises(sheet), size.practice);
-    const missingCount = size.practice - practice.length;
-    practice.push(...pick(listFamily('calculer', isShort), missingCount));
-    const curves = pick(listFamily('lire', isShort), size.curves);
-    const reasoning = pick(listFamily('raisonner', isShort), size.reasoning);
-    const proofs = pick(listFamily('raisonner', isLongStarted), hasLongExercise ? size.proofs : 0);
-    const problems = pick(
-        listFamily('chercher', isLongStarted),
-        hasLongExercise ? size.problems : 0,
-    );
-
-    const isNewSheet = !store.get('readSheets')[sheet.id];
-    const half = Math.ceil(reviews.length / 2);
+    const size = balanceSize(SESSION_SIZES[getDailySettings().size], allReviews.length);
+    const lessons = composeLessons(size.minutes);
+    const work = lessons.length ? lessons : composeExtra(size.minutes);
+    const usedIds = new Set(work.map(({ exerciseId = '' }) => getExerciseId(exerciseId)));
+    // une formule ou un exercice de la leçon n'est pas aussi révisé le même jour
+    const reviews = allReviews.filter(({ id }) => !usedIds.has(id)).slice(0, size.reviews);
     return {
         day: getDayKey(),
-        level,
-        sheetId: sheet.id,
+        level: getDailyLevel(),
+        sheetId: getSheet(work[0].sheetId).id,
         steps: [
-            ...createSteps(STEP_MODES.REVIEW, reviews.slice(0, half)),
-            ...(isNewSheet ? [{ mode: STEP_MODES.SHEET, sheetId: sheet.id }] : []),
-            ...createSteps(STEP_MODES.PRACTICE, practice),
-            ...createSteps(STEP_MODES.CURVE, curves),
-            ...createSteps(STEP_MODES.REASONING, reasoning),
-            ...createSteps(STEP_MODES.REVIEW, reviews.slice(half)),
-            ...createSteps(STEP_MODES.PROOF, proofs),
-            ...createSteps(STEP_MODES.PROBLEM, problems),
+            ...shuffle(reviews).map((exercise) => ({
+                mode: STEP_MODES.REVIEW,
+                exerciseId: referToReview(exercise),
+            })),
+            ...work,
         ],
         position: 0,
         correct: 0,

@@ -36,6 +36,8 @@ const PERSISTED_SLICES = {
         getDefault: () => ({}),
     },
     readSheets: { key: 'matthieu.readSheets', format: formats.plainFormat, getDefault: () => ({}) },
+    path: { key: 'matthieu.path', format: formats.plainFormat, getDefault: () => ({}) },
+    checks: { key: 'matthieu.checks', format: formats.plainFormat, getDefault: () => ({}) },
     lastBackupAt: { key: 'matthieu.backup', format: formats.plainFormat, getDefault: () => 0 },
     colorTheme: { key: 'matthieu.theme', format: formats.plainFormat, getDefault: () => '' },
     hasSeenWelcome: { key: 'matthieu.welcome', format: formats.plainFormat, getDefault: () => 0 },

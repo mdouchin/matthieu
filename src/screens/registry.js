@@ -36,16 +36,17 @@ export const SCREENS = {
     training: { tag: 'm-training-screen', title: '', tab: 'home' },
     choose: {
         tag: 'm-choose-screen',
-        title: 'S’exercer',
+        title: 'S’entraîner',
         tab: 'choose',
     },
     dataCheck: { tag: 'm-data-check-screen', title: 'Contrôle', tab: 'choose' },
-    sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'sheets', family: 'cours' },
-    sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'sheets', family: 'cours' },
-    tests: { tag: 'm-tests-screen', title: 'Tests et devoirs', tab: 'tests' },
-    testResult: { tag: 'm-test-result-screen', title: 'Tests et devoirs', tab: 'tests' },
-    examIntro: { tag: 'm-exam-intro-screen', title: 'Tests et devoirs', tab: 'tests' },
-    exam: { tag: 'm-exam-screen', title: 'Tests et devoirs', tab: 'tests' },
+    path: { tag: 'm-path-screen', title: 'Mon parcours', tab: 'path' },
+    sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'path', family: 'cours' },
+    sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'path', family: 'cours' },
+    tests: { tag: 'm-tests-screen', title: 'S’entraîner', tab: 'choose' },
+    testResult: { tag: 'm-test-result-screen', title: 'Tests et devoirs', tab: 'choose' },
+    examIntro: { tag: 'm-exam-intro-screen', title: 'Tests et devoirs', tab: 'choose' },
+    exam: { tag: 'm-exam-screen', title: 'Tests et devoirs', tab: 'choose' },
     progress: { tag: 'm-progress-screen', title: 'Vos progrès', tab: 'progress' },
     backup: { tag: 'm-backup-screen', title: 'Vos progrès', tab: 'progress' },
     about: { tag: 'm-about-screen', title: 'Vos progrès', tab: 'progress' },
@@ -61,7 +62,7 @@ export function getPageFamily() {
     const { screen } = store.get('route');
     const { exercise } = store.get('series');
     if (screen === 'training' && exercise) {
-        return exercise.type === 'lesson' ? 'cours' : getFamily(exercise.skill);
+        return ['lesson', 'formula'].includes(exercise.type) ? 'cours' : getFamily(exercise.skill);
     }
     return (SCREENS[screen] && SCREENS[screen].family) || NEUTRAL_FAMILY;
 }

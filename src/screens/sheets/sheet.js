@@ -5,13 +5,15 @@
  * @license GPL-3.0-or-later
  */
 
+import { renderLessonDots } from '../../components/lesson-dots.js';
 import { renderButton } from '../../components/markup.js';
-import { getSheet, getSheetExercises, SHEETS } from '../../content/sheets.js';
+import { getSheet, SHEETS } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { pluralize } from '../../core/text.js';
 import { startSheetPractice } from '../../learning/free-series.js';
+import { startStep } from '../../learning/path-series.js';
+import { listPendingSteps, STEP_TEXTS } from '../../learning/path.js';
 import { hasSeries, resumeSeries } from '../../learning/series.js';
 
 /** Une fiche de cours. */
@@ -32,15 +34,34 @@ class SheetScreen extends Component {
      * @return {string} HTML.
      */
     render() {
-        const exerciseCount = getSheetExercises(this.sheet).length;
-        const practiceLabel = `M’entraîner · ${exerciseCount} ${pluralize(exerciseCount, 'exercice')}`;
+        const next = this.findNextStep();
+        const nextLabel = next ? `C’est lu. Étape suivante : ${STEP_TEXTS[next.key].name}` : '';
         return `
-            <button class="back" data-action="showAll">‹ Toutes les fiches</button>
+            <button class="back" data-action="showAll">‹ Parcours</button>
             <m-sheet-body sheet="${this.sheet.id}"></m-sheet-body>
-            ${exerciseCount ? renderButton(practiceLabel, 'practise') : ''}
+            <p class="mid">${renderLessonDots(this.sheet.id)}</p>
+            ${next ? renderButton(nextLabel, 'openNextStep') : renderButton('M’entraîner sur cette leçon', 'practise')}
             ${hasSeries() ? renderButton('Retour à ma série', 'returnToSeries', 'alt') : ''}
             ${this.renderNeighbours()}
             <m-random-sheet></m-random-sheet>`;
+    }
+
+    /**
+     * Trouve la première étape à valider après la lecture.
+     *
+     * @return {import('../../learning/path.js').LessonStep|undefined} Étape, si la leçon en a une.
+     */
+    findNextStep() {
+        return listPendingSteps(this.sheet.id)[0];
+    }
+
+    /**
+     * Commence l'étape suivante.
+     *
+     * @return {void}
+     */
+    openNextStep() {
+        startStep(this.sheet.id, this.findNextStep().key);
     }
 
     /**
@@ -62,12 +83,13 @@ class SheetScreen extends Component {
     }
 
     /**
-     * Revient au menu des fiches.
+     * Revient au parcours, sur le chapitre de la fiche.
      *
      * @return {void}
      */
     showAll() {
-        navigate('sheets');
+        store.set('pathChapter', this.sheet.chapter);
+        navigate('path');
     }
 
     /**

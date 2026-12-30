@@ -6,7 +6,11 @@ Application libre pour la spécialité mathématiques de première générale. U
 
 Pour les élèves de première, la révision du bac et l'entrée en terminale. Trois chapitres sont écrits : **le second degré**, **la dérivation** et **les variations des fonctions**.
 
-- Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
+- Un parcours en cinq étapes par leçon : lire, retrouver les formules, appliquer, s'exercer, résoudre des problèmes
+- Une carte de chaque chapitre : acquis, en cours, fragile, à faire
+- Séance quotidienne : révisions espacées, puis la suite du parcours
+- 51 formules et propriétés à savoir par cœur
+- Un bilan de départ par chapitre, sur ce qu'il faut déjà savoir
 - 252 questions à nombres variables : on tape sa réponse ou on la choisit
 - Sur téléphone, un clavier de maths remplace celui du système
 - Tableaux de variations à compléter : valeurs, signe de la dérivée et flèches
@@ -31,6 +35,23 @@ Le contenu suit le programme officiel de spécialité de première générale. I
 
 Pour refaire l'animation quand l'écran change : `npm run build`, puis `python3 outils/demo.py` (demande Playwright et Pillow).
 
+## Le parcours
+
+Les règles sont dans `src/learning/path.js` (étapes et états), `path-plans.js` (choix des questions) et `path-series.js` (séries, mini-test, recherche de ce qui manque).
+
+| Étape | Contenu | Validée quand |
+|---|---|---|
+| Lire | La fiche de cours | elle est ouverte |
+| Formules | Les formules de la fiche | toutes sont écrites sans modèle |
+| Appliquer | Les exercices courts les plus simples | 4 sont réussis |
+| S'exercer | Les exercices courts suivants | 4 sont réussis |
+| Problèmes | Problèmes, démonstrations et défis | 2 sont réussis |
+
+- Une étape sans exercice n'existe pas ; s'il y a moins d'exercices que demandé, il faut tous les réussir.
+- Pour sauter des étapes, on réussit sans faute un mini-test de trois questions au plus, prises dans ces étapes.
+- À la deuxième erreur d'une série, deux formules de la leçon sont posées. Si elles sont ratées, l'application renvoie aux formules ; sinon, à l'étape précédente ou à la fiche.
+- Une étape validée devient fragile quand une erreur la fait repasser sous son but. Elle ne bloque pas la suite : les révisions la consolident.
+
 ## Construire et tester
 
     npm install                # une fois
@@ -40,7 +61,7 @@ Pour refaire l'animation quand l'écran change : `npm run build`, puis `python3 
     npm run test:unit          # moteur de maths, règles et contenu, sans navigateur : quelques secondes
     npm test                   # tout : règles, construction, parcours en navigateur ; demande : pip install playwright && playwright install chromium
 
-`dist/index.html` contient toute l'application, en 0,5 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
+`dist/index.html` contient toute l'application, en 0,8 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
 
 Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 
@@ -54,7 +75,7 @@ Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 | `src/content/` | Contenu pédagogique : chapitres, compétences, exercices, fiches |
 | `src/learning/` | Règles d'apprentissage, sans affichage : progression, séance, tests, devoir, sauvegarde |
 | `src/components/` | Composants web réutilisables |
-| `src/exercises/` | Un composant par sorte d'exercice : question, démonstration, problème, fiche |
+| `src/exercises/` | Un composant par sorte d'exercice : question, formule, démonstration, problème, fiche |
 | `src/layout/` | Éléments communs à tous les écrans : navigation, bandeau |
 | `src/screens/` | Les écrans, un dossier par partie de l'application |
 | `src/styles/` | Les feuilles de style, par thème |
@@ -134,7 +155,7 @@ Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGEN
 
 ## Ajouter un chapitre
 
-1. Créer un dossier du nom du chapitre (voir `src/content/chapters.js`) dans `data/questions/`, `data/proofs/`, `data/problems/` et `data/sheets/`.
+1. Créer un dossier du nom du chapitre (voir `src/content/chapters.js`) dans `data/questions/`, `data/proofs/`, `data/problems/`, `data/sheets/`, `data/formulas/` et `data/checks/`.
 2. Déclarer ses compétences dans `src/content/skills.js`.
 3. Si le chapitre demande une nouvelle sorte de réponse, l'ajouter à `src/math/answer.js` et à `src/components/formula-field.js`, ou lui faire un composant comme `variation-table.js`.
 4. Ajouter au clavier les lettres propres au chapitre, dans `src/components/keyboard-keys.js`.

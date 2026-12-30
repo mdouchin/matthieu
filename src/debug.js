@@ -23,6 +23,8 @@ import * as dailySession from './learning/daily-session.js';
 import * as dailySettings from './learning/daily-settings.js';
 import * as exam from './learning/exam.js';
 import * as freeSeries from './learning/free-series.js';
+import * as path from './learning/path.js';
+import * as pathSeries from './learning/path-series.js';
 import * as progress from './learning/progress.js';
 import * as series from './learning/series.js';
 import * as testBuilder from './learning/test-builder.js';
@@ -49,6 +51,8 @@ export function exposeForTests() {
         ...exercises,
         ...filters,
         ...freeSeries,
+        ...path,
+        ...pathSeries,
         ...progress,
         ...questions,
         ...registry,

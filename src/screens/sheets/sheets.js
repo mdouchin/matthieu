@@ -8,6 +8,7 @@
 import { SHEETS } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { LEVELS } from '../../core/constants.js';
+import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { escapeHtml, pluralize } from '../../core/text.js';
 
@@ -22,6 +23,7 @@ class SheetsScreen extends Component {
         const readCount = SHEETS.filter((sheet) => store.get('readSheets')[sheet.id]).length;
         const readText = `${readCount} ${pluralize(readCount, 'fiche lue', 'fiches lues')} sur ${SHEETS.length}`;
         return `
+            <button class="back" data-action="showPath">‹ Parcours</button>
             <input class="inp" type="search" data-on-input="search" autocomplete="off"
                 placeholder="Chercher : racine, sommet, signe…" aria-label="Chercher une fiche"
                 value="${escapeHtml(store.get('sheetBrowser').query)}">
@@ -29,6 +31,15 @@ class SheetsScreen extends Component {
             <p class="small mut">${readCount ? readText : 'Touchez une fiche pour la lire.'}</p>
             <m-sheet-menu></m-sheet-menu>
             <m-random-sheet></m-random-sheet>`;
+    }
+
+    /**
+     * Revient au parcours.
+     *
+     * @return {void}
+     */
+    showPath() {
+        navigate('path');
     }
 
     /**

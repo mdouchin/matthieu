@@ -7,26 +7,20 @@
 
 import { renderButton, renderChip } from '../../components/markup.js';
 import { APP_INFO } from '../../content/app-info.js';
-import { READY_CHAPTERS } from '../../content/chapters.js';
+import { ALL_CHAPTERS, READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { ALL_LEVELS, LEVELS } from '../../core/constants.js';
 import { canInstallApp, IS_IOS } from '../../core/device.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { capitalize, joinHtml } from '../../core/text.js';
 import { changeDailySettings, getDailySettings } from '../../learning/daily-settings.js';
-import { getTestLength } from '../../learning/test-builder.js';
-import { startTest } from '../../learning/test-series.js';
-
-const UNKNOWN_LEVEL = '?';
 
 const STEP_COUNT = 4;
 
-const LEVEL_CHOICES = [
-    { value: '', label: 'Je découvre le chapitre' },
-    { value: 'methodes', label: 'J’ai vu le cours, je m’entraîne' },
-    { value: 'defis', label: 'Je suis à l’aise, je vise plus haut' },
-    { value: UNKNOWN_LEVEL, label: 'Je ne sais pas' },
+/** Chapitre travaillé en classe, ou tout le programme écrit. */
+const CHAPTER_PICKS = [
+    ...READY_CHAPTERS.map(({ id, name }) => ({ value: id, label: name })),
+    { value: ALL_CHAPTERS, label: 'Je commence par le début' },
 ];
 
 const DURATIONS = {
@@ -50,18 +44,15 @@ export function isNewcomer() {
 
 /** Premiers pas : quatre étapes au premier lancement, à revoir depuis « À propos ». */
 class WelcomeScreen extends Component {
-    static slices = ['welcomeLevel', 'dailySettings'];
+    static slices = ['dailySettings'];
 
     /**
-     * Part du niveau déjà réglé, s'il y en a un.
+     * Retient l'étape demandée.
      *
      * @return {void}
      */
     onMount() {
         this.step = store.get('route').options.step || 0;
-        if (store.get('welcomeLevel') === null) {
-            store.set('welcomeLevel', getDailySettings().level);
-        }
     }
 
     /**
@@ -71,7 +62,7 @@ class WelcomeScreen extends Component {
      */
     render() {
         const steps = [
-            'renderLevelStep',
+            'renderChapterStep',
             'renderDurationStep',
             'renderWritingStep',
             'renderMapStep',
@@ -108,17 +99,18 @@ class WelcomeScreen extends Component {
     }
 
     /**
-     * Présente l'application et demande le niveau.
+     * Présente l'application et demande le chapitre travaillé en classe.
      *
      * @return {string} HTML.
      */
-    renderLevelStep() {
-        const levels = this.renderPicks('chooseLevel', LEVEL_CHOICES, store.get('welcomeLevel'));
+    renderChapterStep() {
+        const { chapter } = getDailySettings();
         return `
             <div class="hello"><m-logo></m-logo><h2>Bonjour, je suis ${APP_INFO.name} !</h2></div>
-            <p>Je vous aide à réussir les maths de première, un peu chaque jour. Chapitres écrits : ${READY_CHAPTERS.map(({ name }) => name.toLowerCase()).join(', ')}.</p>
-            <h3>Où en êtes-vous ?</h3>
-            ${levels}
+            <p>Je vous aide à réussir les maths de première, un peu chaque jour.</p>
+            <h3>Quel chapitre travaillez-vous en classe ?</h3>
+            ${this.renderPicks('chooseChapter', CHAPTER_PICKS, chapter)}
+            <p class="small mut">Vous pourrez en changer à tout moment.</p>
             ${canInstallApp() ? this.renderInstallTip() : ''}`;
     }
 
@@ -150,7 +142,9 @@ class WelcomeScreen extends Component {
         }));
         return `
             <h2>Une séance par jour</h2>
-            <p>Je la prépare pour vous : des révisions, une fiche de cours, des exercices et un problème. Ce que vous ratez revient vite, ce que vous savez revient plus tard. Les nombres changent à chaque fois.</p>
+            <p>Je la prépare pour vous : des révisions, puis la suite de votre parcours. Chaque leçon se fait dans l’ordre :</p>
+            <ol class="order"><li><b>Lire</b> la leçon</li><li>Retrouver les <b>formules</b> de mémoire</li><li><b>Appliquer</b>, une idée à la fois</li><li><b>S’exercer</b> en choisissant la méthode</li><li>Résoudre des <b>problèmes</b></li></ol>
+            <p>Vous savez déjà ? Un mini-test de trois questions permet de sauter des étapes.</p>
             <h3>Combien de temps par jour ?</h3>
             ${this.renderPicks('chooseSize', choices, getDailySettings().size)}`;
     }
@@ -177,10 +171,9 @@ class WelcomeScreen extends Component {
         return `
             <h2>Où trouver quoi</h2>
             <dl class="where">
-                <dt>Accueil</dt><dd>votre séance du jour, vos progrès et un conseil</dd>
-                <dt>S’exercer</dt><dd>des problèmes, des démonstrations, des courbes, ou une série à votre choix</dd>
-                <dt>Apprendre</dt><dd>les fiches de cours</dd>
-                <dt>Tests</dt><dd>pour connaître votre niveau, et des devoirs blancs</dd>
+                <dt>Aujourd’hui</dt><dd>votre séance, prête à commencer</dd>
+                <dt>Parcours</dt><dd>chaque leçon et ses étapes : ce qui est acquis, fragile ou à faire</dd>
+                <dt>S’entraîner</dt><dd>des séries à votre choix, des tests et des devoirs blancs</dd>
                 <dt>Progrès</dt><dd>vos résultats et vos sauvegardes</dd>
             </dl>
             <p class="small mut">Votre progression reste sur cet appareil, sans compte à créer.</p>`;
@@ -210,13 +203,7 @@ class WelcomeScreen extends Component {
         if (!this.isLastStep()) {
             return renderButton('Suivant', 'goForward');
         }
-        if (store.get('welcomeLevel') !== UNKNOWN_LEVEL) {
-            return renderButton('C’est parti !', 'finish');
-        }
-        const questionCount = getTestLength(ALL_LEVELS);
-        return `
-            ${renderButton(`Faire le test de niveau · ${questionCount} questions`, 'takeTest')}
-            ${renderButton('Commencer sans test', 'finish', 'alt')}`;
+        return renderButton('C’est parti !', 'finish');
     }
 
     /**
@@ -235,15 +222,14 @@ class WelcomeScreen extends Component {
     }
 
     /**
-     * Retient le niveau choisi.
+     * Retient le chapitre choisi.
      *
      * @param {HTMLElement} button Réponse touchée.
      * @return {void}
      */
-    chooseLevel(button) {
+    chooseChapter(button) {
         const { value } = button.dataset;
-        store.set('welcomeLevel', value);
-        changeDailySettings({ level: LEVELS.includes(value) ? value : '' });
+        changeDailySettings({ chapter: value });
         this.find(`[data-value="${value}"]`).focus();
     }
 
@@ -285,16 +271,6 @@ class WelcomeScreen extends Component {
     finish() {
         store.set('hasSeenWelcome', 1);
         navigate('home');
-    }
-
-    /**
-     * Termine les premiers pas par le test général.
-     *
-     * @return {void}
-     */
-    takeTest() {
-        store.set('hasSeenWelcome', 1);
-        startTest(ALL_LEVELS);
     }
 
     /**

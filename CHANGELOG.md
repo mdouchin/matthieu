@@ -1,5 +1,17 @@
 # Changements
 
+## 0.7.0 – 30 décembre 2026
+
+- Parcours : chaque leçon se fait en cinq étapes, lire, retrouver les formules, appliquer, s'exercer, résoudre des problèmes. Une étape est validée quand on réussit
+- 51 formules et propriétés à savoir par cœur : les reconnaître, les compléter, puis les écrire en entier. Elles reviennent ensuite dans les révisions
+- Mini-test sans faute pour sauter des étapes
+- Après des erreurs, l'application vérifie les formules, nomme l'étape à reprendre et l'ouvre
+- Carte du chapitre en couleurs : acquis, en cours, fragile, à faire
+- Bilan de départ de chaque chapitre : six questions sur ce qu'il faut déjà savoir
+- Quatre onglets : Aujourd'hui, Parcours, S'entraîner (séries, tests et devoirs), Progrès
+- Séance du jour : les révisions, puis la suite du parcours. Le réglage du niveau disparaît de la séance
+- Premiers pas : on choisit le chapitre travaillé en classe
+
 ## 0.6.0 – 30 décembre 2026
 
 - Nouveau chapitre, les variations des fonctions : 70 questions, 6 démonstrations, 8 problèmes guidés et 10 fiches

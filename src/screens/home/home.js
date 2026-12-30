@@ -6,27 +6,19 @@
  */
 
 import { renderButton } from '../../components/markup.js';
-import { renderFamilyIcon } from '../../content/families.js';
 import { getSheet } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { joinHtml } from '../../core/text.js';
+import { pluralize } from '../../core/text.js';
+import { STEP_MODES } from '../../learning/daily-composer.js';
 import {
     getRemainingMinutes,
     planTodaySession,
     startDailySession,
     startExtraSession,
 } from '../../learning/daily-session.js';
-import { startActivity } from '../../learning/free-series.js';
-
-/** Raccourcis : écran à ouvrir, ou activité à lancer. */
-const SHORTCUTS = [
-    { label: 'Cours', family: 'cours', screen: 'sheets' },
-    { label: 'Calculs', family: 'calculer' },
-    { label: 'Courbes', family: 'lire' },
-    { label: 'Problèmes', family: 'chercher' },
-];
+import { STEP_TEXTS } from '../../learning/path.js';
 
 /** Accueil, prévu pour tenir sur un écran de téléphone. */
 class HomeScreen extends Component {
@@ -45,18 +37,11 @@ class HomeScreen extends Component {
      * @return {string} HTML.
      */
     render() {
-        const shortcuts = joinHtml(
-            SHORTCUTS,
-            ({ label, family }, index) => `
-                <button class="f-${family}" data-action="openShortcut" data-index="${index}">
-                    ${renderFamilyIcon(family)}${label}
-                </button>`,
-        );
         return `
             ${store.get('daily').isDone ? this.renderDone() : this.renderSession()}
+            <m-home-path></m-home-path>
             <m-home-advice></m-home-advice>
-            <m-home-stats></m-home-stats>
-            <div class="hcuts">${shortcuts}</div>`;
+            <m-home-stats></m-home-stats>`;
     }
 
     /**
@@ -68,8 +53,8 @@ class HomeScreen extends Component {
         const { steps, position, sheetId } = store.get('daily');
         const isStarted = position > 0;
         const summary = isStarted
-            ? `Étape ${position + 1} sur ${steps.length}`
-            : getSheet(sheetId).title;
+            ? `Question ${position + 1} sur ${steps.length}`
+            : this.describeSession(steps, sheetId);
         const label = `${isStarted ? 'Reprendre' : 'Commencer'} · environ ${getRemainingMinutes()} min`;
         return `
             <section class="hday">
@@ -78,6 +63,21 @@ class HomeScreen extends Component {
                 ${renderButton(label, 'start')}
                 <button class="hlink" data-action="showSession">Programme et réglages</button>
             </section>`;
+    }
+
+    /**
+     * Annonce les révisions, puis la prochaine étape du parcours.
+     *
+     * @param {Object[]} steps Étapes de la séance.
+     * @param {string} sheetId Leçon travaillée.
+     * @return {string} HTML.
+     */
+    describeSession(steps, sheetId) {
+        const reviewCount = steps.filter(({ mode }) => mode === STEP_MODES.REVIEW).length;
+        const { stepKey } = steps[reviewCount] || {};
+        const step = stepKey ? `${STEP_TEXTS[stepKey].name} · ` : '';
+        const reviews = `${reviewCount} ${pluralize(reviewCount, 'révision')}, puis<br>`;
+        return `${reviewCount ? reviews : ''}<b>${step}${getSheet(sheetId).title}</b>`;
     }
 
     /**
@@ -129,21 +129,6 @@ class HomeScreen extends Component {
      */
     showResult() {
         navigate('dailyResult');
-    }
-
-    /**
-     * Ouvre un raccourci.
-     *
-     * @param {HTMLElement} button Raccourci touché.
-     * @return {void}
-     */
-    openShortcut(button) {
-        const { screen, family, label } = SHORTCUTS[button.dataset.index];
-        if (screen) {
-            navigate(screen);
-        } else {
-            startActivity(family, label);
-        }
     }
 }
 

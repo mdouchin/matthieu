@@ -5,13 +5,13 @@
  * @license GPL-3.0-or-later
  */
 
-import { getExercise, getExerciseId } from '../content/exercises.js';
+import { createReference, getExercise, isLong } from '../content/exercises.js';
 import { getSheet } from '../content/sheets.js';
 import { SERIES_KINDS } from '../core/constants.js';
 import { getDayKey } from '../core/dates.js';
 import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
-import { composeSession, createSteps, STEP_MODES } from './daily-composer.js';
+import { composeSession, countMinutes, STEP_MODES } from './daily-composer.js';
 import {
     beginSeries,
     clearSeries,
@@ -23,16 +23,17 @@ import {
 /** Nombre de questions avant qu'une erreur ne revienne. */
 const RETRY_DISTANCE = 3;
 
-/** Nom de chaque sorte d'étape, et sa durée moyenne en minutes. */
-const STEP_KINDS = {
-    [STEP_MODES.REVIEW]: { label: 'révisions', minutes: 0.8 },
-    [STEP_MODES.SHEET]: { label: 'cours', minutes: 2 },
-    [STEP_MODES.PRACTICE]: { label: 'exercices', minutes: 1 },
-    [STEP_MODES.CURVE]: { label: 'courbes', minutes: 0.8 },
-    [STEP_MODES.REASONING]: { label: 'raisonnement', minutes: 0.6 },
-    [STEP_MODES.PROOF]: { label: 'démonstration', minutes: 3 },
-    [STEP_MODES.PROBLEM]: { label: 'problème', minutes: 7 },
-    [STEP_MODES.RETRY]: { label: 'encore une fois', minutes: 1 },
+/** Nom de chaque sorte d'étape. */
+const STEP_LABELS = {
+    [STEP_MODES.REVIEW]: 'révisions',
+    [STEP_MODES.SHEET]: 'cours',
+    [STEP_MODES.FORMULA]: 'formules',
+    [STEP_MODES.PRACTICE]: 'exercices',
+    [STEP_MODES.CURVE]: 'courbes',
+    [STEP_MODES.REASONING]: 'raisonnement',
+    [STEP_MODES.PROOF]: 'démonstration',
+    [STEP_MODES.PROBLEM]: 'problème',
+    [STEP_MODES.RETRY]: 'encore une fois',
 };
 
 /**
@@ -45,7 +46,7 @@ function isKnownStep(step) {
     if (step.mode === STEP_MODES.SHEET) {
         return getSheet(step.sheetId) !== undefined;
     }
-    return step.mode in STEP_KINDS && getExercise(step.exerciseId) !== undefined;
+    return step.mode in STEP_LABELS && getExercise(step.exerciseId) !== undefined;
 }
 
 /**
@@ -75,9 +76,7 @@ export function planTodaySession() {
     if (session && (session.position > 0 || session.isDone)) {
         return session;
     }
-    const previous = store.get('daily');
-    const previousSheetId = previous ? previous.sheetId : undefined;
-    store.set('daily', composeSession(session || { previousSheetId }));
+    store.set('daily', composeSession());
     return store.get('daily');
 }
 
@@ -88,10 +87,7 @@ export function planTodaySession() {
  */
 export function getRemainingMinutes() {
     const { steps, position } = store.get('daily');
-    const minutes = steps
-        .slice(position)
-        .reduce((total, { mode }) => total + STEP_KINDS[mode].minutes, 0);
-    return Math.max(1, Math.round(minutes));
+    return Math.max(1, Math.round(countMinutes(steps.slice(position))));
 }
 
 /**
@@ -109,13 +105,12 @@ export function startDailySession() {
 }
 
 /**
- * Compose une séance supplémentaire, sur une autre fiche, et la démarre.
+ * Compose une séance supplémentaire, qui continue le parcours, et la démarre.
  *
  * @return {void}
  */
 export function startExtraSession() {
-    const { sheetId } = store.get('daily');
-    store.set('daily', composeSession({ previousSheetId: sheetId }));
+    store.set('daily', composeSession());
     startDailySession();
 }
 
@@ -161,7 +156,7 @@ function finishSession() {
 
 /**
  * Met la séance à jour après une réponse. Une question ratée revient un peu plus loin, une fois,
- * avec d'autres nombres. Les exercices longs ne reviennent pas.
+ * avec d'autres nombres. Une formule revient sous la même forme ; un exercice long ne revient pas.
  *
  * @param {Object} answer Réponse donnée.
  * @param {import('../content/exercises.js').Exercise} exercise Exercice.
@@ -179,10 +174,12 @@ function onAnswer(answer, exercise) {
     }
     if (!isRetry && !answer.isCorrect) {
         changes.mistakes = [...session.mistakes, step.exerciseId];
-        if (exercise.type === 'question') {
+        if (!isLong(exercise)) {
+            const isFormula = exercise.type === 'formula';
+            const exerciseId = isFormula ? step.exerciseId : createReference(exercise);
+            const retry = { mode: STEP_MODES.RETRY, exerciseId };
             changes.steps = session.steps.slice();
-            const retry = createSteps(STEP_MODES.RETRY, [exercise]);
-            changes.steps.splice(position + RETRY_DISTANCE, 0, ...retry);
+            changes.steps.splice(position + RETRY_DISTANCE, 0, retry);
         }
     }
     store.patch('daily', changes);
@@ -195,8 +192,8 @@ function onAnswer(answer, exercise) {
  * @return {void}
  */
 export function finishLesson() {
-    const { position, sheetId } = store.get('daily');
-    store.patch('readSheets', { [sheetId]: 1 });
+    const { position, steps } = store.get('daily');
+    store.patch('readSheets', { [steps[position].sheetId]: 1 });
     store.patch('daily', { position: position + 1 });
     showNextQuestion();
 }
@@ -211,25 +208,34 @@ function getLabel() {
     const isCorrected = store.get('series').phase === 'corrected';
     const index = Math.min(position - (isCorrected ? 1 : 0), steps.length - 1);
     const step = steps[index];
-    return `Ma séance · ${step ? STEP_KINDS[step.mode].label : ''}`;
+    return `Ma séance · ${step ? STEP_LABELS[step.mode] : ''}`;
 }
 
 /**
- * Dit si un exercice suit la première lecture de sa fiche, dans la séance en cours.
+ * Dit si la question affichée fait partie d'une leçon en cours : le cours est encore frais, et
+ * réussir prouve moins.
  *
- * @param {import('../content/exercises.js').Exercise} exercise Exercice.
- * @return {boolean} Vrai si le cours vient d'être présenté.
+ * @return {boolean} Faux pendant les révisions.
  */
-function followsLesson(exercise) {
-    const { steps } = store.get('daily');
-    const isPractice = ({ mode, exerciseId }) =>
-        mode === STEP_MODES.PRACTICE && getExerciseId(exerciseId) === exercise.id;
-    return steps.some(({ mode }) => mode === STEP_MODES.SHEET) && steps.some(isPractice);
+function isInLesson() {
+    const { steps, position } = store.get('daily');
+    return ![STEP_MODES.REVIEW, STEP_MODES.RETRY].includes(steps[position].mode);
+}
+
+/**
+ * Dit si l'on apprend la formule affichée. En révision, compléter un trou suffit.
+ *
+ * @return {boolean} Vrai dans une leçon.
+ */
+function isLearningFormula() {
+    const { steps, position } = store.get('daily');
+    return steps[position].mode !== STEP_MODES.REVIEW;
 }
 
 registerSeriesKind(SERIES_KINDS.DAILY, {
     showNext,
     onAnswer,
     getLabel,
-    getStartingBox: (exercise) => (followsLesson(exercise) ? 0 : 1),
+    isLearningFormula,
+    getStartingBox: () => (isInLesson() ? 0 : 1),
 });

@@ -7,7 +7,7 @@
 
 import { SERIES_KINDS } from '../core/constants.js';
 import { store } from '../core/state.js';
-import { EXERCISES, isLong } from '../content/exercises.js';
+import { EXERCISES, FORMULAS, isLong } from '../content/exercises.js';
 import { createFilters, describeFilters, matchesFilters } from '../content/filters.js';
 import { getSheetExercises, SHEETS } from '../content/sheets.js';
 import { listFamilySkills } from '../content/skills.js';
@@ -36,6 +36,15 @@ export function getFilters() {
 }
 
 /**
+ * Liste ce qui est à revoir, formules comprises.
+ *
+ * @return {import('../content/exercises.js').Exercise[]} Exercices.
+ */
+export function listDueExercises() {
+    return [...EXERCISES, ...FORMULAS].filter(isDue);
+}
+
+/**
  * Liste les exercices possibles pour la série en cours.
  *
  * @return {import('../content/exercises.js').Exercise[]} Exercices.
@@ -46,7 +55,7 @@ export function getPool() {
         return practiceExercises;
     }
     if (kind === SERIES_KINDS.REVIEW) {
-        return EXERCISES.filter(isDue);
+        return listDueExercises();
     }
     const filters = getFilters();
     return EXERCISES.filter((exercise) => matchesFilters(exercise, filters));
@@ -139,8 +148,10 @@ export function startActivity(family, label, isWanted = () => true) {
  * @return {boolean} Vrai si l'on peut la reprendre.
  */
 export function hasFreeSeries() {
-    const { kind } = store.get('series');
-    return hasSeries() && ![SERIES_KINDS.DAILY, SERIES_KINDS.TEST].includes(kind);
+    const { kind, position, total } = store.get('series');
+    return (
+        position < total && hasSeries() && ![SERIES_KINDS.DAILY, SERIES_KINDS.TEST].includes(kind)
+    );
 }
 
 /**

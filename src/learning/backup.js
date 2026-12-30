@@ -10,7 +10,9 @@ import { getDayKey } from '../core/dates.js';
 import { store } from '../core/state.js';
 import { cleanTests } from '../core/test-history.js';
 import { getExercise } from '../content/exercises.js';
+import { getSheet } from '../content/sheets.js';
 import { getTotalCounts } from './journal.js';
+import { LESSON_STEPS } from './path.js';
 import { clearSeries } from './series.js';
 
 /** Marque des sauvegardes. Ne pas la changer : elle permet de relire les anciennes. */
@@ -42,6 +44,8 @@ export function createBackup() {
         s: progress,
         log: store.get('journal'),
         test: cleanTests(store.get('tests')),
+        path: store.get('path'),
+        lus: Object.keys(store.get('readSheets')),
     });
 }
 
@@ -90,10 +94,27 @@ function parseJournal(saved) {
 }
 
 /**
+ * Relit le parcours d'une sauvegarde. Les plus anciennes n'en ont pas.
+ *
+ * @param {Object} saved Table { fiche: [étapes validées] }.
+ * @return {Object} Parcours valide.
+ */
+function parsePath(saved) {
+    const keys = Object.values(LESSON_STEPS);
+    const lessons = Object.entries(saved || {}).filter(
+        ([id, steps]) => getSheet(id) && Array.isArray(steps),
+    );
+    return Object.fromEntries(
+        lessons.map(([id, steps]) => [id, steps.filter((key) => keys.includes(key))]),
+    );
+}
+
+/**
  * Relit un texte de sauvegarde.
  *
  * @param {string} text Texte collé par l'utilisateur.
- * @return {{progress: Object, journal: Object, tests: Object[]}|null} Contenu, ou null si le
+ * @return {{progress: Object, journal: Object, tests: Object[], path: Object,
+ *     readSheets: Object}|null} Contenu, ou null si le
  *     texte n'est pas une sauvegarde.
  */
 export function parseBackup(text) {
@@ -110,22 +131,33 @@ export function parseBackup(text) {
         progress: parseProgress(backup.s),
         journal: parseJournal(backup.log),
         tests: Array.isArray(backup.test) ? cleanTests(backup.test.filter(Boolean)) : [],
+        path: parsePath(backup.path),
+        readSheets: Object.fromEntries(
+            (Array.isArray(backup.lus) ? backup.lus : [])
+                .filter((id) => getSheet(String(id)))
+                .map((id) => [id, 1]),
+        ),
     };
 }
 
 /**
  * Remplace toute la progression, et abandonne ce qui était commencé.
  *
- * @param {{progress: Object, journal: Object, tests: Object[]}} content Nouvelle progression.
+ * @param {{progress: Object, journal: Object, tests: Object[], path: Object,
+ *     readSheets: Object}} content Nouvelle progression.
  * @return {void}
  */
-export function replaceProgress({ progress, journal, tests }) {
+export function replaceProgress({ progress, journal, tests, path = {}, readSheets }) {
     store.set('runningTest', null);
     store.set('exam', null);
     store.set('daily', null);
     store.set('progress', progress);
     store.set('journal', journal);
     store.set('tests', tests);
+    store.set('path', path);
+    if (readSheets) {
+        store.set('readSheets', readSheets);
+    }
     clearSeries();
 }
 
@@ -135,8 +167,8 @@ export function replaceProgress({ progress, journal, tests }) {
  * @return {void}
  */
 export function eraseProgress() {
-    replaceProgress({ progress: {}, journal: {}, tests: [] });
-    store.set('readSheets', {});
+    replaceProgress({ progress: {}, journal: {}, tests: [], readSheets: {} });
+    store.set('checks', {});
 }
 
 /**

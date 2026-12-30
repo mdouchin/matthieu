@@ -10,8 +10,7 @@ import { Component, defineComponent } from '../../core/component.js';
 import { LEVEL_NAMES } from '../../core/constants.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { joinHtml } from '../../core/text.js';
-import { renderExerciseSummary } from '../../exercises/registry.js';
+import { renderMistakes } from '../../exercises/registry.js';
 import { restartSeries } from '../../learning/free-series.js';
 import { estimateLevel, isHigherLevel } from '../../learning/level.js';
 
@@ -48,15 +47,12 @@ class SeriesResult extends Component {
         const levelHtml = isHigherLevel(level, startingLevel)
             ? `<p><b>Nouveau niveau estimé : ${LEVEL_NAMES[level]}</b></p>`
             : '';
-        const mistakesHtml = mistakes.length
-            ? `<div class="fb"><strong>À retenir</strong>${joinHtml(mistakes, (exercise) => `<div class="cor">${renderExerciseSummary(exercise)}</div>`)}</div>`
-            : '';
         return `
             ${renderHeading('Série terminée')}
             <m-score-ring mark="${mark}"></m-score-ring>
             <p class="mid"><b>${appreciation}.</b> ${score} réponse${plural} juste${plural} sur ${total}.</p>
             ${levelHtml}
-            ${mistakesHtml}
+            ${renderMistakes(mistakes)}
             ${renderButton('Nouvelle série', 'restart')}
             ${renderButton('Choisir d’autres exercices', 'chooseExercises', 'alt')}`;
     }

@@ -39,7 +39,7 @@ class SessionScreen extends Component {
      */
     render() {
         return `
-            <button class="back" data-action="showHome">‹ Accueil</button>
+            <button class="back" data-action="showHome">‹ Aujourd’hui</button>
             <m-daily-plan></m-daily-plan>`;
     }
 

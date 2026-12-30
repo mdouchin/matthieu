@@ -37,6 +37,7 @@ const KINDS = {
         keys: ['x', 'x²', '²', '^', '√', '(', ')'],
         example: '3x² − 1/x, ou 1/(2√x)',
     },
+    formula: { keys: ['²', '^', '√', '(', ')'], example: 'de mémoire' },
     line: { keys: ['x', 'y', '²', '(', ')'], example: 'y = 3x − 2' },
     canonical: { keys: ['x', 'x²', '²', '(', ')'], example: '2(x − 1)² + 3' },
 };
@@ -45,6 +46,8 @@ const KINDS = {
 const MESSAGES = {
     [ANSWER_STATUS.UNREADABLE]: 'Je n’arrive pas à lire cette réponse. Vérifiez son écriture.',
     [ANSWER_STATUS.OTHER_FORM]: 'C’est bien égal, mais ce n’est pas la forme demandée.',
+    [ANSWER_STATUS.PARENTHESES]:
+        'Ajoutez des parenthèses autour du dénominateur, par exemple 1/(2a) : regardez l’aperçu.',
     [ANSWER_STATUS.APPROXIMATE]: 'Vous y êtes presque : donnez la valeur exacte, pas arrondie.',
 };
 
@@ -89,7 +92,7 @@ function renderKeys(keys, lastKey = '') {
  * Champ où taper une réponse, avec un aperçu et des touches pour les signes absents du clavier.
  *
  * Props : `kind` (sorte de réponse), `value` (texte de départ), `onInput`, qui reçoit chaque
- * saisie. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le champ
+ * saisie. `letters` donne les lettres utiles, si la réponse n'est pas en x. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le champ
  * retient ce qui est écrit. Pour valider dans le champ : `expected` (réponse attendue), `onSubmit`,
  * qui reçoit le texte et vrai s'il est juste, et `onGiveUp`.
  */
@@ -103,7 +106,7 @@ class FormulaField extends Component {
      */
     onMount() {
         this.addEventListener('keydown', (event) => {
-            const isWriting = this.props.work && !this.state.isLocked && !event.isComposing;
+            const isWriting = this.hasLines() && !this.state.isLocked && !event.isComposing;
             if (event.key === 'Enter' && isWriting && event.target.matches('.inp')) {
                 if (event.target.value.trim()) {
                     event.preventDefault();
@@ -112,6 +115,15 @@ class FormulaField extends Component {
                 }
             }
         });
+    }
+
+    /**
+     * Dit si l'on écrit un calcul ligne à ligne. Une formule sue par cœur tient sur une ligne.
+     *
+     * @return {boolean} Faux si Entrée doit valider.
+     */
+    hasLines() {
+        return Boolean(this.props.work) && this.props.kind !== 'formula';
     }
 
     /**
@@ -131,7 +143,7 @@ class FormulaField extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, onSubmit, work, chapter } = this.props;
+        const { kind, onSubmit, work, chapter, letters = [] } = this.props;
         if (!kind) {
             return '';
         }
@@ -141,10 +153,12 @@ class FormulaField extends Component {
             return lines;
         }
         const { keys, example } = KINDS[kind];
-        const nextKey = work
+        const hasLines = this.hasLines();
+        const nextKey = hasLines
             ? '<button type="button" class="key enter" data-action="addLine" aria-label="Ligne suivante">↵</button>'
             : '';
         const keyboard =
+            (letters.length ? renderKeys(letters) : '') +
             renderKeys(OPERATOR_KEYS, nextKey) +
             splitKeys(keys)
                 .map((row) => renderKeys(row))
@@ -154,7 +168,7 @@ class FormulaField extends Component {
         return `
             ${lines}
             <div ${onSubmit ? '' : 'data-before-answer'}>
-            <input class="inp" data-keyboard="${kind}" data-chapter="${chapter || ''}" ${getInputMode()} aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
+            <input class="inp" data-keyboard="${kind}" data-chapter="${chapter || ''}" data-letters="${letters.join(' ')}" ${getInputMode()} aria-label="${hasLines ? 'Votre calcul' : 'Votre réponse'}"
                 placeholder="${example}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
@@ -176,7 +190,9 @@ class FormulaField extends Component {
         const { isLocked, editedLine } = this.state;
         if (!work.lines.length) {
             const advice = onSubmit ? WORK_ADVICE : DRAFT_ADVICE;
-            return isLocked ? '' : `<p class="small" data-before-answer>${advice}</p>`;
+            return isLocked || !this.hasLines()
+                ? ''
+                : `<p class="small" data-before-answer>${advice}</p>`;
         }
         const checks = checkLines(work.lines, this.props);
         return renderWork(work.lines, checks, { editedLine, canEdit: !isLocked });
@@ -219,7 +235,7 @@ class FormulaField extends Component {
      */
     goNext() {
         const field = this.find('.inp');
-        if (!this.props.work) {
+        if (!this.hasLines()) {
             field.blur(); // une seule ligne : la réponse est finie, le clavier se ferme
         } else if (field.value.trim()) {
             this.addLine();

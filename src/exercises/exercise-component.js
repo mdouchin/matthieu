@@ -20,6 +20,21 @@ import { isFigure, renderFigure } from '../math/figure.js';
 /** Aide affichée sous un exercice où l'on tape sa réponse. */
 const TYPING_HINT = 'Entrée pour la ligne suivante ; sur une ligne vide, Entrée pour valider.';
 
+/** Aides des réponses qui ne s'écrivent pas ligne à ligne. */
+const TYPING_HINTS = { table: '', formula: 'Entrée pour valider.' };
+
+/**
+ * Dit si l'on tape la réponse. Sinon, on la choisit dans une liste ; une formule à savoir par
+ * cœur, elle, se tape toujours.
+ *
+ * @param {import('../content/questions.js').Question} question Question.
+ * @return {boolean} Vrai s'il faut un champ.
+ */
+function isTypingQuestion(question) {
+    const canChoose = question.expect !== 'formula';
+    return isTypedQuestion(question) && (store.get('isTypingMode') || !canChoose);
+}
+
 /**
  * Base des exercices. Chaque sorte d'exercice est un composant qui redéfinit render(),
  * afterRender(), et renderSummary() pour la ligne du bilan.
@@ -66,7 +81,7 @@ export class ExerciseComponent extends Component {
      * @return {string} HTML.
      */
     renderQuestion(question) {
-        const isTyping = isTypedQuestion(question) && store.get('isTypingMode');
+        const isTyping = isTypingQuestion(question);
         const { isHintShown, isDraftShown } = this.state;
         const tag = getFieldTag(question);
         const hasDraft = isDraftShown && !(isTyping && tag === 'm-formula-field');
@@ -87,8 +102,11 @@ export class ExerciseComponent extends Component {
      */
     renderLinks(question) {
         const { isHintShown, isDraftShown } = this.state;
+        if (this.exercise.type === 'formula') {
+            return ''; // une formule se retrouve de mémoire
+        }
         const canType = isTypedQuestion(question);
-        const isTyping = canType && store.get('isTypingMode');
+        const isTyping = isTypingQuestion(question);
         const hasLines = isTyping && getFieldTag(question) === 'm-formula-field';
         const switchLabel = isTyping ? 'Choisir parmi des réponses' : 'Taper ma réponse';
         return `
@@ -118,10 +136,11 @@ export class ExerciseComponent extends Component {
         const field = this.find('[data-answer]');
         if (field) {
             const isTable = question.expect === 'table';
-            store.set('hint', isTable ? '' : TYPING_HINT);
+            store.set('hint', TYPING_HINTS[question.expect] ?? TYPING_HINT);
             field.setProps({
                 kind: question.expect,
                 chapter,
+                letters: question.letters,
                 work,
                 value: work.table,
                 onInput: (text) => {

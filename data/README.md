@@ -7,6 +7,8 @@ Chaque dossier contient un dossier par chapitre. Les fichiers se corrigent direc
 | `questions/` | Questions courtes : un fichier par compétence, une partie `##` par question |
 | `proofs/` | Démonstrations à remettre dans l'ordre : un fichier par démonstration |
 | `problems/` | Problèmes guidés : un fichier par problème, une partie `## Question` par question |
+| `formulas/` | Formules à savoir par cœur : une partie `##` par formule |
+| `checks/` | Bilan de départ : six questions sur ce qu'il faut savoir avant le chapitre |
 | `sheets/` | Fiches de cours : un fichier par fiche, dans l'ordre du cours |
 
 ## Une question
@@ -104,6 +106,34 @@ Un plan : largeur et hauteur, puis des éléments. Les points se comptent depuis
 | `label` | un point, un côté (`n`, `s`, `e`, `w`, `ne`… ou `c`), puis un nom. Une lettre minuscule s’écrit en italique |
 
 Une solution peut contenir une figure : une ligne `solution` qui ne contient qu’elle. Un problème a une `figure` dans son en-tête, visible pendant toutes ses questions.
+
+## Une formule à savoir
+
+    ## fo-de-16
+
+    - sheet: quotient-derivee
+    - name: La dérivée d’un quotient
+    - left: (u/v)'
+    - answer: (u'v - uv')/v^2
+    - gap: (u'v - …)/v^2
+    - fill: uv'
+    - wrong: (u'v + uv')/v^2
+    - note: L’ordre compte : $u'v$ d’abord.
+
+| Champ | Contenu |
+|---|---|
+| `sheet` | Leçon de la formule |
+| `left` | Membre de gauche, jamais demandé |
+| `answer` | Formule à écrire. Toute écriture égale est acceptée |
+| `gap`, `fill` | Formule où `…` marque le trou, et ce qu'il faut y mettre |
+| `wrong` | Pièges, pour la forme « reconnaître » |
+| `sign` | Signe entre les deux membres, `=` par défaut |
+
+Une propriété en mots a un champ `question` à la place de `name`, `left`, `gap` et `fill` : on choisit seulement la réponse.
+
+## Une question de bilan
+
+Comme une question courte, sans `level`, avec `about`, la notion vérifiée, et `sheet` si une leçon de l'application l'explique.
 
 ## Une démonstration
 

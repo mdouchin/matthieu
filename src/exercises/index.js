@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import './formula.js';
 import './lesson.js';
 import './problem.js';
 import './proof.js';

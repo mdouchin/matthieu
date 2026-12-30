@@ -62,7 +62,7 @@ function needsTimes({ isExplicit, node }) {
 /** HTML de chaque sorte d'élément. */
 const HTML_RENDERERS = {
     number: ({ value }) => value,
-    name: ({ name }) => renderName(name),
+    name: ({ name }) => (name === '…' ? '<span class="gap">…</span>' : renderName(name)),
     sum: ({ terms }) =>
         terms
             .map(({ sign, node }, index) => {

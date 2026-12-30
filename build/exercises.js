@@ -26,9 +26,13 @@ const SINGLE_FIELDS = [
     'expect',
     'answer',
     'hint',
+    'about',
 ];
 
 const REQUIRED_FIELDS = ['question', 'expect', 'answer', 'solution'];
+
+/** Champs d'une formule à connaître qui sont des phrases. */
+const FORMULA_TEXTS = ['name', 'question', 'note'];
 
 /** Champs qui sont des phrases. */
 const TEXT_FIELDS = ['question', 'hint', 'solution'];
@@ -144,6 +148,65 @@ export function readProblems(problems) {
         }),
         place,
     }));
+}
+
+/**
+ * Lit les questions du bilan de départ de chaque chapitre.
+ *
+ * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @return {Object[]} Questions, avec la notion vérifiée.
+ */
+export function readChecks(problems) {
+    return readDocuments('checks', problems).flatMap(({ place, sections }) =>
+        sections.map(({ title, lines }) => {
+            const questionPlace = `${place}, ${title}`;
+            const fields = readFields(lines, questionPlace, problems);
+            return {
+                id: title,
+                type: 'check',
+                level: 'bases',
+                about: applyTypography(fields.about || ''),
+                sheet: fields.sheet || '',
+                ...pickFields(fields, DRAW_FIELDS),
+                questions: [readQuestion(fields, questionPlace, problems)],
+                place: questionPlace,
+            };
+        }),
+    );
+}
+
+/**
+ * Lit les formules à connaître par cœur. Une formule a un membre de gauche et une version à trou ;
+ * une propriété, écrite avec `question`, se reconnaît seulement parmi des réponses.
+ *
+ * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @return {Object[]} Formules.
+ */
+export function readFormulas(problems) {
+    return readDocuments('formulas', problems).flatMap(({ place, sections }) =>
+        sections.map(({ title, lines }) => {
+            const formula = { id: title, type: 'formula', level: 'bases', wrong: [] };
+            formula.place = `${place}, ${title}`;
+            for (const line of lines.filter(Boolean)) {
+                const [, name, value = ''] = line.match(/^- (\w+): (.+)$/) || [];
+                if (name === 'wrong') {
+                    formula.wrong.push(value);
+                } else {
+                    formula[name] = FORMULA_TEXTS.includes(name) ? applyTypography(value) : value;
+                }
+            }
+            const required = formula.question ? ['answer'] : ['name', 'left', 'gap', 'fill'];
+            const missing = ['sheet', 'note', ...required].filter((name) => !formula[name]);
+            if (missing.length || !formula.wrong.length) {
+                problems.push(`${formula.place} : champs manquants : ${missing.join(', ')}`);
+            }
+            if (formula.question) {
+                formula.answer = applyTypography(formula.answer);
+                formula.wrong = formula.wrong.map(applyTypography);
+            }
+            return formula;
+        }),
+    );
 }
 
 /**

@@ -60,7 +60,7 @@ class CorrectionComponent extends Component {
         if (position < total) {
             return 'Continuer';
         }
-        if (kind === SERIES_KINDS.DAILY) {
+        if ([SERIES_KINDS.DAILY, SERIES_KINDS.PATH].includes(kind)) {
             return 'Voir le bilan';
         }
         return 'Voir ma note';

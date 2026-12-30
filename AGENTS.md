@@ -16,7 +16,8 @@ Un changement est terminé quand ces commandes passent toutes. Après un ajout d
 
 ## Interdits : ils feraient perdre la progression des utilisateurs
 
-- Changer ou réutiliser un identifiant d'exercice, une clé de compétence ou un nom de niveau.
+- Changer ou réutiliser un identifiant d'exercice ou de formule, une clé de compétence ou un nom de niveau.
+- Changer le nom d'une étape de leçon (`LESSON_STEPS`) ou de séance (`STEP_MODES`).
 - Changer une clé de `src/core/persistence.js`, un nom court de `src/core/storage-formats.js` ou le format des sauvegardes.
 
 ## Code

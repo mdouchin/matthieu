@@ -5,13 +5,17 @@
  * @license GPL-3.0-or-later
  */
 
-import { EXERCISES, isLong } from '../../content/exercises.js';
+import { isLong } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY, renderFamilyIcon } from '../../content/families.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
-import { hasFreeSeries, startActivity, startReviewSeries } from '../../learning/free-series.js';
-import { isDue } from '../../learning/progress.js';
+import {
+    hasFreeSeries,
+    listDueExercises,
+    startActivity,
+    startReviewSeries,
+} from '../../learning/free-series.js';
 import { getSeriesLabel, resumeSeries } from '../../learning/series.js';
 
 /** Activités à lancer d'un geste, au niveau de l'utilisateur ou en dessous. */
@@ -29,7 +33,7 @@ class QuickStart extends Component {
      * @return {string} HTML.
      */
     render() {
-        const dueCount = EXERCISES.filter(isDue).length;
+        const dueCount = listDueExercises().length;
         const dueText = `${dueCount} exercice${dueCount > 1 ? 's' : ''}`;
         const activities = joinHtml(
             ACTIVITIES,

@@ -63,26 +63,12 @@
     border-radius: 14px;
     background: var(--bg);
 }
-.hnum {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    font-size: 0.82rem;
-    line-height: 1.25;
-}
-.hnum b {
-    display: block;
-    color: var(--link);
-    font-size: 1.45rem;
-    font-weight: 800;
-}
 .hweek {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 4px 10px;
-    margin-top: 8px;
     font-size: 0.86rem;
     font-weight: 700;
 }
@@ -106,28 +92,4 @@
 .hdays .on {
     background: var(--acc);
     color: var(--accfg);
-}
-.hcuts {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-}
-.hcuts button {
-    display: grid;
-    justify-items: center;
-    gap: 3px;
-    padding: 10px 2px;
-    border: 0;
-    border-radius: 14px;
-    background: var(--acc);
-    color: var(--accfg);
-    font-size: 0.78rem;
-    letter-spacing: -0.01em;
-    font-weight: 700;
-}
-.hcuts .fi {
-    width: 24px;
-    height: 24px;
-    margin: 0;
 }

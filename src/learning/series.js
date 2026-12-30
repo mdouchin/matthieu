@@ -9,7 +9,9 @@ import { SERIES_KINDS } from '../core/constants.js';
 import { isCurrentScreen, navigate } from '../core/router.js';
 import { createEmptySeries, store } from '../core/state.js';
 import { drawExercise } from '../content/exercises.js';
+import { FORMULA_FORMS, isProperty } from '../content/formulas.js';
 import { estimateLevel } from './level.js';
+import { updateLesson } from './path.js';
 import { recordAnswer } from './progress.js';
 
 /**
@@ -17,6 +19,8 @@ import { recordAnswer } from './progress.js';
  * @property {function(): void} showNext Affiche la question suivante, ou termine la série.
  * @property {function(Object): void} [onAnswer] Complète la correction d'une réponse.
  * @property {function(Object): number} [getStartingBox] Boîte de départ d'un exercice jamais vu.
+ * @property {function(): boolean} [isLearningFormula] Vrai si l'on apprend les formules posées :
+ *     en compléter le trou ne prouve alors rien.
  * @property {function(): string} getLabel Nom de la série, affiché au-dessus de la question.
  */
 
@@ -129,6 +133,28 @@ export function leaveQuestions(phase, changes = {}) {
 }
 
 /**
+ * Dit si une réponse compte dans la progression. Un bilan de départ sert seulement à
+ * s'orienter. Une formule n'est sue que si on l'écrit : la reconnaître ne compte jamais, et en
+ * compléter un trou ne compte pas pendant qu'on l'apprend.
+ *
+ * @param {import('../content/exercises.js').Exercise} exercise Exercice.
+ * @param {boolean} isCorrect Vrai si la réponse est juste.
+ * @return {boolean} Vrai s'il faut l'enregistrer.
+ */
+function isRecorded(exercise, isCorrect) {
+    const { type, form } = exercise;
+    if (type !== 'formula' || isProperty(exercise)) {
+        return type !== 'check';
+    }
+    const { isLearningFormula } = getStrategy();
+    const isLearning = Boolean(isLearningFormula) && isLearningFormula();
+    return (
+        form !== FORMULA_FORMS.RECOGNISE &&
+        !(isLearning && form === FORMULA_FORMS.FILL && isCorrect)
+    );
+}
+
+/**
  * Enregistre la réponse à la question affichée. C'est le chemin unique de correction.
  *
  * @param {Object} answer Réponse.
@@ -148,7 +174,10 @@ export function answerQuestion(answer) {
     const strategy = getStrategy();
     const isNewMistake = !answer.isCorrect && !mistakes.some(({ id }) => id === exercise.id);
     const startingBox = strategy.getStartingBox ? strategy.getStartingBox(exercise) : 1;
-    recordAnswer(exercise, answer.isCorrect, startingBox);
+    if (isRecorded(exercise, answer.isCorrect)) {
+        recordAnswer(exercise, answer.isCorrect, startingBox);
+        updateLesson(exercise.sheet);
+    }
     const changes = {
         phase: 'corrected',
         answer,

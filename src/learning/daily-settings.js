@@ -12,11 +12,11 @@ import { store } from '../core/state.js';
 import { hasBeenSeen } from './progress.js';
 import { isExam, isPassed } from './test-results.js';
 
-/** Nombre d'exercices de chaque sorte dans une séance, selon sa durée. */
+/** Contenu d'une séance selon sa durée : révisions, puis minutes pour avancer dans le parcours. */
 export const SESSION_SIZES = {
-    courte: { reviews: 5, practice: 4, curves: 1, reasoning: 1, proofs: 0, problems: 0 },
-    normale: { reviews: 8, practice: 6, curves: 2, reasoning: 1, proofs: 0, problems: 1 },
-    longue: { reviews: 14, practice: 8, curves: 3, reasoning: 2, proofs: 1, problems: 1 },
+    courte: { reviews: 5, minutes: 6 },
+    normale: { reviews: 8, minutes: 13 },
+    longue: { reviews: 14, minutes: 22 },
 };
 
 /** Séances avec ou sans exercice long : problème guidé ou démonstration. */
@@ -103,7 +103,7 @@ function isLevelExplored(level) {
 }
 
 /**
- * Choisit le niveau de la séance : le réglage de l'utilisateur, sinon le niveau qui suit le
+ * Choisit le niveau des activités et des tests proposés : le réglage de l'utilisateur, sinon le niveau qui suit le
  * meilleur test réussi, puis le suivant quand presque tous les exercices sont vus.
  *
  * @return {string} Niveau.

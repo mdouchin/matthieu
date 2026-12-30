@@ -210,10 +210,11 @@ window.helpers = {
      * @return {string[]} Problèmes trouvés.
      */
     tryExercises(drawCount) {
-        const { EXERCISES, store } = window.matthieu;
+        const { EXERCISES, FORMULAS, CHECKS, store } = window.matthieu;
         const problems = [];
-        for (const { id } of EXERCISES) {
-            for (let seed = 1; seed <= drawCount; seed++) {
+        for (const { id } of [...FORMULAS, ...CHECKS, ...EXERCISES]) {
+            const count = id.startsWith('fo-') ? 3 : drawCount; // les trois formes
+            for (let seed = 1; seed <= count; seed++) {
                 store.state.isTypingMode = seed % 2 === 1;
                 problems.push(window.helpers.tryExercise(`${id}#${seed}`));
             }

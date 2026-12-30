@@ -30,7 +30,9 @@ class TrainingScreen extends Component {
             case 'corrected':
                 return ''; // l'exercice est ajouté dans afterRender()
             case 'finished':
-                return '<m-series-result></m-series-result>';
+                return store.get('series').kind === SERIES_KINDS.PATH
+                    ? '<m-path-result></m-path-result>'
+                    : '<m-series-result></m-series-result>';
             case 'empty':
                 return this.renderEmptySeries();
             default:

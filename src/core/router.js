@@ -7,11 +7,11 @@
 
 import { store } from './state.js';
 
-/** Écrans regroupés sous l'onglet « Apprendre ». */
-const SHEET_SCREENS = ['sheets', 'sheet'];
+/** Écrans regroupés sous l'onglet « Parcours ». */
+const PATH_SCREENS = ['path', 'sheets', 'sheet'];
 
 /** Menu où revient chaque écran quand on touche de nouveau l'onglet. */
-const PARENT_SCREENS = { sheet: 'sheets' };
+const PARENT_SCREENS = { sheet: 'path', sheets: 'path' };
 
 /**
  * Affiche un écran.
@@ -21,8 +21,8 @@ const PARENT_SCREENS = { sheet: 'sheets' };
  * @return {void}
  */
 export function navigate(screen, options = {}) {
-    if (SHEET_SCREENS.includes(screen)) {
-        store.set('sheetsRoute', { screen, options });
+    if (PATH_SCREENS.includes(screen)) {
+        store.set('pathRoute', { screen, options });
     }
     store.set('hint', '');
     store.set('route', { screen, options });
@@ -40,14 +40,14 @@ export function isCurrentScreen(screen) {
 }
 
 /**
- * Ouvre l'onglet « Apprendre » : au dernier endroit consulté, ou au menu si l'on y est déjà.
+ * Ouvre l'onglet « Parcours » : au dernier endroit consulté, ou au menu si l'on y est déjà.
  *
  * @return {void}
  */
-export function openSheetsTab() {
+export function openPathTab() {
     const { screen } = store.get('route');
-    if (!SHEET_SCREENS.includes(screen)) {
-        const { screen: lastScreen, options } = store.get('sheetsRoute');
+    if (!PATH_SCREENS.includes(screen)) {
+        const { screen: lastScreen, options } = store.get('pathRoute');
         navigate(lastScreen, options);
         return;
     }

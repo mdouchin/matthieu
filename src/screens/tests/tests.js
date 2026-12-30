@@ -66,6 +66,7 @@ class TestsScreen extends Component {
     render() {
         const runningTest = getRunningTest();
         return `
+            <m-practice-tabs></m-practice-tabs>
             ${runningTest ? this.renderRunningTest(runningTest) : ''}
             <h2 class="${runningTest ? '' : 'top'}">Passer un test</h2>
             ${this.renderChapters()}

@@ -8,11 +8,12 @@
 import { areEqual, evaluate } from './evaluate.js';
 import { hasForm } from './forms.js';
 import { parseExpression, parseRow } from './parser.js';
+import { areSameFormulas } from './symbolic.js';
 import { readTable, UNKNOWN } from './table.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
 
 /**
- * Résultats possibles d'une correction. Seul WRONG compte comme une erreur ; les trois derniers
+ * Résultats possibles d'une correction. Seul WRONG compte comme une erreur ; les suivants
  * demandent de corriger l'écriture, sans pénalité.
  */
 export const ANSWER_STATUS = {
@@ -21,6 +22,7 @@ export const ANSWER_STATUS = {
     UNREADABLE: 'unreadable',
     OTHER_FORM: 'otherForm',
     APPROXIMATE: 'approximate',
+    PARENTHESES: 'parentheses',
 };
 
 /** Valeurs de x où l'on compare deux expressions. */
@@ -282,6 +284,27 @@ export function sortSet(text) {
 }
 
 /** Correction de chaque sorte de réponse. Les clés sont les valeurs du champ `expect`. */
+/**
+ * Compare deux formules écrites avec des lettres. « -b/2a » veut dire « (-b/2)a » : plutôt que de
+ * compter une erreur, on demande des parenthèses.
+ *
+ * @param {string} given Formule donnée, avec ou sans son membre de gauche.
+ * @param {string} expected Formule attendue.
+ * @return {string} Résultat.
+ */
+function compareFormulas(given, expected) {
+    const text = normalizeFormula(given.slice(given.lastIndexOf('=') + 1))
+        .replace(/x([0-2])/g, 'x_$1')
+        .trim();
+    if (areSameFormulas(text, expected)) {
+        return ANSWER_STATUS.CORRECT;
+    }
+    const grouped = text.replace(/\/(\d+(?:√?[a-zα-ω](?:_\d)?'?)+)/g, '/($1)');
+    return grouped !== text && areSameFormulas(grouped, expected)
+        ? ANSWER_STATUS.PARENTHESES
+        : ANSWER_STATUS.WRONG;
+}
+
 const COMPARERS = {
     number: (given, expected) => compareNumbers(readNumber(given), readNumber(expected)),
     set: (given, expected) => compareSets(readSet(given), readSet(expected)),
@@ -292,6 +315,7 @@ const COMPARERS = {
     function: compareFunctions,
     line: (given, expected) => compareExpressions(given, expected, 'expanded'),
     table: compareTables,
+    formula: compareFormulas,
 };
 
 /** Sortes de réponses que l'on peut taper. */

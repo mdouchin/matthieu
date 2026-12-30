@@ -23,8 +23,8 @@ function collectResults() {
     const results = SKILL_GROUPS.map(() => ({ answered: 0, mistakes: [] }));
     for (const [id, entry] of Object.entries(store.get('progress'))) {
         const exercise = getExercise(id);
-        if (!exercise) {
-            continue;
+        if (!exercise || !exercise.skill) {
+            continue; // les formules n'ont pas de compétence : le parcours les suit
         }
         const result = results[getGroupIndex(exercise.skill)];
         result.answered++;

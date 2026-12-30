@@ -8,20 +8,18 @@
 import { renderChip } from '../../components/markup.js';
 import { getChapter } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { LEVEL_NAMES, LEVELS } from '../../core/constants.js';
 import { store } from '../../core/state.js';
 import { capitalize, joinHtml } from '../../core/text.js';
 import {
     changeDailySettings,
     CHAPTER_CHOICES,
-    getDailyLevel,
     getDailySettings,
     SESSION_SIZES,
     PROBLEM_CHOICES,
     WEEKLY_GOALS,
 } from '../../learning/daily-settings.js';
 
-/** Réglages de la séance : niveau, durée, exercice long, objectif. */
+/** Réglages de la séance : chapitre, durée, exercice long, objectif. */
 class DailySettings extends Component {
     /**
      * Affiche les réglages dans un volet.
@@ -36,11 +34,9 @@ class DailySettings extends Component {
                 <summary>Régler ma séance</summary>
                 <h3>Chapitre</h3>
                 ${this.renderChoices('chapter', CHAPTER_CHOICES, chapter)}
-                <h3>Niveau</h3>
-                ${this.renderChoices('level', LEVELS, getDailyLevel())}
                 <h3>Durée</h3>
                 ${this.renderChoices('size', Object.keys(SESSION_SIZES), size)}
-                <h3>Un problème à la fin</h3>
+                <h3>Des problèmes</h3>
                 ${this.renderChoices('problems', PROBLEM_CHOICES, problems)}
                 <h3>Jours par semaine</h3>
                 ${this.renderChoices('goal', WEEKLY_GOALS, goal)}
@@ -89,7 +85,7 @@ class DailySettings extends Component {
      */
     getLabel(setting, value) {
         const chapter = setting === 'chapter' && getChapter(value);
-        return chapter ? chapter.name : LEVEL_NAMES[value] || capitalize(value);
+        return chapter ? chapter.name : capitalize(value);
     }
 
     /**

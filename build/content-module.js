@@ -14,6 +14,8 @@ export const CONTENT_MODULE_NAME = 'matthieu:content';
 /** Ce que contient chaque liste de la page. La source est dans data/ (voir data/README.md). */
 const DESCRIPTIONS = {
     exercises: 'Questions, démonstrations et problèmes, avec leurs nombres variables',
+    formulas: 'Formules à connaître par cœur',
+    checks: 'Questions des bilans de départ',
     sheets: 'Fiches de cours',
 };
 

@@ -7,7 +7,7 @@
 
 from browser import get_page_width, open_tab, press, read_card, start_series
 
-SCREENS = ["home", "session", "choose", "sheets", "tests", "progress", "backup", "about"]
+SCREENS = ["home", "session", "path", "choose", "sheets", "tests", "progress", "backup", "about"]
 
 
 def run(browser, check):
@@ -106,7 +106,9 @@ def test_navigation(browser, check):
         open_tab(page, "choose")
     open_tab(page, "home")
     is_home = page.evaluate("matthieu.isCurrentScreen('home')")
-    check("activités sous « S'exercer », séance à part", set(tabs) == {"choose"} and is_home, tabs)
+    check(
+        "activités sous « S'entraîner », séance à part", set(tabs) == {"choose"} and is_home, tabs
+    )
 
 
 def test_home(browser, check):
@@ -136,7 +138,7 @@ def test_home(browser, check):
     press(page, "Programme et réglages")
     page.click("m-daily-settings summary")
     page.click("[data-setting=goal][data-value='3']")
-    press(page, "‹ Accueil")
+    press(page, "‹ Aujourd’hui")
     is_goal_set = "Semaine : 1 sur 3" in read_card(page)
     check(
         "accueil : reprise, fiche conseillée et objectif",

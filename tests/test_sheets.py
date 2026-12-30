@@ -29,7 +29,8 @@ def test_menu(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    open_tab(page, "sheets")
+    open_tab(page, "path")
+    press(page, "Chercher dans toutes les fiches")
     tiles = page.locator(".tilef")
     total = tiles.count()
     are_announced = "Suites numériques" in page.inner_text("m-sheet-menu")
@@ -45,12 +46,12 @@ def test_menu(browser, check):
         [is_filtered, is_found, are_announced],
     )
     page.click("[data-sheet=delta]")
-    press(page, "M’entraîner")
+    press(page, "Étape suivante : Formules")
     is_practising = page.evaluate("""
-        helpers.get('series').kind === 'practice' && matthieu.isCurrentScreen('training') &&
+        helpers.get('series').kind === 'path' && matthieu.isCurrentScreen('training') &&
         helpers.get('series').exercise.sheet === 'delta'
     """)
-    check("fiche : exercices liés", is_practising)
+    check("fiche lue : étape suivante", is_practising)
 
 
 def test_links(browser, check):
@@ -76,7 +77,7 @@ def test_links(browser, check):
         helpers.get('series').phase === 'question'
     """)
     check("fiche ouverte depuis une correction, puis retour", is_opened and is_back)
-    open_tab(page, "sheets")
+    open_tab(page, "path")
     read_count = page.evaluate(
         "Object.keys(JSON.parse(localStorage['matthieu.readSheets'])).length"
     )

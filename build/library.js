@@ -6,12 +6,14 @@
  */
 
 import { LEVELS } from '../src/core/constants.js';
-import { readProblems, readProofs, readQuestions } from './exercises.js';
+import { readChecks, readFormulas, readProblems, readProofs, readQuestions } from './exercises.js';
 import { readSheets } from './sheets.js';
 
 /**
  * @typedef {Object} Library Tout le contenu.
  * @property {Object[]} exercises Questions, démonstrations et problèmes.
+ * @property {Object[]} formulas Formules à connaître par cœur.
+ * @property {Object[]} checks Questions des bilans de départ.
  * @property {Object[]} sheets Fiches de cours.
  */
 
@@ -52,13 +54,13 @@ export function inspectLibrary() {
         ...readProblems(problems),
     ];
     const sheets = readSheets(problems);
-    problems.push(...checkEntries(entries), ...checkEntries(sheets));
+    const formulas = readFormulas(problems);
+    const checks = readChecks(problems);
+    problems.push(...checkEntries([...entries, ...formulas, ...checks]), ...checkEntries(sheets));
     // le chapitre est le nom du dossier ; l'endroit ne sert qu'aux messages
-    const exercises = entries.map(({ place, ...exercise }) => ({
-        ...exercise,
-        chapter: place.split('/')[2],
-    }));
-    return { library: { exercises, sheets }, problems };
+    const addChapter = ({ place, ...entry }) => ({ ...entry, chapter: place.split('/')[2] });
+    const [exercises, ...others] = [entries, formulas, checks].map((list) => list.map(addChapter));
+    return { library: { exercises, formulas: others[0], checks: others[1], sheets }, problems };
 }
 
 /**

@@ -12,8 +12,11 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { isBackupDue } from '../../learning/backup.js';
+import { getDailySettings } from '../../learning/daily-settings.js';
 import { getRunningExam } from '../../learning/exam.js';
 import { hasFreeSeries, startPractice } from '../../learning/free-series.js';
+import { startCheck } from '../../learning/path-series.js';
+import { findNextLesson, getCheckResults, listChecks } from '../../learning/path.js';
 import { getSeriesLabel, resumeSeries } from '../../learning/series.js';
 import { getTestName } from '../../learning/test-results.js';
 import { getRunningTest, resumeTest } from '../../learning/test-series.js';
@@ -94,7 +97,7 @@ class HomeAdvice extends Component {
     }
 
     /**
-     * Montre le point faible, ou propose le test général si aucun test n'a été passé.
+     * Montre le point faible, ou propose le bilan de départ d'un chapitre à commencer.
      *
      * @return {string} HTML.
      */
@@ -109,9 +112,14 @@ class HomeAdvice extends Component {
                 group.family,
             );
         }
-        return store.get('tests').length
-            ? ''
-            : renderRow('showTests', 'Trouver mon niveau', 'Un test général de 24 questions');
+        const lesson = findNextLesson(getDailySettings().chapter);
+        return lesson && !getCheckResults(lesson.chapter)
+            ? renderRow(
+                  'startCheck',
+                  'Suis-je prêt pour ce chapitre ?',
+                  `${listChecks(lesson.chapter).length} questions sur ce qu’il faut déjà savoir`,
+              )
+            : '';
     }
 
     /**
@@ -138,12 +146,12 @@ class HomeAdvice extends Component {
     }
 
     /**
-     * Ouvre l'écran des tests.
+     * Démarre le bilan de départ du chapitre en cours.
      *
      * @return {void}
      */
-    showTests() {
-        navigate('tests');
+    startCheck() {
+        startCheck(findNextLesson(getDailySettings().chapter).chapter);
     }
 
     /**

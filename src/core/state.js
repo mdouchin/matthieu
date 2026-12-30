@@ -29,6 +29,7 @@ export function createEmptySeries() {
         startingLevel: null,
         practiceExercises: [],
         practiceLabel: '',
+        path: null, // but d'une série du parcours (voir learning/path-series.js)
     };
 }
 
@@ -39,8 +40,8 @@ export const store = new Store({
     series: createEmptySeries(),
     draftFilters: null, // choix en cours sur l'écran « S'exercer », avant de commencer
     hint: '', // aide pour le clavier, sous la carte
-    sheetsRoute: { screen: 'sheets', options: {} }, // dernier écran consulté sous l'onglet « Apprendre »
-    welcomeLevel: null, // niveau choisi dans les premiers pas
+    pathRoute: { screen: 'path', options: {} }, // dernier écran consulté sous l'onglet « Parcours »
+    pathChapter: '', // chapitre montré dans le parcours ; vide pour suivre la leçon en cours
     sheetBrowser: { level: '', query: '' },
     openPanels: {}, // volets dépliés à garder ouverts quand un écran est redessiné
     testChapter: '', // chapitre des tests de niveau ; vide pour suivre le réglage de la séance

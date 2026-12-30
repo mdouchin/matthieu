@@ -95,7 +95,7 @@ def open_tab(page, name):
     """Ouvre un onglet de la navigation.
 
     @param page: Page.
-    @param name: Nom de l'onglet : home, choose, sheets, tests ou progress.
+    @param name: Nom de l'onglet : home, path, choose ou progress.
     @return: Rien.
     """
     page.click(f".nav [data-tab={name}]")

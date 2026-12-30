@@ -8,6 +8,16 @@
 from browser import get_page_width, open_tab, press, read_card
 
 
+def open_tests(page):
+    """Ouvre les tests, sous l'onglet « S'entraîner ».
+
+    @param page: Page.
+    @return: Rien.
+    """
+    open_tab(page, "choose")
+    page.click("[data-screen=tests]")
+
+
 def run(browser, check):
     """Lance les tests de ce fichier.
 
@@ -28,7 +38,7 @@ def test_level_test(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    open_tab(page, "tests")
+    open_tests(page)
     page.click("[data-action=startTest][data-level=methodes]")
     page.evaluate("matthieu.answerQuestion({ isCorrect: true })")
     page.wait_for_timeout(350)
@@ -37,7 +47,7 @@ def test_level_test(browser, check):
     page.wait_for_timeout(350)
     question = page.inner_text(".card .q")
     page.reload()
-    open_tab(page, "tests")
+    open_tests(page)
     page.click("[data-action=resumeTest]")
     is_resumed = page.inner_text(".series-count") == "3 / 12"
     has_same_numbers = page.inner_text(".card .q") == question
@@ -67,7 +77,7 @@ def test_chapters(browser, check):
     @return: Rien.
     """
     page = browser.open(width=320)
-    open_tab(page, "tests")
+    open_tests(page)
     page.click("[data-action=chooseChapter][data-value=derivation]")
     page.click("[data-action=startTest][data-level=bases]")
     ids = page.evaluate("helpers.get('runningTest').exerciseIds")
@@ -92,7 +102,7 @@ def test_exam(browser, check):
     @return: Rien.
     """
     page = browser.open(width=320)
-    open_tab(page, "tests")
+    open_tests(page)
     page.click("[data-action=introduceExam]")
     press(page, "Commencer le devoir")
     press(page, "Commencer")
@@ -129,7 +139,7 @@ def test_exam(browser, check):
     page.click("[data-action=showExercise][data-value='0']")
     is_kept = page.locator("[data-field] input").first.input_value() == first_value != ""
     page.reload()
-    open_tab(page, "tests")
+    open_tests(page)
     press(page, "Reprendre le devoir")
     is_resumed = page.locator("[data-field] input").first.input_value() == first_value != ""
     press(page, "Terminer")

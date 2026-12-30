@@ -63,11 +63,11 @@ class MathKeyboard extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, chapter, canSubmit } = this.state;
+        const { kind, chapter, letters, canSubmit } = this.state;
         if (!kind) {
             return '';
         }
-        const { small, main } = getKeyRows(kind, chapter);
+        const { small, main } = getKeyRows(kind, chapter, letters ? letters.split(' ') : []);
         const renderRow = (className) => (row) =>
             `<div class="${className}">${joinHtml(row, renderKey)}</div>`;
         const buttons = canSubmit
@@ -127,9 +127,9 @@ class MathKeyboard extends Component {
      * @return {void}
      */
     open() {
-        const { keyboard: kind, chapter } = this.input.dataset;
+        const { keyboard: kind, chapter, letters } = this.input.dataset;
         const canSubmit = Boolean(this.getField().props.onSubmit);
-        const wanted = { kind, chapter, canSubmit };
+        const wanted = { kind, chapter, letters, canSubmit };
         if (Object.keys(wanted).some((name) => wanted[name] !== this.state[name])) {
             this.setState(wanted);
         }

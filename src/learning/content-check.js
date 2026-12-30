@@ -6,7 +6,8 @@
  */
 
 import { READY_CHAPTERS } from '../content/chapters.js';
-import { drawExercise, EXERCISES } from '../content/exercises.js';
+import { CHECKS, drawExercise, EXERCISES, FORMULAS } from '../content/exercises.js';
+import { FORMULA_FORMS, isProperty } from '../content/formulas.js';
 import { isTypedQuestion, renderOption } from '../content/questions.js';
 import { getSheet, SHEETS } from '../content/sheets.js';
 import { getGroupIndex } from '../content/skills.js';
@@ -15,6 +16,7 @@ import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import { renderText, writeText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
+import { areSameFormulas } from '../math/symbolic.js';
 import { checkLines } from '../math/work.js';
 import { EXAM_PARTS } from './exam-parts.js';
 import { buildTest, getTestLength } from './test-builder.js';
@@ -105,6 +107,48 @@ function checkDraws(exercise) {
 }
 
 /**
+ * Contrôle une formule : le trou rempli redonne la formule, et chaque piège en est différent.
+ *
+ * @param {import('../content/exercises.js').Exercise} formula Formule.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkFormula(formula) {
+    const { id, sheet, answer, gap, fill, wrong } = formula;
+    const problems = Object.values(FORMULA_FORMS).flatMap((form) =>
+        checkQuestion(drawExercise(formula, form).questions[0]),
+    );
+    if (!getSheet(sheet)) {
+        problems.push('fiche inconnue');
+    }
+    if (!isProperty(formula)) {
+        const filled = gap.replace('…', /^[\w√]'?$/.test(fill) ? fill : `(${fill})`);
+        if (!areSameFormulas(filled, answer)) {
+            problems.push('le trou rempli ne redonne pas la formule');
+        }
+        problems.push(
+            ...wrong
+                .filter((option) => areSameFormulas(option, answer))
+                .map((option) => `piège égal à la formule : ${option}`),
+        );
+    }
+    return problems.map((problem) => `${id} : ${problem}`);
+}
+
+/**
+ * Contrôle une question de bilan, et la leçon vers laquelle elle renvoie.
+ *
+ * @param {import('../content/exercises.js').Exercise} check Question.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkCheck(check) {
+    const problems = checkDraws(check);
+    if (!check.about || (check.sheet && !getSheet(check.sheet))) {
+        problems.push('notion ou fiche inconnue');
+    }
+    return problems.map((problem) => `${check.id} : ${problem}`);
+}
+
+/**
  * Contrôle les textes d'une démonstration.
  *
  * @param {import('../content/exercises.js').Exercise} proof Démonstration.
@@ -189,6 +233,8 @@ export function checkContent() {
     return [
         ...checkCollections(),
         ...EXERCISES.flatMap(checkExercise),
+        ...FORMULAS.flatMap(checkFormula),
+        ...CHECKS.flatMap(checkCheck),
         ...SHEETS.flatMap(checkSheet),
     ];
 }

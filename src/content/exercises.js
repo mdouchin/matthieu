@@ -8,13 +8,15 @@
 import { DATA } from 'matthieu:content';
 import { createRandom, pickSeed } from '../core/random.js';
 import { drawTemplate, fillTemplate } from '../math/template.js';
+import { buildFormulaQuestion, FORMULA_FORMS } from './formulas.js';
 import { buildQuestion } from './questions.js';
 import { LONG_TYPES } from './skills.js';
 
 /**
  * @typedef {Object} Exercise Un exercice.
  * @property {string} id Identifiant stable, lié à la progression enregistrée.
- * @property {string} type Sorte d'exercice : 'question', 'proof' ou 'problem'.
+ * @property {string} type Sorte d'exercice : 'question', 'proof', 'problem', 'formula' (à connaître
+ *     par cœur) ou 'check' (bilan de départ).
  * @property {string} skill Compétence travaillée (voir skills.js).
  * @property {string} chapter Chapitre (voir chapters.js).
  * @property {string} level Niveau.
@@ -32,7 +34,15 @@ const REFERENCE_SEPARATOR = '#';
 /** Tous les exercices de l'application, avec leurs nombres encore variables. */
 export const EXERCISES = DATA.exercises;
 
-const EXERCISES_BY_ID = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
+/** Formules à connaître par cœur. Elles ont leur progression, mais pas de niveau ni de test. */
+export const FORMULAS = DATA.formulas;
+
+/** Questions des bilans de départ : elles vérifient ce qu'il faut savoir avant un chapitre. */
+export const CHECKS = DATA.checks;
+
+const EXERCISES_BY_ID = new Map(
+    [...EXERCISES, ...FORMULAS, ...CHECKS].map((exercise) => [exercise.id, exercise]),
+);
 
 /**
  * Dit si un exercice demande plusieurs minutes.
@@ -45,6 +55,21 @@ export function isLong(exercise) {
 }
 
 /**
+ * Pose une formule. La graine donne sa forme : 1 pour la reconnaître ; au-delà, un nombre pair
+ * pour compléter un trou, impair pour l'écrire en entier.
+ *
+ * @param {Exercise} formula Formule.
+ * @param {number} seed Graine.
+ * @return {Exercise} Formule prête à être posée.
+ */
+function drawFormula(formula, seed) {
+    const { RECOGNISE, FILL, WRITE } = FORMULA_FORMS;
+    const form = seed === RECOGNISE ? RECOGNISE : [FILL, WRITE][seed % 2];
+    const ref = `${formula.id}${REFERENCE_SEPARATOR}${form}`;
+    return { ...formula, ref, form, questions: [buildFormulaQuestion(formula, form)] };
+}
+
+/**
  * Tire les nombres d'un exercice. La même graine donne toujours les mêmes nombres.
  *
  * @param {Exercise} exercise Exercice.
@@ -52,6 +77,9 @@ export function isLong(exercise) {
  * @return {Exercise} Exercice prêt à être posé, avec son repère.
  */
 export function drawExercise(exercise, seed = pickSeed()) {
+    if (exercise.type === 'formula') {
+        return drawFormula(exercise, seed);
+    }
     const ref = `${exercise.id}${REFERENCE_SEPARATOR}${seed}`;
     if (!exercise.questions) {
         return { ...exercise, ref };

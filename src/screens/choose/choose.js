@@ -22,7 +22,7 @@ import { joinHtml } from '../../core/text.js';
 import { getFilters, startFilteredSeries } from '../../learning/free-series.js';
 
 /**
- * Écran « S'exercer » : niveau et compétences. Rien ne change dans la série
+ * Écran « S'entraîner » : niveau et compétences. Rien ne change dans la série
  * en cours tant qu'on n'a pas touché « Commencer ».
  */
 class ChooseScreen extends Component {
@@ -52,6 +52,7 @@ class ChooseScreen extends Component {
             this.renderChapterSkills(id, name, skillCounts),
         );
         return `
+            <m-practice-tabs></m-practice-tabs>
             <m-quick-start></m-quick-start>
             <h2>Composer une série</h2>
             ${this.renderChapters()}

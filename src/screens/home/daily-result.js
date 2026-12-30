@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { renderLessonDots } from '../../components/lesson-dots.js';
 import { renderButton, renderHeading } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { getSheet } from '../../content/sheets.js';
@@ -24,7 +25,7 @@ const SUCCESS_MARK = 14;
 /** Bilan de la séance du jour. */
 class DailyResultScreen extends Component {
     /**
-     * Affiche la note, les erreurs et la fiche.
+     * Affiche la note, les erreurs et l'avancement de la leçon.
      *
      * @return {string} HTML.
      */
@@ -41,8 +42,9 @@ class DailyResultScreen extends Component {
             </p>
             ${this.renderNewLevel()}
             ${this.renderMistakes()}
-            <m-sheet-link sheet="${getSheet(sheetId).id}"></m-sheet-link>
-            ${renderButton('Voir mes progrès', 'showProgress')}
+            <h2>${getSheet(sheetId).title}</h2>
+            <p class="mid">${renderLessonDots(sheetId)}</p>
+            ${renderButton('Voir mon parcours', 'showPath')}
             ${renderButton('Faire une autre séance', 'startExtra', 'alt')}`;
     }
 
@@ -76,12 +78,12 @@ class DailyResultScreen extends Component {
     }
 
     /**
-     * Ouvre l'écran des progrès.
+     * Ouvre le parcours.
      *
      * @return {void}
      */
-    showProgress() {
-        navigate('progress');
+    showPath() {
+        navigate('path');
     }
 
     /**

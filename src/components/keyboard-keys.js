@@ -44,6 +44,7 @@ const EXTRA_SIGNS = {
     set: [';', '∅'],
     interval: [';', '∅'],
     function: ['x³', '^'],
+    formula: ['n', '^'],
     line: ['x³', '^'],
 };
 
@@ -61,14 +62,17 @@ const TABLE_ROWS = [
  *
  * @param {string} kind Sorte de réponse (voir math/answer.js).
  * @param {string} [chapter] Chapitre (voir content/chapters.js).
+ * @param {string[]} [ownLetters] Lettres de la question, à la place de celles du chapitre.
  * @return {{small: string[][], main: string[][]}} Rangées fines, puis rangées principales.
  */
-export function getKeyRows(kind, chapter) {
+export function getKeyRows(kind, chapter, ownLetters = []) {
     if (kind === 'table') {
         return { small: [], main: TABLE_ROWS };
     }
     const [first, second] = EXTRA_SIGNS[kind] || ['>', '<'];
-    const letters = CHAPTER_LETTERS[chapter] || LETTERS;
+    const letters = ownLetters.length
+        ? ownLetters.filter((key) => key !== 'x')
+        : CHAPTER_LETTERS[chapter] || LETTERS;
     return {
         small: kind === 'interval' ? [letters, INTERVAL_SIGNS] : [letters],
         main: [

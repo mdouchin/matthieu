@@ -47,6 +47,7 @@ export const SERIES_KINDS = {
     TEST: 'test',
     DAILY: 'daily',
     PRACTICE: 'practice',
+    PATH: 'path',
 };
 
 /** Parties du devoir blanc. Ces noms sont enregistrés avec les résultats : ne pas les changer. */
