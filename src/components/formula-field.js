@@ -11,11 +11,15 @@ import { store } from '../core/state.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import { checkLines, getWorkAnswer } from '../math/work.js';
+import { KEY_LABELS } from './keyboard-keys.js';
 import { renderButton, renderKeyboardLink } from './markup.js';
 import { renderPreview, renderWork } from './work-lines.js';
 
 /** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
 const OPERATOR_KEYS = ['+', '−', '×', '/', '='];
+
+/** Touches dont le signe tapé n'est pas celui que l'on lit : x1, ~A, P_A(. */
+const LETTER_KEYS = /^(?:x\d|~|P_)/;
 
 /** Nombre de touches sur une rangée, au plus. */
 const MAX_ROW_LENGTH = 6;
@@ -83,7 +87,7 @@ function renderKeys(keys, lastKey = '') {
     const buttons = joinHtml(
         keys,
         (key) => `
-            <button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
+            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? KEY_LABELS[key] || key : key}</button>`,
     );
     return `<div class="keys">${buttons}${lastKey}</div>`;
 }

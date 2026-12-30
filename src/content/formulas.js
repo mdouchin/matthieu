@@ -18,12 +18,12 @@ export const FORMULA_FORMS = { RECOGNISE: 1, FILL: 2, WRITE: 3 };
  * @param {string} right Membre de droite.
  * @return {string} Formule entre deux signes $.
  */
-function writeEquality({ left, sign = '=' }, right) {
+export function writeEquality({ left, sign = '=' }, right) {
     return `$${left} ${sign} ${right}$`;
 }
 
 /** Signes d'une formule qui ont leur touche : images, lettres avec indice ou prime, lettres. */
-const LETTER_PATTERN = /[fg]'?\(|x_\d|[a-zα-ωΔ]'?/g;
+const LETTER_PATTERN = /P_~?[A-Z]\(|P\(|[fg]'?\(|x_\d|~?[AB]|[∩∪]|[a-zα-ωΔ]'?/g;
 
 /**
  * Liste les lettres utiles pour écrire une formule. On ajoute celles des pièges et du membre de
@@ -34,7 +34,7 @@ const LETTER_PATTERN = /[fg]'?\(|x_\d|[a-zα-ωΔ]'?/g;
  */
 function listLetters({ left, answer, wrong }) {
     const symbols = [left, answer, ...wrong].join(' ').match(LETTER_PATTERN);
-    const keys = symbols.map((symbol) => symbol.replace('_', ''));
+    const keys = symbols.map((symbol) => symbol.replace(/_(?=\d)/, ''));
     return [...new Set(keys)].sort((first, second) => first.localeCompare(second));
 }
 

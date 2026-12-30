@@ -65,8 +65,9 @@ Les définitions sont séparées par ` ; `, avec un espace de chaque côté. Une
 
 - Une formule s'écrit entre deux signes `$` : `$x^2 - 3x + 1$`, `$√5$`, `$(-b ± √Δ)/(2a)$`, `$x_1$`.
 - Un quotient s'écrit avec `/` : ce qui le suit est entre parenthèses s'il a plusieurs termes.
+- Un événement contraire s'écrit `$~A$`, une probabilité conditionnelle `$P_A(B)$` ou `$P_~A(B)$`, une intersection `$P(A ∩ B)$`.
 - Le signe `×` montre un calcul : `$4 × 1$` reste écrit ainsi, alors que `$1x$` devient `x`.
-- Le gras s'écrit entre astérisques : `*somme*`.
+- Le gras s'écrit entre astérisques, sans formule à l'intérieur : `*somme*`.
 
 Entre accolades, on calcule avec les nombres tirés :
 
@@ -104,6 +105,14 @@ Un plan : largeur et hauteur, puis des éléments. Les points se comptent depuis
 | `zone` | un polygone coloré |
 | `line` | une ligne brisée |
 | `label` | un point, un côté (`n`, `s`, `e`, `w`, `ne`… ou `c`), puis un nom. Une lettre minuscule s’écrit en italique |
+
+Un arbre pondéré : chaque branche a un nom, puis un poids facultatif. `~B` est le contraire de $B$, `?` le nombre cherché, et une étoile met la branche en gras.
+
+    tree: A 0,3 [B* 0,8 ; ~B 0,2] ; ~A 0,7 [B ? ; ~B 0,9]
+
+Un tableau croisé : les lignes sont séparées par `|`, les cases par `;`. `?` est le nombre cherché, une case vide reste vide.
+
+    grid: ; $B$ ; $~B$ ; Total | $A$ ; 12 ; 18 ; 30 | $~A$ ; ? ; ; 70 | Total ; 32 ; 68 ; 100
 
 Une solution peut contenir une figure : une ligne `solution` qui ne contient qu’elle. Un problème a une `figure` dans son en-tête, visible pendant toutes ses questions.
 

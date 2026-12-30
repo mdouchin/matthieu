@@ -18,6 +18,7 @@ import { FormulaError, tokenize } from './tokenizer.js';
  * - power : `base` et `exponent` ;
  * - negative, root et group (parenthèses) : `node` ;
  * - call : `name` et `args` ;
+ * - events : `operator` (∩ ou ∪), `left` et `right`, des événements ;
  * - prime : `node`, une expression dont on écrit la dérivée, comme (uv)'.
  */
 
@@ -26,6 +27,11 @@ const FUNCTION_NAMES = ['f', 'g', 'h', 'u', 'v', 'P', 'A', 'B', 'C', 'V'].flatMa
     name,
     `${name}'`,
 ]);
+
+/** Probabilité conditionnelle : P_A(B), ou P_~A(B) sachant le contraire de A. */
+const CONDITIONAL_PATTERN = /^P_~?[A-Z]$/;
+
+const EVENT_OPERATORS = ['∩', '∪'];
 
 const FACTOR_STARTS = ['(', '√'];
 
@@ -118,9 +124,16 @@ class Parser {
         while (this.isNext('×', '/') || this.startsFactor()) {
             if (this.isNext('/')) {
                 this.take();
-                const top = createProduct(factors);
+                // « 2/3 × 4/5 » est un produit de deux quotients : on ne remonte pas avant le signe ×
+                const start = Math.max(
+                    0,
+                    factors.map((factor) => factor.isExplicit).lastIndexOf(true),
+                );
+                const { isExplicit } = factors[start];
+                const top = createProduct(factors.slice(start));
                 const bottom = this.parseFactor();
-                factors = [{ isExplicit: false, node: { type: 'fraction', top, bottom } }];
+                const quotient = { type: 'fraction', top, bottom };
+                factors = [...factors.slice(0, start), { isExplicit, node: quotient }];
             } else {
                 const isExplicit = this.isNext('×');
                 if (isExplicit) {
@@ -190,7 +203,9 @@ class Parser {
             return { type: 'call', name: token.text, args: this.parseArguments() };
         }
         if (token.type === 'name') {
-            const isCall = FUNCTION_NAMES.includes(token.text) && this.isNext('(');
+            const isFunction =
+                FUNCTION_NAMES.includes(token.text) || CONDITIONAL_PATTERN.test(token.text);
+            const isCall = isFunction && this.isNext('(');
             return isCall
                 ? { type: 'call', name: token.text, args: this.parseArguments() }
                 : { type: 'name', name: token.text };
@@ -210,16 +225,30 @@ class Parser {
     }
 
     /**
+     * Lit une valeur donnée à une fonction : un calcul, ou des événements réunis par ∩ ou ∪.
+     *
+     * @return {FormulaNode} Valeur.
+     */
+    parseArgument() {
+        let left = this.parseSum();
+        while (this.isNext(...EVENT_OPERATORS)) {
+            const operator = this.take().text;
+            left = { type: 'events', operator, left, right: this.parseSum() };
+        }
+        return left;
+    }
+
+    /**
      * Lit les valeurs données à une fonction, séparées par des points-virgules.
      *
      * @return {FormulaNode[]} Valeurs.
      */
     parseArguments() {
         this.expect('(');
-        const args = [this.parseSum()];
+        const args = [this.parseArgument()];
         while (this.isNext(';')) {
             this.take();
-            args.push(this.parseSum());
+            args.push(this.parseArgument());
         }
         this.expect(')');
         return args;

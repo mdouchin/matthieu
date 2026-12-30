@@ -22,7 +22,7 @@ import { getSeriesLabel, resumeSeries } from '../../learning/series.js';
 const ACTIVITIES = [
     { family: 'chercher', title: 'Problèmes', description: 'guidés pas à pas' },
     { family: 'raisonner', title: 'Raisonner', description: 'des démonstrations' },
-    { family: 'lire', title: 'Courbes', description: 'lire un graphique' },
+    { family: 'lire', title: 'Lire', description: 'courbes, tableaux, arbres' },
 ];
 
 /** Accès rapides en haut de l'écran « S'exercer ». */

@@ -1,5 +1,13 @@
 # Changements
 
+## 0.8.0 – 30 décembre 2026
+
+- Nouveau chapitre, les probabilités conditionnelles : 92 questions, 6 démonstrations, 8 problèmes guidés, 10 fiches, 16 formules et propriétés, et un bilan de départ
+- Page « À retenir » pour chaque chapitre : toutes les formules et propriétés, avec un bouton pour se tester de mémoire
+- Arbres pondérés et tableaux croisés dans les énoncés, les solutions et les fiches
+- Notations P(A ∩ B), P sachant A et événement contraire, à l'écran et au clavier ; une probabilité peut s'écrire en pourcentage
+- Un produit de fractions s'affiche comme deux fractions, et non comme une fraction de fraction
+
 ## 0.7.0 – 30 décembre 2026
 
 - Parcours : chaque leçon se fait en cinq étapes, lire, retrouver les formules, appliquer, s'exercer, résoudre des problèmes. Une étape est validée quand on réussit

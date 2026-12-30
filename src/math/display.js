@@ -43,9 +43,12 @@ function renderSign(sign) {
  * @return {string} HTML.
  */
 function renderName(name) {
+    if (name.startsWith('~')) {
+        return `<span class="opposite">${name.slice(1)}</span>`;
+    }
     const [letter, index] = name.replace("'", '′').split('_');
     const letterHtml = /[a-zα-ω]/.test(letter) && letter !== 'π' ? `<i>${letter}</i>` : letter;
-    return index ? `${letterHtml}<sub>${index}</sub>` : letterHtml;
+    return index ? `${letterHtml}<sub>${renderName(index)}</sub>` : letterHtml;
 }
 
 /**
@@ -87,6 +90,8 @@ const HTML_RENDERERS = {
         const isTall = node.type === 'fraction' || /class="frac"/.test(renderNode(node));
         return `<span class="${isTall ? 'par tall' : 'par'}">${renderNode(node)}</span>`;
     },
+    events: ({ operator, left, right }) =>
+        `${renderNode(left)}\u00a0${operator}\u00a0${renderNode(right)}`,
     prime: ({ node }) => `${renderNode(node)}′`,
     call: ({ name, args }) =>
         `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`,
@@ -102,10 +107,23 @@ function renderNode(node) {
     return HTML_RENDERERS[node.type](node);
 }
 
+/**
+ * Écrit un nom en texte simple : x₁, ou « non A » pour un événement contraire.
+ *
+ * @param {string} name Nom.
+ * @return {string} Texte.
+ */
+function writeName(name) {
+    return name
+        .replace('~', 'non ')
+        .replace(/_(\d)/, (match, digit) => SUBSCRIPTS[digit])
+        .replace('_', '');
+}
+
 /** Texte de chaque sorte d'élément. */
 const TEXT_WRITERS = {
     number: ({ value }) => value,
-    name: ({ name }) => name.replace(/_(\d)/, (match, digit) => SUBSCRIPTS[digit]).replace('_', ''),
+    name: ({ name }) => writeName(name),
     sum: ({ terms }) =>
         terms
             .map(({ sign, node }, index) => {
@@ -136,6 +154,7 @@ const TEXT_WRITERS = {
     root: ({ node }) =>
         ['number', 'name'].includes(node.type) ? `√${writeNode(node)}` : `√(${writeNode(node)})`,
     group: ({ node }) => `(${writeNode(node)})`,
+    events: ({ operator, left, right }) => `${writeNode(left)} ${operator} ${writeNode(right)}`,
     prime: ({ node }) => `${writeNode(node)}'`,
     call: ({ name, args }) => `${name}(${args.map(writeNode).join(' ; ')})`,
 };

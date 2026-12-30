@@ -4,20 +4,20 @@
 
 Application libre pour la spécialité mathématiques de première générale. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
 
-Pour les élèves de première, la révision du bac et l'entrée en terminale. Trois chapitres sont écrits : **le second degré**, **la dérivation** et **les variations des fonctions**.
+Pour les élèves de première, la révision du bac et l'entrée en terminale. Quatre chapitres sont écrits : **le second degré**, **la dérivation**, **les variations des fonctions** et **les probabilités conditionnelles**.
 
 - Un parcours en cinq étapes par leçon : lire, retrouver les formules, appliquer, s'exercer, résoudre des problèmes
 - Une carte de chaque chapitre : acquis, en cours, fragile, à faire
 - Séance quotidienne : révisions espacées, puis la suite du parcours
-- 51 formules et propriétés à savoir par cœur
+- 67 formules et propriétés à savoir par cœur, réunies par chapitre dans « À retenir »
 - Un bilan de départ par chapitre, sur ce qu'il faut déjà savoir
-- 252 questions à nombres variables : on tape sa réponse ou on la choisit
+- 344 questions à nombres variables : on tape sa réponse ou on la choisit
 - Sur téléphone, un clavier de maths remplace celui du système
 - Tableaux de variations à compléter : valeurs, signe de la dérivée et flèches
-- Lecture de courbes : racines, sommet, signe, inéquations, expression
-- 18 démonstrations à remettre dans l'ordre
-- 28 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
-- 31 fiches de cours, avec recherche
+- Lecture de courbes, d'arbres pondérés et de tableaux croisés
+- 24 démonstrations à remettre dans l'ordre
+- 36 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
+- 41 fiches de cours, avec recherche
 - Un chapitre, ou tous : au choix pour la séance, les séries et les tests
 - Tests par niveau, et devoir blanc chronométré noté sur 20
 
@@ -61,7 +61,7 @@ Les règles sont dans `src/learning/path.js` (étapes et états), `path-plans.js
     npm run test:unit          # moteur de maths, règles et contenu, sans navigateur : quelques secondes
     npm test                   # tout : règles, construction, parcours en navigateur ; demande : pip install playwright && playwright install chromium
 
-`dist/index.html` contient toute l'application, en 0,8 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
+`dist/index.html` contient toute l'application, en 1 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
 
 Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 
@@ -98,7 +98,7 @@ Les énoncés contiennent des formules entre deux signes `$` et des nombres vari
 1. `template.js` tire les nombres et remplit les accolades. La même graine donne toujours les mêmes nombres : un exercice se retrouve par son repère, `sd-fac-04#1234`.
 2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple.
 3. `answer.js` corrige ce que l'on tape. `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
-4. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques.
+4. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques, `tree.js` pour les arbres pondérés, `grid.js` pour les tableaux croisés.
 
 ## Clavier de l'application
 

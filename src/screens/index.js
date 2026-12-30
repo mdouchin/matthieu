@@ -31,6 +31,7 @@ import './path/path-check.js';
 import './path/path-lesson.js';
 import './path/path-result.js';
 import './path/path.js';
+import './path/summary.js';
 import './progress/backup.js';
 import './progress/erase-button.js';
 import './progress/progress.js';

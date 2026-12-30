@@ -104,8 +104,11 @@ test('repère d’un exercice : il redonne les mêmes nombres', () => {
 });
 
 test('chaque question varie d’un tirage à l’autre, sauf celles de cours', () => {
-    const fixed = EXERCISES.filter(({ type, draw }) => type !== 'proof' && !draw);
-    assert.ok(fixed.length <= 6, fixed.map(({ id }) => id).join());
+    const isCourse = ({ questions }) => questions.every(({ expect }) => expect === 'choice');
+    const fixed = EXERCISES.filter(
+        (exercise) => exercise.type !== 'proof' && !exercise.draw && !isCourse(exercise),
+    );
+    assert.ok(fixed.length <= 2, fixed.map(({ id }) => id).join());
 });
 
 test('chapitre complet : fiches, exercices de chaque sorte et de chaque niveau', () => {

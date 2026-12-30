@@ -149,6 +149,12 @@ const TIDIERS = {
         };
     },
     root: ({ node }) => ({ type: 'root', node: tidy(node) }),
+    events: ({ operator, left, right }) => ({
+        type: 'events',
+        operator,
+        left: tidy(left),
+        right: tidy(right),
+    }),
     call: ({ name, args }) => ({ type: 'call', name, args: args.map(tidy) }),
 };
 

@@ -110,6 +110,38 @@ export const SKILL_GROUPS = [
         chapter: 'variations',
         skills: { 'va-prb': 'Problèmes guidés' },
     },
+    {
+        name: 'Calculer',
+        family: 'calculer',
+        chapter: 'probabilites',
+        skills: {
+            'pb-eve': 'Contraire, « et », « ou »',
+            'pb-con': 'Probabilité conditionnelle',
+            'pb-arb': 'Arbres et intersections',
+            'pb-tot': 'Probabilités totales',
+            'pb-inv': 'Remonter l’arbre',
+            'pb-ind': 'Indépendance',
+            'pb-rep': 'Épreuves répétées',
+        },
+    },
+    {
+        name: 'Lire un tableau, un arbre',
+        family: 'lire',
+        chapter: 'probabilites',
+        skills: { 'pb-tab': 'Tableaux croisés', 'pb-lec': 'Lire un arbre' },
+    },
+    {
+        name: 'Raisonner',
+        family: 'raisonner',
+        chapter: 'probabilites',
+        skills: { 'pb-log': 'Vrai ou faux', 'pb-dem': 'Démonstrations' },
+    },
+    {
+        name: 'Chercher',
+        family: 'chercher',
+        chapter: 'probabilites',
+        skills: { 'pb-prb': 'Problèmes guidés' },
+    },
 ];
 
 /**

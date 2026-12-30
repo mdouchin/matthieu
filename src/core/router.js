@@ -8,10 +8,10 @@
 import { store } from './state.js';
 
 /** Écrans regroupés sous l'onglet « Parcours ». */
-const PATH_SCREENS = ['path', 'sheets', 'sheet'];
+const PATH_SCREENS = ['path', 'summary', 'sheets', 'sheet'];
 
 /** Menu où revient chaque écran quand on touche de nouveau l'onglet. */
-const PARENT_SCREENS = { sheet: 'path', sheets: 'path' };
+const PARENT_SCREENS = { summary: 'path', sheet: 'path', sheets: 'path' };
 
 /**
  * Affiche un écran.

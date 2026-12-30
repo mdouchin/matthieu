@@ -6,11 +6,19 @@
  */
 
 import { renderCurves } from './curve.js';
+import { renderGrid } from './grid.js';
 import { renderPlan } from './plan.js';
 import { renderTable } from './table.js';
+import { renderTree } from './tree.js';
 
 /** Dessin de chaque sorte de figure. Les clés sont les débuts de description. */
-const RENDERERS = { curve: renderCurves, table: renderTable, plan: renderPlan };
+const RENDERERS = {
+    curve: renderCurves,
+    table: renderTable,
+    plan: renderPlan,
+    tree: renderTree,
+    grid: renderGrid,
+};
 
 const FIGURE_PATTERN = new RegExp(`^(${Object.keys(RENDERERS).join('|')}):`);
 
@@ -18,7 +26,7 @@ const FIGURE_PATTERN = new RegExp(`^(${Object.keys(RENDERERS).join('|')}):`);
  * Dit si un texte décrit une figure.
  *
  * @param {string} text Texte.
- * @return {boolean} Vrai s'il commence par « curve: », « table: » ou « plan: ».
+ * @return {boolean} Vrai s'il commence par « curve: », « table: », « plan: », « tree: » ou « grid: ».
  */
 export function isFigure(text) {
     return FIGURE_PATTERN.test(text);

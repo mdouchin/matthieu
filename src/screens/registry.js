@@ -41,6 +41,7 @@ export const SCREENS = {
     },
     dataCheck: { tag: 'm-data-check-screen', title: 'Contrôle', tab: 'choose' },
     path: { tag: 'm-path-screen', title: 'Mon parcours', tab: 'path' },
+    summary: { tag: 'm-summary-screen', title: 'À retenir', tab: 'path', family: 'cours' },
     sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'path', family: 'cours' },
     sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'path', family: 'cours' },
     tests: { tag: 'm-tests-screen', title: 'S’entraîner', tab: 'choose' },

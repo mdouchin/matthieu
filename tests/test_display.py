@@ -100,7 +100,7 @@ def test_navigation(browser, check):
     page = browser.open(width=360)
     open_tab(page, "choose")
     tabs = []
-    for name in ("Problèmes", "Raisonner", "Courbes"):
+    for name in ("Problèmes", "Raisonner", "Lire"):
         press(page, name)
         tabs.append(page.get_attribute(".nav [aria-current]", "data-tab"))
         open_tab(page, "choose")

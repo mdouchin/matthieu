@@ -12,7 +12,7 @@ const RESERVED_SECTIONS = ['Examples', 'Trap'];
 
 const MIN_EXAMPLES = 2;
 
-const FIGURE_PATTERN = /^(?:curve|table|plan):/;
+const FIGURE_PATTERN = /^(?:curve|table|plan|tree|grid):/;
 
 /**
  * Découpe des lignes en tableaux, figures, règles et paragraphes.

@@ -29,6 +29,11 @@ export const KEY_LABELS = {
     "'": '′',
     x1: 'x<sub>1</sub>',
     x2: 'x<sub>2</sub>',
+    '~A': '<span class="opposite">A</span>',
+    '~B': '<span class="opposite">B</span>',
+    'P_A(': 'P<sub>A</sub>(',
+    'P_B(': 'P<sub>B</sub>(',
+    'P_~A(': 'P<sub><span class="opposite">A</span></sub>(',
 };
 
 const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f(x)'];
@@ -36,6 +41,7 @@ const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f(x)'];
 /** Lettres propres à certains chapitres. */
 const CHAPTER_LETTERS = {
     derivation: ['f(', "f'(", 'a', 'h', 'u', 'v', "'", 'y'],
+    probabilites: ['P(', 'P_A(', 'A', 'B', '~A', '∩', '∪', 'p'],
     variations: ['f(', "f'(", 'a', 'x1', 'x2', 'u', 'v', "'"],
 };
 

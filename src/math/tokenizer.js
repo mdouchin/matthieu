@@ -14,7 +14,10 @@
 /** Chiffres en indice, comme dans x₁. */
 const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉';
 
-/** Écritures du clavier et leur équivalent mathématique. */
+/**
+ * Écritures du clavier et leur équivalent mathématique. L'événement contraire de A s'écrit « ~A » ;
+ * on peut aussi taper « non A ».
+ */
 const REPLACEMENTS = [
     [/\bsqrt\b|racine/gi, '√'],
     [/\binf(?:ini)?\b/gi, '∞'],
@@ -22,6 +25,7 @@ const REPLACEMENTS = [
     [/<=/g, '≤'],
     [/>=/g, '≥'],
     [/!=/g, '≠'],
+    [/\bnon ([A-Z])\b/g, '~$1'],
     [/²/g, '^2'],
     [/³/g, '^3'],
     [/[*·⋅]/g, '×'],
@@ -36,7 +40,7 @@ const WORDS = ['abs', 'gcd', 'isSquare', 'max', 'min', 'round', 'sign'];
 const TOKEN_PATTERNS = [
     ['number', /^\d+(?:[.,]\d+)?/],
     ['word', new RegExp(`^(?:${WORDS.join('|')})(?=\\()`)],
-    ['name', /^(?:\+∞|[a-zA-Zα-ωΑ-ΩΔ∞ℝ∅…](?:_[0-9a-zA-Z])?'?)/],
+    ['name', /^(?:\+∞|~[A-Z]|P_~?[A-Z]|[a-zA-Zα-ωΑ-ΩΔ∞ℝ∅…](?:_[0-9a-zA-Z])?'?)/],
     ['operator', /^[-+±×/^()√']/],
     ['symbol', /^(?:\\[{}]|[=<>≤≥≠≈∈∉⇔⇒;[\]∪∩|↦:%↗↘])/],
 ];

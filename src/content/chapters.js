@@ -23,7 +23,7 @@ export const CHAPTERS = [
         id: 'probabilites',
         name: 'Probabilités conditionnelles',
         part: 'Probabilités',
-        isReady: false,
+        isReady: true,
     },
     {
         id: 'variables-aleatoires',

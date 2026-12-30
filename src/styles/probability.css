@@ -1,0 +1,67 @@
+/*
+ * Probabilités : événement contraire, arbres et tableaux croisés.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+.opposite {
+    display: inline-block;
+    padding-top: 0.08em;
+    border-top: 0.08em solid;
+    line-height: 0.95;
+}
+.tree {
+    max-height: none;
+}
+.tree .branch {
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 1.6;
+}
+.tree .marked {
+    stroke: var(--link);
+    stroke-width: 4;
+}
+.tree .bar {
+    stroke: var(--fg);
+    stroke-width: 1.5;
+}
+.tree .event {
+    fill: var(--fg);
+    font-size: 15px;
+    font-weight: 700;
+}
+.tree .weight {
+    stroke-width: 6;
+    font-size: 13px;
+}
+.tree .asked {
+    fill: var(--link);
+    font-size: 18px;
+    font-weight: 800;
+}
+.crossed {
+    margin: 0 auto 16px;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+.crossed th,
+.crossed td {
+    min-width: 38px;
+    padding: 6px 5px;
+    border: 1px solid var(--line);
+    text-align: center;
+}
+.crossed th {
+    background: var(--bg);
+    font-weight: 700;
+}
+.crossed thead td {
+    border: 0;
+}
+.crossed .asked {
+    color: var(--link);
+    font-weight: 800;
+}

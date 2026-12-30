@@ -38,6 +38,7 @@ class PathScreen extends Component {
             <div class="chips above">${this.renderChapters(chapter)}</div>
             ${this.renderSummary(sheets)}
             <m-path-check chapter="${chapter}"></m-path-check>
+            ${renderButton('À retenir : toutes les formules', 'openSummary', 'alt')}
             <div class="plessons">${lessons}</div>
             ${renderButton('Devoir blanc du chapitre', 'openExam', 'alt')}
             ${renderButton('Chercher dans toutes les fiches', 'openSheets', 'alt')}
@@ -109,6 +110,15 @@ class PathScreen extends Component {
      */
     openExam() {
         navigate('examIntro', { chapter: this.getChapterId() });
+    }
+
+    /**
+     * Ouvre le résumé du chapitre.
+     *
+     * @return {void}
+     */
+    openSummary() {
+        navigate('summary', { chapter: this.getChapterId() });
     }
 
     /**

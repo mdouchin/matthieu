@@ -20,6 +20,8 @@ def run(browser, check):
     test_gap(browser, check)
     test_formula(browser, check)
     test_check(browser, check)
+    test_summary(browser, check)
+    test_events(browser, check)
 
 
 def answer_all(page, is_correct):
@@ -139,3 +141,59 @@ def test_check(browser, check):
     open_tab(page, "path")
     is_listed = "Développer un produit" in page.inner_text("m-path-check")
     check("bilan de départ : résultat et notion à revoir", has_result and is_listed)
+
+
+def test_summary(browser, check):
+    """Ouvre « À retenir », puis s'interroge sur tout le chapitre.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    widths = []
+    for chapter in page.evaluate("matthieu.READY_CHAPTERS.map(({ id }) => id)"):
+        page.evaluate("(chapter) => matthieu.navigate('summary', { chapter })", chapter)
+        widths.append(get_page_width(page))
+    count = page.locator(".recall").count()
+    total = page.evaluate(
+        "matthieu.FORMULAS.filter(({ chapter }) => chapter === 'probabilites').length"
+    )
+    press(page, "Me tester")
+    exercise = page.evaluate("helpers.get('series').exercise")
+    is_asked = exercise["type"] == "formula" and exercise["chapter"] == "probabilites"
+    check(
+        "à retenir : toutes les formules, à 320 px, puis de mémoire",
+        max(widths) <= 320 and count == total and is_asked,
+        [widths, count, total, is_asked],
+    )
+
+
+def test_events(browser, check):
+    """Écrit une formule de probabilités avec les touches, puis un pourcentage.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.evaluate("helpers.showExercise('fo-pb-08#3')")
+    for key in ("P(", "A"):
+        page.click(f"m-formula-field [data-key='{key}']")
+    page.keyboard.type(")*")
+    for key in ("P_A(", "B"):
+        page.click(f"m-formula-field [data-key='{key}']")
+    page.keyboard.type(")")
+    page.keyboard.press("Enter")
+    is_formula_right = page.evaluate("helpers.get('series').answer.isCorrect")
+    page.evaluate("helpers.showExercise('pb-arb-04#3')")
+    is_drawn = page.locator(".card svg.tree .branch").count() == 6
+    answer = page.evaluate("helpers.get('series').exercise.questions[0].options[0]")
+    page.fill(".inp", f"{float(answer.replace(',', '.')) * 100:g} %")
+    press(page, "Valider")
+    is_percent_right = page.evaluate("helpers.get('series').answer.isCorrect")
+    check(
+        "probabilités : touches P( et P_A(, arbre dessiné, pourcentage accepté",
+        is_formula_right and is_drawn and is_percent_right,
+        [is_formula_right, is_drawn, is_percent_right],
+    )

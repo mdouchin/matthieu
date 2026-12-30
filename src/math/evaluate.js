@@ -67,6 +67,9 @@ const EVALUATORS = {
     negative: ({ node }, values) => -evaluate(node, values),
     root: ({ node }, values) => Math.sqrt(evaluate(node, values)),
     group: ({ node }, values) => evaluate(node, values),
+    events: () => {
+        throw new FormulaError('un événement n’est pas un nombre');
+    },
     prime: () => {
         throw new FormulaError('cette dérivée ne se calcule pas ici');
     },

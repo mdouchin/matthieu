@@ -51,13 +51,14 @@ function removePrefix(text) {
 }
 
 /**
- * Calcule un nombre tapé.
+ * Calcule un nombre tapé, qui peut être un pourcentage.
  *
  * @param {string} text Nombre.
  * @return {number} Valeur.
  */
 function readNumber(text) {
-    const value = evaluate(parseExpression(removePrefix(text)));
+    const [, content, percent] = removePrefix(text).match(/^(.*?)(\s*%)?$/);
+    const value = evaluate(parseExpression(content)) / (percent ? 100 : 1);
     if (Number.isNaN(value)) {
         throw new FormulaError('ce calcul n’a pas de résultat');
     }
@@ -288,6 +289,8 @@ export function sortSet(text) {
  * Compare deux formules écrites avec des lettres. « -b/2a » veut dire « (-b/2)a » : plutôt que de
  * compter une erreur, on demande des parenthèses.
  *
+ * Les probabilités s'écrivent aussi p(A) ou PA(B).
+ *
  * @param {string} given Formule donnée, avec ou sans son membre de gauche.
  * @param {string} expected Formule attendue.
  * @return {string} Résultat.
@@ -295,6 +298,8 @@ export function sortSet(text) {
 function compareFormulas(given, expected) {
     const text = normalizeFormula(given.slice(given.lastIndexOf('=') + 1))
         .replace(/x([0-2])/g, 'x_$1')
+        .replace(/p(?=_|\(\s*~?[A-Z])/g, 'P')
+        .replace(/P(~?[A-Z])\(/g, 'P_$1(')
         .trim();
     if (areSameFormulas(text, expected)) {
         return ANSWER_STATUS.CORRECT;

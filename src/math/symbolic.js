@@ -15,7 +15,8 @@ const TRIALS = [1, 2, 3];
 const SINGLE_PARTS = ['node', 'base', 'exponent', 'top', 'bottom'];
 
 /**
- * Donne à une lettre une valeur entre 1 et 3, toujours la même pour un essai.
+ * Donne à une lettre une valeur entre 1 et 3, toujours la même pour un essai. La lettre p désigne
+ * une probabilité : elle reste entre 0 et 1.
  *
  * @param {string} name Lettre, ou image comme « f(2.5) ».
  * @param {number} trial Numéro de l'essai.
@@ -26,7 +27,8 @@ function chooseValue(name, trial) {
     for (const character of name) {
         hash = (hash * 31 + character.charCodeAt(0)) % 100003;
     }
-    return 1 + (2 * hash) / 100003;
+    const share = hash / 100003;
+    return name === 'p' ? 0.2 + 0.6 * share : 1 + 2 * share;
 }
 
 /**
@@ -43,6 +45,13 @@ function replaceImages(node, values) {
             evaluate(replaceImages(argument, values), values).toFixed(6),
         );
         return { type: 'name', name: `${node.name}(${args.join(';')})` };
+    }
+    if (node.type === 'events') {
+        // A ∩ B et B ∩ A sont le même événement
+        const sides = [node.left, node.right].map((side) =>
+            evaluate(replaceImages(side, values), values).toFixed(6),
+        );
+        return { type: 'name', name: `${node.operator}${sides.sort().join(';')}` };
     }
     const copy = { ...node };
     for (const part of SINGLE_PARTS.filter((name) => node[name])) {

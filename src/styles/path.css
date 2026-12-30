@@ -186,3 +186,18 @@
     opacity: 0.75;
     text-align: center;
 }
+.recall {
+    margin: 8px 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg);
+}
+.recall p {
+    margin: 0;
+}
+.recall-main {
+    padding: 6px 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    overflow-x: auto;
+}

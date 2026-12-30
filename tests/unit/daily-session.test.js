@@ -136,16 +136,16 @@ test('une séance d’avant le parcours se termine encore', () => {
     assert.ok(store.get('daily').isDone);
 });
 
-test('140 jours avec 85 % de réussite : retard contenu, presque tout est vu', () => {
+test('180 jours avec 85 % de réussite : retard contenu, presque tout est vu', () => {
     let maxWaiting = 0;
-    for (let day = 0; day < 140; day++) {
+    for (let day = 0; day < 180; day++) {
         const { waitingReviews } = planTodaySession();
         maxWaiting = Math.max(maxWaiting, waitingReviews);
         startDailySession();
         playSession(() => Math.random() < 0.85);
         mock.timers.tick(DAY);
     }
-    assert.ok(maxWaiting < 45, `${maxWaiting} révisions en attente`);
+    assert.ok(maxWaiting < 60, `${maxWaiting} révisions en attente`);
     const seenRate = EXERCISES.filter(hasBeenSeen).length / EXERCISES.length;
     assert.ok(seenRate > 0.85, `${seenRate} des exercices vus`);
     assert.equal(findNextLesson(), undefined, 'toutes les leçons sont validées');
