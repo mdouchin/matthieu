@@ -73,18 +73,10 @@ export function placeFloatingButton(component, content) {
     const update = () => {
         if (!button.isConnected) {
             removeEventListener('resize', update);
-        } else if (document.activeElement.tagName !== 'TEXTAREA') {
+        } else {
             makeRoom(component, content);
         }
     };
     addEventListener('resize', update);
-    // le bouton ne doit pas couvrir le champ où l'on décrit une erreur
-    const under = component.find('.under');
-    under.addEventListener('focusin', ({ target }) => {
-        button.hidden = target.tagName === 'TEXTAREA';
-    });
-    under.addEventListener('focusout', () => {
-        button.hidden = false;
-    });
     requestAnimationFrame(update);
 }

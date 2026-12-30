@@ -1,5 +1,9 @@
 # Changements
 
+## 0.1.2 – 30 décembre 2026
+
+- Lien « Signaler une erreur » retiré
+
 ## 0.1.1 – 30 décembre 2026
 
 - Touches +, −, × et / sous toutes les réponses à taper, toujours à la même place

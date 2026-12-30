@@ -8,7 +8,6 @@
 import { evaluate } from './evaluate.js';
 import { parseExpression } from './parser.js';
 import { formatNumber } from './numbers.js';
-import { writeFormula } from './display.js';
 
 /** Côté d'un carreau, en unités du dessin. */
 const CELL = 24;
@@ -197,14 +196,4 @@ export function renderFigure(text) {
  */
 export function isFigure(text) {
     return text.startsWith(FIGURE_PREFIX);
-}
-
-/**
- * Nomme une figure en texte simple.
- *
- * @param {string} text Description.
- * @return {string} Par exemple « courbe de x² - 2 ».
- */
-export function writeFigure(text) {
-    return `courbe de ${readFigure(text).curves.map(writeFormula).join(' et ')}`;
 }

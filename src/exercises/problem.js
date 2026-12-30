@@ -104,7 +104,6 @@ export class ProblemExercise extends ExerciseComponent {
             const correctCount = results.filter(({ isCorrect }) => isCorrect).length;
             this.submitAnswer({
                 isCorrect: correctCount >= length - MAX_MISTAKES,
-                text: results.map(({ text }) => text || '?').join(' | '),
                 verdict: `${correctCount} question${correctCount > 1 ? 's' : ''} sur ${length}`,
             });
         }

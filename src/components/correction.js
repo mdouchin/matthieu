@@ -9,7 +9,6 @@ import { findSheetForExercise } from '../content/sheets.js';
 import { Component, defineComponent } from '../core/component.js';
 import { SERIES_KINDS } from '../core/constants.js';
 import { store } from '../core/state.js';
-import { describeExercise } from '../learning/report.js';
 import { showNextQuestion } from '../learning/series.js';
 import { placeFloatingButton, renderFloatingButton } from './floating-button.js';
 
@@ -24,22 +23,19 @@ class CorrectionComponent extends Component {
         const { answer } = store.get('series');
         const { isCorrect, details = '' } = answer;
         const verdict = answer.verdict || (isCorrect ? 'Correct.' : 'Pas tout à fait.');
-        const links = `${this.renderSheetLink()}<m-report-form></m-report-form>`;
         return `
             <div class="fb res ${isCorrect ? 'y' : 'n'}">
                 <strong>${verdict}</strong>${details}
             </div>
-            ${renderFloatingButton(this.getNextLabel(), 'showNext', links)}`;
+            ${renderFloatingButton(this.getNextLabel(), 'showNext', this.renderSheetLink())}`;
     }
 
     /**
-     * Prépare le signalement et place le clavier sur le bouton pour continuer.
+     * Place le clavier sur le bouton pour continuer.
      *
      * @return {void}
      */
     afterRender() {
-        const { answer, exercise } = store.get('series');
-        this.find('m-report-form').setProps(describeExercise(exercise, answer.text));
         placeFloatingButton(this, this.find('.fb'));
     }
 

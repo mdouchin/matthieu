@@ -244,7 +244,7 @@ export function renderText(text) {
 }
 
 /**
- * Écrit un texte sans mise en forme, par exemple pour un signalement.
+ * Écrit un texte sans mise en forme, par exemple pour une recherche.
  *
  * @param {string} text Texte.
  * @return {string} Texte simple.

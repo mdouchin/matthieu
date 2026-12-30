@@ -6,8 +6,8 @@
  */
 
 import { ANSWER_STATUS, checkAnswer, sortSet, TYPED_KINDS } from '../math/answer.js';
-import { renderText, writeText } from '../math/display.js';
-import { isFigure, renderFigure, writeFigure } from '../math/figure.js';
+import { renderText } from '../math/display.js';
+import { isFigure, renderFigure } from '../math/figure.js';
 import { fillTemplate } from '../math/template.js';
 
 /**
@@ -45,20 +45,6 @@ export function renderOption(question, option) {
         return renderFigure(option);
     }
     return renderText(isTypedQuestion(question) ? `$${option}$` : option);
-}
-
-/**
- * Écrit une réponse en texte simple.
- *
- * @param {Question} question Question.
- * @param {string} option Réponse.
- * @return {string} Texte.
- */
-export function writeOption(question, option) {
-    if (isFigure(option)) {
-        return writeFigure(option);
-    }
-    return writeText(isTypedQuestion(question) ? `$${option}$` : option);
 }
 
 /**

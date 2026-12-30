@@ -2,10 +2,6 @@
 
 Merci de votre aide ! Il n'est pas nécessaire de savoir programmer : tout le contenu est écrit en texte simple, dans [`data/`](data/). Les relectures de professeurs de mathématiques sont particulièrement bienvenues.
 
-## Signaler une erreur
-
-Dans l'application, touchez « Signaler une erreur » sous une correction. Le message contient un repère, comme `sd-equ-04#1234`, qui permet de retrouver l'exercice avec les mêmes nombres.
-
 ## Corriger un énoncé ou une fiche
 
 1. Ouvrez le fichier dans [`data/`](data/), puis touchez le crayon (« Edit this file »).

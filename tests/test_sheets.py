@@ -1,4 +1,4 @@
-"""Fiches de cours et signalement d'une erreur.
+"""Fiches de cours.
 
 @author Michaël Douchin
 @date 2026-12-30
@@ -19,7 +19,6 @@ def run(browser, check):
     test_links(browser, check)
     test_random_sheet(browser, check)
     test_widths(browser, check)
-    test_report(browser, check)
 
 
 def test_menu(browser, check):
@@ -126,25 +125,3 @@ def test_widths(browser, check):
             width,
         )
         check(f"fiches et tableaux entiers à {width} px", not too_wide, too_wide)
-
-
-def test_report(browser, check):
-    """Signale une erreur depuis une correction.
-
-    @param browser: Navigateur de test.
-    @param check: Fonction qui enregistre une vérification.
-    @return: Rien.
-    """
-    page = browser.open()
-    page.evaluate("helpers.showExercise('sd-equ-04#5')")
-    page.fill(".inp", "123")
-    page.keyboard.press("Enter")
-    press(page, "Signaler une erreur")
-    page.fill(".report textarea", "Réponse à accepter")
-    is_uncovered = not page.is_visible(".float")
-    message = page.evaluate("""
-        document.querySelector('m-report-form').composeMessage('Réponse à accepter')
-    """)
-    expected = ["sd-equ-04#5", "Résolvez", "Réponse attendue", "Ma réponse : 123", "Matthieu"]
-    is_complete = all(text in message for text in expected)
-    check("signalement : message complet", is_complete and is_uncovered, message)

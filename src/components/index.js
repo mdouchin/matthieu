@@ -14,7 +14,6 @@ import './logo.js';
 import './meter.js';
 import './question-list.js';
 import './random-sheet.js';
-import './report-form.js';
 import './score-ring.js';
 import './sheet-body.js';
 import './sheet-link.js';

@@ -125,7 +125,7 @@ Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGEN
 2. Construire et tester.
 3. Pousser sur la branche `main` : `.github/workflows/pages.yml` met la page en ligne sur GitHub Pages (à activer une fois dans Settings > Pages > Source : GitHub Actions).
 
-Renseigner aussi `depot` dans `app.json` avec l'adresse du dépôt : l'application affichera alors les liens vers le code et les signalements.
+Renseigner aussi `depot` dans `app.json` avec l'adresse du dépôt : l'écran « À propos » affichera alors le lien vers le code.
 
 ## Auteur et licences
 

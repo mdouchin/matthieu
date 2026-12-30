@@ -40,20 +40,7 @@ class SheetScreen extends Component {
             ${exerciseCount ? renderButton(practiceLabel, 'practise') : ''}
             ${hasSeries() ? renderButton('Retour à ma série', 'returnToSeries', 'alt') : ''}
             ${this.renderNeighbours()}
-            <m-report-form></m-report-form>
             <m-random-sheet></m-random-sheet>`;
-    }
-
-    /**
-     * Prépare le signalement d'une erreur.
-     *
-     * @return {void}
-     */
-    afterRender() {
-        this.find('m-report-form').setProps({
-            subject: `Fiche « ${this.sheet.title} »`,
-            details: `Repère : fiche ${this.sheet.id}`,
-        });
     }
 
     /**

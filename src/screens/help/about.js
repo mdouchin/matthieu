@@ -64,7 +64,6 @@ class AboutScreen extends Component {
             'CC BY-SA 4.0',
         );
         const sourceLink = renderExternalLink(repository, 'Code source');
-        const issueLink = renderExternalLink(`${repository}/issues`, 'Signaler une erreur');
         return `
             <h2>Auteur</h2>
             <p>Conçu par <b>${author}</b>. Le code et l’essentiel du contenu ont été écrits avec Claude, l’assistant d’intelligence artificielle d’Anthropic.</p>
@@ -75,7 +74,7 @@ class AboutScreen extends Component {
                 <li>Contenu (exercices, problèmes, fiches) : ${contentLicence}</li>
             </ul>
             <p class="small mut">Fourni tel quel, sans aucune garantie.</p>
-            ${repository ? `<p>${sourceLink} · ${issueLink}</p>` : ''}`;
+            ${repository ? `<p>${sourceLink}</p>` : ''}`;
     }
 
     /**
@@ -87,7 +86,7 @@ class AboutScreen extends Component {
         const { name } = APP_INFO;
         return `
             <h2>Vos données</h2>
-            <p>Votre progression reste dans ce navigateur. ${name} n’envoie rien, et n’utilise ni compte, ni publicité, ni mesure d’audience. Un signalement d’erreur ne part que si vous l’envoyez vous-même.</p>
+            <p>Votre progression reste dans ce navigateur. ${name} n’envoie rien, et n’utilise ni compte, ni publicité, ni mesure d’audience.</p>
             <h2>Limites</h2>
             <p>Le contenu suit le programme officiel de spécialité de première générale, mais il n’a pas été relu par un professeur de mathématiques : il peut contenir des erreurs. Les niveaux et les notes sont indicatifs. L’application corrige des réponses, pas une rédaction : gardez une feuille à côté de vous. ${name} n’est lié ni au ministère de l’Éducation nationale, ni à aucun organisme d’examen.</p>`;
     }
