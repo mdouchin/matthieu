@@ -12,14 +12,17 @@ import { renderFormula } from '../math/display.js';
 import { FormulaError } from '../math/tokenizer.js';
 import { renderButton } from './markup.js';
 
-/** Touches et exemple selon la sorte de réponse (voir math/answer.js). */
+/** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
+const OPERATOR_KEYS = ['+', '−', '×', '/'];
+
+/** Autres touches, et exemple, selon la sorte de réponse (voir math/answer.js). */
 const KINDS = {
-    number: { keys: ['−', '/', '√', '(', ')'], example: '−3, 5/2 ou 1+√5' },
-    set: { keys: ['−', '/', '√', ';', '∅'], example: '−1 ; 5/2, ou ∅ s’il n’y en a pas' },
+    number: { keys: ['√', '²', '(', ')'], example: '−3, 5/2 ou 1+√5' },
+    set: { keys: ['√', '(', ')', ';', '∅'], example: '−1 ; 5/2, ou ∅ s’il n’y en a pas' },
     interval: { keys: [']', '[', ';', '−∞', '+∞', '∪', 'ℝ', '∅'], example: ']−∞ ; 2] ∪ [5 ; +∞[' },
-    expanded: { keys: ['x', '²', '+', '−', '/'], example: '3x² − 2x + 1' },
-    factored: { keys: ['x', '(', ')', '²', '+', '−', '√'], example: '2(x − 1)(x + 3)' },
-    canonical: { keys: ['x', '(', ')', '²', '+', '−', '/'], example: '2(x − 1)² + 3' },
+    expanded: { keys: ['x', '²', '(', ')'], example: '3x² − 2x + 1' },
+    factored: { keys: ['x', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
+    canonical: { keys: ['x', '²', '(', ')'], example: '2(x − 1)² + 3' },
 };
 
 /** Ce qu'il faut corriger dans l'écriture, sans compter d'erreur. */
@@ -44,6 +47,21 @@ export function renderPreview(text) {
         }
         throw error;
     }
+}
+
+/**
+ * Affiche une rangée de touches.
+ *
+ * @param {string[]} keys Signes.
+ * @return {string} HTML.
+ */
+function renderKeys(keys) {
+    const buttons = joinHtml(
+        keys,
+        (key) => `
+            <button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
+    );
+    return `<div class="keys">${buttons}</div>`;
 }
 
 /**
@@ -79,11 +97,7 @@ class FormulaField extends Component {
         }
         const { answer, message, isLocked } = this.state;
         const { keys, example } = KINDS[kind];
-        const keyboard = joinHtml(
-            keys,
-            (key) => `
-                <button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
-        );
+        const keyboard = [OPERATOR_KEYS, keys].map(renderKeys).join('');
         const buttons =
             renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
@@ -93,7 +107,7 @@ class FormulaField extends Component {
                 ${isLocked ? 'readonly' : ''}>
             <p class="preview" aria-live="polite">${renderPreview(answer)}</p>
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
-            ${isLocked ? '' : `<div class="keys">${keyboard}</div>`}
+            ${isLocked ? '' : keyboard}
             ${onSubmit && !isLocked ? buttons : ''}`;
     }
 

@@ -51,6 +51,9 @@ def test_typing(browser, check):
     page.fill(".inp", "x")
     page.click("[data-key='²']")
     is_previewed = page.locator(".preview sup").inner_text() == "2"
+    for key in ("+", "−", "×", "/"):
+        page.click(f"[data-key='{key}']")
+    has_operators = page.input_value(".inp") == "x²+−×/"
     page.fill(".inp", "(x-1")
     press(page, "Valider")
     is_unreadable = "pas à lire" in read_card(page)
@@ -66,8 +69,13 @@ def test_typing(browser, check):
     is_correct = page.evaluate("helpers.get('series').score") == 1
     check(
         "saisie : aperçu, touches, et écriture à reprendre sans erreur comptée",
-        is_previewed and is_unreadable and is_other_form and is_free and is_correct,
-        [is_previewed, is_unreadable, is_other_form, is_free, is_correct],
+        is_previewed
+        and has_operators
+        and is_unreadable
+        and is_other_form
+        and is_free
+        and is_correct,
+        [is_previewed, has_operators, is_unreadable, is_other_form, is_free, is_correct],
     )
     page.evaluate("helpers.showExercise('sd-equ-04#1')")
     press(page, "Un coup de pouce")

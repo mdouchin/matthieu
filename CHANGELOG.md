@@ -1,5 +1,9 @@
 # Changements
 
+## 0.1.1 – 30 décembre 2026
+
+- Touches +, −, × et / sous toutes les réponses à taper, toujours à la même place
+
 ## 0.1.0 – 30 décembre 2026
 
 Première version, à partir de l'architecture de Germaine 1.34.0. Un seul chapitre, le second degré, pour valider le modèle.

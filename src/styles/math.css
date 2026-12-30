@@ -197,9 +197,11 @@ strong .math {
     flex-wrap: wrap;
     gap: 6px;
 }
+.keys + .keys {
+    margin-top: 6px;
+}
 .key {
     flex: 1 1 33px;
-    max-width: 72px;
     min-height: 44px;
     padding: 0 4px;
     border: 1px solid var(--line);
