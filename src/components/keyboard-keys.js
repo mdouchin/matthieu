@@ -34,7 +34,10 @@ export const KEY_LABELS = {
 const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f(x)'];
 
 /** Lettres propres à certains chapitres. */
-const CHAPTER_LETTERS = { derivation: ['f(', "f'(", 'a', 'h', 'u', 'v', "'", 'y'] };
+const CHAPTER_LETTERS = {
+    derivation: ['f(', "f'(", 'a', 'h', 'u', 'v', "'", 'y'],
+    variations: ['f(', "f'(", 'a', 'x1', 'x2', 'u', 'v', "'"],
+};
 
 /** Signes de la troisième et de la quatrième rangée, selon la réponse. */
 const EXTRA_SIGNS = {

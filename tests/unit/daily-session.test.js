@@ -119,9 +119,9 @@ test('réglages : niveau, durée, et séance sans exercice long', () => {
     assert.deepEqual([STEP_MODES.PROOF, STEP_MODES.PROBLEM].map(countSteps), [0, 0]);
 });
 
-test('100 jours avec 85 % de réussite : retard contenu, presque tout est vu', () => {
+test('140 jours avec 85 % de réussite : retard contenu, presque tout est vu', () => {
     let maxWaiting = 0;
-    for (let day = 0; day < 100; day++) {
+    for (let day = 0; day < 140; day++) {
         const { waitingReviews } = planTodaySession();
         maxWaiting = Math.max(maxWaiting, waitingReviews);
         startDailySession();

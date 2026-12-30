@@ -4,16 +4,16 @@
 
 Application libre pour la spécialité mathématiques de première générale. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
 
-Pour les élèves de première, la révision du bac et l'entrée en terminale. Deux chapitres sont écrits : **le second degré** et **la dérivation**.
+Pour les élèves de première, la révision du bac et l'entrée en terminale. Trois chapitres sont écrits : **le second degré**, **la dérivation** et **les variations des fonctions**.
 
 - Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
-- 182 questions à nombres variables : on tape sa réponse ou on la choisit
+- 252 questions à nombres variables : on tape sa réponse ou on la choisit
 - Sur téléphone, un clavier de maths remplace celui du système
-- Tableaux de variations à compléter : valeurs et flèches
+- Tableaux de variations à compléter : valeurs, signe de la dérivée et flèches
 - Lecture de courbes : racines, sommet, signe, inéquations, expression
-- 12 démonstrations à remettre dans l'ordre
-- 20 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
-- 21 fiches de cours, avec recherche
+- 18 démonstrations à remettre dans l'ordre
+- 28 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
+- 31 fiches de cours, avec recherche
 - Un chapitre, ou tous : au choix pour la séance, les séries et les tests
 - Tests par niveau, et devoir blanc chronométré noté sur 20
 

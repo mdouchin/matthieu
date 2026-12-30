@@ -26,20 +26,26 @@ const ARROW_PATHS = {
 /**
  * @typedef {Object} VariationTable Tableau de variations de f.
  * @property {string[]} bounds Valeurs de x, dans l'ordre.
+ * @property {string[]} signs Signe de f'(x) entre deux valeurs de x ; vide sans cette ligne.
  * @property {string[]} arrows Sens de variation entre deux valeurs de x.
- * @property {string[]} values Images ; vides en −∞ et en +∞.
+ * @property {string[]} values Images ; vides à l'infini et là où f n'est pas définie.
  */
 
 /**
  * Lit un tableau.
  *
- * @param {string} text Par exemple « table: 0 ; 2 ; 4 | 24 ↗ 32 ↘ 24 ».
+ * @param {string} text Par exemple « table: 0 ; 2 ; 4 | 24 ↗ 32 ↘ 24 », ou avec le signe de f'(x) :
+ *     « table: 0 ; 2 ; 4 | + - | 24 ↗ 32 ↘ 24 ».
  * @return {VariationTable} Tableau. Une case vide donne un texte vide.
  */
 export function readTable(text) {
-    const [bounds = '', variations = ''] = text.replace(TABLE_PREFIX, '').split('|');
+    const parts = text.replace(TABLE_PREFIX, '').split('|');
+    const [bounds] = parts;
+    const variations = parts[parts.length - 1];
+    const signs = parts.length > 2 ? parts[1].match(/[-+?]/g) || [] : [];
     return {
         bounds: bounds.split(';').map((bound) => bound.trim()),
+        signs,
         arrows: variations.match(/[↗↘?]/g) || [],
         values: variations.split(/[↗↘?]/).map((value) => value.trim()),
     };
@@ -51,9 +57,10 @@ export function readTable(text) {
  * @param {VariationTable} table Tableau.
  * @return {string} Texte relu par readTable().
  */
-export function writeTable({ bounds, arrows, values }) {
+export function writeTable({ bounds, signs, arrows, values }) {
     const variations = values.map((value, index) => `${value} ${arrows[index] || ''}`);
-    return `${TABLE_PREFIX} ${bounds.join(' ; ')} | ${variations.join(' ').trim()}`;
+    const signRow = signs.length ? ` | ${signs.join(' ')}` : '';
+    return `${TABLE_PREFIX} ${bounds.join(' ; ')}${signRow} | ${variations.join(' ').trim()}`;
 }
 
 /**
@@ -93,17 +100,40 @@ export function renderArrow(arrow) {
         : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${ARROW_PATHS[arrow]}"/></svg>`;
 }
 
+/** Trait double, sous une valeur où f n'est pas définie. */
+const FORBIDDEN = '<em></em>';
+
+/**
+ * Affiche la ligne du signe de f'(x). Elle s'annule entre deux signes.
+ *
+ * @param {VariationTable} table Tableau.
+ * @param {function(string, number): string} renderSign Contenu d'une case.
+ * @return {string} HTML.
+ */
+function renderSignRow({ bounds, signs }, renderSign) {
+    const cells = bounds.map((bound, index) => {
+        const isInside = index > 0 && index < bounds.length - 1;
+        const zero = `<span>${isInside ? '0' : ''}</span>`;
+        const sign = signs[index]
+            ? `<span class="sign">${renderSign(signs[index], index)}</span>`
+            : '';
+        return zero + sign;
+    });
+    return `<b>${renderFormula("f'(x)")}</b><span class="row">${cells.join('')}</span>`;
+}
+
 /**
  * Dispose les cases d'un tableau.
  *
  * @param {VariationTable} table Tableau.
  * @param {Object} renderers Contenu des cases.
  * @param {function(string, number): string} renderers.bound Valeur de x.
+ * @param {function(string, number): string} renderers.sign Signe de f'(x).
  * @param {function(string, number): string} renderers.arrow Flèche.
  * @param {function(string, number): string} renderers.value Image.
  * @return {string} HTML.
  */
-export function renderCells({ bounds, arrows, values }, { bound, arrow, value }) {
+export function renderCells({ bounds, signs, arrows, values }, { bound, sign, arrow, value }) {
     const top = bounds.map(
         (text, index) => `${index ? '<i></i>' : ''}<span>${bound(text, index)}</span>`,
     );
@@ -115,6 +145,7 @@ export function renderCells({ bounds, arrows, values }, { bound, arrow, value })
     });
     return `
         <b>${renderFormula('x')}</b><span class="row">${top.join('')}</span>
+        ${signs.length ? renderSignRow({ bounds, signs, values }, sign) : ''}
         <b>${renderFormula('f(x)')}</b><span class="row tall">${bottom.join('')}</span>`;
 }
 
@@ -124,7 +155,7 @@ export function renderCells({ bounds, arrows, values }, { bound, arrow, value })
  * @param {VariationTable} table Tableau.
  * @return {string} Phrase.
  */
-function describeTable({ bounds, arrows, values }) {
+function describeTable({ bounds, signs, arrows, values }) {
     const variations = arrows.map(
         (arrow, index) =>
             `${ARROW_NAMES[arrow]} de ${writeFormula(bounds[index])} à ${writeFormula(bounds[index + 1])}`,
@@ -134,7 +165,8 @@ function describeTable({ bounds, arrows, values }) {
             (value, index) => value && `f(${writeFormula(bounds[index])}) = ${writeFormula(value)}`,
         )
         .filter(Boolean);
-    return `Tableau de variations : ${[...variations, ...images].join(', ')}`;
+    const derivative = signs.length ? [`signe de f’(x) : ${signs.join(' puis ')}`] : [];
+    return `Tableau de variations : ${[...derivative, ...variations, ...images].join(', ')}`;
 }
 
 /**
@@ -145,6 +177,44 @@ function describeTable({ bounds, arrows, values }) {
  */
 export function getArrowName(arrow) {
     return ARROW_NAMES[arrow];
+}
+
+/**
+ * Affiche un signe.
+ *
+ * @param {string} sign '+', '-' ou UNKNOWN.
+ * @return {string} HTML.
+ */
+export function renderSign(sign) {
+    return sign === '-' ? '−' : sign;
+}
+
+/**
+ * Dit si une colonne est au bord du tableau.
+ *
+ * @param {number} index Rang.
+ * @param {number} count Nombre de colonnes.
+ * @return {boolean} Vrai pour la première et la dernière.
+ */
+function isEnd(index, count) {
+    return index === 0 || index === count - 1;
+}
+
+/**
+ * Crée un tableau vide.
+ *
+ * @param {number} count Nombre de valeurs de x.
+ * @param {boolean} hasSigns Vrai avec une ligne pour le signe de f'(x).
+ * @return {VariationTable} Tableau à compléter.
+ */
+export function createTable(count, hasSigns) {
+    const unknown = Array(count - 1).fill(UNKNOWN);
+    return {
+        bounds: Array(count).fill(''),
+        signs: hasSigns ? unknown : [],
+        arrows: [...unknown],
+        values: Array(count).fill(''),
+    };
 }
 
 /**
@@ -160,6 +230,14 @@ export function renderTable(text) {
         throw new Error(`tableau mal écrit : ${text}`);
     }
     const renderCell = (cell) => (cell ? renderFormula(cell) : '');
-    const cells = renderCells(table, { bound: renderCell, arrow: renderArrow, value: renderCell });
+    const cells = renderCells(table, {
+        bound: renderCell,
+        sign: renderSign,
+        arrow: renderArrow,
+        value: (cell, index) =>
+            cell || isInfinite(table.bounds[index]) || !isEnd(index, length)
+                ? renderCell(cell)
+                : FORBIDDEN,
+    });
     return `<span class="vtable" role="img" aria-label="${describeTable(table)}">${cells}</span>`;
 }

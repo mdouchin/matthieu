@@ -59,6 +59,7 @@ class QuestionList extends Component {
                 kind: exercise.questions[index].expect,
                 chapter: exercise.chapter,
                 value: answers[index] || '',
+                expected: exercise.questions[index].options[0],
                 onInput: (text) => this.saveAnswer(index, text),
             });
         }

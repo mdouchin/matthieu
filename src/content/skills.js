@@ -79,6 +79,37 @@ export const SKILL_GROUPS = [
         chapter: 'derivation',
         skills: { 'de-prb': 'Problèmes guidés' },
     },
+    {
+        name: 'Calculer',
+        family: 'calculer',
+        chapter: 'variations',
+        skills: {
+            'va-sig': 'Signe de la dérivée',
+            'va-tab': 'Étudier une fonction',
+            'va-ext': 'Minimum et maximum',
+            'va-ine': 'Établir une inégalité',
+            'va-pos': 'Position de deux courbes',
+            'va-par': 'Fonctions paires, impaires',
+        },
+    },
+    {
+        name: 'Lire une courbe',
+        family: 'lire',
+        chapter: 'variations',
+        skills: { 'va-lec': 'Lire les variations', 'va-gra': 'Courbes de f et de f′' },
+    },
+    {
+        name: 'Raisonner',
+        family: 'raisonner',
+        chapter: 'variations',
+        skills: { 'va-log': 'Vrai ou faux', 'va-dem': 'Démonstrations' },
+    },
+    {
+        name: 'Chercher',
+        family: 'chercher',
+        chapter: 'variations',
+        skills: { 'va-prb': 'Problèmes guidés' },
+    },
 ];
 
 /**

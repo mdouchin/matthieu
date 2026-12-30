@@ -59,10 +59,16 @@ window.helpers = {
      * @return {void}
      */
     fillTable(field, text) {
-        const [bounds, variations] = text.replace('table:', '').split('|');
+        const parts = text.replace('table:', '').split('|');
+        const [bounds] = parts;
+        const variations = parts[parts.length - 1];
         const arrows = variations.match(/[↗↘]/g);
-        if (arrows.length === 1) {
-            field.querySelector('[data-action="changeSize"]').click();
+        const signs = parts.length > 2 ? parts[1].match(/[-+]/g) : [];
+        const missing = () =>
+            arrows.length + 1 - field.querySelectorAll('[data-row="bounds"]').length;
+        while (missing()) {
+            const step = Math.sign(missing());
+            field.querySelector(`[data-action="changeSize"][data-step="${step}"]`).click();
         }
         const write = (row, values) =>
             values.forEach((value, index) => {
@@ -72,14 +78,17 @@ window.helpers = {
             });
         write('bounds', bounds.split(';'));
         write('values', variations.split(/[↗↘]/));
-        arrows.forEach((arrow, index) => {
-            const turn = () =>
-                field.querySelector(`[data-action="turnArrow"][data-index="${index}"]`);
-            turn().click(); // croissante
-            if (arrow === '↘') {
-                turn().click();
-            }
-        });
+        const mark = (action, marks, second) =>
+            marks.forEach((value, index) => {
+                const turn = () =>
+                    field.querySelector(`[data-action="${action}"][data-index="${index}"]`);
+                turn().click(); // croissante, ou +
+                if (value === second) {
+                    turn().click();
+                }
+            });
+        mark('turnArrow', arrows, '↘');
+        mark('turnSign', signs, '-');
     },
 
     /**

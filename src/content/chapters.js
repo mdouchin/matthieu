@@ -14,7 +14,7 @@ export const CHAPTERS = [
     { id: 'suites', name: 'Suites numériques', part: 'Algèbre', isReady: false },
     { id: 'second-degre', name: 'Second degré', part: 'Algèbre', isReady: true },
     { id: 'derivation', name: 'Dérivation', part: 'Analyse', isReady: true },
-    { id: 'variations', name: 'Variations des fonctions', part: 'Analyse', isReady: false },
+    { id: 'variations', name: 'Variations des fonctions', part: 'Analyse', isReady: true },
     { id: 'exponentielle', name: 'Fonction exponentielle', part: 'Analyse', isReady: false },
     { id: 'trigonometrie', name: 'Trigonométrie', part: 'Analyse', isReady: false },
     { id: 'produit-scalaire', name: 'Produit scalaire', part: 'Géométrie', isReady: false },

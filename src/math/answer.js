@@ -8,7 +8,7 @@
 import { areEqual, evaluate } from './evaluate.js';
 import { hasForm } from './forms.js';
 import { parseExpression, parseRow } from './parser.js';
-import { isInfinite, readTable } from './table.js';
+import { readTable, UNKNOWN } from './table.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
 
 /**
@@ -229,14 +229,13 @@ function compareIntervals(given, expected) {
 }
 
 /**
- * Liste les nombres d'un tableau de variations. Il n'y a pas d'image en −∞ ni en +∞.
+ * Liste les nombres d'un tableau de variations, sans les cases vides.
  *
  * @param {import('./table.js').VariationTable} table Tableau.
  * @return {number[]} Valeurs de x, puis images.
  */
 function readTableNumbers({ bounds, values }) {
-    const images = values.filter((value, index) => !isInfinite(bounds[index]));
-    return [...bounds, ...images].map(readNumber);
+    return [...bounds, ...values.filter(Boolean)].map(readNumber);
 }
 
 /**
@@ -249,10 +248,17 @@ function readTableNumbers({ bounds, values }) {
 function compareTables(givenText, expectedText) {
     const [given, expected] = [givenText, expectedText].map(readTable);
     const numbers = readTableNumbers(given);
-    if (given.arrows.includes('?')) {
-        throw new FormulaError('il manque une flèche');
+    if ([...given.arrows, ...given.signs].includes(UNKNOWN)) {
+        throw new FormulaError('il manque une flèche ou un signe');
     }
-    return given.arrows.join() === expected.arrows.join()
+    const describe = ({ signs, arrows }) => [...signs, ...arrows].join('');
+    if (describe(given) !== describe(expected)) {
+        return ANSWER_STATUS.WRONG;
+    }
+    if (given.values.some((value, index) => !value && expected.values[index])) {
+        throw new FormulaError('il manque une image');
+    }
+    return given.values.every((value, index) => !value === !expected.values[index])
         ? compareSets(numbers, readTableNumbers(expected))
         : ANSWER_STATUS.WRONG;
 }

@@ -14,7 +14,7 @@ import { evaluateText, isTrue } from '../../src/math/evaluate.js';
 import { readCurves } from '../../src/math/curve.js';
 import { renderFigure } from '../../src/math/figure.js';
 import { formatNumber, formatQuadraticRoot, formatRoot } from '../../src/math/numbers.js';
-import { readTable, writeTable } from '../../src/math/table.js';
+import { createTable, readTable, writeTable } from '../../src/math/table.js';
 import { drawTemplate, fillTemplate, TemplateError } from '../../src/math/template.js';
 import { FormulaError } from '../../src/math/tokenizer.js';
 
@@ -199,6 +199,19 @@ test('tableau de variations : lecture, affichage et correction', () => {
     const infinite = 'table: -∞ ; 1 ; +∞ | ↘ -3 ↗';
     assert.equal(checkAnswer('table', infinite, infinite), 'correct');
     assert.equal(checkAnswer('table', 'table: 0 ; 1 ; 5 | 1 ↘ -3 ↗ 2', infinite), 'wrong');
+});
+
+test('tableau avec le signe de la dérivée et une valeur interdite', () => {
+    const expected = 'table: 0 ; 2 ; +∞ | - + | ↘ 4 ↗';
+    const check = (text) => checkAnswer('table', text, expected);
+    assert.equal(writeTable(readTable(expected)), expected);
+    assert.match(renderFigure(expected), /<em><\/em>/);
+    assert.equal(check(expected), 'correct');
+    assert.equal(check('table: 0 ; 2 ; +∞ | + + | ↘ 4 ↗'), 'wrong');
+    assert.equal(check('table: 0 ; 2 ; +∞ | - ? | ↘ 4 ↗'), 'unreadable');
+    assert.equal(check('table: 0 ; 2 ; +∞ | - + | 0 ↘ 4 ↗'), 'wrong');
+    assert.equal(check('table: 0 ; 2 ; +∞ | - + | ↘ ↗'), 'unreadable');
+    assert.deepEqual(createTable(3, true).signs, ['?', '?']);
 });
 
 test('une borne finie à la place de l’infini est une erreur', () => {

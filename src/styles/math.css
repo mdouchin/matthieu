@@ -389,7 +389,8 @@ strong .vtable {
     padding: 5px 0;
 }
 .vtable .row > i,
-.vtable .row > .arrow {
+.vtable .row > .arrow,
+.vtable .row > .sign {
     flex-grow: 1;
 }
 .vtable .tall {
@@ -437,4 +438,20 @@ strong .vtable {
 .vtable .empty {
     background: var(--bg);
     color: var(--mut);
+}
+.vtable .sign {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+.vtable .sign button {
+    min-height: 40px;
+}
+/* Valeur interdite : un trait double. */
+.vtable em {
+    display: block;
+    width: 5px;
+    height: 92px;
+    margin: 0 auto;
+    border: solid var(--mut);
+    border-width: 0 1.5px;
 }

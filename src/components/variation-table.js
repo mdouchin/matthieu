@@ -11,12 +11,14 @@ import { store } from '../core/state.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import {
+    createTable,
     DOWN,
     getArrowName,
     isInfinite,
     readTable,
     renderArrow,
     renderCells,
+    renderSign,
     UNKNOWN,
     UP,
     writeTable,
@@ -26,15 +28,15 @@ import { renderButton, renderKeyboardLink } from './markup.js';
 /** Signes utiles, absents de certains claviers de téléphone. */
 const KEYS = ['−', '/', '√', '−∞', '+∞'];
 
-const EMPTY_TABLE = 'table: ; ; | ? ?';
-
-const SHORT_TABLE = 'table: ; | ?';
+/** Nombre de valeurs de x : au départ, au moins et au plus. */
+const COLUMNS = { start: 3, min: 2, max: 5 };
 
 const ADVICE =
-    'Écrivez les valeurs, et touchez une flèche pour changer son sens. Sous −∞ et +∞, laissez vide.';
+    'Écrivez les valeurs, et touchez une flèche ou un signe pour le changer. Laissez vide sous −∞ et +∞, et là où la fonction n’est pas définie.';
 
 const MESSAGES = {
-    [ANSWER_STATUS.UNREADABLE]: 'Il manque une valeur ou une flèche, ou une case est mal écrite.',
+    [ANSWER_STATUS.UNREADABLE]:
+        'Il manque une valeur, une flèche ou un signe, ou une case est mal écrite.',
     [ANSWER_STATUS.APPROXIMATE]: 'Vous y êtes presque : donnez les valeurs exactes, pas arrondies.',
 };
 
@@ -55,8 +57,19 @@ class VariationTableField extends Component {
      * @return {void}
      */
     setProps(props) {
-        this.state = { ...this.state, table: readTable(props.value || EMPTY_TABLE) };
+        this.state = { ...this.state, table: this.createStart(props) };
         super.setProps(props);
+    }
+
+    /**
+     * Donne le tableau de départ. La ligne du signe de f'(x) est là si la réponse en a une.
+     *
+     * @param {Object} props Valeurs reçues.
+     * @return {import('../math/table.js').VariationTable} Tableau.
+     */
+    createStart({ value, expected }) {
+        const hasSigns = readTable(expected).signs.length > 0;
+        return value ? readTable(value) : createTable(COLUMNS.start, hasSigns);
     }
 
     /**
@@ -84,6 +97,10 @@ class VariationTableField extends Component {
         }
         const cells = renderCells(table, {
             bound: (text, index) => this.renderCell('bounds', text, index),
+            sign: (sign, index) => `
+                <button type="button" class="${sign === UNKNOWN ? 'empty' : ''}"
+                    data-action="turnSign" data-index="${index}"
+                    aria-label="Signe ${index + 1} : ${sign}">${renderSign(sign)}</button>`,
             arrow: (arrow, index) => `
                 <button type="button" class="${arrow === UNKNOWN ? 'empty' : ''}"
                     data-action="turnArrow" data-index="${index}"
@@ -95,17 +112,33 @@ class VariationTableField extends Component {
             (key) =>
                 `<button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
         );
-        const sizeLabel = table.bounds.length > 2 ? 'Retirer une colonne' : 'Ajouter une colonne';
         const buttons =
             renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
             <p class="small">${ADVICE}</p>
             <span class="vtable editable" data-visible>${cells}</span>
-            <button type="button" class="known" data-action="changeSize">${sizeLabel}</button>
+            <div class="links">
+                ${this.renderSizeLink('Retirer une colonne', -1, COLUMNS.min)}
+                ${this.renderSizeLink('Ajouter une colonne', 1, COLUMNS.max)}
+            </div>
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
             <div class="keys">${keys}</div>
             ${renderKeyboardLink()}
             ${this.props.onSubmit ? buttons : ''}`;
+    }
+
+    /**
+     * Affiche le lien qui change le nombre de colonnes.
+     *
+     * @param {string} label Texte.
+     * @param {number} step 1 pour ajouter, -1 pour retirer.
+     * @param {number} limit Nombre de colonnes où le lien disparaît.
+     * @return {string} HTML.
+     */
+    renderSizeLink(label, step, limit) {
+        return this.state.table.bounds.length === limit
+            ? ''
+            : `<button type="button" class="known" data-action="changeSize" data-step="${step}">${label}</button>`;
     }
 
     /**
@@ -143,10 +176,20 @@ class VariationTableField extends Component {
         const { table } = this.state;
         const isEmpty =
             ![...table.bounds, ...table.values].some(Boolean) &&
-            table.arrows.every((arrow) => arrow === UNKNOWN);
+            [...table.arrows, ...table.signs].every((mark) => mark === UNKNOWN);
         if (this.props.onInput) {
             this.props.onInput(isEmpty ? '' : writeTable(table));
         }
+    }
+
+    /**
+     * Change un signe de f'(x).
+     *
+     * @param {HTMLElement} button Signe.
+     * @return {void}
+     */
+    turnSign({ dataset }) {
+        this.turn('signs', dataset, ['+', '-']);
     }
 
     /**
@@ -156,27 +199,50 @@ class VariationTableField extends Component {
      * @return {void}
      */
     turnArrow({ dataset }) {
-        const { table } = this.state;
-        const { index } = dataset;
-        table.arrows[index] = table.arrows[index] === UP ? DOWN : UP;
-        this.report();
-        this.setState({ message: '' });
-        this.find(`[data-action="turnArrow"][data-index="${index}"]`).focus();
+        this.turn('arrows', dataset, [UP, DOWN]);
     }
 
     /**
-     * Passe de trois valeurs de x à deux, ou l'inverse. Les extrémités restent.
+     * Passe d'une marque à l'autre, et garde le curseur sur ce bouton.
      *
+     * @param {string} row 'signs' ou 'arrows'.
+     * @param {DOMStringMap} dataset Données du bouton.
+     * @param {string[]} marks Les deux marques possibles.
      * @return {void}
      */
-    changeSize() {
-        const { bounds, values } = this.state.table;
-        const table = readTable(bounds.length > 2 ? SHORT_TABLE : EMPTY_TABLE);
-        const last = table.bounds.length - 1;
-        [table.bounds[0], table.values[0]] = [bounds[0], values[0]];
-        table.bounds[last] = bounds[bounds.length - 1];
-        table.values[last] = values[values.length - 1];
-        this.state.table = table;
+    turn(row, { action, index }, [first, second]) {
+        const marks = this.state.table[row];
+        marks[index] = marks[index] === first ? second : first;
+        this.report();
+        this.setState({ message: '' });
+        this.find(`[data-action="${action}"][data-index="${index}"]`).focus();
+    }
+
+    /**
+     * Ajoute ou retire une valeur de x, avant la dernière. Les autres restent.
+     *
+     * @param {HTMLElement} button Lien touché.
+     * @return {void}
+     */
+    changeSize({ dataset }) {
+        const { table } = this.state;
+        const isAdding = Number(dataset.step) > 0;
+        const place = table.bounds.length - 1;
+        for (const [row, mark] of [
+            ['bounds', ''],
+            ['values', ''],
+            ['arrows', UNKNOWN],
+            ['signs', UNKNOWN],
+        ]) {
+            if (!table[row].length) {
+                continue;
+            }
+            if (isAdding) {
+                table[row].splice(place, 0, mark);
+            } else {
+                table[row].splice(place - 1, 1);
+            }
+        }
         this.report();
         this.setState({ message: '' });
     }

@@ -87,6 +87,10 @@ Une ou deux courbes, séparées par `&`, puis la fenêtre, les points marqués, 
 Un tableau de variations de $f$ : les valeurs de $x$, puis les images et les flèches. Pas d’image en `-∞` ni en `+∞`.
 
     table: -∞ ; 2 ; +∞ | ↘ -3 ↗
+    table: -∞ ; 1 ; 3 ; +∞ | + - + | ↗ 4 ↘ 0 ↗
+    table: 0 ; 2 ; +∞ | - + | ↘ 4 ↗
+
+La partie du milieu, facultative, donne le signe de $f'(x)$ ; elle s'annule entre deux signes. Une image vide sous une borne finie, comme 0 ci-dessus, dessine un trait double : la fonction n'y est pas définie.
 
 Un plan : largeur et hauteur, puis des éléments. Les points se comptent depuis le coin en haut à gauche.
 

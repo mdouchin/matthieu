@@ -32,6 +32,9 @@ export const STEP_MODES = {
 /** Exercices courts nécessaires pour qu'une fiche soit le sujet d'une séance. */
 const MIN_SHEET_EXERCISES = 3;
 
+/** Séances de révisions en attente à partir desquelles on ralentit les nouveautés. */
+const LATE_SESSIONS = 2;
+
 /**
  * Trie une liste selon une note calculée une seule fois par élément.
  *
@@ -157,6 +160,22 @@ export function createSteps(mode, exercises) {
 }
 
 /**
+ * Adapte la séance au retard : au-delà de quelques séances de révisions en attente, la moitié des
+ * exercices de la fiche laisse la place à des révisions. La durée ne change pas.
+ *
+ * @param {{reviews: number, practice: number}} size Nombre d'exercices prévus.
+ * @param {number} waitingCount Exercices à revoir.
+ * @return {Object} Nombre d'exercices adapté.
+ */
+function balanceSize(size, waitingCount) {
+    if (waitingCount <= size.reviews * LATE_SESSIONS) {
+        return size;
+    }
+    const moved = Math.floor(size.practice / 2);
+    return { ...size, reviews: size.reviews + moved, practice: size.practice - moved };
+}
+
+/**
  * Compose une séance : révisions, une fiche de cours et ses exercices, une courbe à lire, un
  * raisonnement, puis un exercice long.
  *
@@ -166,7 +185,6 @@ export function createSteps(mode, exercises) {
 export function composeSession(announced) {
     const level = getDailyLevel();
     const settings = getDailySettings();
-    const size = SESSION_SIZES[settings.size];
     const kept = announced && announced.level === level ? getSheet(announced.sheetId) : undefined;
     const isKept = kept && isInChapter(kept, settings.chapter);
     const sheet = isKept
@@ -174,6 +192,7 @@ export function composeSession(announced) {
         : pickSheet(level, announced ? announced.previousSheetId : undefined);
 
     const allReviews = listReviews();
+    const size = balanceSize(SESSION_SIZES[settings.size], allReviews.length);
     const reviews = shuffle(allReviews.slice(0, size.reviews));
     const usedIds = new Set(reviews.map(({ id }) => id));
     const pick = (candidates, count) => pickExercises(candidates, level, count, usedIds);

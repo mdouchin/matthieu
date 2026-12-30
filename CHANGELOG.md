@@ -1,5 +1,11 @@
 # Changements
 
+## 0.6.0 – 30 décembre 2026
+
+- Nouveau chapitre, les variations des fonctions : 70 questions, 6 démonstrations, 8 problèmes guidés et 10 fiches
+- Tableau de variations : ligne du signe de f′(x), de deux à cinq colonnes, valeurs interdites
+- Séance du jour : quand beaucoup de révisions attendent, elles remplacent la moitié des exercices de la fiche
+
 ## 0.5.0 – 30 décembre 2026
 
 - Nouveau chapitre, la dérivation : 85 questions, 6 démonstrations, 8 problèmes guidés et 10 fiches
