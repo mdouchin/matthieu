@@ -97,7 +97,8 @@ async function buildPage() {
 }
 
 /**
- * Écrit dans dist/ la page et ses icônes. La même page sert en ligne et hors connexion.
+ * Écrit dans dist/ la page, ses icônes et le fichier qui la garde sur l'appareil. La même page
+ * sert en ligne et hors connexion.
  *
  * @return {Promise<void>}
  */
@@ -107,6 +108,7 @@ async function writeDistribution() {
     fs.mkdirSync(getPath('dist'), { recursive: true });
     fs.writeFileSync(getPath('dist', 'index.html'), page);
     console.log(`dist/index.html : ${Math.round(Buffer.byteLength(page) / 1000)} ko`);
+    fs.copyFileSync(getPath('src', 'service-worker.js'), getPath('dist', 'service-worker.js'));
     for (const fileName of listFiles('assets/icones', '')) {
         fs.copyFileSync(getPath('assets', 'icones', fileName), getPath('dist', fileName));
     }

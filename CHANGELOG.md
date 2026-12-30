@@ -1,5 +1,9 @@
 # Changements
 
+## 0.8.2 – 30 décembre 2026
+
+- Ajoutée à l'écran d'accueil depuis un site, l'application s'ouvre sans réseau, et se met à jour toute seule quand il revient
+
 ## 0.8.1 – 30 décembre 2026
 
 - Deux leçons au début du second degré : les trois identités remarquables, et la résolution avec un produit nul

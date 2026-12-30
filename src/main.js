@@ -13,6 +13,7 @@ import { followKeyboardChoice } from './core/keyboard-choice.js';
 import { enableKeyboardShortcuts } from './core/keyboard.js';
 import { showToast } from './core/notifications.js';
 import { findSliceByKey, loadSlice, persistChanges } from './core/persistence.js';
+import { keepOffline } from './core/offline.js';
 import { navigate } from './core/router.js';
 import { store } from './core/state.js';
 import { followTheme } from './core/theme.js';
@@ -85,6 +86,7 @@ function startApplication() {
         <m-toast></m-toast>
         <m-math-keyboard></m-math-keyboard>`;
     openFirstScreen();
+    keepOffline();
     exposeForTests();
 }
 

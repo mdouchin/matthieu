@@ -169,6 +169,10 @@ Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGEN
 
 Renseigner aussi `depot` dans `app.json` avec l'adresse du dépôt : l'écran « À propos » affichera alors le lien vers le code.
 
+## Installer sur un téléphone
+
+Ouvrir le site dans Safari (iPhone) ou Chrome (Android), puis l'ajouter à l'écran d'accueil. `src/service-worker.js` garde l'application sur l'appareil : elle s'ouvre sans réseau, et prend la dernière version en ligne quand il y en a une. La progression de l'icône est à part de celle du navigateur : la transférer avec Progrès > Sauvegarde.
+
 ## Auteur et licences
 
 © 2026 Michaël Douchin. Le code et le contenu ont été écrits avec Claude (Anthropic). L'architecture vient de [Germaine](https://github.com/mdouchin/germaine), du même auteur.

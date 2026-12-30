@@ -14,6 +14,7 @@ import sys
 import time
 import traceback
 
+import test_offline
 import test_path
 from playwright.sync_api import sync_playwright
 
@@ -33,6 +34,7 @@ TEST_MODULES = [
     test_path,
     test_exams,
     test_storage,
+    test_offline,
     test_sheets,
     test_display,
 ]
