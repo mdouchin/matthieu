@@ -18,6 +18,8 @@ export const SKILL_GROUPS = [
         family: 'calculer',
         chapter: 'second-degre',
         skills: {
+            'sd-ide': 'Identités remarquables',
+            'sd-nul': 'Produit nul',
             'sd-for': 'Reconnaître et développer',
             'sd-rac': 'Racines',
             'sd-can': 'Forme canonique',

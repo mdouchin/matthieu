@@ -49,13 +49,13 @@ def test_lesson(browser, check):
     answer_all(page, True)
     has_passed = "étape acquise" in read_card(page)
     press(page, "Voir le parcours")
-    marks = page.locator("[sheet=formes] .pmark.st-done").count()
+    marks = page.locator("[sheet=identites] .pmark.st-done").count()
     is_next = page.inner_text(".pstep.now b >> nth=0") == "Appliquer"
     check("parcours : lire, formules, puis appliquer", has_passed and marks == 2 and is_next)
     check("parcours entier à 320 px", get_page_width(page) <= 320)
     page.reload()
     open_tab(page, "path")
-    check("parcours retenu", page.locator("[sheet=formes] .pmark.st-done").count() == 2)
+    check("parcours retenu", page.locator("[sheet=identites] .pmark.st-done").count() == 2)
 
 
 def test_skip(browser, check):

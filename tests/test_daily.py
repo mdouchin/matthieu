@@ -36,7 +36,7 @@ def test_session(browser, check):
     """
     page = browser.open()
     is_home = page.evaluate("matthieu.isCurrentScreen('home')")
-    check("l'accueil propose la séance", is_home and "trois formes" in read_card(page))
+    check("l'accueil propose la séance", is_home and "identités" in read_card(page))
     sheet = page.evaluate("helpers.get('daily').sheetId")
     page.reload()
     is_stable = page.evaluate("helpers.get('daily').sheetId") == sheet
@@ -48,7 +48,7 @@ def test_session(browser, check):
     press(page, "Commencer")
     is_lesson = page.is_visible("m-exercise-lesson .idea")
     press(page, "C’est lu")
-    is_read = page.evaluate("helpers.get('readSheets').formes") == 1
+    is_read = page.evaluate("helpers.get('readSheets').identites") == 1
     check("cours présenté avant les exercices, puis retenu comme lu", is_lesson and is_read)
     for index in range(4):
         page.evaluate("(isCorrect) => helpers.answer(isCorrect)", index % 2 == 0)

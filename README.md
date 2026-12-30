@@ -9,15 +9,15 @@ Pour les élèves de première, la révision du bac et l'entrée en terminale. Q
 - Un parcours en cinq étapes par leçon : lire, retrouver les formules, appliquer, s'exercer, résoudre des problèmes
 - Une carte de chaque chapitre : acquis, en cours, fragile, à faire
 - Séance quotidienne : révisions espacées, puis la suite du parcours
-- 67 formules et propriétés à savoir par cœur, réunies par chapitre dans « À retenir »
+- 70 formules et propriétés à savoir par cœur, réunies par chapitre dans « À retenir »
 - Un bilan de départ par chapitre, sur ce qu'il faut déjà savoir
-- 344 questions à nombres variables : on tape sa réponse ou on la choisit
+- 369 questions à nombres variables : on tape sa réponse ou on la choisit
 - Sur téléphone, un clavier de maths remplace celui du système
 - Tableaux de variations à compléter : valeurs, signe de la dérivée et flèches
 - Lecture de courbes, d'arbres pondérés et de tableaux croisés
-- 24 démonstrations à remettre dans l'ordre
-- 36 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
-- 41 fiches de cours, avec recherche
+- 25 démonstrations à remettre dans l'ordre
+- 37 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
+- 43 fiches de cours, avec recherche
 - Un chapitre, ou tous : au choix pour la séance, les séries et les tests
 - Tests par niveau, et devoir blanc chronométré noté sur 20
 

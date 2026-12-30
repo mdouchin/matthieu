@@ -51,7 +51,7 @@ level: bases
 
 ## fo-sd-05
 
-- sheet: racines
+- sheet: produit-nul
 - question: Quand un produit $A × B$ est-il nul ?
 - answer: quand $A = 0$ ou $B = 0$
 - wrong: quand $A = 0$ et $B = 0$ seulement
@@ -173,7 +173,7 @@ level: bases
 
 ## fo-sd-15
 
-- sheet: factoriser
+- sheet: identites
 - name: Le carré d’une somme
 - left: (a + b)^2
 - answer: a^2 + 2ab + b^2
@@ -186,7 +186,7 @@ level: bases
 
 ## fo-sd-16
 
-- sheet: factoriser
+- sheet: identites
 - name: Le carré d’une différence
 - left: (a - b)^2
 - answer: a^2 - 2ab + b^2
@@ -199,7 +199,7 @@ level: bases
 
 ## fo-sd-17
 
-- sheet: factoriser
+- sheet: identites
 - name: La différence de deux carrés
 - left: a^2 - b^2
 - answer: (a - b)(a + b)
@@ -239,3 +239,34 @@ level: bases
 - wrong: toujours croissante
 - wrong: toujours décroissante
 - note: Elle a alors un minimum. Si $a < 0$, c’est l’inverse, et elle a un maximum.
+
+## fo-sd-21
+
+- sheet: factoriser
+- name: Quand il n’y a pas de terme constant
+- left: ax^2 + bx
+- answer: x(ax + b)
+- gap: x(…)
+- fill: ax + b
+- wrong: x(ax^2 + b)
+- wrong: ax(x + b)
+- wrong: x(a + b)
+- note: $x$ est dans les deux termes : c’est un facteur commun.
+
+## fo-sd-22
+
+- sheet: factoriser
+- question: Si $a + b + c = 0$, quel nombre est une racine de $ax^2 + bx + c$ ?
+- answer: 1
+- wrong: 0
+- wrong: $-1$
+- note: En remplaçant $x$ par 1, on trouve exactement $a + b + c$.
+
+## fo-sd-23
+
+- sheet: produit-nul
+- question: On veut résoudre $x^2 = 9x$. Que fait-on en premier ?
+- answer: on met tout dans le même membre, pour avoir 0 de l’autre côté
+- wrong: on divise les deux membres par $x$
+- wrong: on prend la racine carrée des deux membres
+- note: Ensuite, on factorise : $x(x - 9) = 0$. Diviser par $x$ ferait perdre la solution 0.

@@ -21,6 +21,7 @@ level: bases
 ## bi-sd-02
 
 - about: Développer un carré
+- sheet: identites
 - draw: a = 2..9
 - question: Développez $(x + {a})^2$.
 - expect: expanded
@@ -28,8 +29,8 @@ level: bases
 - wrong: x^2 + {a^2}
 - wrong: x^2 + {a}x + {a^2}
 - wrong: 2x + {2*a}
-- solution: On écrit le carré comme un produit :
-- solution: $(x + {a})^2 = (x + {a})(x + {a}) = x^2 + {a}x + {a}x + {a^2} = x^2 + {2*a}x + {a^2}$
+- solution: On utilise l’identité remarquable $(a + b)^2 = a^2 + 2ab + b^2$, avec $a = x$ et $b = {a}$ :
+- solution: $(x + {a})^2 = x^2 + 2 × x × {a} + {a}^2 = x^2 + {2*a}x + {a^2}$
 
 ## bi-sd-03
 
@@ -78,6 +79,7 @@ level: bases
 ## bi-sd-06
 
 - about: Factoriser avec un facteur commun
+- sheet: produit-nul
 - draw: a = 2..7 ; b = 2..9
 - where: gcd(a;b) = 1
 - question: Factorisez ${a}x^2 + {b}x$.

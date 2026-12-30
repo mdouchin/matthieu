@@ -1,5 +1,11 @@
 # Changements
 
+## 0.8.1 – 30 décembre 2026
+
+- Deux leçons au début du second degré : les trois identités remarquables, et la résolution avec un produit nul
+- 25 questions, une démonstration, un problème et trois formules de plus, pour développer, factoriser et résoudre
+- Les corrections nomment l'identité remarquable utilisée, au lieu de tout distribuer
+
 ## 0.8.0 – 30 décembre 2026
 
 - Nouveau chapitre, les probabilités conditionnelles : 92 questions, 6 démonstrations, 8 problèmes guidés, 10 fiches, 16 formules et propriétés, et un bilan de départ

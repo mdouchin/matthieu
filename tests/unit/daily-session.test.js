@@ -59,13 +59,13 @@ function countSteps(mode) {
 
 test('première séance : lire, retrouver les formules, puis appliquer', () => {
     const { steps, sheetId } = planTodaySession();
-    assert.equal(sheetId, 'formes');
+    assert.equal(sheetId, 'identites');
     assert.deepEqual([...new Set(steps.map(({ mode }) => mode))].slice(0, 3), [
         STEP_MODES.SHEET,
         STEP_MODES.FORMULA,
         STEP_MODES.PRACTICE,
     ]);
-    assert.ok(steps.every((step) => step.sheetId === 'formes'));
+    assert.ok(steps.every((step) => step.sheetId === 'identites'));
 });
 
 test('séance menée à son terme, fiche lue, puis la suite du parcours', () => {
@@ -76,11 +76,11 @@ test('séance menée à son terme, fiche lue, puis la suite du parcours', () => 
     assert.ok(isDone);
     assert.equal(position, steps.length);
     assert.equal(correct, answered);
-    assert.equal(store.get('readSheets').formes, 1);
+    assert.equal(store.get('readSheets').identites, 1);
     startExtraSession();
     const { steps: nextSteps } = store.get('daily');
     const { stepKey, sheetId } = nextSteps.find((step) => step.stepKey);
-    assert.ok(sheetId !== 'formes' || stepKey !== 'read');
+    assert.ok(sheetId !== 'identites' || stepKey !== 'read');
 });
 
 test('une erreur revient une fois, un peu plus loin, avec d’autres nombres', () => {
@@ -125,7 +125,7 @@ test('réglages : durée, et séance sans problème', () => {
 
 test('une séance d’avant le parcours se termine encore', () => {
     const steps = [
-        { mode: STEP_MODES.SHEET, sheetId: 'formes' },
+        { mode: STEP_MODES.SHEET, sheetId: 'identites' },
         { mode: STEP_MODES.CURVE, exerciseId: `${EXERCISES[0].id}#1` },
     ];
     planTodaySession();

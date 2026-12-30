@@ -51,7 +51,6 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 - hint: Il quitte le sol à $t = 0$. Quand y revient-il ?
 - solution: Le ballon est au sol quand $h(t) = 0$, donc à $t = 0$ et à $t = {T}$.
 - solution: $t = 0$ est le lancer, et $t = {T}$ est la retombée.
-- solution: ${T} - 0 = {T}$
 - solution: Le ballon reste ${T}$ secondes en l’air.
 
 ## Question

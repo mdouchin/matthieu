@@ -58,7 +58,9 @@ sheet: racines
 - solution: On ramène tout dans le même membre, puis on factorise :
 - solution: $x^2 = {k^2}$
 - solution: $x^2 - {k^2} = 0$
+- solution: On utilise $a^2 - b^2 = (a - b)(a + b)$, avec $a = x$ et $b = {k}$ :
 - solution: $(x - {k})(x + {k}) = 0$
+- solution: Un produit est nul si et seulement si l’un de ses facteurs est nul :
 - solution: $x - {k} = 0$ ou $x + {k} = 0$
 - solution: $x = {k}$ ou $x = {-k}$
 - solution: Les solutions sont ${-k}$ et ${k}$.

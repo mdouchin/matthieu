@@ -43,13 +43,29 @@ test('contrôle des données : chaque énoncé tiré quarante fois', () => {
 
 test('équations : les solutions annulent la différence des deux membres', () => {
     const ids = ['sd-rac-02', 'sd-rac-03', 'sd-rac-04', 'sd-rac-08', 'sd-equ-04', 'sd-equ-05'];
-    for (const id of [...ids, 'sd-equ-07', 'sd-equ-08', 'sd-equ-10']) {
+    const products = ['01', '02', '03', '05', '06', '07', '08', '09', '11', '12'].map(
+        (rank) => `sd-nul-${rank}`,
+    );
+    for (const id of [...ids, ...products, 'sd-equ-07', 'sd-equ-08', 'sd-equ-10']) {
         for (const { text, options } of drawMany(id)) {
             const [left, right] = text.match(/\$([^$]+)\$/)[1].split('=');
             for (const root of options[0].split(' ; ')) {
                 const value = { x: evaluateText(root) };
                 const gap = evaluateText(left, value) - evaluateText(right, value);
                 assert.ok(Math.abs(gap) < 1e-9, `${id} : ${text} → ${root}`);
+            }
+        }
+    }
+});
+
+test('identités remarquables : les deux membres sont égaux pour tout x', () => {
+    for (const rank of ['02', '03', '04', '06', '07', '08', '09', '12', '13']) {
+        for (const { text, options } of drawMany(`sd-ide-${rank}`)) {
+            const [, source] = text.match(/\$([^$]+)\$/);
+            for (const value of [-2.3, 0.7, 4.1]) {
+                const gap =
+                    evaluateText(source, { x: value }) - evaluateText(options[0], { x: value });
+                assert.ok(Math.abs(gap) < 1e-8, `${rank} : ${text} → ${options[0]}`);
             }
         }
     }

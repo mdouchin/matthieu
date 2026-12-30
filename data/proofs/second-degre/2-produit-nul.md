@@ -2,7 +2,7 @@
 id: sd-dem-2
 level: bases
 skill: sd-dem
-sheet: factoriser
+sheet: produit-nul
 ---
 
 # Résoudre en factorisant
