@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.8.5 – © 2026 Michaël Douchin
+Matthieu 0.9.0 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -2252,6 +2252,18 @@ textarea {
   font-weight: 700;
   overflow-x: auto;
 }
+.claims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.claims .fc {
+  border: 1.5px solid var(--link);
+  background: none;
+  color: var(--link);
+  font-weight: 700;
+}
 
 /* src/styles/index.css */
 /*
@@ -2979,7 +2991,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.8.5",
+    "version": "0.9.0",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -3290,7 +3302,9 @@ textarea {
       { "id": "pb-tab-08", "type": "question", "skill": "pb-tab", "level": "defis", "sheet": "tableau-croise", "draw": "n = 200 | 400 | 500 ; p = 40 | 45 | 55 | 60 ; q = 20 | 30 | 40 | 60 ; e = 11..40", "let": "f = n*p/100 ; g = f*q/100 ; t = g + e", "questions": [{ "expect": "number", "answer": "{e}", "wrong": ["{t}", "{n - f}", "{g}"], "question": "Un lycée compte {n} élèves en première, dont {p} % de filles. {q} % des filles font du sport au lycée. En tout, {t} élèves de première font du sport au lycée. Combien de garçons en font ?", "hint": "Construisez le tableau, en commençant par le nombre de filles.", "solution": "Nombre de filles : ${p}/100 × {n} = {f}$.\nFilles qui font du sport : ${q}/100 × {f} = {g}$.\nGarçons qui en font : ${t} - {g} = {e}$." }], "chapter": "probabilites" },
       { "id": "pb-tab-09", "type": "question", "skill": "pb-tab", "level": "defis", "sheet": "independance", "draw": "n = 100 | 200 ; r = 2 | 3 | 4 | 6 | 7 ; k = 2 | 3 | 6 | 8", "where": "r ≠ k", "let": "a = n*r/10 ; b = n*k/10 ; c = a*b/n", "questions": [{ "figure": "grid: ; $B$ ; $~B$ ; Total | $A$ ; ? ; ; {a} | $~A$ ; ; ; {n-a} | Total ; {b} ; {n-b} ; {n}", "expect": "number", "answer": "{c}", "wrong": ["{min(a;b)}", "{a/2}", "{b/2}"], "question": "On choisit une personne au hasard parmi ces {n}. Quel effectif faut-il à la place du point d’interrogation pour que $A$ et $B$ soient indépendants ?", "hint": "Il faut $P(A ∩ B) = P(A) × P(B)$.", "solution": "$P(A) × P(B) = {a}/{n} × {b}/{n} = {dec: r/10} × {dec: k/10} = {dec: r*k/100}$\nL’effectif cherché est ${dec: r*k/100} × {n} = {c}$.\nVérification dans la ligne $A$ : ${c}/{a} = {dec: k/10}$, comme dans tout le tableau." }], "chapter": "probabilites" },
       { "id": "pb-arb-01", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A ? [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: 1-p/10}", "wrong": ["{dec: p/10}", "{dec: 1-r/10}", "{dec: r/10}"], "question": "Quelle probabilité faut-il écrire à la place du point d’interrogation ?", "solution": "La somme des probabilités des branches qui partent d’un même point vaut 1.\n$P(~A) = 1 - {dec: p/10} = {dec: 1-p/10}$" }], "chapter": "probabilites" },
-      { "id": "pb-arb-02", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B ?]", "expect": "number", "answer": "{dec: 1-r/10}", "wrong": ["{dec: 1-q/10}", "{dec: r/10}", "{dec: (1-p/10)*(1-r/10)}"], "question": "Quelle probabilité faut-il écrire à la place du point d’interrogation ?", "hint": "Regardez les deux branches qui partent de $~A$.", "solution": "De $~A$ partent deux branches, vers $B$ et vers $~B$. Leur somme vaut 1.\n$P_~A(~B) = 1 - {dec: r/10} = {dec: 1-r/10}$" }], "chapter": "probabilites" },
+      { "id": "pb-arb-12", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 20 | 30 | 40 | 60 | 70 ; q = 70 | 80 | 90 ; r = 10 | 20 | 30", "where": "p ≠ r ; p ≠ q ; q + r ≠ 100 ; p + q ≠ 100 ; p + r ≠ 100", "questions": [{ "expect": "choice", "answer": "tree: I {dec: p/100} [C {dec: q/100} ; ~C {dec: 1-q/100}] ; ~I {dec: 1-p/100} [C {dec: r/100} ; ~C {dec: 1-r/100}]", "wrong": ["tree: I {dec: p/100} [C {dec: r/100} ; ~C {dec: 1-r/100}] ; ~I {dec: 1-p/100} [C {dec: q/100} ; ~C {dec: 1-q/100}]", "tree: C {dec: p/100} [I {dec: q/100} ; ~I {dec: 1-q/100}] ; ~C {dec: 1-p/100} [I {dec: r/100} ; ~I {dec: 1-r/100}]"], "question": "Au lycée, {p} % des élèves sont internes. {q} % des internes déjeunent à la cantine, et {r} % des autres élèves. $I$ : « l’élève est interne » ; $C$ : « il déjeune à la cantine ». Quel arbre convient ?", "hint": "Commencez par ce que l’on connaît pour tous les élèves.", "solution": "On connaît la proportion d’internes parmi *tous* les élèves : c’est le premier niveau, avec $P(I) = {dec: p/100}$ et $P(~I) = 1 - {dec: p/100} = {dec: 1-p/100}$.\n« {q} % des internes » : on sait que l’élève est interne, donc $P_I(C) = {dec: q/100}$. Cette branche part de $I$.\n« {r} % des autres élèves » : $P_~I(C) = {dec: r/100}$. Cette branche part de $~I$.\nOn complète avec des sommes égales à 1." }], "chapter": "probabilites" },
+      { "id": "pb-arb-13", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9 ; t = 0 | 1 | 2 ; e = -1 | 1", "where": "p ≠ 5 ; q ≠ r ; 10 - p + e > 0 ; 10 - p + e < 10 ; 10 - q + e > 0 ; 10 - q + e < 10 ; 10 - r + e > 0 ; 10 - r + e < 10", "let": "a = 10 - p + e*max(0;1-t) ; b = 10 - q + e*(1 - abs(t-1)) ; c = 10 - r + e*max(0;t-1)", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: b/10}] ; ~A {dec: a/10} [B {dec: r/10} ; ~B {dec: c/10}]", "expect": "choice", "answer": "{if: t = 0 | dans les deux branches du départ | {if: t = 1 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}}", "wrong": ["{if: t = 0 | dans les deux branches qui partent de $A$ | dans les deux branches du départ}", "{if: t = 2 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}"], "question": "Un élève s’est trompé dans cet arbre. Où est l’erreur ?", "hint": "Vérifiez la somme des branches qui partent de chaque point.", "solution": "On additionne les branches qui partent de chaque point :\nDépart : ${dec: p/10} + {dec: a/10}$, soit {dec: (p+a)/10}.\nDepuis $A$ : ${dec: q/10} + {dec: b/10}$, soit {dec: (q+b)/10}.\nDepuis $~A$ : ${dec: r/10} + {dec: c/10}$, soit {dec: (r+c)/10}.\nChaque somme doit valoir 1. L’erreur est {if: t = 0 | dans les deux branches du départ | {if: t = 1 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}}." }], "chapter": "probabilites" },
+      { "id": "pb-arb-02", "type": "question", "skill": "pb-arb", "level": "methodes", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B ?]", "expect": "number", "answer": "{dec: 1-r/10}", "wrong": ["{dec: 1-q/10}", "{dec: r/10}", "{dec: (1-p/10)*(1-r/10)}"], "question": "Quelle probabilité faut-il écrire à la place du point d’interrogation ?", "hint": "Regardez les deux branches qui partent de $~A$.", "solution": "De $~A$ partent deux branches, vers $B$ et vers $~B$. Leur somme vaut 1.\n$P_~A(~B) = 1 - {dec: r/10} = {dec: 1-r/10}$" }], "chapter": "probabilites" },
       { "id": "pb-arb-03", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "t = 0 | 1", "questions": [{ "figure": "tree: A [B {if: t = 0 | ? | } ; ~B] ; ~A [B {if: t = 0 | | ?} ; ~B]", "expect": "choice", "answer": "{if: t = 0 | $P_A(B)$ | $P_~A(B)$}", "wrong": ["{if: t = 0 | $P(A ∩ B)$ | $P(~A ∩ B)$}", "$P(B)$", "{if: t = 0 | $P_B(A)$ | $P_B(~A)$}"], "question": "Quelle probabilité écrit-on à la place du point d’interrogation ?", "solution": "Cette branche part de {if: t = 0 | $A$ | $~A$} : on sait que cet événement est réalisé.\nOn y écrit la probabilité de $B$ sachant {if: t = 0 | $A$ : $P_A(B)$ | $~A$ : $P_~A(B)$}." }], "chapter": "probabilites" },
       { "id": "pb-arb-04", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "intersection", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: p*q/100}", "wrong": ["{dec: (p+q)/10}", "{dec: q/10}", "{dec: p*r/100}"], "question": "Calculez $P(A ∩ B)$.", "hint": "Suivez le chemin qui passe par $A$, puis par $B$.", "solution": "On multiplie les probabilités le long du chemin :\n$P(A ∩ B) = P(A) × P_A(B) = {dec: p/10} × {dec: q/10} = {dec: p*q/100}$" }], "chapter": "probabilites" },
       { "id": "pb-arb-05", "type": "question", "skill": "pb-arb", "level": "methodes", "sheet": "intersection", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B] ; ~A [B {dec: r/10} ; ~B]", "expect": "number", "answer": "{dec: (1-p/10)*(1-r/10)}", "wrong": ["{dec: (1-p/10)*r/10}", "{dec: 1-r/10}", "{dec: (1-p/10)*(1-q/10)}"], "question": "Calculez $P(~A ∩ ~B)$.", "hint": "Complétez d’abord les branches qui mènent à $~A$ puis à $~B$.", "solution": "On complète les branches : $P(~A) = 1 - {dec: p/10} = {dec: 1-p/10}$ et $P_~A(~B) = 1 - {dec: r/10} = {dec: 1-r/10}$.\nOn multiplie le long du chemin :\n$P(~A ∩ ~B) = P(~A) × P_~A(~B) = {dec: 1-p/10} × {dec: 1-r/10} = {dec: (1-p/10)*(1-r/10)}$" }], "chapter": "probabilites" },
@@ -3339,7 +3353,7 @@ textarea {
       { "id": "pb-rep-13", "type": "question", "skill": "pb-rep", "level": "bases", "sheet": "bernoulli", "draw": "p = 1..9", "where": "p ≠ 5", "let": "q = 10 - p", "questions": [{ "expect": "number", "answer": "{dec: p*q*q/1000}", "wrong": ["{dec: 3*p*q*q/1000}", "{dec: p*p*q/1000}", "{dec: p*q/100}"], "question": "On répète 3 fois, de façon indépendante, une épreuve dont la probabilité de succès est {dec: p/10}. Quelle est la probabilité d’obtenir, *dans cet ordre*, un succès puis deux échecs ?", "solution": "Un seul chemin convient : S, E, E. La probabilité d’un échec est {dec: q/10}.\n${dec: p/10} × {dec: q/10} × {dec: q/10} = {dec: p*q*q/1000}$" }], "chapter": "probabilites" },
       { "id": "pb-rep-14", "type": "question", "skill": "pb-rep", "level": "bases", "sheet": "epreuves", "questions": [{ "expect": "choice", "answer": "on tire une carte, on la remet, on mélange, puis on en tire une autre", "wrong": ["on tire une carte, puis une autre, sans remettre la première", "on choisit deux délégués, l’un après l’autre, dans une classe", "on tire deux boules en même temps dans une urne"], "question": "Dans quelle situation les deux épreuves sont-elles indépendantes ?", "solution": "Quand la carte est remise, le second tirage se fait dans les mêmes conditions que le premier.\nDans les autres cas, le premier choix change ce qui reste pour le second." }], "chapter": "probabilites" },
       { "id": "pb-lec-01", "type": "question", "skill": "pb-lec", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: q/10}", "wrong": ["{dec: p/10}", "{dec: r/10}", "{dec: p*q/100}"], "question": "Lisez $P_A(B)$ sur l’arbre.", "solution": "On part de $A$, puis on suit la branche vers $B$ : on lit {dec: q/10}." }], "chapter": "probabilites" },
-      { "id": "pb-lec-02", "type": "question", "skill": "pb-lec", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: 1-r/10}", "wrong": ["{dec: 1-q/10}", "{dec: 1-p/10}", "{dec: r/10}"], "question": "Lisez $P_~A(~B)$ sur l’arbre.", "solution": "On part de $~A$, puis on suit la branche vers $~B$ : on lit {dec: 1-r/10}." }], "chapter": "probabilites" },
+      { "id": "pb-lec-02", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: 1-r/10}", "wrong": ["{dec: 1-q/10}", "{dec: 1-p/10}", "{dec: r/10}"], "question": "Lisez $P_~A(~B)$ sur l’arbre.", "solution": "On part de $~A$, puis on suit la branche vers $~B$ : on lit {dec: 1-r/10}." }], "chapter": "probabilites" },
       { "id": "pb-lec-03", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "intersection", "draw": "t = 0 | 1 | 2", "questions": [{ "figure": "tree: A{if: t = 0 | * | } [B ; ~B{if: t = 0 | * | }] ; ~A{if: t > 0 | * | } [B{if: t = 1 | * | } ; ~B{if: t = 2 | * | }]", "expect": "choice", "answer": "{if: t = 0 | $A ∩ ~B$ | {if: t = 1 | $~A ∩ B$ | $~A ∩ ~B$}}", "wrong": ["{if: t = 0 | $A ∪ ~B$ | {if: t = 1 | $~A ∪ B$ | $~A ∪ ~B$}}", "$A ∩ B$", "{if: t = 1 | $B$ | $~B$}"], "question": "Quel événement correspond au chemin en gras ?", "solution": "Un chemin réunit les événements qu’il traverse : ils se réalisent tous.\nC’est donc l’intersection {if: t = 0 | $A ∩ ~B$ | {if: t = 1 | $~A ∩ B$ | $~A ∩ ~B$}}." }], "chapter": "probabilites" },
       { "id": "pb-lec-04", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "totales", "draw": "t = 0 | 1", "questions": [{ "figure": "tree: A* [B{if: t = 0 | * | } ; ~B{if: t = 1 | * | }] ; ~A* [B{if: t = 0 | * | } ; ~B{if: t = 1 | * | }]", "expect": "choice", "answer": "{if: t = 0 | $B$ | $~B$}", "wrong": ["{if: t = 0 | $~B$ | $B$}", "{if: t = 0 | $A ∩ B$ | $A ∩ ~B$}", "$A$"], "question": "Quel événement correspond aux deux chemins en gras réunis ?", "solution": "Les deux chemins passent l’un par $A$, l’autre par $~A$, et finissent tous les deux par {if: t = 0 | $B$ | $~B$}.\nRéunis, ils donnent l’événement {if: t = 0 | $B$ | $~B$} : c’est la formule des probabilités totales." }], "chapter": "probabilites" },
       { "id": "pb-lec-05", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "bernoulli", "draw": "p = 1..9", "where": "p ≠ 5", "let": "q = 10 - p", "questions": [{ "figure": "tree: S {dec: p/10} [S {dec: p/10} ; E {dec: q/10}] ; E {dec: q/10} [S {dec: p/10} ; E {dec: q/10}]", "expect": "number", "answer": "{dec: 2*p*q/100}", "wrong": ["{dec: p*q/100}", "{dec: p*p/100}", "{dec: 1-p*p/100}"], "question": "On répète deux fois la même épreuve. S : succès ; E : échec. Quelle est la probabilité d’obtenir exactement un succès ?", "solution": "Deux chemins donnent exactement un succès : SE et ES.\nChemin SE : ${dec: p/10} × {dec: q/10} = {dec: p*q/100}$\nChemin ES : ${dec: q/10} × {dec: p/10} = {dec: p*q/100}$\nOn additionne les deux chemins :\n${dec: p*q/100} + {dec: p*q/100} = {dec: 2*p*q/100}$" }], "chapter": "probabilites" },
@@ -3422,76 +3436,76 @@ textarea {
     ],
     /* Formules à connaître par cœur */
     formulas: [
-      { "id": "fo-sd-01", "type": "formula", "level": "bases", "wrong": ["a(x + α)^2 + β", "a(x - α) + β", "(x - α)^2 + β"], "sheet": "formes", "name": "La forme canonique", "left": "f(x)", "answer": "a(x - α)^2 + β", "gap": "a(x - …)^2 + β", "fill": "α", "note": "Elle montre le sommet, de coordonnées $(α ; β)$.", "chapter": "second-degre" },
-      { "id": "fo-sd-02", "type": "formula", "level": "bases", "wrong": ["a(x + x_1)(x + x_2)", "(x - x_1)(x - x_2)", "a(x - x_1) + (x - x_2)"], "sheet": "formes", "name": "La forme factorisée", "left": "f(x)", "answer": "a(x - x_1)(x - x_2)", "gap": "a(x - x_1)(x - …)", "fill": "x_2", "note": "Elle montre les racines. N’oubliez pas le coefficient $a$.", "chapter": "second-degre" },
-      { "id": "fo-sd-03", "type": "formula", "level": "bases", "wrong": ["vers le haut", "cela dépend de $c$"], "sheet": "parabole", "question": "Si $a < 0$, comment est tournée la parabole ?", "answer": "vers le bas", "note": "$a > 0$ : vers le haut. $a < 0$ : vers le bas.", "chapter": "second-degre" },
-      { "id": "fo-sd-04", "type": "formula", "level": "bases", "wrong": ["$(c ; 0)$", "$(0 ; b)$", "$(0 ; a)$"], "sheet": "parabole", "question": "En quel point la parabole d’équation $y = ax^2 + bx + c$ coupe-t-elle l’axe vertical ?", "answer": "$(0 ; c)$", "note": "Sur l’axe vertical, $x = 0$, et $f(0) = c$.", "chapter": "second-degre" },
-      { "id": "fo-sd-05", "type": "formula", "level": "bases", "wrong": ["quand $A = 0$ et $B = 0$ seulement", "quand $A = -B$"], "sheet": "produit-nul", "question": "Quand un produit $A × B$ est-il nul ?", "answer": "quand $A = 0$ ou $B = 0$", "note": "Un produit est nul si et seulement si l’un au moins de ses facteurs est nul.", "chapter": "second-degre" },
-      { "id": "fo-sd-06", "type": "formula", "level": "bases", "wrong": ["x_1 + x_2", "(x_1 - x_2)/2", "x_1x_2"], "sheet": "racines", "name": "L’abscisse du sommet, à partir des racines", "left": "α", "answer": "(x_1 + x_2)/2", "gap": "(x_1 + …)/2", "fill": "x_2", "note": "Le sommet est au milieu des deux racines.", "chapter": "second-degre" },
-      { "id": "fo-sd-07", "type": "formula", "level": "bases", "wrong": ["b/(2a)", "-b/a", "-2a/b"], "sheet": "canonique", "name": "L’abscisse du sommet", "left": "α", "answer": "-b/(2a)", "gap": "-b/…", "fill": "2a", "note": "On retient aussi que $β = f(α)$.", "chapter": "second-degre" },
-      { "id": "fo-sd-08", "type": "formula", "level": "bases", "wrong": ["f(0)", "α^2", "f(β)"], "sheet": "canonique", "name": "L’ordonnée du sommet", "left": "β", "answer": "f(α)", "gap": "f(…)", "fill": "α", "note": "On calcule d’abord $α$, puis son image.", "chapter": "second-degre" },
-      { "id": "fo-sd-09", "type": "formula", "level": "bases", "wrong": ["b^2 + 4ac", "b - 4ac", "b^2 - 2ac"], "sheet": "delta", "name": "Le discriminant", "left": "Δ", "answer": "b^2 - 4ac", "gap": "b^2 - …", "fill": "4ac", "note": "Pour $x^2 - 5x + 6$ : $Δ = 25 - 24 = 1$.", "chapter": "second-degre" },
-      { "id": "fo-sd-10", "type": "formula", "level": "bases", "wrong": ["(b - √Δ)/(2a)", "(-b - Δ)/(2a)", "(-b - √Δ)/a"], "sheet": "delta", "name": "La solution avec le signe moins, si $Δ > 0$", "left": "x_1", "answer": "(-b - √Δ)/(2a)", "gap": "(-b - …)/(2a)", "fill": "√Δ", "note": "L’autre solution a un signe plus devant $√Δ$.", "chapter": "second-degre" },
-      { "id": "fo-sd-11", "type": "formula", "level": "bases", "wrong": ["b/(2a)", "-b/a", "-c/a"], "sheet": "delta", "name": "La seule solution, si $Δ = 0$", "left": "x_0", "answer": "-b/(2a)", "gap": "…/(2a)", "fill": "-b", "note": "C’est aussi l’abscisse du sommet : la parabole touche l’axe.", "chapter": "second-degre" },
-      { "id": "fo-sd-12", "type": "formula", "level": "bases", "wrong": ["une", "deux"], "sheet": "delta", "question": "Si $Δ < 0$, combien l’équation $ax^2 + bx + c = 0$ a-t-elle de solutions réelles ?", "answer": "aucune", "note": "$Δ > 0$ : deux. $Δ = 0$ : une. $Δ < 0$ : aucune.", "chapter": "second-degre" },
-      { "id": "fo-sd-13", "type": "formula", "level": "bases", "wrong": ["b/a", "c/a", "-b/(2a)"], "sheet": "somme", "name": "La somme des racines", "left": "x_1 + x_2", "answer": "-b/a", "gap": "-…/a", "fill": "b", "note": "Pour $x^2 - 5x + 6$, la somme est 5.", "chapter": "second-degre" },
-      { "id": "fo-sd-14", "type": "formula", "level": "bases", "wrong": ["-c/a", "-b/a", "a/c"], "sheet": "somme", "name": "Le produit des racines", "left": "x_1x_2", "answer": "c/a", "gap": "…/a", "fill": "c", "note": "Pour $x^2 - 5x + 6$, le produit est 6.", "chapter": "second-degre" },
-      { "id": "fo-sd-15", "type": "formula", "level": "bases", "wrong": ["a^2 + b^2", "a^2 + ab + b^2", "a^2 - 2ab + b^2"], "sheet": "identites", "name": "Le carré d’une somme", "left": "(a + b)^2", "answer": "a^2 + 2ab + b^2", "gap": "a^2 + … + b^2", "fill": "2ab", "note": "Le double produit $2ab$ est l’oubli le plus courant.", "chapter": "second-degre" },
-      { "id": "fo-sd-16", "type": "formula", "level": "bases", "wrong": ["a^2 - b^2", "a^2 - 2ab - b^2", "a^2 + 2ab + b^2"], "sheet": "identites", "name": "Le carré d’une différence", "left": "(a - b)^2", "answer": "a^2 - 2ab + b^2", "gap": "a^2 - 2ab + …", "fill": "b^2", "note": "Le dernier terme est toujours positif : c’est un carré.", "chapter": "second-degre" },
-      { "id": "fo-sd-17", "type": "formula", "level": "bases", "wrong": ["(a - b)^2", "(a + b)^2", "(a - b)(a - b)"], "sheet": "identites", "name": "La différence de deux carrés", "left": "a^2 - b^2", "answer": "(a - b)(a + b)", "gap": "(a - b)(…)", "fill": "a + b", "note": "Exemple : $x^2 - 9 = (x - 3)(x + 3)$.", "chapter": "second-degre" },
-      { "id": "fo-sd-18", "type": "formula", "level": "bases", "wrong": ["à l’extérieur des racines", "partout", "nulle part"], "sheet": "signe", "question": "Si $a > 0$ et s’il y a deux racines, où le trinôme est-il négatif ?", "answer": "entre les racines", "note": "Le trinôme a le signe de $a$ à l’extérieur des racines, et le signe contraire entre elles.", "chapter": "second-degre" },
-      { "id": "fo-sd-19", "type": "formula", "level": "bases", "wrong": ["toujours positif", "toujours négatif", "celui de $c$ avant 0, l’opposé après"], "sheet": "signe", "question": "Si $Δ < 0$, quel est le signe du trinôme ?", "answer": "celui de $a$, pour tout $x$", "note": "Sans racine, le trinôme ne change jamais de signe.", "chapter": "second-degre" },
-      { "id": "fo-sd-20", "type": "formula", "level": "bases", "wrong": ["croissante, puis décroissante", "toujours croissante", "toujours décroissante"], "sheet": "variations", "question": "Si $a > 0$, comment varie la fonction $f(x) = ax^2 + bx + c$ ?", "answer": "décroissante, puis croissante", "note": "Elle a alors un minimum. Si $a < 0$, c’est l’inverse, et elle a un maximum.", "chapter": "second-degre" },
-      { "id": "fo-sd-21", "type": "formula", "level": "bases", "wrong": ["x(ax^2 + b)", "ax(x + b)", "x(a + b)"], "sheet": "factoriser", "name": "Quand il n’y a pas de terme constant", "left": "ax^2 + bx", "answer": "x(ax + b)", "gap": "x(…)", "fill": "ax + b", "note": "$x$ est dans les deux termes : c’est un facteur commun.", "chapter": "second-degre" },
-      { "id": "fo-sd-22", "type": "formula", "level": "bases", "wrong": ["0", "$-1$"], "sheet": "factoriser", "question": "Si $a + b + c = 0$, quel nombre est une racine de $ax^2 + bx + c$ ?", "answer": "1", "note": "En remplaçant $x$ par 1, on trouve exactement $a + b + c$.", "chapter": "second-degre" },
-      { "id": "fo-sd-23", "type": "formula", "level": "bases", "wrong": ["on divise les deux membres par $x$", "on prend la racine carrée des deux membres"], "sheet": "produit-nul", "question": "On veut résoudre $x^2 = 9x$. Que fait-on en premier ?", "answer": "on met tout dans le même membre, pour avoir 0 de l’autre côté", "note": "Ensuite, on factorise : $x(x - 9) = 0$. Diviser par $x$ ferait perdre la solution 0.", "chapter": "second-degre" },
-      { "id": "fo-de-01", "type": "formula", "level": "bases", "wrong": ["(f(b) - f(a))/(a - b)", "(b - a)/(f(b) - f(a))", "f(b) - f(a)"], "sheet": "taux", "name": "Le taux de variation entre $a$ et $b$", "left": "T", "answer": "(f(b) - f(a))/(b - a)", "gap": "(f(b) - f(a))/(…)", "fill": "b - a", "note": "C’est la pente de la sécante.", "chapter": "derivation" },
-      { "id": "fo-de-02", "type": "formula", "level": "bases", "wrong": ["(f(a + h) - f(a))/a", "(f(h) - f(a))/h", "f(a + h) - f(a)"], "sheet": "taux", "name": "Le taux de variation entre $a$ et $a + h$", "left": "T", "answer": "(f(a + h) - f(a))/h", "gap": "(f(a + h) - …)/h", "fill": "f(a)", "note": "Le dénominateur est $(a + h) - a = h$.", "chapter": "derivation" },
-      { "id": "fo-de-03", "type": "formula", "level": "bases", "wrong": ["l’image de $a$ par $f$", "le taux de variation entre 0 et $a$", "la limite de $f(a + h)$ quand $h$ tend vers 0"], "sheet": "nombre-derive", "question": "Qu’est-ce que $f'(a)$ ?", "answer": "la limite du taux de variation entre $a$ et $a + h$, quand $h$ tend vers 0", "note": "On simplifie d’abord par $h$, puis on le fait tendre vers 0.", "chapter": "derivation" },
-      { "id": "fo-de-04", "type": "formula", "level": "bases", "wrong": ["l’ordonnée du point d’abscisse $a$", "la hauteur où la tangente coupe l’axe vertical"], "sheet": "nombre-derive", "question": "Sur la courbe de $f$, que représente $f'(a)$ ?", "answer": "la pente de la tangente au point d’abscisse $a$", "note": "L’ordonnée du point, c’est $f(a)$.", "chapter": "derivation" },
-      { "id": "fo-de-05", "type": "formula", "level": "bases", "wrong": ["1", "$f(a)$", "on ne peut pas savoir"], "sheet": "lire-derivee", "question": "Au point d’abscisse $a$, la tangente est horizontale. Que vaut $f'(a)$ ?", "answer": "0", "note": "Une droite horizontale a une pente nulle.", "chapter": "derivation" },
-      { "id": "fo-de-06", "type": "formula", "level": "bases", "wrong": ["f'(a) + f(a)(x - a)", "f(a) + f'(a)(x + a)", "f(a) + f'(a)x"], "sheet": "tangente", "name": "L’équation de la tangente au point d’abscisse $a$", "left": "y", "answer": "f(a) + f'(a)(x - a)", "gap": "f(a) + …(x - a)", "fill": "f'(a)", "note": "Elle passe par $(a ; f(a))$, avec la pente $f'(a)$.", "chapter": "derivation" },
-      { "id": "fo-de-07", "type": "formula", "level": "bases", "wrong": ["x", "2x^2", "x^2"], "sheet": "derivees", "name": "La dérivée de $x^2$", "left": "(x^2)'", "answer": "2x", "gap": "2…", "fill": "x", "note": "C’est le cas $n = 2$ de $nx^(n-1)$.", "chapter": "derivation" },
-      { "id": "fo-de-08", "type": "formula", "level": "bases", "wrong": ["3x", "x^2", "3x^3"], "sheet": "derivees", "name": "La dérivée de $x^3$", "left": "(x^3)'", "answer": "3x^2", "gap": "3…", "fill": "x^2", "note": "C’est le cas $n = 3$ de $nx^(n-1)$.", "chapter": "derivation" },
-      { "id": "fo-de-09", "type": "formula", "level": "bases", "wrong": ["x^(n-1)", "nx^n", "(n-1)x^n"], "sheet": "derivees", "name": "La dérivée de $x^n$", "left": "(x^n)'", "answer": "nx^(n-1)", "gap": "nx^…", "fill": "n - 1", "note": "L’exposant descend devant, puis il perd 1.", "chapter": "derivation" },
-      { "id": "fo-de-10", "type": "formula", "level": "bases", "wrong": ["1/x^2", "-1/x", "-x^2"], "sheet": "derivees", "name": "La dérivée de $1/x$", "left": "(1/x)'", "answer": "-1/x^2", "gap": "-1/…", "fill": "x^2", "note": "Attention au signe moins.", "chapter": "derivation" },
-      { "id": "fo-de-11", "type": "formula", "level": "bases", "wrong": ["2√x", "1/√x", "-1/(2√x)"], "sheet": "derivees", "name": "La dérivée de $√x$", "left": "(√x)'", "answer": "1/(2√x)", "gap": "1/(2…)", "fill": "√x", "note": "Elle existe seulement pour $x > 0$.", "chapter": "derivation" },
-      { "id": "fo-de-12", "type": "formula", "level": "bases", "wrong": ["u'v'", "u'v + uv'", "u + v'"], "sheet": "operations", "name": "La dérivée d’une somme", "left": "(u + v)'", "answer": "u' + v'", "gap": "u' + …", "fill": "v'", "note": "On dérive terme par terme.", "chapter": "derivation" },
-      { "id": "fo-de-13", "type": "formula", "level": "bases", "wrong": ["u'", "k + u'", "k'u'"], "sheet": "operations", "name": "La dérivée de $ku$, où $k$ est une constante", "left": "(ku)'", "answer": "ku'", "gap": "k…", "fill": "u'", "note": "Une constante qui multiplie reste devant.", "chapter": "derivation" },
-      { "id": "fo-de-14", "type": "formula", "level": "bases", "wrong": ["u'v'", "u'v - uv'", "u' + v'"], "sheet": "produit-derivee", "name": "La dérivée d’un produit", "left": "(uv)'", "answer": "u'v + uv'", "gap": "u'v + …", "fill": "uv'", "note": "Chaque facteur est dérivé à son tour.", "chapter": "derivation" },
-      { "id": "fo-de-15", "type": "formula", "level": "bases", "wrong": ["v'/v^2", "-1/v^2", "1/v'"], "sheet": "quotient-derivee", "name": "La dérivée d’un inverse", "left": "(1/v)'", "answer": "-v'/v^2", "gap": "-…/v^2", "fill": "v'", "note": "Exemple : $1/x$ a pour dérivée $-1/x^2$.", "chapter": "derivation" },
-      { "id": "fo-de-16", "type": "formula", "level": "bases", "wrong": ["(u'v + uv')/v^2", "u'/v'", "(uv' - u'v)/v^2"], "sheet": "quotient-derivee", "name": "La dérivée d’un quotient", "left": "(u/v)'", "answer": "(u'v - uv')/v^2", "gap": "(u'v - …)/v^2", "fill": "uv'", "note": "L’ordre compte : $u'v$ d’abord.", "chapter": "derivation" },
-      { "id": "fo-de-17", "type": "formula", "level": "bases", "wrong": ["f(a) + f(h)", "f'(a) + f(a)h", "f(a) + h"], "sheet": "approximation", "name": "L’approximation affine de $f(a + h)$, pour $h$ proche de 0", "left": "f(a + h)", "answer": "f(a) + f'(a)h", "gap": "f(a) + …h", "fill": "f'(a)", "note": "Près du point de contact, la courbe et la tangente sont presque confondues.", "sign": "≈", "chapter": "derivation" },
-      { "id": "fo-de-18", "type": "formula", "level": "bases", "wrong": ["1", "$-1$", "aucune : elle est dérivable partout"], "sheet": "non-derivable", "question": "En quelle valeur la fonction $√x$ est-elle définie, mais pas dérivable ?", "answer": "0", "note": "Sa tangente en 0 est verticale : elle n’a pas de pente.", "chapter": "derivation" },
-      { "id": "fo-va-01", "type": "formula", "level": "bases", "wrong": ["elle est positive", "elle est strictement décroissante", "elle est constante"], "sheet": "sens-derivee", "question": "Sur un intervalle, $f'(x) > 0$. Que peut-on dire de $f$ ?", "answer": "elle est strictement croissante", "note": "Le signe de $f'(x)$ donne le sens de variation de $f$.", "chapter": "variations" },
-      { "id": "fo-va-02", "type": "formula", "level": "bases", "wrong": ["elle est nulle", "elle a un minimum", "elle est croissante"], "sheet": "sens-derivee", "question": "Sur un intervalle, $f'(x) = 0$ pour tout $x$. Que peut-on dire de $f$ ?", "answer": "elle est constante", "note": "Toutes les tangentes sont horizontales.", "chapter": "variations" },
-      { "id": "fo-va-03", "type": "formula", "level": "bases", "wrong": ["calculer les images aux bornes", "résoudre $f(x) = 0$", "tracer la courbe"], "sheet": "etudier", "question": "Que fait-on en premier pour étudier les variations de $f$ ?", "answer": "calculer $f'(x)$", "note": "Ensuite : son signe, puis les flèches, puis les images.", "chapter": "variations" },
-      { "id": "fo-va-04", "type": "formula", "level": "bases", "wrong": ["$↗$", "un trait double"], "sheet": "etudier", "question": "Dans le tableau, quelle flèche met-on sous un signe moins de $f'(x)$ ?", "answer": "$↘$", "note": "Dérivée négative : la fonction décroît.", "chapter": "variations" },
-      { "id": "fo-va-05", "type": "formula", "level": "bases", "wrong": ["$f'(a) = 0$, cela suffit", "$f(a) = 0$", "$f'(a)$ est maximal"], "sheet": "extremums", "question": "À quelle condition $f$ a-t-elle un extremum local en $a$ ?", "answer": "$f'(x)$ s’annule en $a$ en changeant de signe", "note": "Pour $x^3$, la dérivée s’annule en 0 sans changer de signe : pas d’extremum.", "chapter": "variations" },
-      { "id": "fo-va-06", "type": "formula", "level": "bases", "wrong": ["un minimum local", "une valeur interdite"], "sheet": "extremums", "question": "En $a$, $f'(x)$ passe du positif au négatif. Qu’a la fonction $f$ en $a$ ?", "answer": "un maximum local", "note": "Elle monte, puis elle descend.", "chapter": "variations" },
-      { "id": "fo-va-07", "type": "formula", "level": "bases", "wrong": ["l’axe des abscisses"], "sheet": "lire-variations", "question": "Sur quel axe lit-on la valeur d’un maximum ?", "answer": "l’axe des ordonnées", "note": "Le maximum est une valeur de $f(x)$. Il est atteint en une valeur de $x$.", "chapter": "variations" },
-      { "id": "fo-va-08", "type": "formula", "level": "bases", "wrong": ["-f(x)", "f(-x) + 1", "0"], "sheet": "parite", "name": "Pour une fonction *paire*", "left": "f(-x)", "answer": "f(x)", "gap": "f(…)", "fill": "x", "note": "Sa courbe est symétrique par rapport à l’axe vertical.", "chapter": "variations" },
-      { "id": "fo-va-09", "type": "formula", "level": "bases", "wrong": ["f(x)", "f(x) - 1", "0"], "sheet": "parite", "name": "Pour une fonction *impaire*", "left": "f(-x)", "answer": "-f(x)", "gap": "-…", "fill": "f(x)", "note": "Sa courbe est symétrique par rapport à l’origine.", "chapter": "variations" },
-      { "id": "fo-va-10", "type": "formula", "level": "bases", "wrong": ["au-dessus de l’axe des abscisses", "elle descend aussi"], "sheet": "courbe-derivee", "question": "Là où $f$ décroît, où est la courbe de $f'$ ?", "answer": "en dessous de l’axe des abscisses", "note": "On regarde le signe de $f'(x)$, pas son sens de variation.", "chapter": "variations" },
-      { "id": "fo-va-11", "type": "formula", "level": "bases", "wrong": ["$f(x) ≤ m$", "$f(x) > m$", "$x ≥ m$"], "sheet": "inegalites", "question": "$m$ est le minimum de $f$ sur un intervalle. Quelle inégalité est vraie sur cet intervalle ?", "answer": "$f(x) ≥ m$", "note": "Il y a égalité là où le minimum est atteint.", "chapter": "variations" },
-      { "id": "fo-va-12", "type": "formula", "level": "bases", "wrong": ["le signe de $f(x) × g(x)$", "le signe de $f'(x)$", "les images de 0"], "sheet": "position", "question": "Que faut-il étudier pour savoir quelle courbe est au-dessus de l’autre ?", "answer": "le signe de $f(x) - g(x)$", "note": "Positif : la courbe de $f$ est au-dessus de celle de $g$.", "chapter": "variations" },
-      { "id": "fo-va-13", "type": "formula", "level": "bases", "wrong": ["a + f(a)/f'(a)", "a - f'(a)/f(a)", "f(a)/f'(a)"], "sheet": "newton", "name": "L’étape de Newton, en partant de $a$", "left": "x", "answer": "a - f(a)/f'(a)", "gap": "a - f(a)/…", "fill": "f'(a)", "note": "C’est là que la tangente coupe l’axe des abscisses.", "chapter": "variations" },
-      { "id": "fo-pb-01", "type": "formula", "level": "bases", "wrong": ["P(A) - 1", "1 + P(A)", "-P(A)"], "sheet": "evenements", "name": "La probabilité du contraire de $A$", "left": "P(~A)", "answer": "1 - P(A)", "gap": "1 - …", "fill": "P(A)", "note": "$A$ et $~A$ se partagent tout l’univers.", "chapter": "probabilites" },
-      { "id": "fo-pb-02", "type": "formula", "level": "bases", "wrong": ["P(A) + P(B)", "P(A) + P(B) + P(A ∩ B)", "P(A) × P(B)"], "sheet": "evenements", "name": "La probabilité de « $A$ ou $B$ »", "left": "P(A ∪ B)", "answer": "P(A) + P(B) - P(A ∩ B)", "gap": "P(A) + P(B) - …", "fill": "P(A ∩ B)", "note": "Sans la soustraction, l’intersection serait comptée deux fois.", "chapter": "probabilites" },
-      { "id": "fo-pb-03", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B)/P(B)", "P(A) × P(B)", "P(B)/P(A)"], "sheet": "conditionnelle", "name": "La probabilité de $B$ sachant $A$", "left": "P_A(B)", "answer": "P(A ∩ B)/P(A)", "gap": "P(A ∩ B)/…", "fill": "P(A)", "note": "On divise par la probabilité de ce que l’on sait.", "chapter": "probabilites" },
-      { "id": "fo-pb-04", "type": "formula", "level": "bases", "wrong": ["1 - P(B)", "1 - P_B(A)", "1 - P(A ∩ B)"], "sheet": "conditionnelle", "name": "Sachant $A$, la probabilité que $B$ ne se réalise pas", "left": "P_A(~B)", "answer": "1 - P_A(B)", "gap": "1 - …", "fill": "P_A(B)", "note": "Sachant $A$, soit $B$ se réalise, soit son contraire.", "chapter": "probabilites" },
-      { "id": "fo-pb-05", "type": "formula", "level": "bases", "wrong": ["le total de $B$", "l’effectif total"], "sheet": "tableau-croise", "question": "Dans un tableau d’effectifs, par quel nombre divise-t-on pour calculer $P_A(B)$ ?", "answer": "le total de $A$", "note": "On ne regarde que la ligne ou la colonne de $A$.", "chapter": "probabilites" },
-      { "id": "fo-pb-06", "type": "formula", "level": "bases", "wrong": ["0", "la probabilité du point de départ"], "sheet": "arbre", "question": "Que vaut la somme des probabilités des branches qui partent d’un même point ?", "answer": "1", "note": "C’est ce qui permet de compléter un arbre.", "chapter": "probabilites" },
-      { "id": "fo-pb-07", "type": "formula", "level": "bases", "wrong": ["$P(A ∩ B)$", "$P(B)$", "$P_B(A)$"], "sheet": "arbre", "question": "Quelle probabilité écrit-on sur la branche qui va de $A$ à $B$ ?", "answer": "$P_A(B)$", "note": "Le point de départ, $A$, est ce que l’on sait.", "chapter": "probabilites" },
-      { "id": "fo-pb-08", "type": "formula", "level": "bases", "wrong": ["P(A) + P_A(B)", "P(B) × P_A(B)", "P(A) × P_B(A)"], "sheet": "intersection", "name": "La probabilité de « $A$ et $B$ », en partant de $A$", "left": "P(A ∩ B)", "answer": "P(A) × P_A(B)", "gap": "P(A) × …", "fill": "P_A(B)", "note": "On multiplie le long du chemin.", "chapter": "probabilites" },
-      { "id": "fo-pb-09", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B) + P(A ∩ ~B)", "P(A ∩ B) × P(~A ∩ B)", "P_A(B) + P_~A(B)"], "sheet": "totales", "name": "Les probabilités totales, avec des intersections", "left": "P(B)", "answer": "P(A ∩ B) + P(~A ∩ B)", "gap": "P(A ∩ B) + …", "fill": "P(~A ∩ B)", "note": "$B$ se réalise soit avec $A$, soit avec $~A$.", "chapter": "probabilites" },
-      { "id": "fo-pb-10", "type": "formula", "level": "bases", "wrong": ["P_A(B) + P_~A(B)", "P(A) × P_A(B)", "P(A) × P_~A(B) + P(~A) × P_A(B)"], "sheet": "totales", "name": "Les probabilités totales, avec les nombres de l’arbre", "left": "P(B)", "answer": "P(A) × P_A(B) + P(~A) × P_~A(B)", "gap": "P(A) × P_A(B) + P(~A) × …", "fill": "P_~A(B)", "note": "On multiplie le long de chaque chemin, puis on additionne les chemins.", "chapter": "probabilites" },
-      { "id": "fo-pb-11", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B)/P(A)", "1 - P_A(B)", "P(A)/P(B)"], "sheet": "inverser", "name": "La probabilité de $A$ sachant $B$", "left": "P_B(A)", "answer": "P(A ∩ B)/P(B)", "gap": "…/P(B)", "fill": "P(A ∩ B)", "note": "Un chemin, divisé par tous les chemins qui mènent à $B$.", "chapter": "probabilites" },
-      { "id": "fo-pb-12", "type": "formula", "level": "bases", "wrong": ["P(A) + P(B)", "0", "P(A)/P(B)"], "sheet": "independance", "name": "Si $A$ et $B$ sont *indépendants*", "left": "P(A ∩ B)", "answer": "P(A) × P(B)", "gap": "P(A) × …", "fill": "P(B)", "note": "Cette égalité sert dans les deux sens : pour calculer, ou pour prouver l’indépendance.", "chapter": "probabilites" },
-      { "id": "fo-pb-13", "type": "formula", "level": "bases", "wrong": ["P(A)", "0", "P(A) × P(B)"], "sheet": "independance", "name": "Si $A$ et $B$ sont *indépendants*", "left": "P_A(B)", "answer": "P(B)", "gap": "P(…)", "fill": "B", "note": "Savoir que $A$ est réalisé ne change rien pour $B$.", "chapter": "probabilites" },
-      { "id": "fo-pb-14", "type": "formula", "level": "bases", "wrong": ["on additionne leurs probabilités", "on prend la plus petite des deux"], "sheet": "epreuves", "question": "Deux épreuves sont indépendantes. Comment calcule-t-on la probabilité d’un résultat, puis d’un autre ?", "answer": "on multiplie leurs probabilités", "note": "Par exemple, deux dés ou deux tirages avec remise.", "chapter": "probabilites" },
-      { "id": "fo-pb-15", "type": "formula", "level": "bases", "wrong": ["p^n", "1 - p^n", "n(1 - p)"], "sheet": "bernoulli", "name": "En $n$ épreuves, la probabilité de n’avoir *aucun* succès", "left": "P", "answer": "(1 - p)^n", "gap": "(…)^n", "fill": "1 - p", "note": "Ici, $p$ est la probabilité d’un succès.", "chapter": "probabilites" },
-      { "id": "fo-pb-16", "type": "formula", "level": "bases", "wrong": ["1 - p^n", "(1 - p)^n", "np"], "sheet": "bernoulli", "name": "En $n$ épreuves, la probabilité d’avoir *au moins un* succès", "left": "P", "answer": "1 - (1 - p)^n", "gap": "1 - …", "fill": "(1 - p)^n", "note": "On passe par le contraire : aucun succès.", "chapter": "probabilites" }
+      { "id": "fo-sd-01", "type": "formula", "level": "bases", "wrong": ["a(x + α)^2 + β", "a(x - α) + β", "(x - α)^2 + β"], "gap": ["a(x - …)^2 + β", "a(x - α)^2 + …", "…(x - α)^2 + β"], "fill": ["α", "β", "a"], "other": [], "trap": [], "sheet": "formes", "name": "La forme canonique", "left": "f(x)", "answer": "a(x - α)^2 + β", "note": "Elle montre le sommet, de coordonnées $(α ; β)$.", "chapter": "second-degre" },
+      { "id": "fo-sd-02", "type": "formula", "level": "bases", "wrong": ["a(x + x_1)(x + x_2)", "(x - x_1)(x - x_2)", "a(x - x_1) + (x - x_2)"], "gap": ["a(x - x_1)(x - …)", "…(x - x_1)(x - x_2)"], "fill": ["x_2", "a"], "other": [], "trap": [], "sheet": "formes", "name": "La forme factorisée", "left": "f(x)", "answer": "a(x - x_1)(x - x_2)", "note": "Elle montre les racines. N’oubliez pas le coefficient $a$.", "chapter": "second-degre" },
+      { "id": "fo-sd-03", "type": "formula", "level": "bases", "wrong": ["vers le haut", "cela dépend de $c$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "parabole", "question": "Si $a < 0$, comment est tournée la parabole ?", "answer": "vers le bas", "note": "$a > 0$ : vers le haut. $a < 0$ : vers le bas.", "chapter": "second-degre" },
+      { "id": "fo-sd-04", "type": "formula", "level": "bases", "wrong": ["$(c ; 0)$", "$(0 ; b)$", "$(0 ; a)$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "parabole", "question": "En quel point la parabole d’équation $y = ax^2 + bx + c$ coupe-t-elle l’axe vertical ?", "answer": "$(0 ; c)$", "note": "Sur l’axe vertical, $x = 0$, et $f(0) = c$.", "chapter": "second-degre" },
+      { "id": "fo-sd-05", "type": "formula", "level": "bases", "wrong": ["quand $A = 0$ et $B = 0$ seulement", "quand $A = -B$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "produit-nul", "question": "Quand un produit $A × B$ est-il nul ?", "answer": "quand $A = 0$ ou $B = 0$", "note": "Un produit est nul si et seulement si l’un au moins de ses facteurs est nul.", "chapter": "second-degre" },
+      { "id": "fo-sd-06", "type": "formula", "level": "bases", "wrong": ["x_1 + x_2", "(x_1 - x_2)/2", "x_1x_2"], "gap": ["(x_1 + …)/2", "(x_1 + x_2)/…"], "fill": ["x_2", "2"], "other": [], "trap": [], "sheet": "racines", "name": "L’abscisse du sommet, à partir des racines", "left": "α", "answer": "(x_1 + x_2)/2", "note": "Le sommet est au milieu des deux racines.", "chapter": "second-degre" },
+      { "id": "fo-sd-07", "type": "formula", "level": "bases", "wrong": ["b/(2a)", "-b/a", "-2a/b"], "gap": ["-b/…", "…/(2a)"], "fill": ["2a", "-b"], "other": [], "trap": [], "sheet": "canonique", "name": "L’abscisse du sommet", "left": "α", "answer": "-b/(2a)", "note": "On retient aussi que $β = f(α)$.", "chapter": "second-degre" },
+      { "id": "fo-sd-08", "type": "formula", "level": "bases", "wrong": ["f(0)", "α^2", "f(β)"], "gap": ["f(…)"], "fill": ["α"], "other": [], "trap": [], "sheet": "canonique", "name": "L’ordonnée du sommet", "left": "β", "answer": "f(α)", "note": "On calcule d’abord $α$, puis son image.", "chapter": "second-degre" },
+      { "id": "fo-sd-09", "type": "formula", "level": "bases", "wrong": ["b^2 + 4ac", "b - 4ac", "b^2 - 2ac"], "gap": ["b^2 - …", "… - 4ac"], "fill": ["4ac", "b^2"], "other": [], "trap": [], "sheet": "delta", "name": "Le discriminant", "left": "Δ", "answer": "b^2 - 4ac", "note": "Pour $x^2 - 5x + 6$ : $Δ = 25 - 24 = 1$.", "chapter": "second-degre" },
+      { "id": "fo-sd-10", "type": "formula", "level": "bases", "wrong": ["(b - √Δ)/(2a)", "(-b - Δ)/(2a)", "(-b - √Δ)/a"], "gap": ["(-b - …)/(2a)", "(-b - √Δ)/…", "(… - √Δ)/(2a)"], "fill": ["√Δ", "2a", "-b"], "other": [], "trap": [], "sheet": "delta", "name": "La solution avec le signe moins, si $Δ > 0$", "left": "x_1", "answer": "(-b - √Δ)/(2a)", "note": "L’autre solution a un signe plus devant $√Δ$.", "chapter": "second-degre" },
+      { "id": "fo-sd-11", "type": "formula", "level": "bases", "wrong": ["b/(2a)", "-b/a", "-c/a"], "gap": ["…/(2a)", "-b/…"], "fill": ["-b", "2a"], "other": [], "trap": [], "sheet": "delta", "name": "La seule solution, si $Δ = 0$", "left": "x_0", "answer": "-b/(2a)", "note": "C’est aussi l’abscisse du sommet : la parabole touche l’axe.", "chapter": "second-degre" },
+      { "id": "fo-sd-12", "type": "formula", "level": "bases", "wrong": ["une", "deux"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "delta", "question": "Si $Δ < 0$, combien l’équation $ax^2 + bx + c = 0$ a-t-elle de solutions réelles ?", "answer": "aucune", "note": "$Δ > 0$ : deux. $Δ = 0$ : une. $Δ < 0$ : aucune.", "chapter": "second-degre" },
+      { "id": "fo-sd-13", "type": "formula", "level": "bases", "wrong": ["b/a", "c/a", "-b/(2a)"], "gap": ["-…/a", "-b/…"], "fill": ["b", "a"], "other": [], "trap": [], "sheet": "somme", "name": "La somme des racines", "left": "x_1 + x_2", "answer": "-b/a", "note": "Pour $x^2 - 5x + 6$, la somme est 5.", "chapter": "second-degre" },
+      { "id": "fo-sd-14", "type": "formula", "level": "bases", "wrong": ["-c/a", "-b/a", "a/c"], "gap": ["…/a", "c/…"], "fill": ["c", "a"], "other": [], "trap": [], "sheet": "somme", "name": "Le produit des racines", "left": "x_1x_2", "answer": "c/a", "note": "Pour $x^2 - 5x + 6$, le produit est 6.", "chapter": "second-degre" },
+      { "id": "fo-sd-15", "type": "formula", "level": "bases", "wrong": ["a^2 + b^2", "a^2 + ab + b^2", "a^2 - 2ab + b^2"], "gap": ["a^2 + … + b^2", "a^2 + 2ab + …", "… + 2ab + b^2"], "fill": ["2ab", "b^2", "a^2"], "other": [], "trap": [], "sheet": "identites", "name": "Le carré d’une somme", "left": "(a + b)^2", "answer": "a^2 + 2ab + b^2", "note": "Le double produit $2ab$ est l’oubli le plus courant.", "chapter": "second-degre" },
+      { "id": "fo-sd-16", "type": "formula", "level": "bases", "wrong": ["a^2 - b^2", "a^2 - 2ab - b^2", "a^2 + 2ab + b^2"], "gap": ["a^2 - 2ab + …", "a^2 - … + b^2", "a^2 - 2ab … b^2"], "fill": ["b^2", "2ab", "+"], "other": [], "trap": [], "sheet": "identites", "name": "Le carré d’une différence", "left": "(a - b)^2", "answer": "a^2 - 2ab + b^2", "note": "Le dernier terme est toujours positif : c’est un carré.", "chapter": "second-degre" },
+      { "id": "fo-sd-17", "type": "formula", "level": "bases", "wrong": ["(a - b)^2", "(a + b)^2", "(a - b)(a - b)"], "gap": ["(a - b)(…)", "(…)(a + b)", "(a … b)(a + b)"], "fill": ["a + b", "a - b", "−"], "other": [], "trap": [], "sheet": "identites", "name": "La différence de deux carrés", "left": "a^2 - b^2", "answer": "(a - b)(a + b)", "note": "Exemple : $x^2 - 9 = (x - 3)(x + 3)$.", "chapter": "second-degre" },
+      { "id": "fo-sd-18", "type": "formula", "level": "bases", "wrong": ["à l’extérieur des racines", "partout", "nulle part"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "signe", "question": "Si $a > 0$ et s’il y a deux racines, où le trinôme est-il négatif ?", "answer": "entre les racines", "note": "Le trinôme a le signe de $a$ à l’extérieur des racines, et le signe contraire entre elles.", "chapter": "second-degre" },
+      { "id": "fo-sd-19", "type": "formula", "level": "bases", "wrong": ["toujours positif", "toujours négatif", "celui de $c$ avant 0, l’opposé après"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "signe", "question": "Si $Δ < 0$, quel est le signe du trinôme ?", "answer": "celui de $a$, pour tout $x$", "note": "Sans racine, le trinôme ne change jamais de signe.", "chapter": "second-degre" },
+      { "id": "fo-sd-20", "type": "formula", "level": "bases", "wrong": ["croissante, puis décroissante", "toujours croissante", "toujours décroissante"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "variations", "question": "Si $a > 0$, comment varie la fonction $f(x) = ax^2 + bx + c$ ?", "answer": "décroissante, puis croissante", "note": "Elle a alors un minimum. Si $a < 0$, c’est l’inverse, et elle a un maximum.", "chapter": "second-degre" },
+      { "id": "fo-sd-21", "type": "formula", "level": "bases", "wrong": ["x(ax^2 + b)", "ax(x + b)", "x(a + b)"], "gap": ["x(…)", "…(ax + b)"], "fill": ["ax + b", "x"], "other": [], "trap": [], "sheet": "factoriser", "name": "Quand il n’y a pas de terme constant", "left": "ax^2 + bx", "answer": "x(ax + b)", "note": "$x$ est dans les deux termes : c’est un facteur commun.", "chapter": "second-degre" },
+      { "id": "fo-sd-22", "type": "formula", "level": "bases", "wrong": ["0", "$-1$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "factoriser", "question": "Si $a + b + c = 0$, quel nombre est une racine de $ax^2 + bx + c$ ?", "answer": "1", "note": "En remplaçant $x$ par 1, on trouve exactement $a + b + c$.", "chapter": "second-degre" },
+      { "id": "fo-sd-23", "type": "formula", "level": "bases", "wrong": ["on divise les deux membres par $x$", "on prend la racine carrée des deux membres"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "produit-nul", "question": "On veut résoudre $x^2 = 9x$. Que fait-on en premier ?", "answer": "on met tout dans le même membre, pour avoir 0 de l’autre côté", "note": "Ensuite, on factorise : $x(x - 9) = 0$. Diviser par $x$ ferait perdre la solution 0.", "chapter": "second-degre" },
+      { "id": "fo-de-01", "type": "formula", "level": "bases", "wrong": ["(f(b) - f(a))/(a - b)", "(b - a)/(f(b) - f(a))", "f(b) - f(a)"], "gap": ["(f(b) - f(a))/(…)", "(…)/(b - a)"], "fill": ["b - a", "f(b) - f(a)"], "other": [], "trap": [], "sheet": "taux", "name": "Le taux de variation entre $a$ et $b$", "left": "T", "answer": "(f(b) - f(a))/(b - a)", "note": "C’est la pente de la sécante.", "chapter": "derivation" },
+      { "id": "fo-de-02", "type": "formula", "level": "bases", "wrong": ["(f(a + h) - f(a))/a", "(f(h) - f(a))/h", "f(a + h) - f(a)"], "gap": ["(f(a + h) - …)/h", "(f(a + h) - f(a))/…"], "fill": ["f(a)", "h"], "other": [], "trap": [], "sheet": "taux", "name": "Le taux de variation entre $a$ et $a + h$", "left": "T", "answer": "(f(a + h) - f(a))/h", "note": "Le dénominateur est $(a + h) - a = h$.", "chapter": "derivation" },
+      { "id": "fo-de-03", "type": "formula", "level": "bases", "wrong": ["l’image de $a$ par $f$", "le taux de variation entre 0 et $a$", "la limite de $f(a + h)$ quand $h$ tend vers 0"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "nombre-derive", "question": "Qu’est-ce que $f'(a)$ ?", "answer": "la limite du taux de variation entre $a$ et $a + h$, quand $h$ tend vers 0", "note": "On simplifie d’abord par $h$, puis on le fait tendre vers 0.", "chapter": "derivation" },
+      { "id": "fo-de-04", "type": "formula", "level": "bases", "wrong": ["l’ordonnée du point d’abscisse $a$", "la hauteur où la tangente coupe l’axe vertical"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "nombre-derive", "question": "Sur la courbe de $f$, que représente $f'(a)$ ?", "answer": "la pente de la tangente au point d’abscisse $a$", "note": "L’ordonnée du point, c’est $f(a)$.", "chapter": "derivation" },
+      { "id": "fo-de-05", "type": "formula", "level": "bases", "wrong": ["1", "$f(a)$", "on ne peut pas savoir"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "lire-derivee", "question": "Au point d’abscisse $a$, la tangente est horizontale. Que vaut $f'(a)$ ?", "answer": "0", "note": "Une droite horizontale a une pente nulle.", "chapter": "derivation" },
+      { "id": "fo-de-06", "type": "formula", "level": "bases", "wrong": ["f'(a) + f(a)(x - a)", "f(a) + f'(a)(x + a)", "f(a) + f'(a)x"], "gap": ["f(a) + …(x - a)", "… + f'(a)(x - a)", "f(a) + f'(a)(…)"], "fill": ["f'(a)", "f(a)", "x - a"], "other": [], "trap": [], "sheet": "tangente", "name": "L’équation de la tangente au point d’abscisse $a$", "left": "y", "answer": "f(a) + f'(a)(x - a)", "note": "Elle passe par $(a ; f(a))$, avec la pente $f'(a)$.", "chapter": "derivation" },
+      { "id": "fo-de-07", "type": "formula", "level": "bases", "wrong": ["x", "2x^2", "x^2"], "gap": ["2…", "…x"], "fill": ["x", "2"], "other": [], "trap": [], "sheet": "derivees", "name": "La dérivée de $x^2$", "left": "(x^2)'", "answer": "2x", "note": "C’est le cas $n = 2$ de $nx^(n-1)$.", "chapter": "derivation" },
+      { "id": "fo-de-08", "type": "formula", "level": "bases", "wrong": ["3x", "x^2", "3x^3"], "gap": ["3…", "…x^2"], "fill": ["x^2", "3"], "other": [], "trap": [], "sheet": "derivees", "name": "La dérivée de $x^3$", "left": "(x^3)'", "answer": "3x^2", "note": "C’est le cas $n = 3$ de $nx^(n-1)$.", "chapter": "derivation" },
+      { "id": "fo-de-09", "type": "formula", "level": "bases", "wrong": ["x^(n-1)", "nx^n", "(n-1)x^n"], "gap": ["nx^…", "…x^(n-1)"], "fill": ["n - 1", "n"], "other": [], "trap": [], "sheet": "derivees", "name": "La dérivée de $x^n$", "left": "(x^n)'", "answer": "nx^(n-1)", "note": "L’exposant descend devant, puis il perd 1.", "chapter": "derivation" },
+      { "id": "fo-de-10", "type": "formula", "level": "bases", "wrong": ["1/x^2", "-1/x", "-x^2"], "gap": ["-1/…"], "fill": ["x^2"], "other": [], "trap": [], "sheet": "derivees", "name": "La dérivée de $1/x$", "left": "(1/x)'", "answer": "-1/x^2", "note": "Attention au signe moins.", "chapter": "derivation" },
+      { "id": "fo-de-11", "type": "formula", "level": "bases", "wrong": ["2√x", "1/√x", "-1/(2√x)"], "gap": ["1/(2…)", "1/(…√x)"], "fill": ["√x", "2"], "other": [], "trap": [], "sheet": "derivees", "name": "La dérivée de $√x$", "left": "(√x)'", "answer": "1/(2√x)", "note": "Elle existe seulement pour $x > 0$.", "chapter": "derivation" },
+      { "id": "fo-de-12", "type": "formula", "level": "bases", "wrong": ["u'v'", "u'v + uv'", "u + v'"], "gap": ["u' + …", "… + v'", "u' … v'"], "fill": ["v'", "u'", "+"], "other": [], "trap": [], "sheet": "operations", "name": "La dérivée d’une somme", "left": "(u + v)'", "answer": "u' + v'", "note": "On dérive terme par terme.", "chapter": "derivation" },
+      { "id": "fo-de-13", "type": "formula", "level": "bases", "wrong": ["u'", "k + u'", "k'u'"], "gap": ["k…", "…u'"], "fill": ["u'", "k"], "other": [], "trap": [], "sheet": "operations", "name": "La dérivée de $ku$, où $k$ est une constante", "left": "(ku)'", "answer": "ku'", "note": "Une constante qui multiplie reste devant.", "chapter": "derivation" },
+      { "id": "fo-de-14", "type": "formula", "level": "bases", "wrong": ["u'v'", "u'v - uv'", "u' + v'"], "gap": ["u'v + …", "… + uv'", "u'v … uv'"], "fill": ["uv'", "u'v", "+"], "other": [], "trap": [], "sheet": "produit-derivee", "name": "La dérivée d’un produit", "left": "(uv)'", "answer": "u'v + uv'", "note": "Chaque facteur est dérivé à son tour.", "chapter": "derivation" },
+      { "id": "fo-de-15", "type": "formula", "level": "bases", "wrong": ["v'/v^2", "-1/v^2", "1/v'"], "gap": ["-…/v^2", "-v'/…"], "fill": ["v'", "v^2"], "other": [], "trap": [], "sheet": "quotient-derivee", "name": "La dérivée d’un inverse", "left": "(1/v)'", "answer": "-v'/v^2", "note": "Exemple : $1/x$ a pour dérivée $-1/x^2$.", "chapter": "derivation" },
+      { "id": "fo-de-16", "type": "formula", "level": "bases", "wrong": ["(u'v + uv')/v^2", "u'/v'", "(uv' - u'v)/v^2"], "gap": ["(u'v - …)/v^2", "(u'v - uv')/…", "(u'v … uv')/v^2"], "fill": ["uv'", "v^2", "−"], "other": [], "trap": [], "sheet": "quotient-derivee", "name": "La dérivée d’un quotient", "left": "(u/v)'", "answer": "(u'v - uv')/v^2", "note": "L’ordre compte : $u'v$ d’abord.", "chapter": "derivation" },
+      { "id": "fo-de-17", "type": "formula", "level": "bases", "wrong": ["f(a) + f(h)", "f'(a) + f(a)h", "f(a) + h"], "gap": ["f(a) + …h", "… + f'(a)h"], "fill": ["f'(a)", "f(a)"], "other": [], "trap": [], "sheet": "approximation", "name": "L’approximation affine de $f(a + h)$, pour $h$ proche de 0", "left": "f(a + h)", "answer": "f(a) + f'(a)h", "note": "Près du point de contact, la courbe et la tangente sont presque confondues.", "sign": "≈", "chapter": "derivation" },
+      { "id": "fo-de-18", "type": "formula", "level": "bases", "wrong": ["1", "$-1$", "aucune : elle est dérivable partout"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "non-derivable", "question": "En quelle valeur la fonction $√x$ est-elle définie, mais pas dérivable ?", "answer": "0", "note": "Sa tangente en 0 est verticale : elle n’a pas de pente.", "chapter": "derivation" },
+      { "id": "fo-va-01", "type": "formula", "level": "bases", "wrong": ["elle est positive", "elle est strictement décroissante", "elle est constante"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "sens-derivee", "question": "Sur un intervalle, $f'(x) > 0$. Que peut-on dire de $f$ ?", "answer": "elle est strictement croissante", "note": "Le signe de $f'(x)$ donne le sens de variation de $f$.", "chapter": "variations" },
+      { "id": "fo-va-02", "type": "formula", "level": "bases", "wrong": ["elle est nulle", "elle a un minimum", "elle est croissante"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "sens-derivee", "question": "Sur un intervalle, $f'(x) = 0$ pour tout $x$. Que peut-on dire de $f$ ?", "answer": "elle est constante", "note": "Toutes les tangentes sont horizontales.", "chapter": "variations" },
+      { "id": "fo-va-03", "type": "formula", "level": "bases", "wrong": ["calculer les images aux bornes", "résoudre $f(x) = 0$", "tracer la courbe"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "etudier", "question": "Que fait-on en premier pour étudier les variations de $f$ ?", "answer": "calculer $f'(x)$", "note": "Ensuite : son signe, puis les flèches, puis les images.", "chapter": "variations" },
+      { "id": "fo-va-04", "type": "formula", "level": "bases", "wrong": ["$↗$", "un trait double"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "etudier", "question": "Dans le tableau, quelle flèche met-on sous un signe moins de $f'(x)$ ?", "answer": "$↘$", "note": "Dérivée négative : la fonction décroît.", "chapter": "variations" },
+      { "id": "fo-va-05", "type": "formula", "level": "bases", "wrong": ["$f'(a) = 0$, cela suffit", "$f(a) = 0$", "$f'(a)$ est maximal"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "extremums", "question": "À quelle condition $f$ a-t-elle un extremum local en $a$ ?", "answer": "$f'(x)$ s’annule en $a$ en changeant de signe", "note": "Pour $x^3$, la dérivée s’annule en 0 sans changer de signe : pas d’extremum.", "chapter": "variations" },
+      { "id": "fo-va-06", "type": "formula", "level": "bases", "wrong": ["un minimum local", "une valeur interdite"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "extremums", "question": "En $a$, $f'(x)$ passe du positif au négatif. Qu’a la fonction $f$ en $a$ ?", "answer": "un maximum local", "note": "Elle monte, puis elle descend.", "chapter": "variations" },
+      { "id": "fo-va-07", "type": "formula", "level": "bases", "wrong": ["l’axe des abscisses"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "lire-variations", "question": "Sur quel axe lit-on la valeur d’un maximum ?", "answer": "l’axe des ordonnées", "note": "Le maximum est une valeur de $f(x)$. Il est atteint en une valeur de $x$.", "chapter": "variations" },
+      { "id": "fo-va-08", "type": "formula", "level": "bases", "wrong": ["-f(x)", "f(-x) + 1", "0"], "gap": ["f(…)"], "fill": ["x"], "other": [], "trap": [], "sheet": "parite", "name": "Pour une fonction *paire*", "left": "f(-x)", "answer": "f(x)", "note": "Sa courbe est symétrique par rapport à l’axe vertical.", "chapter": "variations" },
+      { "id": "fo-va-09", "type": "formula", "level": "bases", "wrong": ["f(x)", "f(x) - 1", "0"], "gap": ["-…"], "fill": ["f(x)"], "other": [], "trap": [], "sheet": "parite", "name": "Pour une fonction *impaire*", "left": "f(-x)", "answer": "-f(x)", "note": "Sa courbe est symétrique par rapport à l’origine.", "chapter": "variations" },
+      { "id": "fo-va-10", "type": "formula", "level": "bases", "wrong": ["au-dessus de l’axe des abscisses", "elle descend aussi"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "courbe-derivee", "question": "Là où $f$ décroît, où est la courbe de $f'$ ?", "answer": "en dessous de l’axe des abscisses", "note": "On regarde le signe de $f'(x)$, pas son sens de variation.", "chapter": "variations" },
+      { "id": "fo-va-11", "type": "formula", "level": "bases", "wrong": ["$f(x) ≤ m$", "$f(x) > m$", "$x ≥ m$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "inegalites", "question": "$m$ est le minimum de $f$ sur un intervalle. Quelle inégalité est vraie sur cet intervalle ?", "answer": "$f(x) ≥ m$", "note": "Il y a égalité là où le minimum est atteint.", "chapter": "variations" },
+      { "id": "fo-va-12", "type": "formula", "level": "bases", "wrong": ["le signe de $f(x) × g(x)$", "le signe de $f'(x)$", "les images de 0"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "position", "question": "Que faut-il étudier pour savoir quelle courbe est au-dessus de l’autre ?", "answer": "le signe de $f(x) - g(x)$", "note": "Positif : la courbe de $f$ est au-dessus de celle de $g$.", "chapter": "variations" },
+      { "id": "fo-va-13", "type": "formula", "level": "bases", "wrong": ["a + f(a)/f'(a)", "a - f'(a)/f(a)", "f(a)/f'(a)"], "gap": ["a - f(a)/…", "a - …/f'(a)", "… - f(a)/f'(a)"], "fill": ["f'(a)", "f(a)", "a"], "other": [], "trap": [], "sheet": "newton", "name": "L’étape de Newton, en partant de $a$", "left": "x", "answer": "a - f(a)/f'(a)", "note": "C’est là que la tangente coupe l’axe des abscisses.", "chapter": "variations" },
+      { "id": "fo-pb-01", "type": "formula", "level": "bases", "wrong": ["P(A) - 1", "1 + P(A)", "-P(A)"], "gap": ["1 - …", "… - P(A)"], "fill": ["P(A)", "1"], "other": ["il fallait additionner 1 et P(A)", "il fallait diviser par P(A)"], "trap": ["$P(M) - 1$", "$P(M)/2$"], "sheet": "evenements", "name": "La probabilité du contraire de $A$", "left": "P(~A)", "answer": "1 - P(A)", "note": "$A$ et $~A$ se partagent tout l’univers.", "mistake": "P(A) - 1", "why": "il a inversé la soustraction : on part de 1", "situation": "Il pleut demain avec la probabilité $P(M)$. Quelle est la probabilité qu’il ne pleuve pas ?", "right": "$1 - P(M)$", "chapter": "probabilites" },
+      { "id": "fo-pb-02", "type": "formula", "level": "bases", "wrong": ["P(A) + P(B)", "P(A) + P(B) + P(A ∩ B)", "P(A) × P(B)"], "gap": ["P(A) + P(B) - …", "P(A) + … - P(A ∩ B)", "P(A) + P(B) … P(A ∩ B)"], "fill": ["P(A ∩ B)", "P(B)", "−"], "other": ["il fallait multiplier $P(A)$ et $P(B)$", "il fallait retirer 1 à la somme"], "trap": ["$P(E) + P(G)$", "$P(E ∩ G)$", "$P(E) × P(G)$"], "sheet": "evenements", "name": "La probabilité de « $A$ ou $B$ »", "left": "P(A ∪ B)", "answer": "P(A) + P(B) - P(A ∩ B)", "note": "Sans la soustraction, l’intersection serait comptée deux fois.", "mistake": "P(A) + P(B)", "why": "il compte deux fois les cas où $A$ et $B$ se réalisent ensemble", "situation": "Dans un club, $E$ : « le membre fait des échecs », $G$ : « il joue au go ». Certains font les deux. Quelle est la probabilité que le membre joue à l’un au moins des deux jeux ?", "right": "$P(E) + P(G) - P(E ∩ G)$", "chapter": "probabilites" },
+      { "id": "fo-pb-03", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B)/P(B)", "P(A) × P(B)", "P(B)/P(A)"], "gap": ["P(A ∩ B)/…", "…/P(A)"], "fill": ["P(A)", "P(A ∩ B)"], "other": ["il fallait multiplier au lieu de diviser", "il fallait diviser par $P(A ∩ B)$"], "trap": ["$P(N ∩ T)/P(T)$", "$P(N) × P(T)$", "$P(N ∩ T)$"], "sheet": "conditionnelle", "name": "La probabilité de $B$ sachant $A$", "left": "P_A(B)", "answer": "P(A ∩ B)/P(A)", "note": "On divise par la probabilité de ce que l’on sait.", "mistake": "P(A ∩ B)/P(B)", "why": "il divise par $P(B)$, alors que l’on sait $A$", "situation": "$T$ : « le train est en retard », $N$ : « il neige ». Quelle est la probabilité que le train soit en retard, sachant qu’il neige ?", "right": "$P(N ∩ T)/P(N)$", "chapter": "probabilites" },
+      { "id": "fo-pb-04", "type": "formula", "level": "bases", "wrong": ["1 - P(B)", "1 - P_B(A)", "1 - P(A ∩ B)"], "gap": ["1 - …", "… - P_A(B)"], "fill": ["P_A(B)", "1"], "other": ["il fallait additionner au lieu de soustraire", "il fallait partir de $P(A)$ au lieu de 1"], "trap": ["$1 - P(C)$", "$1 - P(V)$", "$P(V) - P_V(C)$"], "sheet": "conditionnelle", "name": "Sachant $A$, la probabilité que $B$ ne se réalise pas", "left": "P_A(~B)", "answer": "1 - P_A(B)", "note": "Sachant $A$, soit $B$ se réalise, soit son contraire.", "mistake": "1 - P(B)", "why": "il oublie que l’on sait $A$ : il fallait $P_A(B)$", "situation": "Parmi les élèves à vélo ($V$), on connaît $P_V(C)$, la probabilité de porter un casque. Un élève est à vélo. Quelle est la probabilité qu’il n’ait pas de casque ?", "right": "$1 - P_V(C)$", "chapter": "probabilites" },
+      { "id": "fo-pb-05", "type": "formula", "level": "bases", "wrong": ["le total de $B$", "l’effectif total"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "tableau-croise", "question": "Dans un tableau d’effectifs, par quel nombre divise-t-on pour calculer $P_A(B)$ ?", "answer": "le total de $A$", "note": "On ne regarde que la ligne ou la colonne de $A$.", "chapter": "probabilites" },
+      { "id": "fo-pb-06", "type": "formula", "level": "bases", "wrong": ["0", "la probabilité du point de départ"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "arbre", "question": "Que vaut la somme des probabilités des branches qui partent d’un même point ?", "answer": "1", "note": "C’est ce qui permet de compléter un arbre.", "chapter": "probabilites" },
+      { "id": "fo-pb-07", "type": "formula", "level": "bases", "wrong": ["$P(A ∩ B)$", "$P(B)$", "$P_B(A)$"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "arbre", "question": "Quelle probabilité écrit-on sur la branche qui va de $A$ à $B$ ?", "answer": "$P_A(B)$", "note": "Le point de départ, $A$, est ce que l’on sait.", "chapter": "probabilites" },
+      { "id": "fo-pb-08", "type": "formula", "level": "bases", "wrong": ["P(A) + P_A(B)", "P(B) × P_A(B)", "P(A) × P_B(A)"], "gap": ["P(A) × …", "… × P_A(B)", "P(A) … P_A(B)"], "fill": ["P_A(B)", "P(A)", "×"], "other": ["il fallait additionner les deux probabilités", "il fallait diviser par $P(A)$"], "trap": ["$P(M) + P_M(D)$", "$P(D) × P_M(D)$", "$P_M(D)$"], "sheet": "intersection", "name": "La probabilité de « $A$ et $B$ », en partant de $A$", "left": "P(A ∩ B)", "answer": "P(A) × P_A(B)", "note": "On multiplie le long du chemin.", "mistake": "P(A) × P(B)", "why": "il fait comme si $A$ et $B$ étaient indépendants", "situation": "$M$ : « la pièce vient de la machine M », $D$ : « elle a un défaut ». On connaît $P(M)$ et $P_M(D)$. Quelle est la probabilité que la pièce vienne de M *et* ait un défaut ?", "right": "$P(M) × P_M(D)$", "chapter": "probabilites" },
+      { "id": "fo-pb-09", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B) + P(A ∩ ~B)", "P(A ∩ B) × P(~A ∩ B)", "P_A(B) + P_~A(B)"], "gap": ["P(A ∩ B) + …", "… + P(~A ∩ B)", "P(A ∩ B) … P(~A ∩ B)"], "fill": ["P(~A ∩ B)", "P(A ∩ B)", "+"], "other": ["il fallait multiplier les deux intersections", "il fallait retirer l’intersection au lieu de l’ajouter"], "trap": ["$P(B ∩ R) + P(B ∩ ~R)$", "$P(B ∩ R)$", "$P(B) + P(R)$"], "sheet": "totales", "name": "Les probabilités totales, avec des intersections", "left": "P(B)", "answer": "P(A ∩ B) + P(~A ∩ B)", "note": "$B$ se réalise soit avec $A$, soit avec $~A$.", "mistake": "P(A ∩ B) + P(A ∩ ~B)", "why": "il additionne deux cas où $A$ se réalise : cela donne $P(A)$", "situation": "Un élève vient en bus ($B$) ou autrement. $R$ : « il est en retard ». Comment trouver $P(R)$ ?", "right": "$P(B ∩ R) + P(~B ∩ R)$", "chapter": "probabilites" },
+      { "id": "fo-pb-10", "type": "formula", "level": "bases", "wrong": ["P_A(B) + P_~A(B)", "P(A) × P_A(B)", "P(A) × P_~A(B) + P(~A) × P_A(B)"], "gap": ["P(A) × P_A(B) + P(~A) × …", "P(A) × … + P(~A) × P_~A(B)", "P(A) × P_A(B) + … × P_~A(B)"], "fill": ["P_~A(B)", "P_A(B)", "P(~A)"], "other": ["il fallait prendre la moyenne des deux nombres", "il fallait multiplier les deux nombres"], "trap": ["$P_M(D) + P_~M(D)$", "$P(M) × P_M(D)$", "$P(M) × P_~M(D) + P(~M) × P_M(D)$"], "sheet": "totales", "name": "Les probabilités totales, avec les nombres de l’arbre", "left": "P(B)", "answer": "P(A) × P_A(B) + P(~A) × P_~A(B)", "note": "On multiplie le long de chaque chemin, puis on additionne les chemins.", "mistake": "P_A(B) + P_~A(B)", "why": "il oublie de multiplier par $P(A)$ et par $P(~A)$", "situation": "Une usine a deux machines, M et une autre. $D$ : « la pièce a un défaut ». On connaît $P(M)$, $P_M(D)$ et $P_~M(D)$. Comment trouver $P(D)$ ?", "right": "$P(M) × P_M(D) + P(~M) × P_~M(D)$", "chapter": "probabilites" },
+      { "id": "fo-pb-11", "type": "formula", "level": "bases", "wrong": ["P(A ∩ B)/P(A)", "1 - P_A(B)", "P(A)/P(B)"], "gap": ["…/P(B)", "P(A ∩ B)/…"], "fill": ["P(A ∩ B)", "P(B)"], "other": ["il fallait multiplier par $P(A)$", "il fallait partir de 1"], "trap": ["$P(M ∩ D)/P(M)$", "$P(M) × P_M(D)$", "$1 - P_M(D)$"], "sheet": "inverser", "name": "La probabilité de $A$ sachant $B$", "left": "P_B(A)", "answer": "P(A ∩ B)/P(B)", "note": "Un chemin, divisé par tous les chemins qui mènent à $B$.", "mistake": "P(A ∩ B)/P(A)", "why": "il calcule $P_A(B)$ : ici, on sait $B$", "situation": "Une pièce a un défaut ($D$). Quelle est la probabilité qu’elle vienne de la machine M ?", "right": "$P(M ∩ D)/P(D)$", "chapter": "probabilites" },
+      { "id": "fo-pb-12", "type": "formula", "level": "bases", "wrong": ["P(A) + P(B)", "0", "P(A)/P(B)"], "gap": ["P(A) × …", "P(A) … P(B)"], "fill": ["P(B)", "×"], "other": ["il fallait retirer $P(A ∩ B)$", "il fallait diviser $P(A)$ par $P(B)$"], "trap": ["$P(V) + P(W)$", "$P(V) + P(W) - P(V ∩ W)$", "$P(V)/P(W)$"], "sheet": "independance", "name": "Si $A$ et $B$ sont *indépendants*", "left": "P(A ∩ B)", "answer": "P(A) × P(B)", "note": "Cette égalité sert dans les deux sens : pour calculer, ou pour prouver l’indépendance.", "mistake": "P(A) + P(B)", "why": "il additionne, alors que pour « $A$ et $B$ » on multiplie", "situation": "Deux feux fonctionnent indépendamment. $V$ : « le premier est vert », $W$ : « le second est vert ». Quelle est la probabilité que les deux soient verts ?", "right": "$P(V) × P(W)$", "chapter": "probabilites" },
+      { "id": "fo-pb-13", "type": "formula", "level": "bases", "wrong": ["P(A)", "0", "P(A) × P(B)"], "gap": [], "fill": [], "other": ["il fallait multiplier $P(A)$ et $P(B)$", "la réponse est 0, car $A$ et $B$ n’ont pas de lien"], "trap": ["$P(F)$", "$P(F) × P(S)$", "0"], "sheet": "independance", "name": "Si $A$ et $B$ sont *indépendants*", "left": "P_A(B)", "answer": "P(B)", "note": "Savoir que $A$ est réalisé ne change rien pour $B$.", "mistake": "P(A)", "why": "il donne $P(A)$ : savoir $A$ ne change pas la probabilité de $B$, donc on garde $P(B)$", "situation": "On lance une pièce, puis un dé, qui sont indépendants. $F$ : « face », $S$ : « le dé donne 6 ». Que vaut $P_F(S)$ ?", "right": "$P(S)$", "chapter": "probabilites" },
+      { "id": "fo-pb-14", "type": "formula", "level": "bases", "wrong": ["on additionne leurs probabilités", "on prend la plus petite des deux"], "gap": [], "fill": [], "other": [], "trap": [], "sheet": "epreuves", "question": "Deux épreuves sont indépendantes. Comment calcule-t-on la probabilité d’un résultat, puis d’un autre ?", "answer": "on multiplie leurs probabilités", "note": "Par exemple, deux dés ou deux tirages avec remise.", "chapter": "probabilites" },
+      { "id": "fo-pb-15", "type": "formula", "level": "bases", "wrong": ["p^n", "1 - p^n", "n(1 - p)"], "gap": ["(…)^n", "(1 - p)^…"], "fill": ["1 - p", "n"], "other": ["il fallait multiplier $p$ par $n$", "il fallait additionner 1 et $p^n$"], "trap": ["$1 - p^3$", "$p^3$", "$3(1 - p)$"], "sheet": "bernoulli", "name": "En $n$ épreuves, la probabilité de n’avoir *aucun* succès", "left": "P", "answer": "(1 - p)^n", "note": "Ici, $p$ est la probabilité d’un succès.", "mistake": "1 - p^n", "why": "il calcule le contraire de « $n$ succès », et non « $n$ échecs »", "situation": "Un tireur touche la cible avec la probabilité $p$. Il tire 3 fois, de façon indépendante. Quelle est la probabilité qu’il la manque à chaque fois ?", "right": "$(1 - p)^3$", "chapter": "probabilites" },
+      { "id": "fo-pb-16", "type": "formula", "level": "bases", "wrong": ["1 - p^n", "(1 - p)^n", "np"], "gap": ["1 - …", "… - (1 - p)^n"], "fill": ["(1 - p)^n", "1"], "other": ["il fallait multiplier $p$ par $n$", "il ne fallait pas partir de 1"], "trap": ["$3p$", "$1 - p^3$", "$(1 - p)^3$"], "sheet": "bernoulli", "name": "En $n$ épreuves, la probabilité d’avoir *au moins un* succès", "left": "P", "answer": "1 - (1 - p)^n", "note": "On passe par le contraire : aucun succès.", "mistake": "1 - p^n", "why": "le contraire de « au moins un succès » est « aucun succès », de probabilité $(1 - p)^n$", "situation": "Un tireur touche la cible avec la probabilité $p$. Il tire 3 fois, de façon indépendante. Quelle est la probabilité qu’il la touche au moins une fois ?", "right": "$1 - (1 - p)^3$", "chapter": "probabilites" }
     ],
     /* Questions des bilans de départ */
     checks: [
@@ -4146,7 +4160,16 @@ textarea {
   }
 
   // src/content/formulas.js
-  var FORMULA_FORMS = { RECOGNISE: 1, FILL: 2, WRITE: 3 };
+  var formulas_exports = {};
+  __export(formulas_exports, {
+    FORMULA_FORMS: () => FORMULA_FORMS,
+    buildFormulaQuestion: () => buildFormulaQuestion,
+    isProperty: () => isProperty,
+    listForms: () => listForms,
+    writeEquality: () => writeEquality
+  });
+  var FORMULA_FORMS = { RECOGNISE: 1, FILL: 2, WRITE: 3, SPOT: 4, SITUATION: 5 };
+  var SIGNS = ["+", "−", "×"];
   function writeEquality({ left, sign = "=" }, right) {
     return `$${left} ${sign} ${right}$`;
   }
@@ -4159,8 +4182,54 @@ textarea {
   function isProperty(formula) {
     return Boolean(formula.question);
   }
-  function buildFormulaQuestion(formula, form) {
-    const { question, name, answer, wrong, gap, fill, note } = formula;
+  function listForms(formula) {
+    const { gap, mistake, situation } = formula;
+    const { RECOGNISE: RECOGNISE2, FILL: FILL2, WRITE: WRITE2, SPOT: SPOT2, SITUATION: SITUATION2 } = FORMULA_FORMS;
+    if (isProperty(formula)) {
+      return [FILL2];
+    }
+    return [
+      RECOGNISE2,
+      WRITE2,
+      ...gap.map((text, rank) => rank * 10 + FILL2),
+      ...mistake ? [SPOT2] : [],
+      ...situation ? [SITUATION2] : []
+    ];
+  }
+  var BUILDERS = {
+    [FORMULA_FORMS.RECOGNISE]: (formula) => ({
+      text: `${formula.name}. Quelle est la bonne formule ?`,
+      expect: "choice",
+      options: [formula.answer, ...formula.wrong].map((right) => writeEquality(formula, right))
+    }),
+    [FORMULA_FORMS.FILL]: (formula, rank) => {
+      const text = `${formula.name}. Complétez : ${writeEquality(formula, formula.gap[rank])}`;
+      const fill = formula.fill[rank];
+      return SIGNS.includes(fill) ? {
+        text,
+        expect: "choice",
+        options: [fill, ...SIGNS.filter((sign) => sign !== fill)]
+      } : { text, expect: "formula", options: [fill], letters: listLetters(formula) };
+    },
+    [FORMULA_FORMS.WRITE]: (formula) => ({
+      text: `${formula.name}. Écrivez la formule : ${writeEquality(formula, "…")}`,
+      expect: "formula",
+      options: [formula.answer],
+      letters: listLetters(formula)
+    }),
+    [FORMULA_FORMS.SPOT]: (formula) => ({
+      text: `${formula.name}. Un élève écrit : ${writeEquality(formula, formula.mistake)}. Quelle est son erreur ?`,
+      expect: "choice",
+      options: [formula.why, ...formula.other]
+    }),
+    [FORMULA_FORMS.SITUATION]: ({ situation, right, trap }) => ({
+      text: situation,
+      expect: "choice",
+      options: [right, ...trap]
+    })
+  };
+  function buildFormulaQuestion(formula, number) {
+    const { question, answer, wrong, note } = formula;
     const common = { figure: "", hint: "" };
     if (isProperty(formula)) {
       const options = [answer, ...wrong];
@@ -4168,21 +4237,7 @@ textarea {
     }
     const solution = `${writeEquality(formula, answer)}
 ${note}`;
-    if (form === FORMULA_FORMS.RECOGNISE) {
-      const options = [answer, ...wrong].map((right) => writeEquality(formula, right));
-      const text = `${name}. Quelle est la bonne formule ?`;
-      return { ...common, text, expect: "choice", options, solution };
-    }
-    const isFilling = form === FORMULA_FORMS.FILL;
-    const task = isFilling ? `Complétez : ${writeEquality(formula, gap)}` : `Écrivez la formule : ${writeEquality(formula, "…")}`;
-    return {
-      ...common,
-      text: `${name}. ${task}`,
-      expect: "formula",
-      options: [isFilling ? fill : answer],
-      letters: listLetters(formula),
-      solution
-    };
+    return { ...common, ...BUILDERS[number % 10](formula, Math.floor(number / 10)), solution };
   }
 
   // src/content/questions.js
@@ -4451,7 +4506,10 @@ ${note}`;
     },
     events: ({ operator, left, right }) => `${renderNode(left)} ${operator} ${renderNode(right)}`,
     prime: ({ node }) => `${renderNode(node)}′`,
-    call: ({ name, args }) => `${renderName(name)}<span class="par">${args.map(renderNode).join(" ; ")}</span>`
+    call: ({ name, args }) => {
+      const html = `${renderName(name)}<span class="par">${args.map(renderNode).join(" ; ")}</span>`;
+      return name.startsWith("P_") ? `<span class="expr">${html}</span>` : html;
+    }
   };
   function renderNode(node) {
     return HTML_RENDERERS[node.type](node);
@@ -5329,10 +5387,16 @@ ${note}`;
     return LONG_TYPES.has(exercise.type);
   }
   function drawFormula(formula, seed) {
-    const { RECOGNISE, FILL, WRITE } = FORMULA_FORMS;
-    const form = seed === RECOGNISE ? RECOGNISE : [FILL, WRITE][seed % 2];
-    const ref = `${formula.id}${REFERENCE_SEPARATOR}${form}`;
-    return { ...formula, ref, form, questions: [buildFormulaQuestion(formula, form)] };
+    const forms = listForms(formula);
+    const gaps = forms.filter((number2) => number2 % 10 === FORMULA_FORMS.FILL);
+    const isGapWanted = seed % 2 === 0 && gaps.length > 0;
+    const fallback = isGapWanted ? gaps[seed / 2 % gaps.length] : FORMULA_FORMS.WRITE;
+    const [only] = forms;
+    const known = forms.includes(seed) ? seed : fallback;
+    const number = forms.length === 1 ? only : known;
+    const ref = `${formula.id}${REFERENCE_SEPARATOR}${number}`;
+    const questions = [buildFormulaQuestion(formula, number)];
+    return { ...formula, ref, form: number % 10, questions };
   }
   function drawExercise(exercise, seed = pickSeed()) {
     if (exercise.type === "formula") {
@@ -5801,12 +5865,12 @@ ${note}`;
   }
   function isRecorded(exercise, isCorrect) {
     const { type, form } = exercise;
-    if (type !== "formula" || isProperty(exercise)) {
+    if (type !== "formula" || isProperty(exercise) || form === FORMULA_FORMS.WRITE) {
       return type !== "check";
     }
     const { isLearningFormula: isLearningFormula2 } = getStrategy();
     const isLearning = Boolean(isLearningFormula2) && isLearningFormula2();
-    return form !== FORMULA_FORMS.RECOGNISE && !(isLearning && form === FORMULA_FORMS.FILL && isCorrect);
+    return form === FORMULA_FORMS.FILL && !(isLearning && isCorrect);
   }
   function answerQuestion(answer) {
     const series = store.get("series");
@@ -7668,6 +7732,462 @@ ${note}`;
         </svg>`;
   }
 
+  // src/learning/daily-composer.js
+  var daily_composer_exports = {};
+  __export(daily_composer_exports, {
+    STEP_MINUTES: () => STEP_MINUTES,
+    STEP_MODES: () => STEP_MODES,
+    composeSession: () => composeSession,
+    countMinutes: () => countMinutes
+  });
+
+  // src/learning/daily-settings.js
+  var daily_settings_exports = {};
+  __export(daily_settings_exports, {
+    CHAPTER_CHOICES: () => CHAPTER_CHOICES,
+    PROBLEM_CHOICES: () => PROBLEM_CHOICES,
+    SESSION_SIZES: () => SESSION_SIZES,
+    WEEKLY_GOALS: () => WEEKLY_GOALS,
+    changeDailySettings: () => changeDailySettings,
+    getDailyLevel: () => getDailyLevel,
+    getDailySettings: () => getDailySettings
+  });
+
+  // src/learning/test-results.js
+  var test_results_exports = {};
+  __export(test_results_exports, {
+    computeTestRates: () => computeTestRates,
+    countHits: () => countHits,
+    estimateFromTest: () => estimateFromTest,
+    getMark: () => getMark,
+    getShortName: () => getShortName,
+    getTestName: () => getTestName,
+    getVerdict: () => getVerdict,
+    isExam: () => isExam,
+    isPassed: () => isPassed
+  });
+
+  // src/learning/exam-parts.js
+  var EXAM_PARTS = {
+    flash: {
+      name: "Questions flash",
+      exerciseCount: 10,
+      minutes: 12,
+      points: 6,
+      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
+    },
+    problemes: {
+      name: "Problèmes",
+      exerciseCount: 2,
+      minutes: 35,
+      points: 14,
+      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
+    }
+  };
+  function getExamDuration() {
+    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
+  }
+
+  // src/learning/test-results.js
+  function isExam(test) {
+    return Boolean(test.parts);
+  }
+  function countHits(test) {
+    return [...test.results].filter((result) => result === "1").length;
+  }
+  function getMark(test) {
+    if (!isExam(test)) {
+      return Math.round(countHits(test) / test.results.length * 20);
+    }
+    const mark = Object.entries(test.parts).reduce(
+      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
+      0
+    );
+    return Math.round(mark);
+  }
+  function isPassed(test) {
+    if (isExam(test)) {
+      return getMark(test) >= EXAM_PASS_MARK;
+    }
+    return countHits(test) / test.results.length >= PASS_RATE;
+  }
+  function getVerdict(test) {
+    if (test.level === ALL_LEVELS) {
+      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
+    }
+    return isPassed(test) ? "Réussi" : "Non réussi";
+  }
+  function getShortName(test) {
+    if (isExam(test)) {
+      return "Devoir";
+    }
+    return test.level === ALL_LEVELS ? "Général" : LEVEL_NAMES[test.level];
+  }
+  function getTestName(level) {
+    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_NAMES[level]}`;
+  }
+  function addToCount(counts, key, isCorrect) {
+    const [correct, total] = counts[key] || [0, 0];
+    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
+  }
+  function computeTestRates(test) {
+    const byGroup = {};
+    const byLevel = {};
+    test.exerciseIds.forEach((reference, index) => {
+      const exercise = getExercise(getExerciseId(reference));
+      if (exercise) {
+        const isCorrect = test.results[index] === "1";
+        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
+        addToCount(byLevel, exercise.level, isCorrect);
+      }
+    });
+    return { byGroup, byLevel };
+  }
+  function estimateFromTest(test) {
+    const { byLevel } = computeTestRates(test);
+    let estimate = null;
+    for (const level of LEVELS) {
+      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
+        break;
+      }
+      estimate = level;
+    }
+    return estimate;
+  }
+
+  // src/learning/daily-settings.js
+  var SESSION_SIZES = {
+    courte: { reviews: 5, minutes: 6 },
+    normale: { reviews: 8, minutes: 13 },
+    longue: { reviews: 14, minutes: 22 }
+  };
+  var PROBLEM_CHOICES = ["avec", "sans"];
+  var WEEKLY_GOALS = ["3", "5", "7"];
+  var DEFAULT_SETTINGS = {
+    chapter: ALL_CHAPTERS,
+    level: "",
+    size: "normale",
+    problems: "avec",
+    goal: "5"
+  };
+  var CHAPTER_CHOICES = [ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)];
+  var SEEN_RATE = 0.8;
+  function getDailySettings() {
+    const settings = { ...DEFAULT_SETTINGS, ...store.get("dailySettings") };
+    if (!CHAPTER_CHOICES.includes(settings.chapter)) {
+      settings.chapter = ALL_CHAPTERS;
+    }
+    if (!LEVELS.includes(settings.level)) {
+      settings.level = "";
+    }
+    if (!(settings.size in SESSION_SIZES)) {
+      settings.size = DEFAULT_SETTINGS.size;
+    }
+    if (!WEEKLY_GOALS.includes(settings.goal)) {
+      settings.goal = DEFAULT_SETTINGS.goal;
+    }
+    return settings;
+  }
+  function changeDailySettings(changes) {
+    store.set("dailySettings", { ...getDailySettings(), ...changes });
+  }
+  function getProvenLevel(test) {
+    if (isExam(test)) {
+      return null;
+    }
+    if (test.level === ALL_LEVELS) {
+      return test.estimate;
+    }
+    return isPassed(test) ? test.level : null;
+  }
+  function isLevelExplored(level) {
+    const { chapter } = getDailySettings();
+    const exercises = EXERCISES.filter(
+      (exercise) => exercise.level === level && isInChapter(exercise, chapter)
+    );
+    return exercises.filter(hasBeenSeen).length >= exercises.length * SEEN_RATE;
+  }
+  function getDailyLevel() {
+    const { level } = getDailySettings();
+    if (level) {
+      return level;
+    }
+    const lastIndex = LEVELS.length - 1;
+    const provenIndexes = store.get("tests").map((test) => LEVELS.indexOf(getProvenLevel(test)) + 1);
+    let index = Math.min(Math.max(0, ...provenIndexes), lastIndex);
+    while (index < lastIndex && isLevelExplored(LEVELS[index])) {
+      index++;
+    }
+    return LEVELS[index];
+  }
+
+  // src/learning/path-plans.js
+  var STEP_LENGTHS = { apply: 5, train: 5, solve: 2 };
+  var { RECOGNISE, FILL, WRITE, SPOT, SITUATION } = FORMULA_FORMS;
+  var RETRY_DISTANCE = 3;
+  function referToFormula(formula, form) {
+    return `${formula.id}#${isProperty(formula) ? FILL : form}`;
+  }
+  function referToGap(formula) {
+    const gaps = listForms(formula).filter((form) => form % 10 === FILL).map((form) => referToFormula(formula, form));
+    const others = gaps.filter((reference) => reference !== formula.ref);
+    const [gap = referToFormula(formula, RECOGNISE)] = shuffle(others.length ? others : gaps);
+    return gap;
+  }
+  function referToReview(exercise) {
+    if (exercise.type !== "formula") {
+      return createReference(exercise);
+    }
+    const isShaky = getEntry(exercise).box <= 1;
+    return isShaky ? referToGap(exercise) : referToFormula(exercise, WRITE);
+  }
+  function planPractice(formulas) {
+    const kinds = shuffle([FILL, SPOT, SITUATION]);
+    return formulas.map((formula) => {
+      const forms = listForms(formula).map((form) => form % 10);
+      const kind = kinds.find((candidate) => forms.includes(candidate)) || FILL;
+      if (kinds.length > 1 && kinds.includes(kind)) {
+        kinds.splice(kinds.indexOf(kind), 1);
+      }
+      return kind === FILL ? referToGap(formula) : referToFormula(formula, kind);
+    });
+  }
+  function planReminder(sheetId) {
+    const rank = SHEETS.findIndex(({ id }) => id === sheetId);
+    const earlier = SHEETS.slice(0, rank).filter(({ chapter }) => chapter === SHEETS[rank].chapter).map(({ id }) => id);
+    const known = FORMULAS.filter(
+      (formula) => earlier.includes(formula.sheet) && !isProperty(formula) && isSucceeded(formula)
+    );
+    return shuffle(known).sort((first, second) => getEntry(first).box - getEntry(second).box).slice(0, 1).map((formula) => referToFormula(formula, WRITE));
+  }
+  function planFormulas(formulas) {
+    const written = shuffle(formulas.filter((formula) => !isProperty(formula)));
+    const properties = shuffle(formulas.filter(isProperty));
+    return [
+      ...planPractice(written.filter((formula) => !isSucceeded(formula))),
+      ...properties.map((formula) => referToFormula(formula, FILL)),
+      ...planReminder(formulas[0].sheet),
+      ...written.map((formula) => referToFormula(formula, WRITE))
+    ];
+  }
+  function planRetries(exercise) {
+    if (exercise.type === "question") {
+      return [{ distance: RETRY_DISTANCE, reference: createReference(exercise) }];
+    }
+    if (exercise.type !== "formula") {
+      return [];
+    }
+    if (isProperty(exercise)) {
+      return [{ distance: RETRY_DISTANCE, reference: exercise.ref }];
+    }
+    if (exercise.form === WRITE) {
+      return [
+        { distance: 1, reference: referToGap(exercise) },
+        { distance: RETRY_DISTANCE, reference: exercise.ref }
+      ];
+    }
+    const isGap = exercise.form === FILL;
+    const reference = isGap ? referToFormula(exercise, RECOGNISE) : referToGap(exercise);
+    return [{ distance: 1, reference }];
+  }
+  function planStep({ key, exercises }) {
+    if (key === LESSON_STEPS.FORMULAS) {
+      return planFormulas(exercises);
+    }
+    const unseen = exercises.filter((exercise) => !hasBeenSeen(exercise));
+    const seen = exercises.filter(hasBeenSeen);
+    const failed = seen.filter((exercise) => !isSucceeded(exercise));
+    const known = shuffle(seen.filter(isSucceeded));
+    return [...unseen, ...failed, ...known].slice(0, STEP_LENGTHS[key]).map(createReference);
+  }
+
+  // src/learning/daily-composer.js
+  var STEP_MODES = {
+    REVIEW: "review",
+    SHEET: "sheet",
+    FORMULA: "formula",
+    PRACTICE: "practice",
+    CURVE: "curve",
+    REASONING: "reasoning",
+    PROOF: "proof",
+    PROBLEM: "problem",
+    RETRY: "retry"
+  };
+  var STEP_MINUTES = {
+    [STEP_MODES.REVIEW]: 0.8,
+    [STEP_MODES.SHEET]: 2,
+    [STEP_MODES.FORMULA]: 0.4,
+    [STEP_MODES.PRACTICE]: 1,
+    [STEP_MODES.CURVE]: 0.8,
+    [STEP_MODES.REASONING]: 0.6,
+    [STEP_MODES.PROOF]: 3,
+    [STEP_MODES.PROBLEM]: 7,
+    [STEP_MODES.RETRY]: 1
+  };
+  var LATE_SESSIONS = 2;
+  var VERY_LATE_SESSIONS = 4;
+  var MIN_EXTRA = 2;
+  var MAX_EXTRA = 8;
+  function listReviews() {
+    return [...EXERCISES, ...FORMULAS].filter(isDue).sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
+  }
+  function balanceSize(size, waitingCount) {
+    if (waitingCount <= size.reviews * LATE_SESSIONS) {
+      return size;
+    }
+    const isVeryLate = waitingCount > size.reviews * VERY_LATE_SESSIONS;
+    const moved = isVeryLate ? size.minutes : size.minutes / 2;
+    const { [STEP_MODES.REVIEW]: reviewMinutes } = STEP_MINUTES;
+    return {
+      reviews: size.reviews + Math.floor(moved / reviewMinutes),
+      minutes: size.minutes - moved
+    };
+  }
+  function getMode(reference) {
+    const { type } = getExercise(reference);
+    const modes = {
+      formula: STEP_MODES.FORMULA,
+      proof: STEP_MODES.PROOF,
+      problem: STEP_MODES.PROBLEM
+    };
+    return modes[type] || STEP_MODES.PRACTICE;
+  }
+  function countMinutes(steps) {
+    return steps.reduce((total, { mode }) => total + STEP_MINUTES[mode], 0);
+  }
+  function expandStep(sheetId, step) {
+    const place = { sheetId, stepKey: step.key };
+    return step.key === LESSON_STEPS.READ ? [{ mode: STEP_MODES.SHEET, ...place }] : planStep(step).map((exerciseId) => ({
+      mode: getMode(exerciseId),
+      exerciseId,
+      ...place
+    }));
+  }
+  function composeLessons(budget) {
+    const { chapter, problems } = getDailySettings();
+    const isWanted = ({ key }) => problems === "avec" || key !== LESSON_STEPS.SOLVE;
+    const pending = SHEETS.filter((sheet) => isInChapter(sheet, chapter)).flatMap(
+      ({ id }) => getLessonSteps(id).filter((step) => isWanted(step) && isStepPending(id, step)).map((step) => ({ id, step }))
+    );
+    const chosen = [];
+    for (const { id, step } of pending) {
+      const added = expandStep(id, step);
+      const parts = step.key === LESSON_STEPS.SOLVE ? added.map((item) => [item]) : [added];
+      for (const part of parts) {
+        if (chosen.length && countMinutes(chosen) + countMinutes(part) / 2 > budget) {
+          return chosen;
+        }
+        chosen.push(...part);
+      }
+    }
+    return chosen;
+  }
+  function composeExtra(budget) {
+    const { chapter, problems } = getDailySettings();
+    const getRank = (exercise) => hasBeenSeen(exercise) ? 1 + getEntry(exercise).box : 0;
+    const ranked = shuffle(EXERCISES.filter((exercise) => isInChapter(exercise, chapter))).sort(
+      (first, second) => getRank(first) - getRank(second)
+    );
+    const longCount = problems === "avec" && budget > MIN_EXTRA ? 1 : 0;
+    const shortCount = Math.max(MIN_EXTRA, Math.min(MAX_EXTRA, budget));
+    const chosen = [
+      ...ranked.filter((exercise) => !isLong(exercise)).slice(0, shortCount),
+      ...ranked.filter(isLong).slice(0, longCount)
+    ];
+    return chosen.map((exercise) => {
+      const exerciseId = referToReview(exercise);
+      return { mode: getMode(exerciseId), exerciseId, sheetId: exercise.sheet };
+    });
+  }
+  function composeSession() {
+    const allReviews = listReviews();
+    const size = balanceSize(SESSION_SIZES[getDailySettings().size], allReviews.length);
+    const lessons = composeLessons(size.minutes);
+    const work = lessons.length ? lessons : composeExtra(size.minutes);
+    const usedIds = new Set(work.map(({ exerciseId = "" }) => getExerciseId(exerciseId)));
+    const reviews = allReviews.filter(({ id }) => !usedIds.has(id)).slice(0, size.reviews);
+    return {
+      day: getDayKey(),
+      level: getDailyLevel(),
+      sheetId: getSheet(work[0].sheetId).id,
+      steps: [
+        ...shuffle(reviews).map((exercise) => ({
+          mode: STEP_MODES.REVIEW,
+          exerciseId: referToReview(exercise)
+        })),
+        ...work
+      ],
+      position: 0,
+      correct: 0,
+      answered: 0,
+      mistakes: [],
+      waitingReviews: allReviews.length - reviews.length,
+      isDone: false
+    };
+  }
+
+  // src/learning/mastery.js
+  function getRemaining() {
+    const { kind, path, position } = store.get("series");
+    if (kind === SERIES_KINDS.PATH && path.stepKey === LESSON_STEPS.FORMULAS && path.sheetId) {
+      return {
+        references: path.queue.slice(position),
+        replace: (references) => {
+          const queue = [...path.queue.slice(0, position), ...references];
+          store.patch("series", { path: { ...path, queue }, total: queue.length });
+        }
+      };
+    }
+    const { steps, position: rank } = store.get("daily") || {};
+    if (kind !== SERIES_KINDS.DAILY || steps[rank].mode !== STEP_MODES.FORMULA) {
+      return null;
+    }
+    const modes = [STEP_MODES.FORMULA, STEP_MODES.RETRY];
+    const length = steps.slice(rank).findIndex(({ mode }) => !modes.includes(mode));
+    const end = length < 0 ? steps.length : rank + length;
+    return {
+      references: steps.slice(rank, end).map(({ exerciseId }) => exerciseId),
+      replace: (references) => {
+        const formulas = references.map((exerciseId) => ({ ...steps[rank], exerciseId }));
+        const newSteps = [...steps.slice(0, rank), ...formulas, ...steps.slice(end)];
+        store.patch("daily", { steps: newSteps });
+        store.patch("series", { total: newSteps.length });
+      }
+    };
+  }
+  function listLessonFormulas() {
+    const { exercise } = store.get("series");
+    const { references } = getRemaining();
+    const ids = [...new Set(references.map(getExerciseId))];
+    return ids.map(getExercise).filter((formula) => formula.sheet === exercise.sheet && !isProperty(formula));
+  }
+  function canClaim() {
+    const { exercise } = store.get("series");
+    return exercise.type === "formula" && exercise.form !== FORMULA_FORMS.WRITE && !isProperty(exercise) && getRemaining() !== null;
+  }
+  function canClaimAll() {
+    const { path } = store.get("series");
+    const isStart = !path || Object.keys(path.firstTries).length === 0;
+    return canClaim() && isStart && listLessonFormulas().length > 1;
+  }
+  function claimFormula() {
+    const { exercise } = store.get("series");
+    const { references, replace } = getRemaining();
+    const others = references.filter((reference) => getExerciseId(reference) !== exercise.id);
+    const written = referToFormula(exercise, FORMULA_FORMS.WRITE);
+    replace([written, ...others]);
+    showExercise(getExercise(written));
+  }
+  function claimAll() {
+    const { references, replace } = getRemaining();
+    const written = listLessonFormulas().map(
+      (formula) => referToFormula(formula, FORMULA_FORMS.WRITE)
+    );
+    const properties = references.filter((reference) => isProperty(getExercise(reference)));
+    replace([...written, ...properties]);
+    showExercise(getExercise(written[0]));
+  }
+
   // src/exercises/exercise-component.js
   var TYPING_HINT = "Entrée pour la ligne suivante ; sur une ligne vide, Entrée pour valider.";
   var TYPING_HINTS = { table: "", formula: "Entrée pour valider." };
@@ -7912,8 +8432,13 @@ ${note}`;
   var FORM_NAMES = {
     [FORMULA_FORMS.RECOGNISE]: "Reconnaître",
     [FORMULA_FORMS.FILL]: "Compléter",
-    [FORMULA_FORMS.WRITE]: "Écrire de mémoire"
+    [FORMULA_FORMS.WRITE]: "Écrire de mémoire",
+    [FORMULA_FORMS.SPOT]: "Trouver l’erreur",
+    [FORMULA_FORMS.SITUATION]: "En situation"
   };
+  function renderClaim(label, action) {
+    return `<button class="fc" data-action="${action}">✓ ${label}</button>`;
+  }
   var FormulaExercise = class extends QuestionExercise {
     /**
      * Affiche ce qu'il faut faire, et la leçon.
@@ -7924,6 +8449,32 @@ ${note}`;
       const { form, sheet } = this.exercise;
       const task = isProperty(this.exercise) ? "À savoir" : FORM_NAMES[form];
       return renderHeading(`${renderFamilyIcon("cours")}${task} · ${getSheet(sheet).title}`);
+    }
+    /**
+     * Propose d'écrire tout de suite ce que l'on connaît déjà.
+     *
+     * @return {string} HTML, vide si l'on écrit déjà la formule.
+     */
+    renderLinks() {
+      const claim = canClaim() ? renderClaim("Je la connais", "claimOne") : "";
+      const claimEach = canClaimAll() ? renderClaim("Je connais toute la leçon", "claimEach") : "";
+      return claim ? `<div class="claims" data-before-answer>${claim}${claimEach}</div>` : "";
+    }
+    /**
+     * Passe à l'écriture de la formule.
+     *
+     * @return {void}
+     */
+    claimOne() {
+      claimFormula();
+    }
+    /**
+     * Passe à l'écriture de toutes les formules de la leçon.
+     *
+     * @return {void}
+     */
+    claimEach() {
+      claimAll();
     }
   };
   var CheckExercise = class extends QuestionExercise {
@@ -7949,358 +8500,6 @@ ${note}`;
     startDailySession: () => startDailySession,
     startExtraSession: () => startExtraSession
   });
-
-  // src/learning/daily-composer.js
-  var daily_composer_exports = {};
-  __export(daily_composer_exports, {
-    STEP_MINUTES: () => STEP_MINUTES,
-    STEP_MODES: () => STEP_MODES,
-    composeSession: () => composeSession,
-    countMinutes: () => countMinutes
-  });
-
-  // src/learning/daily-settings.js
-  var daily_settings_exports = {};
-  __export(daily_settings_exports, {
-    CHAPTER_CHOICES: () => CHAPTER_CHOICES,
-    PROBLEM_CHOICES: () => PROBLEM_CHOICES,
-    SESSION_SIZES: () => SESSION_SIZES,
-    WEEKLY_GOALS: () => WEEKLY_GOALS,
-    changeDailySettings: () => changeDailySettings,
-    getDailyLevel: () => getDailyLevel,
-    getDailySettings: () => getDailySettings
-  });
-
-  // src/learning/test-results.js
-  var test_results_exports = {};
-  __export(test_results_exports, {
-    computeTestRates: () => computeTestRates,
-    countHits: () => countHits,
-    estimateFromTest: () => estimateFromTest,
-    getMark: () => getMark,
-    getShortName: () => getShortName,
-    getTestName: () => getTestName,
-    getVerdict: () => getVerdict,
-    isExam: () => isExam,
-    isPassed: () => isPassed
-  });
-
-  // src/learning/exam-parts.js
-  var EXAM_PARTS = {
-    flash: {
-      name: "Questions flash",
-      exerciseCount: 10,
-      minutes: 12,
-      points: 6,
-      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
-    },
-    problemes: {
-      name: "Problèmes",
-      exerciseCount: 2,
-      minutes: 35,
-      points: 14,
-      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
-    }
-  };
-  function getExamDuration() {
-    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
-  }
-
-  // src/learning/test-results.js
-  function isExam(test) {
-    return Boolean(test.parts);
-  }
-  function countHits(test) {
-    return [...test.results].filter((result) => result === "1").length;
-  }
-  function getMark(test) {
-    if (!isExam(test)) {
-      return Math.round(countHits(test) / test.results.length * 20);
-    }
-    const mark = Object.entries(test.parts).reduce(
-      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
-      0
-    );
-    return Math.round(mark);
-  }
-  function isPassed(test) {
-    if (isExam(test)) {
-      return getMark(test) >= EXAM_PASS_MARK;
-    }
-    return countHits(test) / test.results.length >= PASS_RATE;
-  }
-  function getVerdict(test) {
-    if (test.level === ALL_LEVELS) {
-      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
-    }
-    return isPassed(test) ? "Réussi" : "Non réussi";
-  }
-  function getShortName(test) {
-    if (isExam(test)) {
-      return "Devoir";
-    }
-    return test.level === ALL_LEVELS ? "Général" : LEVEL_NAMES[test.level];
-  }
-  function getTestName(level) {
-    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_NAMES[level]}`;
-  }
-  function addToCount(counts, key, isCorrect) {
-    const [correct, total] = counts[key] || [0, 0];
-    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
-  }
-  function computeTestRates(test) {
-    const byGroup = {};
-    const byLevel = {};
-    test.exerciseIds.forEach((reference, index) => {
-      const exercise = getExercise(getExerciseId(reference));
-      if (exercise) {
-        const isCorrect = test.results[index] === "1";
-        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
-        addToCount(byLevel, exercise.level, isCorrect);
-      }
-    });
-    return { byGroup, byLevel };
-  }
-  function estimateFromTest(test) {
-    const { byLevel } = computeTestRates(test);
-    let estimate = null;
-    for (const level of LEVELS) {
-      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
-        break;
-      }
-      estimate = level;
-    }
-    return estimate;
-  }
-
-  // src/learning/daily-settings.js
-  var SESSION_SIZES = {
-    courte: { reviews: 5, minutes: 6 },
-    normale: { reviews: 8, minutes: 13 },
-    longue: { reviews: 14, minutes: 22 }
-  };
-  var PROBLEM_CHOICES = ["avec", "sans"];
-  var WEEKLY_GOALS = ["3", "5", "7"];
-  var DEFAULT_SETTINGS = {
-    chapter: ALL_CHAPTERS,
-    level: "",
-    size: "normale",
-    problems: "avec",
-    goal: "5"
-  };
-  var CHAPTER_CHOICES = [ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)];
-  var SEEN_RATE = 0.8;
-  function getDailySettings() {
-    const settings = { ...DEFAULT_SETTINGS, ...store.get("dailySettings") };
-    if (!CHAPTER_CHOICES.includes(settings.chapter)) {
-      settings.chapter = ALL_CHAPTERS;
-    }
-    if (!LEVELS.includes(settings.level)) {
-      settings.level = "";
-    }
-    if (!(settings.size in SESSION_SIZES)) {
-      settings.size = DEFAULT_SETTINGS.size;
-    }
-    if (!WEEKLY_GOALS.includes(settings.goal)) {
-      settings.goal = DEFAULT_SETTINGS.goal;
-    }
-    return settings;
-  }
-  function changeDailySettings(changes) {
-    store.set("dailySettings", { ...getDailySettings(), ...changes });
-  }
-  function getProvenLevel(test) {
-    if (isExam(test)) {
-      return null;
-    }
-    if (test.level === ALL_LEVELS) {
-      return test.estimate;
-    }
-    return isPassed(test) ? test.level : null;
-  }
-  function isLevelExplored(level) {
-    const { chapter } = getDailySettings();
-    const exercises = EXERCISES.filter(
-      (exercise) => exercise.level === level && isInChapter(exercise, chapter)
-    );
-    return exercises.filter(hasBeenSeen).length >= exercises.length * SEEN_RATE;
-  }
-  function getDailyLevel() {
-    const { level } = getDailySettings();
-    if (level) {
-      return level;
-    }
-    const lastIndex = LEVELS.length - 1;
-    const provenIndexes = store.get("tests").map((test) => LEVELS.indexOf(getProvenLevel(test)) + 1);
-    let index = Math.min(Math.max(0, ...provenIndexes), lastIndex);
-    while (index < lastIndex && isLevelExplored(LEVELS[index])) {
-      index++;
-    }
-    return LEVELS[index];
-  }
-
-  // src/learning/path-plans.js
-  var STEP_LENGTHS = { apply: 5, train: 5, solve: 2 };
-  function referToFormula(formula, form) {
-    return `${formula.id}#${isProperty(formula) ? FORMULA_FORMS.FILL : form}`;
-  }
-  function referToReview(exercise) {
-    if (exercise.type !== "formula") {
-      return createReference(exercise);
-    }
-    const isShaky = getEntry(exercise).box <= 1;
-    return referToFormula(exercise, isShaky ? FORMULA_FORMS.FILL : FORMULA_FORMS.WRITE);
-  }
-  function planFormulas(formulas) {
-    const { RECOGNISE, FILL, WRITE } = FORMULA_FORMS;
-    const refer = (list, form) => shuffle(list).map((formula) => referToFormula(formula, form));
-    const isNew = (formula) => !isSucceeded(formula);
-    const written = formulas.filter((formula) => !isProperty(formula));
-    return [
-      ...refer(written.filter(isNew), RECOGNISE),
-      ...refer(formulas.filter(isProperty), FILL),
-      ...refer(written.filter(isNew), FILL),
-      ...refer(written, WRITE)
-    ];
-  }
-  function planStep({ key, exercises }) {
-    if (key === LESSON_STEPS.FORMULAS) {
-      return planFormulas(exercises);
-    }
-    const unseen = exercises.filter((exercise) => !hasBeenSeen(exercise));
-    const seen = exercises.filter(hasBeenSeen);
-    const failed = seen.filter((exercise) => !isSucceeded(exercise));
-    const known = shuffle(seen.filter(isSucceeded));
-    return [...unseen, ...failed, ...known].slice(0, STEP_LENGTHS[key]).map(createReference);
-  }
-
-  // src/learning/daily-composer.js
-  var STEP_MODES = {
-    REVIEW: "review",
-    SHEET: "sheet",
-    FORMULA: "formula",
-    PRACTICE: "practice",
-    CURVE: "curve",
-    REASONING: "reasoning",
-    PROOF: "proof",
-    PROBLEM: "problem",
-    RETRY: "retry"
-  };
-  var STEP_MINUTES = {
-    [STEP_MODES.REVIEW]: 0.8,
-    [STEP_MODES.SHEET]: 2,
-    [STEP_MODES.FORMULA]: 0.4,
-    [STEP_MODES.PRACTICE]: 1,
-    [STEP_MODES.CURVE]: 0.8,
-    [STEP_MODES.REASONING]: 0.6,
-    [STEP_MODES.PROOF]: 3,
-    [STEP_MODES.PROBLEM]: 7,
-    [STEP_MODES.RETRY]: 1
-  };
-  var LATE_SESSIONS = 2;
-  var VERY_LATE_SESSIONS = 4;
-  var MIN_EXTRA = 2;
-  var MAX_EXTRA = 8;
-  function listReviews() {
-    return [...EXERCISES, ...FORMULAS].filter(isDue).sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
-  }
-  function balanceSize(size, waitingCount) {
-    if (waitingCount <= size.reviews * LATE_SESSIONS) {
-      return size;
-    }
-    const isVeryLate = waitingCount > size.reviews * VERY_LATE_SESSIONS;
-    const moved = isVeryLate ? size.minutes : size.minutes / 2;
-    const { [STEP_MODES.REVIEW]: reviewMinutes } = STEP_MINUTES;
-    return {
-      reviews: size.reviews + Math.floor(moved / reviewMinutes),
-      minutes: size.minutes - moved
-    };
-  }
-  function getMode(reference) {
-    const { type } = getExercise(reference);
-    const modes = {
-      formula: STEP_MODES.FORMULA,
-      proof: STEP_MODES.PROOF,
-      problem: STEP_MODES.PROBLEM
-    };
-    return modes[type] || STEP_MODES.PRACTICE;
-  }
-  function countMinutes(steps) {
-    return steps.reduce((total, { mode }) => total + STEP_MINUTES[mode], 0);
-  }
-  function expandStep(sheetId, step) {
-    const place = { sheetId, stepKey: step.key };
-    return step.key === LESSON_STEPS.READ ? [{ mode: STEP_MODES.SHEET, ...place }] : planStep(step).map((exerciseId) => ({
-      mode: getMode(exerciseId),
-      exerciseId,
-      ...place
-    }));
-  }
-  function composeLessons(budget) {
-    const { chapter, problems } = getDailySettings();
-    const isWanted = ({ key }) => problems === "avec" || key !== LESSON_STEPS.SOLVE;
-    const pending = SHEETS.filter((sheet) => isInChapter(sheet, chapter)).flatMap(
-      ({ id }) => getLessonSteps(id).filter((step) => isWanted(step) && isStepPending(id, step)).map((step) => ({ id, step }))
-    );
-    const chosen = [];
-    for (const { id, step } of pending) {
-      const added = expandStep(id, step);
-      const parts = step.key === LESSON_STEPS.SOLVE ? added.map((item) => [item]) : [added];
-      for (const part of parts) {
-        if (chosen.length && countMinutes(chosen) + countMinutes(part) / 2 > budget) {
-          return chosen;
-        }
-        chosen.push(...part);
-      }
-    }
-    return chosen;
-  }
-  function composeExtra(budget) {
-    const { chapter, problems } = getDailySettings();
-    const getRank = (exercise) => hasBeenSeen(exercise) ? 1 + getEntry(exercise).box : 0;
-    const ranked = shuffle(EXERCISES.filter((exercise) => isInChapter(exercise, chapter))).sort(
-      (first, second) => getRank(first) - getRank(second)
-    );
-    const longCount = problems === "avec" && budget > MIN_EXTRA ? 1 : 0;
-    const shortCount = Math.max(MIN_EXTRA, Math.min(MAX_EXTRA, budget));
-    const chosen = [
-      ...ranked.filter((exercise) => !isLong(exercise)).slice(0, shortCount),
-      ...ranked.filter(isLong).slice(0, longCount)
-    ];
-    return chosen.map((exercise) => {
-      const exerciseId = referToReview(exercise);
-      return { mode: getMode(exerciseId), exerciseId, sheetId: exercise.sheet };
-    });
-  }
-  function composeSession() {
-    const allReviews = listReviews();
-    const size = balanceSize(SESSION_SIZES[getDailySettings().size], allReviews.length);
-    const lessons = composeLessons(size.minutes);
-    const work = lessons.length ? lessons : composeExtra(size.minutes);
-    const usedIds = new Set(work.map(({ exerciseId = "" }) => getExerciseId(exerciseId)));
-    const reviews = allReviews.filter(({ id }) => !usedIds.has(id)).slice(0, size.reviews);
-    return {
-      day: getDayKey(),
-      level: getDailyLevel(),
-      sheetId: getSheet(work[0].sheetId).id,
-      steps: [
-        ...shuffle(reviews).map((exercise) => ({
-          mode: STEP_MODES.REVIEW,
-          exerciseId: referToReview(exercise)
-        })),
-        ...work
-      ],
-      position: 0,
-      correct: 0,
-      answered: 0,
-      mistakes: [],
-      waitingReviews: allReviews.length - reviews.length,
-      isDone: false
-    };
-  }
-
-  // src/learning/daily-session.js
-  var RETRY_DISTANCE = 3;
   var STEP_LABELS = {
     [STEP_MODES.REVIEW]: "révisions",
     [STEP_MODES.SHEET]: "cours",
@@ -8380,12 +8579,10 @@ ${note}`;
     }
     if (!isRetry && !answer.isCorrect) {
       changes.mistakes = [...session.mistakes, step.exerciseId];
-      if (!isLong(exercise)) {
-        const isFormula = exercise.type === "formula";
-        const exerciseId = isFormula ? step.exerciseId : createReference(exercise);
-        const retry = { mode: STEP_MODES.RETRY, exerciseId };
-        changes.steps = session.steps.slice();
-        changes.steps.splice(position + RETRY_DISTANCE, 0, retry);
+      changes.steps = session.steps.slice();
+      for (const { distance, reference } of planRetries(exercise)) {
+        const retry = { mode: STEP_MODES.RETRY, exerciseId: reference };
+        changes.steps.splice(position + distance, 0, retry);
       }
     }
     store.patch("daily", changes);
@@ -10121,7 +10318,6 @@ ${note}`;
   });
   var PATH_MODES = { STEP: "step", SKIP: "skip", CHECK: "check" };
   var SKIP_LENGTH = 3;
-  var RETRY_DISTANCE2 = 3;
   var MISTAKES_BEFORE_PROBE = 2;
   var PROBE_COUNT = 2;
   function beginPath(queue, path) {
@@ -10180,14 +10376,14 @@ ${note}`;
     if (!step || probes.length || stepKey === LESSON_STEPS.FORMULAS || mistakeCount < MISTAKES_BEFORE_PROBE) {
       return [];
     }
-    return shuffle(step.exercises).slice(0, PROBE_COUNT).map((formula) => referToFormula(formula, FORMULA_FORMS.FILL));
+    return shuffle(step.exercises).slice(0, PROBE_COUNT).map(referToGap);
   }
   function queueRetry(queue, position, exercise) {
     const isRetry = queue.slice(0, position).map(getExerciseId).includes(exercise.id);
-    if (exercise.type === "formula") {
-      queue.splice(position + 1 + RETRY_DISTANCE2, 0, exercise.ref);
-    } else if (exercise.type === "question" && !isRetry) {
-      queue.splice(position + 1 + RETRY_DISTANCE2, 0, createReference(exercise));
+    if (exercise.type === "formula" || !isRetry) {
+      for (const { distance, reference } of planRetries(exercise)) {
+        queue.splice(position + 1 + distance, 0, reference);
+      }
     }
   }
   function onAnswer2({ isCorrect }, exercise) {
@@ -10577,20 +10773,23 @@ ${note}`;
     return [...problems].slice(0, 3);
   }
   function checkFormula(formula) {
-    const { id, sheet, answer, gap, fill, wrong } = formula;
-    const problems = Object.values(FORMULA_FORMS).flatMap(
+    const { id, sheet, answer, gap, fill, wrong, mistake } = formula;
+    const problems = listForms(formula).flatMap(
       (form) => checkQuestion(drawExercise(formula, form).questions[0])
     );
     if (!getSheet(sheet)) {
       problems.push("fiche inconnue");
     }
     if (!isProperty(formula)) {
-      const filled = gap.replace("…", /^[\w√]'?$/.test(fill) ? fill : `(${fill})`);
-      if (!areSameFormulas(filled, answer)) {
-        problems.push("le trou rempli ne redonne pas la formule");
-      }
+      gap.forEach((text, rank) => {
+        const isShort = /^(?:[\w√]'?|[+−×])$/.test(fill[rank]);
+        const filled = text.replace("…", isShort ? fill[rank] : `(${fill[rank]})`);
+        if (!areSameFormulas(filled, answer)) {
+          problems.push(`le trou rempli ne redonne pas la formule : ${text}`);
+        }
+      });
       problems.push(
-        ...wrong.filter((option) => areSameFormulas(option, answer)).map((option) => `piège égal à la formule : ${option}`)
+        ...[...wrong, ...mistake ? [mistake] : []].filter((option) => areSameFormulas(option, answer)).map((option) => `piège égal à la formule : ${option}`)
       );
     }
     return problems.map((problem) => `${id} : ${problem}`);
@@ -13359,6 +13558,7 @@ ${note}`;
       ...exam_exports,
       ...exercises_exports,
       ...filters_exports,
+      ...formulas_exports,
       ...free_series_exports,
       ...path_exports,
       ...path_series_exports,
@@ -13812,24 +14012,6 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Base commune des exercices.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Question courte, à taper ou à choisir.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Questions du parcours : formule à savoir par cœur, question du bilan de départ.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
  * @file Parties du devoir blanc.
  * @author Michaël Douchin
  * @date 2026-12-30
@@ -13855,6 +14037,30 @@ ${note}`;
  */
 /**
  * @file Composition de la séance du jour.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file « Je la connais » : écrire une formule tout de suite, sans l'entraînement qui précède.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Base commune des exercices.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Question courte, à taper ou à choisir.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Questions du parcours : formule à savoir par cœur, question du bilan de départ.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
