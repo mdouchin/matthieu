@@ -11,7 +11,9 @@ import { escapeHtml, joinHtml } from '../core/text.js';
 import { getOptionOrder, isAnswered, isRightAnswer } from '../learning/scoring.js';
 import { renderText } from '../math/display.js';
 import { renderFigure } from '../math/figure.js';
-import { renderPreview } from './formula-field.js';
+import { renderSolution } from '../math/solution.js';
+import './formula-field.js';
+import { renderPreview } from './work-lines.js';
 
 /**
  * Questions d'un exercice.
@@ -106,7 +108,7 @@ class QuestionList extends Component {
         return `
             <p class="ro ${isRight ? 'good' : 'bad'}">${given}</p>
             ${expected}
-            <p class="small">${renderText(question.solution)}</p>`;
+            ${renderSolution(question.solution)}`;
     }
 
     /**

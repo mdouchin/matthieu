@@ -19,6 +19,7 @@ def run(browser, check):
     """
     test_exercises(browser, check)
     test_typing(browser, check)
+    test_work_lines(browser, check)
     test_problem(browser, check)
     test_choices(browser, check)
     test_result(browser, check)
@@ -61,10 +62,11 @@ def test_typing(browser, check):
         helpers.get('series').exercise.questions[0].text.match(/= ([^$]+)\\$/)[1]
     """)
     page.fill(".inp", expanded)
-    page.keyboard.press("Enter")
+    press(page, "Valider")
     is_other_form = "pas la forme demandée" in read_card(page)
     is_free = page.evaluate("helpers.get('series').phase") == "question"
     page.fill(".inp", answer)
+    page.keyboard.press("Enter")
     page.keyboard.press("Enter")
     is_correct = page.evaluate("helpers.get('series').score") == 1
     check(
@@ -91,6 +93,49 @@ def test_typing(browser, check):
     )
 
 
+def test_work_lines(browser, check):
+    """Écrit un calcul ligne à ligne, reprend une ligne, puis se sert du brouillon.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")
+    first, second = page.evaluate(
+        "helpers.get('series').exercise.questions[0].options[0].split(' ; ')"
+    )
+    for line in ("Δ = 25 - 24 = 2", f"x1 = {first}"):
+        page.fill(".inp", line)
+        page.keyboard.press("Enter")
+    is_wrong_marked = page.locator(".work .n").count() == 1
+    page.click("[data-line='0']")
+    page.fill(".inp", "Δ = 25 - 24 = 1")
+    page.keyboard.press("Enter")
+    is_fixed = page.locator(".work .y").count() == 1 and page.locator(".work .n").count() == 0
+    press(page, "Un coup de pouce")
+    is_kept = page.locator(".work li").count() == 2
+    page.fill(".inp", "x^2 = 4")
+    press(page, "Valider")
+    is_guided = "Terminez par une ligne" in read_card(page)
+    page.fill(".inp", f"x2 = {second}")
+    press(page, "Valider")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    has_steps = page.locator(".work li").count() == 3 and page.locator(".chain").count() > 0
+    check(
+        "calcul ligne à ligne : vérifié, repris, gardé, et réponse sur deux lignes",
+        is_wrong_marked and is_fixed and is_kept and is_guided and is_correct and has_steps,
+        [is_wrong_marked, is_fixed, is_kept, is_guided, is_correct, has_steps],
+    )
+    page.evaluate("helpers.showExercise('sd-cou-04#1')")
+    press(page, "Un brouillon")
+    page.fill(".inp", "2+3 = 5")
+    page.keyboard.press("Enter")
+    is_drafted = page.locator(".work .y").count() == 1 and page.locator(".opt").count() > 1
+    is_free = page.evaluate("helpers.get('series').phase") == "question"
+    check("brouillon au-dessus des réponses à choisir", is_drafted and is_free)
+
+
 def test_problem(browser, check):
     """Suit un problème guidé avec une erreur, au clavier.
 
@@ -101,7 +146,7 @@ def test_problem(browser, check):
     page = browser.open()
     page.evaluate("helpers.showExercise('sd-pro-1#1')")
     page.fill(".inp", "999")
-    page.keyboard.press("Enter")
+    press(page, "Valider")
     is_corrected = "Pas tout à fait" in read_card(page) and page.locator(".inp").count() == 0
     page.keyboard.press("Enter")
     is_next = "Question 2 sur 4" in read_card(page)
@@ -110,7 +155,7 @@ def test_problem(browser, check):
             "(index) => helpers.get('series').exercise.questions[index].options[0]", index
         )
         page.fill(".inp:not([readonly])", answer)
-        page.keyboard.press("Enter")
+        press(page, "Valider")
         if index < 3:
             page.keyboard.press("Enter")
     is_passed = page.evaluate("helpers.get('series').answer.isCorrect")

@@ -16,7 +16,10 @@ sheet: formes
 - wrong: {b}
 - wrong: {c}
 - wrong: {-a}
-- solution: On range les termes par degré : $f(x) = {a}x^2 + {b}x + {c}$. Donc $a = {a}$, $b = {b}$ et $c = {c}$.
+- solution: On range les termes, du plus grand degré au plus petit :
+- solution: $f(x) = {c} + {b}x + {a}x^2 = {a}x^2 + {b}x + {c}$
+- solution: On compare avec $ax^2 + bx + c$ : $a = {a}$, $b = {b}$ et $c = {c}$.
+- solution: Le coefficient de $x^2$ est donc ${a}$.
 
 ## sd-for-02
 
@@ -31,7 +34,10 @@ sheet: formes
 - wrong: {a}x^2 + {b}x + {-c}
 - wrong: {a}x^2 + {c}
 - hint: Développez d’abord les deux parenthèses, puis multipliez par le coefficient.
-- solution: $(x - {r})(x - {s}) = x^2 - {r+s}x + {r*s}${if: a = 1 | . | , puis on multiplie chaque terme par ${a}$.} Donc $f(x) = {a}x^2 + {b}x + {c}$.
+- solution: On développe d’abord les deux parenthèses :
+- solution: $(x - {r})(x - {s}) = x^2 - {s}x - {r}x + {r*s} = x^2 - {r+s}x + {r*s}$
+- solution: On remplace dans $f(x)$, puis on multiplie chaque terme par ${a}$ :
+- solution: $f(x) = {a}(x^2 - {r+s}x + {r*s}) = {a}x^2 + {b}x + {c}$
 
 ## sd-for-03
 
@@ -46,7 +52,8 @@ sheet: formes
 - wrong: {a*n^2 - b*n + c}
 - wrong: {2*a*n + b*n + c}
 - hint: Le carré d’un nombre négatif est positif.
-- solution: $f({n}) = {a} × ({n})^2 + ({b}) × ({n}) + ({c}) = {a*n^2} + ({b*n}) + ({c}) = {v}$.
+- solution: On remplace chaque $x$ par ${n}$, entre parenthèses :
+- solution: $f({n}) = {a} × ({n})^2 + ({b}) × ({n}) + ({c}) = {a} × {n^2} + ({b*n}) + ({c}) = {a*n^2} + ({b*n}) + ({c}) = {v}$
 
 ## sd-for-04
 
@@ -61,7 +68,10 @@ sheet: formes
 - wrong: {a}x^2 + {-b}x + {c}
 - wrong: {a}x^2 + {b}x + {c+1}
 - hint: $(x - m)^2 = x^2 - 2mx + m^2$.
-- solution: $(x - {m})^2 = x^2 - {2*m}x + {m^2}$. {if: a = 1 | | On multiplie par ${a}$ : ${a}x^2 + {b}x + {a*m^2}$.} On ajoute ${k}$ : $f(x) = {a}x^2 + {b}x + {c}$.
+- solution: On développe d’abord le carré, avec $(x - m)^2 = x^2 - 2mx + m^2$ :
+- solution: $(x - {m})^2 = x^2 - {2*m}x + {m^2}$
+- solution: On remplace dans $f(x)$ :
+- solution: $f(x) = {a}(x^2 - {2*m}x + {m^2}) + {k} = {a}x^2 + {b}x + {a*m^2} + {k} = {a}x^2 + {b}x + {c}$
 
 ## sd-for-05
 
@@ -73,7 +83,12 @@ sheet: formes
 - wrong: ${a}x^3 + {b}x^2 + {c}$
 - wrong: ${b}x + {c}$
 - wrong: ${a}/x^2 + {c}$
-- solution: Une fonction polynôme du second degré s’écrit $ax^2 + bx + c$ avec $a ≠ 0$. Ici, ${b}x - {a}x^2 = -{a}x^2 + {b}x$ convient. Les autres ont un terme en $x^3$, pas de terme en $x^2$, ou un $x$ au dénominateur.
+- solution: Une fonction polynôme du second degré s’écrit $ax^2 + bx + c$, avec $a ≠ 0$.
+- solution: ${a}x^3 + {b}x^2 + {c}$ a un terme en $x^3$ : elle est du troisième degré.
+- solution: ${b}x + {c}$ n’a pas de terme en $x^2$ : c’est une fonction affine.
+- solution: ${a}/x^2 + {c}$ a un $x$ au dénominateur : ce n’est pas un polynôme.
+- solution: ${b}x - {a}x^2 = -{a}x^2 + {b}x$
+- solution: C’est bien la forme demandée, avec $a = -{a}$, $b = {b}$ et $c = 0$.
 
 ## sd-for-06
 
@@ -85,7 +100,10 @@ sheet: formes
 - wrong: {if: n = 1 | la forme canonique | {if: n = 2 | la forme développée | la forme factorisée}}
 - wrong: {if: n = 1 | la forme développée | {if: n = 2 | la forme factorisée | la forme canonique}}
 - wrong: aucune des trois
-- solution: La forme factorisée montre les racines, la forme canonique montre le sommet, et la forme développée donne $f(0) = c$.
+- solution: La forme factorisée $a(x - x_1)(x - x_2)$ montre les racines : ce sont les solutions de $f(x) = 0$.
+- solution: La forme canonique $a(x - α)^2 + β$ montre le sommet, donc le minimum ou le maximum $β$.
+- solution: La forme développée $ax^2 + bx + c$ montre l’image de 0, car $f(0) = c$.
+- solution: Ici, c’est donc {if: n = 1 | la forme factorisée | {if: n = 2 | la forme canonique | la forme développée}}.
 
 ## sd-for-07
 
@@ -98,7 +116,11 @@ sheet: formes
 - wrong: {-p}
 - wrong: 0
 - wrong: {q}
-- solution: $f$ est du second degré si le coefficient de $x^2$ n’est pas nul. Il s’annule quand $m - {p} = 0$, donc pour $m = {p}$.
+- solution: $f$ est du second degré si le coefficient de $x^2$ n’est pas nul.
+- solution: Ce coefficient est $m - {p}$. On cherche quand il est nul :
+- solution: $m - {p} = 0$
+- solution: $m = {p}$
+- solution: Pour $m = {p}$, il reste $f(x) = {q}x + {c}$ : $f$ est une fonction affine.
 
 ## sd-for-08
 
@@ -113,4 +135,10 @@ sheet: formes
 - wrong: {b}x^2 + {a}x + {c}
 - wrong: {a}x^2 + {b}x + {-c}
 - hint: Écrivez les trois égalités avec $a$, $b$ et $c$, puis ajoutez les deux dernières.
-- solution: $f(0) = c = {c}$. Puis $a + b = {a+b}$ et $a - b = {a-b}$. En ajoutant, $2a = {2*a}$, donc $a = {a}$, puis $b = {b}$. Ainsi $f(x) = {a}x^2 + {b}x + {c}$.
+- solution: $f(0) = c$, donc $c = {c}$.
+- solution: $f(1) = a + b + c$, donc $a + b = {a+b+c} - ({c}) = {a+b}$.
+- solution: $f(-1) = a - b + c$, donc $a - b = {a-b+c} - ({c}) = {a-b}$.
+- solution: On ajoute les deux dernières égalités :
+- solution: $2a = {a+b} + ({a-b}) = {2*a}$
+- solution: Donc $a = {a}$, puis $b = {a+b} - ({a}) = {b}$.
+- solution: $f(x) = {a}x^2 + {b}x + {c}$

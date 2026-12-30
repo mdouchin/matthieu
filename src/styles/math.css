@@ -252,3 +252,72 @@ strong .math {
 .done .fb {
     margin-top: 8px;
 }
+
+/* Calcul écrit ligne à ligne, par l'élève. */
+.work {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+}
+.work button,
+.work div {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 0;
+    border-left: 3px solid var(--line);
+    border-radius: 0 10px 10px 0;
+    background: var(--bg);
+    font-size: 1.05rem;
+    text-align: left;
+}
+.work .y {
+    border-color: var(--ok);
+}
+.work .n {
+    border-color: var(--ko);
+}
+.work .edited {
+    outline: 2px solid var(--acc);
+}
+.work small {
+    flex: none;
+    font-weight: 700;
+}
+.work .y small {
+    color: var(--ok);
+}
+.work .n small {
+    color: var(--ko);
+}
+.key.enter {
+    background: var(--bg);
+}
+
+/* Solution, une étape par ligne. */
+.solution {
+    display: grid;
+    gap: 8px;
+}
+.solution p {
+    margin: 0;
+}
+.solution .calc {
+    padding-left: 12px;
+    font-size: 1.05rem;
+}
+.solution .chain {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 0.3em;
+    align-items: center;
+}
+.chain .whole {
+    grid-column: 1 / -1;
+}

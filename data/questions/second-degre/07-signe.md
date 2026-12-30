@@ -17,7 +17,10 @@ sheet: signe
 - wrong: il change de signe
 - wrong: toujours nul
 - hint: $f(x)$ a le signe de $a$ à l’extérieur des racines.
-- solution: Ici $a = {t*a}$ est {if: t > 0 | positif | négatif}. $f(x)$ a le signe de $a$ à l’extérieur des racines, et le signe contraire entre les racines.
+- solution: Les racines de $f$ sont ${r}$ et ${s}$, et $a = {t*a}$ est {if: t > 0 | positif | négatif}.
+- solution: À l’extérieur des racines, $f(x)$ a le signe de $a$ : {if: t > 0 | positif | négatif}.
+- solution: Entre les racines, $f(x)$ a le signe contraire : {if: t > 0 | négatif | positif}.
+- solution: {if: n = 1 | On regarde entre ${r}$ et ${s}$ | On regarde après ${s}$, donc à l’extérieur} : $f(x)$ est {if: n = 1 | {if: t > 0 | strictement négatif | strictement positif} | {if: t > 0 | strictement positif | strictement négatif}}.
 
 ## sd-sig-02
 
@@ -31,7 +34,9 @@ sheet: signe
 - wrong: {if: a > 0 | $f(x) < 0$ pour tout réel $x$ | $f(x) > 0$ pour tout réel $x$}
 - wrong: $f(x)$ change de signe une fois
 - wrong: $f(x)$ change de signe deux fois
-- solution: $Δ < 0$ : $f$ n’a pas de racine et ne change pas de signe. Elle a le signe de $a = {a}$.
+- solution: $Δ = {D} < 0$, donc $f$ n’a pas de racine.
+- solution: $f(x)$ ne s’annule jamais : il garde toujours le même signe, celui de $a$.
+- solution: Ici, $a = {a}$ est {if: a > 0 | positif, donc $f(x) > 0$ pour tout réel $x$ | négatif, donc $f(x) < 0$ pour tout réel $x$}.
 
 ## sd-sig-03
 
@@ -44,7 +49,13 @@ sheet: signe
 - wrong: {if: t = 0 | [{-k} ; {k}] | ]{-k} ; {k}[}
 - wrong: ]-∞ ; {-k}[ ∪ ]{k} ; +∞[
 - hint: $x^2 - {k^2}$ a pour racines ${-k}$ et ${k}$.
-- solution: $x^2 - {k^2} = (x - {k})(x + {k})$ est négatif entre ses racines ${-k}$ et ${k}$.
+- solution: On ramène tout dans le même membre, puis on factorise :
+- solution: $x^2 {if: t = 0 | < | ≤} {k^2}$
+- solution: $x^2 - {k^2} {if: t = 0 | < | ≤} 0$
+- solution: $(x - {k})(x + {k}) {if: t = 0 | < | ≤} 0$
+- solution: Les racines sont ${-k}$ et ${k}$, et $a = 1$ est positif : le produit est négatif entre les racines.
+- solution: L’inégalité est {if: t = 0 | stricte : on retire les racines | large : on garde les racines}.
+- solution: $S = {if: t = 0 | ]{-k} ; {k}[ | [{-k} ; {k}]}$
 
 ## sd-sig-04
 
@@ -58,7 +69,12 @@ sheet: signe
 - wrong: [{r} ; {s}]
 - wrong: ]-∞ ; {s}[
 - hint: Faites un tableau de signes.
-- solution: Le coefficient ${t*a}$ est {if: t > 0 | positif : le produit est strictement négatif | négatif : le produit est strictement positif} entre les racines ${r}$ et ${s}$, qui sont exclues.
+- solution: On cherche les racines :
+- solution: $x - {r} = 0$ ou $x - {s} = 0$
+- solution: $x = {r}$ ou $x = {s}$
+- solution: $a = {t*a}$ est {if: t > 0 | positif | négatif} : le produit est {if: t > 0 | négatif | positif} entre les racines.
+- solution: L’inégalité est stricte : on retire les racines.
+- solution: $S = ]{r} ; {s}[$
 
 ## sd-sig-05
 
@@ -73,7 +89,13 @@ sheet: signe
 - wrong: ]-∞ ; {r}[ ∪ ]{s} ; +∞[
 - wrong: [{s} ; +∞[
 - hint: Cherchez d’abord les racines, puis appliquez la règle du signe.
-- solution: Les racines sont ${r}$ et ${s}$. Comme $a = {a} > 0$, le trinôme est positif à l’extérieur des racines, et nul aux racines, que l’on garde.
+- solution: On cherche les racines :
+- solution: $Δ = b^2 - 4ac = ({b})^2 - 4 × {a} × ({c}) = {b^2-4*a*c}$
+- solution: $x_1 = (-b - √Δ)/(2a) = ({-b} - {a*(s-r)})/{2*a} = {r}$
+- solution: $x_2 = (-b + √Δ)/(2a) = ({-b} + {a*(s-r)})/{2*a} = {s}$
+- solution: $a = {a}$ est positif : le trinôme est positif à l’extérieur des racines.
+- solution: L’inégalité est large : on garde les racines.
+- solution: $S = ]-∞ ; {r}] ∪ [{s} ; +∞[$
 
 ## sd-sig-06
 
@@ -87,7 +109,13 @@ sheet: signe
 - wrong: ]{r} ; {s}[
 - wrong: [{-s} ; {-r}]
 - hint: Attention, $a = -1$ est négatif.
-- solution: Les racines sont ${r}$ et ${s}$. Comme $a = -1 < 0$, le trinôme est positif entre les racines, bornes comprises.
+- solution: On cherche les racines, avec $a = -1$, $b = {r+s}$ et $c = {-r*s}$ :
+- solution: $Δ = b^2 - 4ac = ({r+s})^2 - 4 × (-1) × ({-r*s}) = {(s-r)^2}$
+- solution: $x_1 = (-b + √Δ)/(2a) = ({-(r+s)} + {s-r})/(-2) = {r}$
+- solution: $x_2 = (-b - √Δ)/(2a) = ({-(r+s)} - {s-r})/(-2) = {s}$
+- solution: $a = -1$ est négatif : le trinôme est positif entre les racines.
+- solution: L’inégalité est large : on garde les racines.
+- solution: $S = [{r} ; {s}]$
 
 ## sd-sig-07
 
@@ -101,7 +129,12 @@ sheet: signe
 - wrong: ]{m} ; +∞[
 - wrong: ∅
 - hint: Un carré est toujours positif ou nul. Quand est-il nul ?
-- solution: $(x - {m})^2$ est strictement positif, sauf pour $x = {m}$ où il est nul. L’inégalité stricte est donc vraie pour tout réel sauf ${m}$.
+- solution: Pour tout réel $x$, $(x - {m})^2 ≥ 0$.
+- solution: On multiplie par ${a}$, qui est {if: a > 0 | positif : ${a}(x - {m})^2 ≥ 0$ | négatif : le sens change, et ${a}(x - {m})^2 ≤ 0$}.
+- solution: L’inégalité demandée est stricte. On retire donc les valeurs où l’expression est nulle :
+- solution: $(x - {m})^2 = 0$
+- solution: $x = {m}$
+- solution: $S = ]-∞ ; {m}[ ∪ ]{m} ; +∞[$
 
 ## sd-sig-08
 
@@ -116,7 +149,11 @@ sheet: signe
 - wrong: ]0 ; +∞[
 - wrong: ]-∞ ; 0[
 - hint: Regardez le signe du discriminant.
-- solution: $Δ = ({b})^2 - 4 × ({a}) × ({c}) = {D} < 0$. Le trinôme garde toujours le signe de $a = {a}$ : il est {if: a > 0 | strictement positif | strictement négatif} pour tout réel. L’ensemble des solutions est {if: v > 0 | $ℝ$ | vide}.
+- solution: $Δ = b^2 - 4ac = ({b})^2 - 4 × ({a}) × ({c}) = {b^2} - {4*a*c} = {D}$
+- solution: $Δ < 0$ : le trinôme n’a pas de racine, et garde toujours le signe de $a$.
+- solution: $a = {a}$ est {if: a > 0 | positif : l’expression est strictement positive | négatif : l’expression est strictement négative} pour tout réel $x$.
+- solution: L’inéquation est donc {if: v > 0 | toujours vraie | toujours fausse}.
+- solution: $S = {if: v > 0 | ℝ | ∅}$
 
 ## sd-sig-09
 
@@ -131,4 +168,12 @@ sheet: signe
 - wrong: [{r} ; {s}]
 - wrong: ]{-s} ; {-r}[
 - hint: Étudiez le signe de la différence.
-- solution: La différence est $x^2 + {b-d}x + {c-e}$, de racines ${r}$ et ${s}$. Elle est strictement négative entre ses racines : c’est là que la parabole est en dessous.
+- solution: La parabole est en dessous de la droite quand :
+- solution: $x^2 + {b}x + {c} < {d}x + {e}$
+- solution: $x^2 + {b-d}x + {c-e} < 0$
+- solution: On cherche les racines :
+- solution: $Δ = b^2 - 4ac = ({b-d})^2 - 4 × 1 × ({c-e}) = {(s-r)^2}$
+- solution: $x_1 = ({r+s} - {s-r})/2 = {r}$
+- solution: $x_2 = ({r+s} + {s-r})/2 = {s}$
+- solution: $a = 1$ est positif : la différence est strictement négative entre les racines.
+- solution: $S = ]{r} ; {s}[$

@@ -14,6 +14,8 @@ import { ALL_LEVELS, LEVELS } from '../core/constants.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import { renderText, writeText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
+import { renderSolution } from '../math/solution.js';
+import { checkLines } from '../math/work.js';
 import { EXAM_PARTS } from './exam-parts.js';
 import { buildTest, getTestLength } from './test-builder.js';
 import { getTestName } from './test-results.js';
@@ -26,6 +28,28 @@ const CHOICE = 'choice';
 
 /** Signes d'un énoncé mal rempli. */
 const BROKEN_TEXT = /undefined|NaN|\$|\{if|Infinity/;
+
+/**
+ * Affiche une solution et vérifie chacune de ses égalités par le calcul.
+ *
+ * @param {string} solution Solution, une étape par ligne.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkSolution(solution) {
+    renderSolution(solution);
+    const calculations = solution
+        .split('\n')
+        .filter((line) => /^\$[^$]+\$$/.test(line))
+        .map((line) => line.slice(1, -1));
+    // seules comptent les suites d'au moins trois membres, et celles qui n'ont pas d'inconnue
+    const chains = calculations.filter(
+        (line) => line.split('=').length > 2 || !/x(?!_)/.test(line),
+    );
+    const results = checkLines(chains, { kind: 'expanded' });
+    return chains
+        .filter((line, index) => results[index] === false)
+        .map((line) => `égalité fausse dans la solution : ${line}`);
+}
 
 /**
  * Contrôle une question dont les nombres sont tirés.
@@ -42,6 +66,7 @@ function checkQuestion(question) {
             problems.push(`texte mal rempli : ${text}`);
         }
     }
+    problems.push(...checkSolution(question.solution));
     options.forEach((option) => renderOption(question, option));
     if (figure) {
         renderFigure(figure);

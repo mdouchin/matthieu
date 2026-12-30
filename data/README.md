@@ -23,7 +23,8 @@ Chaque dossier contient un dossier par chapitre. Les fichiers se corrigent direc
     - wrong: {-m}
     - wrong: ∅
     - hint: Calculez le discriminant.
-    - solution: $Δ = 0$. Il y a une seule solution : $x = -b/(2a) = {m}$.
+    - solution: $Δ = 0$, donc il y a une seule solution :
+    - solution: $x_0 = -b/(2a) = {-b}/{2*a} = {m}$
 
 | Champ | Contenu |
 |---|---|
@@ -38,7 +39,7 @@ Chaque dossier contient un dossier par chapitre. Les fichiers se corrigent direc
 | `answer` | Bonne réponse |
 | `wrong` | Réponse fausse mais plausible, une ligne par réponse, une à trois |
 | `hint` | Coup de pouce, facultatif |
-| `solution` | Solution rédigée |
+| `solution` | Une ligne `solution` par étape. Une ligne faite d’une seule suite d’égalités s’affiche avec un signe `=` par ligne |
 | `sheet` | Fiche liée, si ce n'est pas celle de l'en-tête |
 
 Les définitions sont séparées par ` ; `, avec un espace de chaque côté. Une lettre par nombre.

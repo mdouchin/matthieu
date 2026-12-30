@@ -20,7 +20,10 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 - wrong: {-d} ; {d}
 - wrong: 0 ; {d}
 - wrong: {-L} ; 0
-- solution: L’arche touche l’eau à ses deux pieds : à gauche pour $x = 0$, et à droite pour $x = {L}$.
+- solution: L’arche touche l’eau à ses deux pieds, là où $h(x) = 0$.
+- solution: Le pied gauche est à l’origine : $x = 0$.
+- solution: Le pied droit est à ${L}$ m : $x = {L}$.
+- solution: Les racines sont 0 et ${L}$.
 
 ## Question
 
@@ -31,7 +34,12 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 - wrong: {a/2}
 - wrong: {H}
 - hint: Utilisez le point le plus haut de l’arche.
-- solution: Le sommet est au milieu, en $x = {d}$, et $h({d}) = {H}$. Or $h({d}) = a × {d} × (-{d}) = -{d^2}a$. Donc $a = -{H}/{d^2} = {a}$.
+- solution: Le sommet est au milieu des deux pieds :
+- solution: $α = (0 + {L})/2 = {d}$
+- solution: Sa hauteur est de ${H}$ m, donc $h({d}) = {H}$ :
+- solution: $a × {d} × ({d} - {L}) = {H}$
+- solution: $-{d^2}a = {H}$
+- solution: $a = {H}/(-{d^2}) = {a}$
 
 ## Question
 
@@ -41,7 +49,9 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 - wrong: {H/2}
 - wrong: {H}
 - wrong: {v/2}
-- solution: $h({w}) = {a} × {w} × ({w} - {L}) = {v}$ m.
+- solution: On remplace $x$ par ${w}$ :
+- solution: $h({w}) = {a} × {w} × ({w} - {L}) = {a} × {w} × ({w-L}) = {v}$
+- solution: L’arche mesure ${v}$ m de haut à cet endroit.
 
 ## Question
 
@@ -52,4 +62,9 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 - wrong: {H/2}
 - wrong: {v + 1}
 - hint: À quelle distance du pied gauche est le bord gauche du bateau ?
-- solution: Le bateau occupe l’espace de $x = {w}$ à $x = {3*w}$. L’arche est la plus basse à ses bords, où elle mesure ${v}$ m : il ne doit pas dépasser cette hauteur.
+- solution: Le bateau est centré sur $x = {d}$ et mesure ${d}$ m de large.
+- solution: Son bord gauche est à ${d} - {d}/2 = {w}$ mètres du pied gauche.
+- solution: Son bord droit est à ${d} + {d}/2 = {3*w}$ mètres.
+- solution: Sur cette largeur, l’arche est la plus basse aux deux bords :
+- solution: $h({w}) = h({3*w}) = {v}$
+- solution: Le bateau ne doit pas dépasser ${v}$ m.

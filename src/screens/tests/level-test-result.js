@@ -5,7 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderPreview } from '../../components/formula-field.js';
+import { renderPreview } from '../../components/work-lines.js';
 import { renderHeading } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY } from '../../content/families.js';

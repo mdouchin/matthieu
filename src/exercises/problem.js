@@ -6,9 +6,12 @@
  */
 
 import { renderButton } from '../components/markup.js';
+import { renderWork } from '../components/work-lines.js';
 import { defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
 import { renderText } from '../math/display.js';
+import { renderSolution } from '../math/solution.js';
+import { checkLines } from '../math/work.js';
 import { describeResult, ExerciseComponent } from './exercise-component.js';
 
 /** Un problème est réussi avec une erreur au plus. */
@@ -16,7 +19,7 @@ const MAX_MISTAKES = 1;
 
 /** Problème guidé : une question après l'autre, chacune corrigée avant la suivante. */
 export class ProblemExercise extends ExerciseComponent {
-    state = { results: [], isCorrecting: false, isHintShown: false };
+    state = { results: [], isCorrecting: false, isHintShown: false, isDraftShown: false };
 
     /**
      * Résume l'exercice dans un bilan.
@@ -55,17 +58,18 @@ export class ProblemExercise extends ExerciseComponent {
     /**
      * Affiche une question corrigée.
      *
-     * @param {{isCorrect: boolean, verdict: string}} result Résultat.
+     * @param {{isCorrect: boolean, verdict: string, lines: string[]}} result Résultat.
      * @param {number} index Rang de la question.
      * @return {string} HTML.
      */
-    renderDone({ isCorrect, verdict }, index) {
-        const { text, solution } = this.exercise.questions[index];
+    renderDone({ isCorrect, verdict, lines }, index) {
+        const { text, solution, expect, options } = this.exercise.questions[index];
         return `
             <section class="done">
                 <p><b>${index + 1}.</b> ${renderText(text)}</p>
+                ${lines.length ? renderWork(lines, checkLines(lines, { kind: expect, expected: options[0] })) : ''}
                 <div class="fb res ${isCorrect ? 'y' : 'n'}">
-                    <strong>${verdict}</strong><div>${renderText(solution)}</div>
+                    <strong>${verdict}</strong>${renderSolution(solution)}
                 </div>
             </section>`;
     }
@@ -96,9 +100,13 @@ export class ProblemExercise extends ExerciseComponent {
      * @return {void}
      */
     correct(answer, question) {
-        const result = { ...answer, verdict: describeResult(answer, question) };
+        const result = {
+            ...answer,
+            verdict: describeResult(answer, question),
+            lines: this.getWork(question).lines,
+        };
         const results = [...this.state.results, result];
-        this.setState({ results, isCorrecting: true, isHintShown: false });
+        this.setState({ results, isCorrecting: true, isHintShown: false, isDraftShown: false });
         const { length } = this.exercise.questions;
         if (results.length === length) {
             const correctCount = results.filter(({ isCorrect }) => isCorrect).length;

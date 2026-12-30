@@ -1,5 +1,12 @@
 # Changements
 
+## 0.2.0 – 30 décembre 2026
+
+- Calcul écrit ligne à ligne sous la question : Entrée passe à la ligne, chaque égalité est vérifiée, et une ligne peut être reprise
+- Brouillon au-dessus des réponses à choisir
+- Solutions réécrites, une étape par ligne, dans les 92 questions et les 8 problèmes
+- `npm run check` vérifie aussi les égalités des solutions
+
 ## 0.1.2 – 30 décembre 2026
 
 - Lien « Signaler une erreur » retiré

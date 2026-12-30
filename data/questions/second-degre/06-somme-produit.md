@@ -18,7 +18,8 @@ sheet: somme
 - wrong: {r*s}
 - wrong: {-(r+s) - 1}
 - hint: $x_1 + x_2 = -b/a$.
-- solution: $x_1 + x_2 = -b/a = -({b})/({a}) = {r+s}$.
+- solution: On repère $a = {a}$ et $b = {b}$, puis on applique la formule :
+- solution: $x_1 + x_2 = -b/a = -({b})/({a}) = {-b}/{a} = {r+s}$
 
 ## sd-som-02
 
@@ -33,7 +34,8 @@ sheet: somme
 - wrong: {r+s}
 - wrong: {-(r+s)}
 - hint: $x_1 x_2 = c/a$.
-- solution: $x_1 x_2 = c/a = ({c})/({a}) = {r*s}$.
+- solution: On repère $a = {a}$ et $c = {c}$, puis on applique la formule :
+- solution: $x_1 x_2 = c/a = ({c})/({a}) = {r*s}$
 
 ## sd-som-03
 
@@ -48,7 +50,11 @@ sheet: somme
 - wrong: {a*s}
 - wrong: {c}
 - hint: Le produit des solutions vaut $c/a$.
-- solution: Le produit des solutions est $c/a = {r*s}$. L’autre solution est donc $({r*s})/({r}) = {s}$.
+- solution: On calcule le produit des solutions :
+- solution: $x_1 x_2 = c/a = ({c})/({a}) = {r*s}$
+- solution: Une solution est ${r}$, donc l’autre vérifie :
+- solution: $({r}) × x_2 = {r*s}$
+- solution: $x_2 = ({r*s})/({r}) = {s}$
 
 ## sd-som-04
 
@@ -62,7 +68,14 @@ sheet: somme
 - wrong: {r+s} ; {r*s}
 - wrong: {r-1} ; {s+1}
 - hint: Ce sont les solutions de $x^2 - Sx + P = 0$, où $S$ est la somme et $P$ le produit.
-- solution: Ces nombres sont les solutions de $x^2 - {r+s}x + {r*s} = 0$. $Δ = {(s-r)^2}$, et l’on trouve ${r}$ et ${s}$.
+- solution: Deux nombres de somme $S$ et de produit $P$ sont les solutions de $x^2 - Sx + P = 0$.
+- solution: Ici, $S = {r+s}$ et $P = {r*s}$ :
+- solution: $x^2 - ({r+s})x + {r*s} = 0$
+- solution: $Δ = b^2 - 4ac = ({-(r+s)})^2 - 4 × 1 × ({r*s}) = {(r+s)^2} - ({4*r*s}) = {(s-r)^2}$
+- solution: $√Δ = √{(s-r)^2} = {s-r}$
+- solution: $x_1 = ({r+s} - {s-r})/2 = {2*r}/2 = {r}$
+- solution: $x_2 = ({r+s} + {s-r})/2 = {2*s}/2 = {s}$
+- solution: Les deux nombres sont ${r}$ et ${s}$.
 
 ## sd-som-05
 
@@ -76,7 +89,15 @@ sheet: somme
 - wrong: {2*r} ; {2*s}
 - wrong: {r+1} ; {s-1}
 - hint: La somme des deux dimensions est la moitié du périmètre.
-- solution: Leur somme est ${r+s}$ et leur produit ${r*s}$. Elles sont solutions de $x^2 - {r+s}x + {r*s} = 0$ : ${r}$ cm et ${s}$ cm.
+- solution: On note $x$ et $y$ les dimensions, en centimètres.
+- solution: Le périmètre donne $2(x + y) = {2*(r+s)}$, donc $x + y = {r+s}$.
+- solution: L’aire donne $xy = {r*s}$.
+- solution: $x$ et $y$ sont donc les solutions de :
+- solution: $x^2 - {r+s}x + {r*s} = 0$
+- solution: $Δ = b^2 - 4ac = ({-(r+s)})^2 - 4 × 1 × {r*s} = {(r+s)^2} - {4*r*s} = {(s-r)^2}$
+- solution: $x_1 = ({r+s} - {s-r})/2 = {r}$
+- solution: $x_2 = ({r+s} + {s-r})/2 = {s}$
+- solution: Le rectangle mesure ${r}$ cm sur ${s}$ cm.
 
 ## sd-som-06
 
@@ -90,4 +111,10 @@ sheet: somme
 - wrong: {S^2 + 2*P}
 - wrong: {S^2 - 4*P}
 - hint: Développez $(x_1 + x_2)^2$.
-- solution: $(x_1 + x_2)^2 = x_1^2 + 2x_1 x_2 + x_2^2$. La somme vaut ${S}$ et le produit ${P}$, donc $x_1^2 + x_2^2 = ({S})^2 - 2 × ({P}) = {S^2 - 2*P}$.
+- solution: On connaît la somme et le produit, sans résoudre l’équation :
+- solution: $x_1 + x_2 = -b/a = {S}$
+- solution: $x_1 x_2 = c/a = {P}$
+- solution: On développe le carré de la somme :
+- solution: $(x_1 + x_2)^2 = x_1^2 + 2x_1 x_2 + x_2^2$
+- solution: On isole ce que l’on cherche, puis on remplace :
+- solution: $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = ({S})^2 - 2 × ({P}) = {S^2} - ({2*P}) = {S^2 - 2*P}$

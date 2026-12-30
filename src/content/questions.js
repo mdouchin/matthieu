@@ -17,7 +17,7 @@ import { fillTemplate } from '../math/template.js';
  * @property {string} expect Sorte de réponse : 'choice', ou l'une de TYPED_KINDS.
  * @property {string[]} options Réponses proposées ; la bonne est toujours la première.
  * @property {string} [hint] Coup de pouce.
- * @property {string} solution Solution rédigée.
+ * @property {string} solution Solution rédigée, une étape par ligne.
  */
 
 /** Réponses d'une question « vrai ou faux », toujours affichées dans cet ordre. */

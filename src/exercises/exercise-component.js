@@ -18,7 +18,7 @@ import { renderText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 
 /** Aide affichée sous un exercice où l'on tape sa réponse. */
-const TYPING_HINT = 'Entrée pour valider, puis pour continuer.';
+const TYPING_HINT = 'Entrée pour la ligne suivante ; sur une ligne vide, Entrée pour valider.';
 
 /**
  * Base des exercices. Chaque sorte d'exercice est un composant qui redéfinit render(),
@@ -66,17 +66,32 @@ export class ExerciseComponent extends Component {
      * @return {string} HTML.
      */
     renderQuestion(question) {
-        const canType = isTypedQuestion(question);
-        const isTyping = canType && store.get('isTypingMode');
-        const switchLabel = isTyping ? 'Choisir parmi des réponses' : 'Taper ma réponse';
-        const { isHintShown } = this.state;
+        const isTyping = isTypedQuestion(question) && store.get('isTypingMode');
+        const { isHintShown, isDraftShown } = this.state;
         return `
             <p class="q">${renderText(question.text)}</p>
             ${question.figure ? renderFigure(question.figure) : ''}
             ${isHintShown ? `<p class="clue"><b>Coup de pouce :</b> ${renderText(question.hint)}</p>` : ''}
-            ${isTyping ? '<m-formula-field></m-formula-field>' : '<m-choice-list></m-choice-list>'}
+            ${isDraftShown && !isTyping ? '<m-formula-field data-draft></m-formula-field>' : ''}
+            ${isTyping ? '<m-formula-field data-answer></m-formula-field>' : '<m-choice-list></m-choice-list>'}
+            ${this.renderLinks(question)}`;
+    }
+
+    /**
+     * Affiche les aides d'une question : coup de pouce, brouillon, façon de répondre.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {string} HTML.
+     */
+    renderLinks(question) {
+        const { isHintShown, isDraftShown } = this.state;
+        const canType = isTypedQuestion(question);
+        const isTyping = canType && store.get('isTypingMode');
+        const switchLabel = isTyping ? 'Choisir parmi des réponses' : 'Taper ma réponse';
+        return `
             <div class="links">
                 ${question.hint && !isHintShown ? renderDiscreetLink('Un coup de pouce', 'showHint') : ''}
+                ${isTyping || isDraftShown ? '' : renderDiscreetLink('Un brouillon', 'showDraft')}
                 ${canType ? renderDiscreetLink(switchLabel, 'switchMode') : ''}
             </div>`;
     }
@@ -90,11 +105,17 @@ export class ExerciseComponent extends Component {
      * @return {void}
      */
     setUpAnswer(question, onAnswer) {
-        const field = this.find('m-formula-field');
+        const work = this.getWork(question);
+        const draft = this.find('[data-draft]');
+        if (draft) {
+            draft.setProps({ kind: isTypedQuestion(question) ? question.expect : 'number', work });
+        }
+        const field = this.find('[data-answer]');
         if (field) {
             store.set('hint', TYPING_HINT);
             field.setProps({
                 kind: question.expect,
+                work,
                 expected: question.options[0],
                 onSubmit: (text, isCorrect) => onAnswer({ isCorrect, text, hasGivenUp: false }),
                 onGiveUp: () => onAnswer({ isCorrect: false, text: '', hasGivenUp: true }),
@@ -113,6 +134,29 @@ export class ExerciseComponent extends Component {
             onChoose: ({ isCorrect, text }) => onAnswer({ isCorrect, text, hasGivenUp: false }),
         });
         store.set('hint', `Touches 1 à ${options.length} pour répondre, Entrée pour continuer.`);
+    }
+
+    /**
+     * Donne le calcul écrit pour une question. Il reste quand l'exercice est redessiné.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {{lines: string[], current: string}} Lignes écrites et ligne en cours.
+     */
+    getWork(question) {
+        if (this.workQuestion !== question) {
+            this.workQuestion = question;
+            this.work = { lines: [], current: '' };
+        }
+        return this.work;
+    }
+
+    /**
+     * Montre de quoi écrire un calcul au-dessus des réponses à choisir.
+     *
+     * @return {void}
+     */
+    showDraft() {
+        this.setState({ isDraftShown: true });
     }
 
     /**

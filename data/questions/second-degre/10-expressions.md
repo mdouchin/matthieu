@@ -18,7 +18,11 @@ sheet: parabole
 - wrong: $f(x) = {-a}(x - {m})^2 + {k}$
 - wrong: $f(x) = {a}(x - {m})^2 + {-k}$
 - hint: Lisez les coordonnées du sommet.
-- solution: Le sommet est $({m} ; {k})$ et la parabole est tournée vers le {if: a > 0 | haut | bas}. Donc $f(x) = {a}(x - {m})^2 + {k}$.
+- solution: On lit le sommet : $({m} ; {k})$. Donc $α = {m}$ et $β = {k}$.
+- solution: La forme canonique est $f(x) = a(x - {m})^2 + {k}$.
+- solution: La parabole est tournée vers le {if: a > 0 | haut : $a$ est positif | bas : $a$ est négatif}.
+- solution: Parmi les réponses proposées, seule convient :
+- solution: $f(x) = {a}(x - {m})^2 + {k}$
 
 ## sd-exp-02
 
@@ -31,7 +35,10 @@ sheet: parabole
 - wrong: curve: {-a}(x - {m})^2 + {k} | x: -4..4 | y: -4..4
 - wrong: curve: {a}(x - {m})^2 + {-k} | x: -4..4 | y: -4..4
 - hint: Cherchez d’abord le sommet.
-- solution: La parabole a pour sommet $({m} ; {k})$. Elle est tournée vers le {if: a > 0 | haut, car $a > 0$ | bas, car $a < 0$}.
+- solution: On compare avec $a(x - α)^2 + β$ : $α = {m}$ et $β = {k}$.
+- solution: Le sommet est donc $({m} ; {k})$.
+- solution: $a = {a}$ est {if: a > 0 | positif : la parabole est tournée vers le haut | négatif : la parabole est tournée vers le bas}.
+- solution: Une seule courbe a ce sommet et ce sens.
 
 ## sd-exp-03
 
@@ -47,7 +54,9 @@ sheet: parabole
 - wrong: {-a}(x - {r})(x - {s})
 - wrong: {a}(x - {m})(x - {k})
 - hint: Lisez les racines.
-- solution: Les racines lues sur la courbe sont ${r}$ et ${s}$. Donc $f(x) = {a}(x - {r})(x - {s})$.
+- solution: On lit les racines sur l’axe des abscisses : ${r}$ et ${s}$.
+- solution: On écrit la forme factorisée, avec $a = {a}$ :
+- solution: $f(x) = a(x - x_1)(x - x_2) = {a}(x - {r})(x - {s})$
 
 ## sd-exp-04
 
@@ -62,7 +71,10 @@ sheet: parabole
 - wrong: curve: {-a}(x - {r})(x - {s}) | x: -4..4 | y: -4..4
 - wrong: curve: {-a}(x + {r})(x + {s}) | x: -4..4 | y: -4..4
 - hint: La courbe coupe l’axe horizontal aux racines.
-- solution: Les racines sont ${r}$ et ${s}$, et la parabole est tournée vers le {if: a > 0 | haut | bas}.
+- solution: On résout $f(x) = 0$ : les racines sont ${r}$ et ${s}$.
+- solution: La courbe coupe donc l’axe des abscisses en ${r}$ et en ${s}$.
+- solution: $a = {a}$ est {if: a > 0 | positif : la parabole est tournée vers le haut | négatif : la parabole est tournée vers le bas}.
+- solution: Une seule courbe a ces racines et ce sens.
 
 ## sd-exp-05
 
@@ -77,7 +89,14 @@ sheet: parabole
 - wrong: {sign(a)}(x - {m})^2 + {k}
 - wrong: {1/a}(x - {m})^2 + {k}
 - hint: Lisez le sommet, puis utilisez un autre point de la courbe pour trouver $a$.
-- solution: Le sommet est $({m} ; {k})$. En avançant de 2 à partir du sommet, l’ordonnée varie de ${4*a}$ : $a × 2^2 = {4*a}$, donc $a = {a}$. Ainsi $f(x) = {a}(x - {m})^2 + {k}$.
+- solution: On lit le sommet : $({m} ; {k})$. Donc :
+- solution: $f(x) = a(x - {m})^2 + {k}$
+- solution: On avance de 2 à partir du sommet : l’ordonnée passe de ${k}$ à ${k+4*a}$.
+- solution: $f({m+2}) = a × 2^2 + {k} = 4a + {k}$
+- solution: $4a + {k} = {k+4*a}$
+- solution: $4a = {4*a}$
+- solution: $a = {a}$
+- solution: $f(x) = {a}(x - {m})^2 + {k}$
 
 ## sd-exp-06
 
@@ -93,4 +112,10 @@ sheet: parabole
 - wrong: {-a}(x - {r})(x - {s})
 - wrong: {3*a}(x - {r})(x - {s})
 - hint: Avec les racines, $f(x) = a(x - {r})(x - {s})$. Le sommet donne $a$.
-- solution: $f({m}) = a × ({m-r}) × ({m-s}) = {(m-r)*(m-s)}a$. On lit $f({m}) = {k}$, donc $a = {a}$, et $f(x) = {a}(x - {r})(x - {s})$.
+- solution: On lit les racines : ${r}$ et ${s}$. Donc :
+- solution: $f(x) = a(x - {r})(x - {s})$
+- solution: On lit aussi le sommet : $f({m}) = {k}$.
+- solution: $f({m}) = a({m} - ({r}))({m} - ({s})) = a × ({m-r}) × ({m-s}) = {(m-r)*(m-s)}a$
+- solution: ${(m-r)*(m-s)}a = {k}$
+- solution: $a = {a}$
+- solution: $f(x) = {a}(x - {r})(x - {s})$

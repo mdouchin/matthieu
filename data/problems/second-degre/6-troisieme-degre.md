@@ -20,7 +20,9 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 - wrong: {d}
 - wrong: 1
 - wrong: {b + c + d}
-- solution: $P({e}) = {e^3} + ({b*e^2}) + ({c*e}) + ({d}) = 0$ : ${e}$ est une racine de $P$.
+- solution: On remplace $x$ par ${e}$ :
+- solution: $P({e}) = ({e})^3 + ({b}) × ({e})^2 + ({c}) × ({e}) + ({d}) = {e^3} + ({b*e^2}) + ({c*e}) + ({d}) = 0$
+- solution: ${e}$ est donc une racine de $P$.
 
 ## Question
 
@@ -31,7 +33,11 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 - wrong: {-r*s}
 - wrong: {c}
 - hint: Développez et comparez les termes sans $x$.
-- solution: Le terme sans $x$ du produit est $-({e}) × v$. Il vaut ${d}$, donc $v = {r*s}$.
+- solution: On développe le produit :
+- solution: $(x - {e})(x^2 + ux + v) = x^3 + ux^2 + vx - ({e})x^2 - ({e})ux - ({e})v$
+- solution: Le terme sans $x$ est $-({e})v$. Dans $P(x)$, il vaut ${d}$ :
+- solution: $-({e})v = {d}$
+- solution: $v = ({d})/({-e}) = {r*s}$
 
 ## Question
 
@@ -42,7 +48,10 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 - wrong: {b}
 - wrong: {b - e}
 - hint: Comparez les termes en $x^2$.
-- solution: Le coefficient de $x^2$ du produit est $u - ({e})$. Il vaut ${b}$, donc $u = {-(r+s)}$.
+- solution: On compare les termes en $x^2$. Dans le produit, leur coefficient est $u - ({e})$.
+- solution: Dans $P(x)$, il vaut ${b}$ :
+- solution: $u - ({e}) = {b}$
+- solution: $u = {b} + ({e}) = {-(r+s)}$
 
 ## Question
 
@@ -53,4 +62,11 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 - wrong: {-e} ; {-r} ; {-s}
 - wrong: {e}
 - hint: Un produit est nul si l’un de ses facteurs est nul.
-- solution: $x = {e}$, ou $x^2 + {-(r+s)}x + {r*s} = 0$. Cette équation a pour discriminant ${(s-r)^2}$ et pour solutions ${r}$ et ${s}$.
+- solution: On remplace $u$ et $v$ :
+- solution: $(x - {e})(x^2 + {-(r+s)}x + {r*s}) = 0$
+- solution: $x - {e} = 0$ ou $x^2 + {-(r+s)}x + {r*s} = 0$
+- solution: La première équation donne $x = {e}$. Pour la seconde :
+- solution: $Δ = b^2 - 4ac = ({-(r+s)})^2 - 4 × 1 × ({r*s}) = {(s-r)^2}$
+- solution: $x_1 = ({r+s} - {s-r})/2 = {r}$
+- solution: $x_2 = ({r+s} + {s-r})/2 = {s}$
+- solution: Les solutions sont ${e}$, ${r}$ et ${s}$.

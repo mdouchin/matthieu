@@ -14,7 +14,13 @@ sheet: formes
 - expect: choice
 - answer: Faux
 - wrong: Vrai
-- solution: Il manque le double produit : $(x + {k})^2 = x^2 + {2*k}x + {k^2}$. Contre-exemple : pour $x = 1$, on trouve ${(1+k)^2}$ d’un côté et ${1+k^2}$ de l’autre.
+- solution: On développe le membre de gauche :
+- solution: $(x + {k})^2 = x^2 + {2*k}x + {k^2}$
+- solution: Il manque donc le double produit ${2*k}x$ dans l’égalité proposée.
+- solution: Contre-exemple avec $x = 1$ :
+- solution: $(1 + {k})^2 = {(1+k)^2}$
+- solution: $1^2 + {k^2} = {1+k^2}$
+- solution: Les deux résultats sont différents : l’affirmation est fausse.
 
 ## sd-log-02
 
@@ -24,7 +30,11 @@ sheet: formes
 - expect: choice
 - answer: Faux
 - wrong: Vrai
-- solution: Un contre-exemple suffit : $x^2 + 1$ est toujours supérieur ou égal à 1, donc ne s’annule jamais.
+- solution: Pour montrer que l’affirmation est fausse, un contre-exemple suffit.
+- solution: On prend $f(x) = x^2 + 1$.
+- solution: Pour tout réel $x$, $x^2 ≥ 0$.
+- solution: Donc $x^2 + 1 ≥ 1$ : $f(x)$ n’est jamais nul.
+- solution: $f$ n’a aucune racine : l’affirmation est fausse.
 
 ## sd-log-03
 
@@ -36,7 +46,9 @@ sheet: formes
 - expect: choice
 - answer: {if: v > 0 | Vrai | Faux}
 - wrong: {if: v > 0 | Faux | Vrai}
-- solution: $a = {t*a}$ est {if: t > 0 | positif : elle est tournée vers le haut | négatif : elle est tournée vers le bas}.
+- solution: On regarde le signe du coefficient de $x^2$ : $a = {t*a}$.
+- solution: $a$ est {if: t > 0 | positif, donc la parabole est tournée vers le haut | négatif, donc la parabole est tournée vers le bas}.
+- solution: L’affirmation est {if: v > 0 | vraie | fausse}.
 
 ## sd-log-04
 
@@ -49,6 +61,10 @@ sheet: formes
 - answer: Vrai
 - wrong: Faux
 - solution: Un produit est nul si et seulement si l’un au moins de ses facteurs est nul.
+- solution: $(x - {r})(x - {s}) = 0$
+- solution: $x - {r} = 0$ ou $x - {s} = 0$
+- solution: $x = {r}$ ou $x = {s}$
+- solution: L’affirmation est vraie.
 
 ## sd-log-05
 
@@ -59,7 +75,12 @@ sheet: formes
 - expect: choice
 - answer: Faux
 - wrong: Vrai
-- solution: Contre-exemple : $x = {-k}$ vérifie aussi $x^2 = {k^2}$. En revanche, la réciproque est vraie : si $x = {k}$, alors $x^2 = {k^2}$.
+- solution: On résout l’équation :
+- solution: $x^2 = {k^2}$
+- solution: $(x - {k})(x + {k}) = 0$
+- solution: $x = {k}$ ou $x = {-k}$
+- solution: Contre-exemple : $x = {-k}$ vérifie $x^2 = {k^2}$, mais pas $x = {k}$.
+- solution: L’affirmation est fausse. En revanche, sa réciproque est vraie : si $x = {k}$, alors $x^2 = {k^2}$.
 
 ## sd-log-06
 
@@ -70,7 +91,11 @@ sheet: formes
 - answer: Vrai
 - wrong: Faux
 - hint: Regardez le signe de $-4ac$.
-- solution: Si $ac < 0$, alors $-4ac > 0$. Donc $Δ = b^2 - 4ac > 0$ : il y a deux racines.
+- solution: $a$ et $c$ sont de signes contraires, donc $ac < 0$.
+- solution: On multiplie par $-4$, qui est négatif : $-4ac > 0$.
+- solution: De plus, $b^2 ≥ 0$.
+- solution: Donc $Δ = b^2 - 4ac > 0$ : il y a deux racines.
+- solution: L’affirmation est vraie.
 
 ## sd-log-07
 
@@ -81,7 +106,11 @@ sheet: formes
 - answer: Faux
 - wrong: Vrai
 - hint: Essayez avec $(x - 1)(x - 2)$.
-- solution: Contre-exemple : $(x - 1)(x - 2) = x^2 - 3x + 2$ a deux racines, avec $a = 1$ et $c = 2$ de même signe. C’est la réciproque d’une implication vraie, et elle est fausse.
+- solution: On cherche un contre-exemple :
+- solution: $(x - 1)(x - 2) = x^2 - 3x + 2$
+- solution: Cette fonction a deux racines : 1 et 2.
+- solution: Pourtant $a = 1$ et $c = 2$ sont de même signe.
+- solution: L’affirmation est fausse : c’est la réciproque d’une implication vraie, et elle ne l’est pas.
 
 ## sd-log-08
 
@@ -94,7 +123,9 @@ sheet: formes
 - answer: {if: n = 0 | Vrai | Faux}
 - wrong: {if: n = 0 | Faux | Vrai}
 - hint: L’axe de symétrie passe par le milieu des racines.
-- solution: L’abscisse du sommet est la moyenne des racines : $({r} + ({s}))/2 = {m}$.
+- solution: La parabole a un axe de symétrie, qui passe au milieu des racines.
+- solution: $α = (x_1 + x_2)/2 = ({r} + ({s}))/2 = {r+s}/2 = {m}$
+- solution: L’abscisse du sommet est ${m}$ : l’affirmation est {if: n = 0 | vraie | fausse}.
 
 ## sd-log-09
 
@@ -105,7 +136,11 @@ sheet: formes
 - expect: choice
 - answer: Faux
 - wrong: Vrai
-- solution: Contre-exemple : $x = {-k-1}$ vérifie $x^2 ≥ {k^2}$, mais pas $x ≥ {k}$. La bonne équivalence est : $x ≤ {-k}$ ou $x ≥ {k}$.
+- solution: On cherche un contre-exemple parmi les nombres négatifs : $x = {-k-1}$.
+- solution: $({-k-1})^2 = {(k+1)^2}$
+- solution: ${(k+1)^2} ≥ {k^2}$, mais ${-k-1}$ est plus petit que ${k}$.
+- solution: L’affirmation est fausse. La bonne équivalence est :
+- solution: $x^2 ≥ {k^2}$ équivaut à $x ≤ {-k}$ ou $x ≥ {k}$.
 
 ## sd-log-10
 
@@ -115,7 +150,10 @@ sheet: formes
 - expect: choice
 - answer: Vrai
 - wrong: Faux
-- solution: Si $Δ < 0$, $f$ garde toujours le même signe. Comme $f(0) > 0$, ce signe est positif partout.
+- solution: $Δ < 0$, donc $f$ n’a pas de racine.
+- solution: $f(x)$ garde donc le même signe pour tout réel $x$.
+- solution: Or $f(0) > 0$ : ce signe est positif.
+- solution: Donc $f(x) > 0$ pour tout réel $x$ : l’affirmation est vraie.
 
 ## sd-log-11
 
@@ -127,7 +165,9 @@ sheet: formes
 - wrong: pour tout réel $x$, $f(x) ≤ 0$
 - wrong: il existe un réel $x$ tel que $f(x) < 0$
 - wrong: pour tout réel $x$, $f(x) < 0$
-- solution: Pour nier « pour tout », il suffit d’un seul cas contraire. Et le contraire de $f(x) > 0$ est $f(x) ≤ 0$.
+- solution: La négation de « pour tout » est « il existe ».
+- solution: La négation de $f(x) > 0$ est $f(x) ≤ 0$.
+- solution: La négation est donc : il existe un réel $x$ tel que $f(x) ≤ 0$.
 
 ## sd-log-12
 
@@ -140,4 +180,6 @@ sheet: formes
 - wrong: nécessaire et suffisante
 - wrong: ni nécessaire, ni suffisante
 - hint: Que se passe-t-il quand $Δ = 0$ ?
-- solution: Si $f$ a deux racines, alors $Δ > 0$, donc $Δ ≥ 0$ : la condition est nécessaire. Mais si $Δ = 0$, il n’y a qu’une racine : elle ne suffit pas.
+- solution: $f$ a deux racines si et seulement si $Δ > 0$.
+- solution: Si $f$ a deux racines, alors $Δ > 0$, donc $Δ ≥ 0$ : la condition est nécessaire.
+- solution: Si $Δ ≥ 0$, on peut avoir $Δ = 0$, et alors une seule racine : la condition n’est pas suffisante.

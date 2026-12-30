@@ -21,7 +21,10 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 - wrong: ${p} × {q} + 2x$
 - wrong: $({p} - 2x)({q} - 2x)$
 - hint: L’allée est présente de chaque côté.
-- solution: Chaque dimension augmente de $2x$ : une largeur d’allée de chaque côté.
+- solution: L’allée ajoute une largeur $x$ de chaque côté du jardin.
+- solution: La longueur totale est ${p} + x + x$, donc ${p} + 2x$.
+- solution: La largeur totale est ${q} + x + x$, donc ${q} + 2x$.
+- solution: L’aire totale est $({p} + 2x)({q} + 2x)$.
 
 ## Question
 
@@ -32,7 +35,10 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 - wrong: 2x^2 + {p+q}x
 - wrong: 4x^2 + {p+q}x
 - hint: Retirez l’aire du jardin à l’aire totale.
-- solution: $({p} + 2x)({q} + 2x) = 4x^2 + {S}x + {p*q}$. On retire l’aire du jardin, ${p*q}$ : il reste $4x^2 + {S}x$.
+- solution: On développe l’aire totale :
+- solution: $({p} + 2x)({q} + 2x) = {p*q} + {2*p}x + {2*q}x + 4x^2 = 4x^2 + {S}x + {p*q}$
+- solution: L’aire du jardin est ${p} × {q} = {p*q}$. On la retire :
+- solution: $4x^2 + {S}x + {p*q} - {p*q} = 4x^2 + {S}x$
 
 ## Question
 
@@ -43,7 +49,11 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 - wrong: {w}
 - wrong: ∅
 - hint: Vous pouvez d’abord diviser par 2.
-- solution: $Δ = {S}^2 - 4 × 4 × (-{T}) = {S^2 + 16*T}$ et $√Δ = {8*w + S}$. Les solutions sont $(-{S} - {8*w+S})/8 = {o}$ et $(-{S} + {8*w+S})/8 = {w}$.
+- solution: On repère les coefficients : $a = 4$, $b = {S}$ et $c = -{T}$.
+- solution: $Δ = b^2 - 4ac = {S}^2 - 4 × 4 × (-{T}) = {S^2} + {16*T} = {S^2 + 16*T}$
+- solution: $√Δ = √{S^2 + 16*T} = {8*w + S}$
+- solution: $x_1 = (-b - √Δ)/(2a) = (-{S} - {8*w+S})/8 = {-2*S-8*w}/8 = {o}$
+- solution: $x_2 = (-b + √Δ)/(2a) = (-{S} + {8*w+S})/8 = {8*w}/8 = {w}$
 
 ## Question
 
@@ -53,4 +63,6 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 - wrong: {o}
 - wrong: {2*w}
 - wrong: {w + 3}
-- solution: Une largeur est positive : on ne garde que $x = {w}$. L’allée mesure ${w}$ m de large.
+- solution: Les solutions de l’équation sont ${o}$ et ${w}$.
+- solution: Une largeur est positive, donc on ne garde que ${w}$.
+- solution: L’allée mesure ${w}$ m de large.

@@ -8,18 +8,27 @@
 import { Component, defineComponent } from '../core/component.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
-import { renderFormula } from '../math/display.js';
-import { FormulaError } from '../math/tokenizer.js';
+import { checkLines, getWorkAnswer } from '../math/work.js';
 import { renderButton } from './markup.js';
+import { renderPreview, renderWork } from './work-lines.js';
 
 /** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
-const OPERATOR_KEYS = ['+', '−', '×', '/'];
+const OPERATOR_KEYS = ['+', '−', '×', '/', '='];
+
+/** Nombre de touches sur une rangée, au plus. */
+const MAX_ROW_LENGTH = 6;
 
 /** Autres touches, et exemple, selon la sorte de réponse (voir math/answer.js). */
 const KINDS = {
-    number: { keys: ['√', '²', '(', ')'], example: '−3, 5/2 ou 1+√5' },
-    set: { keys: ['√', '(', ')', ';', '∅'], example: '−1 ; 5/2, ou ∅ s’il n’y en a pas' },
-    interval: { keys: [']', '[', ';', '−∞', '+∞', '∪', 'ℝ', '∅'], example: ']−∞ ; 2] ∪ [5 ; +∞[' },
+    number: { keys: ['x', '√', '²', '(', ')', 'Δ'], example: '−3, 5/2 ou 1+√5' },
+    set: {
+        keys: ['x', '√', '²', '(', ')', 'Δ', ';', '∅'],
+        example: '−1 ; 5/2, ou ∅ s’il n’y en a pas',
+    },
+    interval: {
+        keys: ['x', ']', '[', ';', '−∞', '+∞', '∪', 'ℝ', '∅'],
+        example: ']−∞ ; 2] ∪ [5 ; +∞[',
+    },
     expanded: { keys: ['x', '²', '(', ')'], example: '3x² − 2x + 1' },
     factored: { keys: ['x', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
     canonical: { keys: ['x', '²', '(', ')'], example: '2(x − 1)² + 3' },
@@ -32,47 +41,68 @@ const MESSAGES = {
     [ANSWER_STATUS.APPROXIMATE]: 'Vous y êtes presque : donnez la valeur exacte, pas arrondie.',
 };
 
+const NO_ANSWER_MESSAGE = 'Terminez par une ligne qui donne la réponse, par exemple x = 3.';
+
+const WORK_ADVICE =
+    'Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.';
+
+const DRAFT_ADVICE = 'Écrivez votre calcul ligne à ligne, avec Entrée ou ↵.';
+
 /**
- * Affiche une saisie comme une formule.
+ * Partage les touches en rangées égales, assez larges pour le doigt.
  *
- * @param {string} text Saisie.
- * @return {string} HTML, vide si la saisie n'est pas encore lisible.
+ * @param {string[]} keys Signes.
+ * @return {string[][]} Une ou deux rangées.
  */
-export function renderPreview(text) {
-    try {
-        return renderFormula(text.replace(/[Uu](?=\s*[[\]])/g, '∪'));
-    } catch (error) {
-        if (error instanceof FormulaError) {
-            return '';
-        }
-        throw error;
-    }
+function splitKeys(keys) {
+    const middle = Math.ceil(keys.length / 2);
+    return keys.length > MAX_ROW_LENGTH ? [keys.slice(0, middle), keys.slice(middle)] : [keys];
 }
 
 /**
  * Affiche une rangée de touches.
  *
  * @param {string[]} keys Signes.
+ * @param {string} [lastKey] Touche ajoutée à la fin, en HTML.
  * @return {string} HTML.
  */
-function renderKeys(keys) {
+function renderKeys(keys, lastKey = '') {
     const buttons = joinHtml(
         keys,
         (key) => `
             <button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
     );
-    return `<div class="keys">${buttons}</div>`;
+    return `<div class="keys">${buttons}${lastKey}</div>`;
 }
 
 /**
  * Champ où taper une réponse, avec un aperçu et des touches pour les signes absents du clavier.
  *
  * Props : `kind` (sorte de réponse), `value` (texte de départ), `onInput`, qui reçoit chaque
- * saisie ; et, pour valider dans le champ : `expected` (réponse attendue), `onSubmit`, qui reçoit
- * le texte et vrai s'il est juste, et `onGiveUp`.
+ * saisie. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le champ
+ * retient ce qui est écrit. Pour valider dans le champ : `expected` (réponse attendue), `onSubmit`,
+ * qui reçoit le texte et vrai s'il est juste, et `onGiveUp`.
  */
 class FormulaField extends Component {
-    state = { answer: '', message: '', isLocked: false };
+    state = { answer: '', message: '', isLocked: false, editedLine: -1 };
+
+    /**
+     * Écoute Entrée, qui passe à la ligne suivante. Sur une ligne vide, Entrée valide.
+     *
+     * @return {void}
+     */
+    onMount() {
+        this.addEventListener('keydown', (event) => {
+            const isWriting = this.props.work && !this.state.isLocked && !event.isComposing;
+            if (event.key === 'Enter' && isWriting && event.target.matches('.inp')) {
+                if (event.target.value.trim()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.addLine();
+                }
+            }
+        });
+    }
 
     /**
      * Part du texte déjà saisi, s'il y en a un.
@@ -81,7 +111,7 @@ class FormulaField extends Component {
      * @return {void}
      */
     setProps(props) {
-        this.state = { ...this.state, answer: props.value || '' };
+        this.state = { ...this.state, answer: props.work?.current || props.value || '' };
         super.setProps(props);
     }
 
@@ -91,24 +121,104 @@ class FormulaField extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, onSubmit } = this.props;
+        const { kind, onSubmit, work } = this.props;
         if (!kind) {
             return '';
         }
         const { answer, message, isLocked } = this.state;
+        const lines = work ? this.renderLines() : '';
+        if (isLocked) {
+            return lines;
+        }
         const { keys, example } = KINDS[kind];
-        const keyboard = [OPERATOR_KEYS, keys].map(renderKeys).join('');
+        const nextKey = work
+            ? '<button type="button" class="key enter" data-action="addLine" aria-label="Ligne suivante">↵</button>'
+            : '';
+        const keyboard =
+            renderKeys(OPERATOR_KEYS, nextKey) +
+            splitKeys(keys)
+                .map((row) => renderKeys(row))
+                .join('');
         const buttons =
             renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
-            <input class="inp" aria-label="Votre réponse" placeholder="${example}"
+            ${lines}
+            <div ${onSubmit ? '' : 'data-before-answer'}>
+            <input class="inp" aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
+                placeholder="${example}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-                data-on-input="updatePreview" value="${escapeHtml(answer)}"
-                ${isLocked ? 'readonly' : ''}>
+                data-on-input="updatePreview" value="${escapeHtml(answer)}">
             <p class="preview" aria-live="polite">${renderPreview(answer)}</p>
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
-            ${isLocked ? '' : keyboard}
-            ${onSubmit && !isLocked ? buttons : ''}`;
+            ${keyboard}
+            ${onSubmit ? buttons : ''}
+            </div>`;
+    }
+
+    /**
+     * Affiche les lignes déjà écrites, ou le mode d'emploi s'il n'y en a pas.
+     *
+     * @return {string} HTML.
+     */
+    renderLines() {
+        const { work, onSubmit } = this.props;
+        const { isLocked, editedLine } = this.state;
+        if (!work.lines.length) {
+            const advice = onSubmit ? WORK_ADVICE : DRAFT_ADVICE;
+            return isLocked ? '' : `<p class="small" data-before-answer>${advice}</p>`;
+        }
+        const checks = checkLines(work.lines, this.props);
+        return renderWork(work.lines, checks, { editedLine, canEdit: !isLocked });
+    }
+
+    /**
+     * Range la ligne en cours dans le calcul, à sa place si elle en remplace une.
+     *
+     * @return {void}
+     */
+    storeLine() {
+        const { work } = this.props;
+        const { editedLine } = this.state;
+        const text = this.find('.inp').value.trim();
+        if (editedLine >= 0) {
+            work.lines.splice(editedLine, 1, ...(text ? [text] : []));
+        } else if (text) {
+            work.lines.push(text);
+        }
+        work.current = '';
+        this.state.answer = '';
+        this.state.editedLine = -1;
+    }
+
+    /**
+     * Passe à la ligne suivante.
+     *
+     * @return {void}
+     */
+    addLine() {
+        this.storeLine();
+        this.setState({ message: '' });
+        this.find('.inp').focus();
+    }
+
+    /**
+     * Reprend une ligne déjà écrite. Vidée, elle disparaît.
+     *
+     * @param {HTMLElement} button Ligne.
+     * @return {void}
+     */
+    editLine(button) {
+        const { work } = this.props;
+        const editedLine = Number(button.dataset.line);
+        const isReplacing = this.state.editedLine >= 0;
+        const line = work.lines[editedLine];
+        if (isReplacing || this.find('.inp').value.trim()) {
+            this.storeLine();
+        }
+        const rank = work.lines.indexOf(line);
+        work.current = line;
+        this.setState({ answer: line, editedLine: rank, message: '' });
+        this.find('.inp').focus();
     }
 
     /**
@@ -131,6 +241,9 @@ class FormulaField extends Component {
     updatePreview() {
         const { value } = this.find('.inp');
         this.state.answer = value;
+        if (this.props.work) {
+            this.props.work.current = value;
+        }
         this.find('.preview').innerHTML = renderPreview(value);
         if (this.props.onInput) {
             this.props.onInput(value);
@@ -157,13 +270,22 @@ class FormulaField extends Component {
      */
     submit() {
         const { kind, expected, onSubmit } = this.props;
-        const answer = this.find('.inp').value.trim();
+        const { work } = this.props;
+        if (this.state.editedLine >= 0) {
+            this.addLine();
+        }
+        const current = this.find('.inp').value.trim();
+        const answer = getWorkAnswer(kind, work.lines, current);
         if (!answer) {
+            this.setState({ message: work.lines.length || current ? NO_ANSWER_MESSAGE : '' });
             return;
         }
         const status = checkAnswer(kind, answer, expected);
         const message = MESSAGES[status] || '';
-        this.setState({ answer, message, isLocked: !message });
+        if (!message) {
+            this.storeLine();
+        }
+        this.setState({ message, isLocked: !message });
         if (!message) {
             onSubmit(answer, status === ANSWER_STATUS.CORRECT);
         }
@@ -175,6 +297,7 @@ class FormulaField extends Component {
      * @return {void}
      */
     giveUp() {
+        this.storeLine();
         this.setState({ message: '', isLocked: true });
         this.props.onGiveUp();
     }

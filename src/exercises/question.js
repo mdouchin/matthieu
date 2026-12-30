@@ -9,11 +9,12 @@ import { renderOption } from '../content/questions.js';
 import { defineComponent } from '../core/component.js';
 import { renderText } from '../math/display.js';
 import { renderFigure } from '../math/figure.js';
+import { renderSolution } from '../math/solution.js';
 import { describeResult, ExerciseComponent } from './exercise-component.js';
 
 /** Question courte, à taper ou à choisir. */
 export class QuestionExercise extends ExerciseComponent {
-    state = { isHintShown: false };
+    state = { isHintShown: false, isDraftShown: false };
 
     /**
      * Résume l'exercice dans un bilan.
@@ -48,7 +49,7 @@ export class QuestionExercise extends ExerciseComponent {
             this.submitAnswer({
                 ...answer,
                 verdict: describeResult(answer, question),
-                details: `<div>${renderText(question.solution)}</div>`,
+                details: renderSolution(question.solution),
             }),
         );
     }

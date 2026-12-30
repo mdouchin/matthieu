@@ -38,7 +38,7 @@ Un changement est terminé quand ces commandes passent toutes. Après un ajout d
 - Tout contenu est original ou sous une licence compatible avec CC BY-SA 4.0. Ne recopier ni manuel, ni sujet d'examen.
 - Les formats sont décrits dans `data/README.md`. `npm run check:content` tire chaque énoncé 40 fois : la bonne réponse doit être acceptée, les autres refusées.
 - Ce contrôle ne sait pas si l'énoncé est juste. Vérifier chaque nouvelle famille d'exercices par un calcul indépendant, comme dans `tests/unit/content.test.js`, et relire plusieurs tirages.
-- Une solution est rédigée : la méthode, le calcul, la conclusion.
+- Une solution est rédigée ligne à ligne : la méthode, chaque étape du calcul, la conclusion. On écrit la formule, on remplace, on calcule, sans sauter d’étape. `npm run check` vérifie les égalités.
 
 ## Publier
 

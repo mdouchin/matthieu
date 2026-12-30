@@ -19,7 +19,9 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 - wrong: 1 et $x + {n}$
 - wrong: $x$ et $x - {n}$
 - wrong: ${n}$ et $x - 1$
-- solution: On enlève ${n}$ sur la longueur $x$ : il reste $x - {n}$, et l’autre côté mesure toujours 1.
+- solution: On retire ${n}$ sur la longueur $x$ : il reste $x - {n}$.
+- solution: L’autre côté mesure toujours 1.
+- solution: Le petit rectangle a donc pour dimensions 1 et $x - {n}$.
 
 ## Question
 
@@ -30,7 +32,11 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 - wrong: $x^2 - {n}x + 1 = 0$
 - wrong: $x^2 - {n+1} = 0$
 - hint: Faites le produit en croix.
-- solution: $x(x - {n}) = 1$, donc $x^2 - {n}x - 1 = 0$.
+- solution: On fait le produit en croix :
+- solution: $x/1 = 1/(x - {n})$
+- solution: $x(x - {n}) = 1$
+- solution: $x^2 - {n}x = 1$
+- solution: $x^2 - {n}x - 1 = 0$
 
 ## Question
 
@@ -40,7 +46,8 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 - wrong: {n^2 - 4}
 - wrong: {n + 4}
 - wrong: {4 - n}
-- solution: $Δ = (-{n})^2 - 4 × 1 × (-1) = {D}$.
+- solution: On repère les coefficients : $a = 1$, $b = -{n}$ et $c = -1$.
+- solution: $Δ = b^2 - 4ac = (-{n})^2 - 4 × 1 × (-1) = {n^2} + 4 = {D}$
 
 ## Question
 
@@ -51,4 +58,8 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 - wrong: {quad: -n ; 1 ; D ; 2}
 - wrong: {(n + D)/2}
 - hint: Une seule des deux solutions est positive.
-- solution: Les solutions sont $({n} - √{D})/2$, négative, et $({n} + √{D})/2$, positive. Une longueur est positive, donc $x = {quad: n ; 1 ; D ; 2}${if: n = 1 | . C’est le *nombre d’or*. | .}
+- solution: On calcule les deux solutions :
+- solution: $x_1 = (-b - √Δ)/(2a) = ({n} - √{D})/2 = {quad: n ; -1 ; D ; 2}$
+- solution: $x_2 = (-b + √Δ)/(2a) = ({n} + √{D})/2 = {quad: n ; 1 ; D ; 2}$
+- solution: La première est négative, et une longueur est positive.
+- solution: Donc $x = {quad: n ; 1 ; D ; 2}${if: n = 1 | . C’est le *nombre d’or*. | .}

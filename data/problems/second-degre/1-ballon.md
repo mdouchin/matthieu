@@ -20,7 +20,9 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 - wrong: {b}
 - wrong: {5*b}
 - hint: Remplacez $t$ par 1.
-- solution: $h(1) = -5 × 1^2 + {b} × 1 = {b-5}$ mètres.
+- solution: On remplace $t$ par 1 :
+- solution: $h(1) = -5 × 1^2 + {b} × 1 = -5 + {b} = {b-5}$
+- solution: Après 1 seconde, le ballon est à ${b-5}$ mètres.
 
 ## Question
 
@@ -31,7 +33,12 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 - wrong: 0 ; {b}
 - wrong: {-T} ; {T}
 - hint: Mettez $-5t$ en facteur.
-- solution: $h(t) = -5t(t - {T})$. Le produit est nul pour $t = 0$ ou $t = {T}$.
+- solution: On met $-5t$ en facteur :
+- solution: $h(t) = -5t^2 + {b}t = -5t(t - {T})$
+- solution: On résout $h(t) = 0$ :
+- solution: $-5t(t - {T}) = 0$
+- solution: $-5t = 0$ ou $t - {T} = 0$
+- solution: $t = 0$ ou $t = {T}$
 
 ## Question
 
@@ -42,7 +49,10 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 - wrong: {b}
 - wrong: {T + 1}
 - hint: Il quitte le sol à $t = 0$. Quand y revient-il ?
-- solution: Il est au sol à $t = 0$ et à $t = {T}$ : il reste ${T}$ secondes en l’air.
+- solution: Le ballon est au sol quand $h(t) = 0$, donc à $t = 0$ et à $t = {T}$.
+- solution: $t = 0$ est le lancer, et $t = {T}$ est la retombée.
+- solution: ${T} - 0 = {T}$
+- solution: Le ballon reste ${T}$ secondes en l’air.
 
 ## Question
 
@@ -53,4 +63,8 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 - wrong: {b}
 - wrong: {2*k}
 - hint: Le sommet est au milieu des deux racines.
-- solution: Le maximum est atteint au milieu de 0 et ${T}$, donc pour $t = {m}$. $h({m}) = -5 × {m^2} + {b} × {m} = {k}$ mètres.
+- solution: $a = -5$ est négatif : $h$ a un maximum. Il est atteint au milieu des racines :
+- solution: $α = (0 + {T})/2 = {m}$
+- solution: On calcule la hauteur à cet instant :
+- solution: $h({m}) = -5 × {m}^2 + {b} × {m} = -5 × {m^2} + {b*m} = {-k} + {b*m} = {k}$
+- solution: La hauteur maximale est de ${k}$ mètres.

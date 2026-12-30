@@ -20,7 +20,8 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 - wrong: {h}
 - wrong: {b^2}
 - hint: Son côté est la largeur des rectangles.
-- solution: Son côté mesure ${h}$, donc son aire est ${h}^2 = {h^2}$.
+- solution: Le côté du petit carré est la largeur des rectangles : ${h}$.
+- solution: ${h}^2 = {h^2}$
 
 ## Question
 
@@ -30,7 +31,10 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 - wrong: $x + {b}$
 - wrong: $x^2 + {h}$
 - wrong: ${h}x$
-- solution: Il est formé du côté $x$ et de la largeur ${h}$ d’un rectangle : $x + {h}$. On retrouve $x^2 + {b}x + {h^2} = (x + {h})^2$.
+- solution: Le côté du grand carré est formé du côté $x$, puis de la largeur ${h}$ d’un rectangle.
+- solution: Il mesure donc $x + {h}$.
+- solution: On le vérifie avec les aires :
+- solution: $(x + {h})^2 = x^2 + {2*h}x + {h^2}$
 
 ## Question
 
@@ -41,7 +45,8 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 - wrong: {c + b}
 - wrong: {c - h^2}
 - hint: Ajoutez l’aire du petit carré à l’aire de la figure.
-- solution: ${c} + {h^2} = {n^2}$.
+- solution: On ajoute l’aire du petit carré à celle de la figure :
+- solution: ${c} + {h^2} = {n^2}$
 
 ## Question
 
@@ -51,7 +56,10 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 - wrong: {n}
 - wrong: {-n - h}
 - wrong: {w + 1}
-- solution: $(x + {h})^2 = {n^2}$ et $x + {h}$ est positif, donc $x + {h} = {n}$ et $x = {w}$.
+- solution: L’aire du grand carré est ${n^2}$, et son côté est positif :
+- solution: $(x + {h})^2 = {n^2}$
+- solution: $x + {h} = {n}$
+- solution: $x = {n} - {h} = {w}$
 
 ## Question
 
@@ -62,4 +70,7 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 - wrong: {-n}
 - wrong: {n + h}
 - hint: Un nombre négatif peut aussi avoir ${n^2}$ pour carré.
-- solution: $x + {h} = -{n}$ donne $x = {-n-h}$. Une longueur négative n’avait pas de sens pour lui.
+- solution: Un second nombre a pour carré ${n^2}$ : c’est ${-n}$.
+- solution: $x + {h} = {-n}$
+- solution: $x = {-n} - {h} = {-n-h}$
+- solution: Une longueur négative n’avait pas de sens pour lui.

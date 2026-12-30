@@ -19,7 +19,9 @@ sheet: parabole
 - wrong: {m} ; {k}
 - wrong: {k}
 - hint: Où la courbe coupe-t-elle l’axe horizontal ?
-- solution: La courbe coupe l’axe des abscisses en ${r}$ et en ${s}$ : ce sont les racines de $f$.
+- solution: Résoudre $f(x) = 0$, c’est chercher les points de la courbe d’ordonnée 0.
+- solution: Ce sont les points où la courbe coupe l’axe des abscisses.
+- solution: On lit leurs abscisses : ${r}$ et ${s}$.
 
 ## sd-cou-02
 
@@ -34,7 +36,9 @@ sheet: parabole
 - wrong: {-k}
 - wrong: {-m}
 - hint: C’est une valeur de $f(x)$ : elle se lit sur l’axe vertical.
-- solution: Le sommet a pour coordonnées $({m} ; {k})$. Le {if: a > 0 | minimum | maximum} est ${k}$, atteint pour $x = {m}$.
+- solution: La parabole est tournée vers le {if: a > 0 | haut : son sommet est le point le plus bas | bas : son sommet est le point le plus haut}.
+- solution: On lit les coordonnées du sommet : $({m} ; {k})$.
+- solution: Le {if: a > 0 | minimum | maximum} est l’ordonnée du sommet : ${k}$. Il est atteint pour $x = {m}$.
 
 ## sd-cou-03
 
@@ -50,7 +54,10 @@ sheet: parabole
 - wrong: {m}
 - wrong: {-c}
 - hint: $f(0) = c$.
-- solution: $c = f(0)$ : c’est l’ordonnée du point où la courbe coupe l’axe vertical, soit ${c}$.
+- solution: On calcule l’image de 0 :
+- solution: $f(0) = a × 0^2 + b × 0 + c = c$
+- solution: $c$ est donc l’ordonnée du point où la courbe coupe l’axe vertical.
+- solution: On lit $c = {c}$.
 
 ## sd-cou-04
 
@@ -65,7 +72,9 @@ sheet: parabole
 - wrong: ${if: a > 0 | a > 0 | a < 0}$ et ${if: v < 0 | Δ < 0 | {if: v = 0 | Δ > 0 | Δ > 0}}$
 - wrong: ${if: a > 0 | a < 0 | a > 0}$ et ${if: v < 0 | Δ < 0 | {if: v = 0 | Δ > 0 | Δ > 0}}$
 - hint: $a$ donne le sens de la parabole, $Δ$ le nombre de points sur l’axe horizontal.
-- solution: La parabole est tournée vers le {if: a > 0 | haut : $a > 0$ | bas : $a < 0$}. Elle {if: v < 0 | coupe l’axe des abscisses en deux points : $Δ > 0$ | {if: v = 0 | touche l’axe des abscisses en un seul point : $Δ = 0$ | ne coupe pas l’axe des abscisses : $Δ < 0$}}.
+- solution: La parabole est tournée vers le {if: a > 0 | haut, donc $a > 0$ | bas, donc $a < 0$}.
+- solution: {if: v < 0 | Elle coupe l’axe des abscisses en deux points : $f$ a deux racines. | {if: v = 0 | Elle touche l’axe des abscisses en un seul point : $f$ a une seule racine. | Elle ne coupe pas l’axe des abscisses : $f$ n’a pas de racine.}}
+- solution: Donc ${if: v < 0 | Δ > 0 | {if: v = 0 | Δ = 0 | Δ < 0}}$.
 
 ## sd-cou-05
 
@@ -81,7 +90,11 @@ sheet: parabole
 - wrong: {if: v > 0 | ]-∞ ; {r}] ∪ [{s} ; +∞[ | [{r} ; {s}]}
 - wrong: {if: v > 0 | ]{s} ; +∞[ | ]-∞ ; {s}[}
 - hint: Repérez les points de la courbe qui sont strictement {if: n = 0 | au-dessus | en dessous} de l’axe horizontal.
-- solution: La courbe est strictement {if: n = 0 | au-dessus | en dessous} de l’axe des abscisses {if: v > 0 | à l’extérieur des racines ${r}$ et ${s}$ | entre les racines ${r}$ et ${s}$}, qui sont exclues.
+- solution: La courbe coupe l’axe des abscisses en ${r}$ et en ${s}$.
+- solution: On cherche les points strictement {if: n = 0 | au-dessus | en dessous} de cet axe.
+- solution: Ils sont {if: v > 0 | à l’extérieur des racines | entre les racines}.
+- solution: L’inégalité est stricte : on retire les racines.
+- solution: $S = {if: v > 0 | ]-∞ ; {r}[ ∪ ]{s} ; +∞[ | ]{r} ; {s}[}$
 
 ## sd-cou-06
 
@@ -97,7 +110,9 @@ sheet: parabole
 - wrong: {-s} ; {-r}
 - wrong: {m}
 - hint: Tracez en pensée la droite horizontale d’équation $y = {v}$.
-- solution: Les points de la courbe d’ordonnée ${v}$ ont pour abscisses ${r}$ et ${s}$.
+- solution: On trace la droite horizontale d’équation $y = {v}$.
+- solution: Elle coupe la courbe en deux points.
+- solution: On lit leurs abscisses : ${r}$ et ${s}$.
 
 ## sd-cou-07
 
@@ -113,7 +128,10 @@ sheet: parabole
 - wrong: ${if: b > 0 | b > 0 | b < 0}$ et ${if: c > 0 | c < 0 | c > 0}$
 - wrong: ${if: b > 0 | b < 0 | b > 0}$ et ${if: c > 0 | c < 0 | c > 0}$
 - hint: $c = f(0)$, et l’abscisse du sommet est $-b/(2a)$.
-- solution: $c = f(0)$ est {if: c > 0 | positif | négatif}. La parabole est tournée vers le {if: a > 0 | haut, donc $a > 0$ | bas, donc $a < 0$}. Son sommet a une abscisse {if: m > 0 | positive | négative} : $-b/(2a) {if: m > 0 | > | <} 0$, donc ${if: b > 0 | b > 0 | b < 0}$.
+- solution: $c = f(0)$ : la courbe coupe l’axe vertical {if: c > 0 | au-dessus | en dessous} de l’origine, donc ${if: c > 0 | c > 0 | c < 0}$.
+- solution: La parabole est tournée vers le {if: a > 0 | haut, donc $a > 0$ | bas, donc $a < 0$}.
+- solution: L’abscisse du sommet est {if: m > 0 | positive | négative}, donc $-b/(2a) {if: m > 0 | > | <} 0$.
+- solution: $b$ est donc {if: b * a > 0 | du signe de $a$ | du signe contraire de $a$} : ${if: b > 0 | b > 0 | b < 0}$.
 
 ## sd-cou-08
 
@@ -129,7 +147,11 @@ sheet: parabole
 - wrong: {if: v > 0 | ]-∞ ; {r}[ ∪ ]{s} ; +∞[ | ]{r} ; {s}[}
 - wrong: {if: v > 0 | [{s} ; +∞[ | ]-∞ ; {s}]}
 - hint: Où la parabole est-elle {if: n = 0 | au-dessus | en dessous} de la droite ?
-- solution: Les courbes se coupent aux points d’abscisses ${r}$ et ${s}$. La parabole est {if: n = 0 | au-dessus | en dessous} de la droite {if: v > 0 | à l’extérieur de ces deux abscisses | entre ces deux abscisses}, qui sont comprises car l’inégalité est large.
+- solution: La parabole et la droite se coupent aux points d’abscisses ${r}$ et ${s}$.
+- solution: On cherche où la parabole est {if: n = 0 | au-dessus | en dessous} de la droite.
+- solution: C’est le cas {if: v > 0 | à l’extérieur de ces deux abscisses | entre ces deux abscisses}.
+- solution: L’inégalité est large : on garde ${r}$ et ${s}$.
+- solution: $S = {if: v > 0 | ]-∞ ; {r}] ∪ [{s} ; +∞[ | [{r} ; {s}]}$
 
 ## sd-cou-09
 
@@ -144,4 +166,7 @@ sheet: parabole
 - wrong: {if: a > 0 | ]-∞ ; {k}] | [{k} ; +∞[}
 - wrong: ∅
 - hint: Faites glisser une droite horizontale sur le graphique.
-- solution: Le {if: a > 0 | minimum | maximum} de $f$ est ${k}$. Une droite horizontale strictement {if: a > 0 | en dessous | au-dessus} ne rencontre jamais la courbe.
+- solution: Résoudre $f(x) = m$, c’est chercher les points communs à la courbe et à la droite horizontale $y = m$.
+- solution: On lit le {if: a > 0 | minimum | maximum} de $f$ : ${k}$.
+- solution: La droite ne rencontre pas la courbe si elle est strictement {if: a > 0 | en dessous | au-dessus} du sommet.
+- solution: Il faut donc $m {if: a > 0 | < | >} {k}$, c’est-à-dire $m ∈ {if: a > 0 | ]-∞ ; {k}[ | ]{k} ; +∞[}$.

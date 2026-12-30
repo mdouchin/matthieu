@@ -5,7 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import open_tab, press, start_series
+from browser import open_tab, press
 
 
 def run(browser, check):
@@ -61,7 +61,12 @@ def test_links(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    start_series(page, skill=["sd-can"])
+    page.evaluate("""
+        const { startPractice, showExercise, getExercise } = matthieu;
+        const exercises = ['sd-can-03#1', 'sd-can-05#1'].map(getExercise);
+        startPractice(exercises, 'essai');
+        showExercise(exercises[0]);
+    """)
     page.click("[data-action=giveUp]")
     page.click(".flink")
     is_opened = page.evaluate("helpers.get('route').options.id") == "canonique"

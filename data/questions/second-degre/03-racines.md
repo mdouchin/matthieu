@@ -17,7 +17,12 @@ sheet: racines
 - wrong: {t*a} ; {r} ; {s}
 - wrong: {r*s} ; {r+s}
 - hint: Un produit est nul si l’un de ses facteurs est nul.
-- solution: $x - {r} = 0$ donne $x = {r}$, et $x - {s} = 0$ donne $x = {s}$. Le coefficient ${t*a}$ n’est jamais nul.
+- solution: On résout $f(x) = 0$ :
+- solution: ${t*a}(x - {r})(x - {s}) = 0$
+- solution: Un produit est nul si et seulement si l’un de ses facteurs est nul, et ${t*a}$ n’est pas nul.
+- solution: $x - {r} = 0$ ou $x - {s} = 0$
+- solution: $x = {r}$ ou $x = {s}$
+- solution: Les racines sont ${r}$ et ${s}$.
 
 ## sd-rac-02
 
@@ -31,7 +36,14 @@ sheet: racines
 - wrong: 0 ; {-s}
 - wrong: 0 ; {-a*s}
 - hint: Mettez $x$ en facteur.
-- solution: ${a}x^2 + {-a*s}x = {a}x(x - {s})$. Le produit est nul pour $x = 0$ ou $x = {s}$. En divisant par $x$, on perdrait la solution 0.
+- solution: On met $x$ en facteur :
+- solution: ${a}x^2 + {-a*s}x = 0$
+- solution: $x({a}x + {-a*s}) = 0$
+- solution: Un produit est nul si et seulement si l’un de ses facteurs est nul :
+- solution: $x = 0$ ou ${a}x + {-a*s} = 0$
+- solution: $x = 0$ ou ${a}x = {a*s}$
+- solution: $x = 0$ ou $x = {s}$
+- solution: Les solutions sont 0 et ${s}$. En divisant par $x$ au départ, on aurait perdu la solution 0.
 
 ## sd-rac-03
 
@@ -43,7 +55,13 @@ sheet: racines
 - wrong: {k}
 - wrong: {k^2/2}
 - wrong: ∅
-- solution: $x^2 - {k^2} = (x - {k})(x + {k})$, donc $x = {k}$ ou $x = {-k}$. Il ne faut pas oublier la solution négative.
+- solution: On ramène tout dans le même membre, puis on factorise :
+- solution: $x^2 = {k^2}$
+- solution: $x^2 - {k^2} = 0$
+- solution: $(x - {k})(x + {k}) = 0$
+- solution: $x - {k} = 0$ ou $x + {k} = 0$
+- solution: $x = {k}$ ou $x = {-k}$
+- solution: Les solutions sont ${-k}$ et ${k}$.
 
 ## sd-rac-04
 
@@ -56,7 +74,12 @@ sheet: racines
 - wrong: {q} ; {s}
 - wrong: {-q/p} ; {-s}
 - wrong: {p/q} ; {s}
-- solution: ${p}x - {q} = 0$ donne $x = {q/p}$, et $x - {s} = 0$ donne $x = {s}$.
+- solution: Un produit est nul si et seulement si l’un de ses facteurs est nul :
+- solution: $({p}x - {q})(x - {s}) = 0$
+- solution: ${p}x - {q} = 0$ ou $x - {s} = 0$
+- solution: ${p}x = {q}$ ou $x = {s}$
+- solution: $x = {q/p}$ ou $x = {s}$
+- solution: Les solutions sont ${q/p}$ et ${s}$.
 
 ## sd-rac-05
 
@@ -69,7 +92,10 @@ sheet: racines
 - wrong: {a}(x + {r})(x + {s})
 - wrong: {a}(x - {r})(x + {s})
 - wrong: {-a}(x - {r})(x - {s})
-- solution: La forme factorisée est $a(x - x_1)(x - x_2)$, donc ${a}(x - {r})(x - {s})$.
+- solution: Si $x_1$ et $x_2$ sont les racines, la forme factorisée est :
+- solution: $f(x) = a(x - x_1)(x - x_2)$
+- solution: On remplace avec $a = {a}$, $x_1 = {r}$ et $x_2 = {s}$ :
+- solution: $f(x) = {a}(x - {r})(x - {s})$
 
 ## sd-rac-06
 
@@ -84,7 +110,11 @@ sheet: racines
 - wrong: {v}
 - wrong: {a+1}
 - hint: Remplacez $x$ par ${n}$.
-- solution: $f({n}) = a × ({n-r}) × ({n-s}) = {g}a$. Donc ${g}a = {v}$, et $a = {a}$.
+- solution: On remplace $x$ par ${n}$ :
+- solution: $f({n}) = a({n} - ({r}))({n} - ({s})) = a × ({n-r}) × ({n-s}) = {g}a$
+- solution: Or $f({n}) = {v}$ :
+- solution: ${g}a = {v}$
+- solution: $a = {v}/{g} = {a}$
 
 ## sd-rac-07
 
@@ -99,7 +129,15 @@ sheet: racines
 - wrong: {a}(x + {r})(x + {s})
 - wrong: {-a}(x - {r})(x - {s})
 - hint: Écrivez $f(x) = a(x - {r})(x - {s})$, puis calculez $f(0)$.
-- solution: $f(x) = a(x - {r})(x - {s})$, donc $f(0) = a × ({-r}) × ({-s}) = {r*s}a$. Comme $f(0) = {c}$, on a $a = {a}$, et $f(x) = {a}(x - {r})(x - {s})$.
+- solution: $f$ s’annule en ${r}$ et en ${s}$, donc il existe un nombre $a$ tel que :
+- solution: $f(x) = a(x - {r})(x - {s})$
+- solution: On calcule $f(0)$ avec cette forme :
+- solution: $f(0) = a × (0 - ({r})) × (0 - ({s})) = a × ({-r}) × ({-s}) = {r*s}a$
+- solution: Or $f(0) = {c}$ :
+- solution: ${r*s}a = {c}$
+- solution: $a = {c}/{r*s} = {a}$
+- solution: On remplace $a$ :
+- solution: $f(x) = {a}(x - {r})(x - {s})$
 
 ## sd-rac-08
 
@@ -113,4 +151,8 @@ sheet: racines
 - wrong: {-m} - √{n} ; {-m} + √{n}
 - wrong: {m - n} ; {m + n}
 - hint: Un nombre dont le carré vaut ${n}$ est $√{n}$ ou $-√{n}$.
-- solution: $x - {m} = √{n}$ ou $x - {m} = -√{n}$, donc $x = {m} + √{n}$ ou $x = {m} - √{n}$.
+- solution: Deux nombres ont pour carré ${n}$ : $√{n}$ et $-√{n}$.
+- solution: $(x - {m})^2 = {n}$
+- solution: $x - {m} = √{n}$ ou $x - {m} = -√{n}$
+- solution: $x = {m} + √{n}$ ou $x = {m} - √{n}$
+- solution: Les solutions sont ${m} - √{n}$ et ${m} + √{n}$.

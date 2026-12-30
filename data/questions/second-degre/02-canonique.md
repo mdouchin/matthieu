@@ -17,7 +17,10 @@ sheet: canonique
 - wrong: {k}
 - wrong: {-k}
 - hint: Comparez avec $a(x - α)^2 + β$. Attention au signe devant $α$.
-- solution: La forme canonique est $a(x - α)^2 + β$, et le sommet a pour coordonnées $(α ; β)$. Ici $α = {m}$ et $β = {k}$.
+- solution: On compare avec la forme canonique $a(x - α)^2 + β$, dont le sommet est $(α ; β)$.
+- solution: $f(x) = {t*a}(x - {m})^2 + {k}$
+- solution: On lit $x - α = x - {m}$, donc $α = {m}$.
+- solution: L’abscisse du sommet est ${m}$.
 
 ## sd-can-02
 
@@ -31,7 +34,10 @@ sheet: canonique
 - wrong: {4*m^2}
 - wrong: {abs(m)}
 - hint: Développez $(x + {m})^2$ : qu’y a-t-il en trop ?
-- solution: $(x + {m})^2 = x^2 + {2*m}x + {m^2}$. Il y a ${m^2}$ en trop, que l’on retire : $x^2 + {2*m}x = (x + {m})^2 - {m^2}$.
+- solution: On développe le carré :
+- solution: $(x + {m})^2 = x^2 + {2*m}x + {m^2}$
+- solution: Il y a ${m^2}$ en trop par rapport à $x^2 + {2*m}x$. On le retire :
+- solution: $x^2 + {2*m}x = (x + {m})^2 - {m^2}$
 
 ## sd-can-03
 
@@ -46,7 +52,10 @@ sheet: canonique
 - wrong: (x - {m})^2 + {c}
 - wrong: (x - {m})^2 + {-k}
 - hint: $x^2 + {b}x$ est le début du développement de $(x - {m})^2$.
-- solution: $x^2 + {b}x = (x - {m})^2 - {m^2}$. Donc $f(x) = (x - {m})^2 - {m^2} + {c} = (x - {m})^2 + {k}$.
+- solution: La moitié de ${b}$ est ${-m}$. On écrit le début du carré :
+- solution: $x^2 + {b}x = (x - {m})^2 - {m^2}$
+- solution: On remplace dans $f(x)$, puis on réduit :
+- solution: $f(x) = x^2 + {b}x + {c} = (x - {m})^2 - {m^2} + {c} = (x - {m})^2 + {k}$
 
 ## sd-can-04
 
@@ -59,7 +68,10 @@ sheet: canonique
 - wrong: $({-m} ; {k})$
 - wrong: $({k} ; {m})$
 - wrong: $({m} ; {-k})$
-- solution: Avec $a(x - α)^2 + β$, le sommet est $(α ; β)$, donc ici $({m} ; {k})$.
+- solution: On compare avec la forme canonique $a(x - α)^2 + β$, dont le sommet est $(α ; β)$.
+- solution: On lit $x - α = x - {m}$, donc $α = {m}$.
+- solution: On lit $β = {k}$.
+- solution: Le sommet est $({m} ; {k})$.
 
 ## sd-can-05
 
@@ -74,7 +86,12 @@ sheet: canonique
 - wrong: {a}(x - {m})^2 + {c}
 - wrong: {a}(x - {m})^2 + {-k}
 - hint: Mettez d’abord ${a}$ en facteur dans les deux premiers termes.
-- solution: $f(x) = {a}(x^2 - {2*m}x) + {c}$. Or $x^2 - {2*m}x = (x - {m})^2 - {m^2}$. Donc $f(x) = {a}(x - {m})^2 - ({a*m^2}) + {c} = {a}(x - {m})^2 + {k}$.
+- solution: On met ${a}$ en facteur dans les deux premiers termes :
+- solution: $f(x) = {a}x^2 + {b}x + {c} = {a}(x^2 - {2*m}x) + {c}$
+- solution: On complète le carré dans la parenthèse :
+- solution: $x^2 - {2*m}x = (x - {m})^2 - {m^2}$
+- solution: On remplace, on distribue ${a}$, puis on réduit :
+- solution: $f(x) = {a}((x - {m})^2 - {m^2}) + {c} = {a}(x - {m})^2 - {a*m^2} + {c} = {a}(x - {m})^2 + {k}$
 
 ## sd-can-06
 
@@ -89,7 +106,10 @@ sheet: canonique
 - wrong: (x + {b/2})^2 + {c}
 - wrong: (x + {b/2})^2 + {c - b^2}
 - hint: La moitié de ${b}$ est ${b/2}$, et son carré ${b^2/4}$.
-- solution: $x^2 + {b}x = (x + {b/2})^2 - {b^2/4}$. Donc $f(x) = (x + {b/2})^2 - {b^2/4} + {c} = (x + {b/2})^2 + {k}$.
+- solution: La moitié de ${b}$ est ${b/2}$. On écrit le début du carré :
+- solution: $x^2 + {b}x = (x + {b/2})^2 - ({b/2})^2 = (x + {b/2})^2 - {b^2/4}$
+- solution: On remplace dans $f(x)$, puis on réduit au même dénominateur :
+- solution: $f(x) = (x + {b/2})^2 - {b^2/4} + {c} = (x + {b/2})^2 - {b^2}/4 + ({4*c})/4 = (x + {b/2})^2 + {k}$
 
 ## sd-can-07
 
@@ -104,4 +124,12 @@ sheet: canonique
 - wrong: {-a}(x - {m})^2 + {k}
 - wrong: {a+3}(x - {m})^2 + {k}
 - hint: $f(x) = a(x - {m})^2 + {k}$ : il reste à trouver $a$ avec le point $A$.
-- solution: $f(x) = a(x - {m})^2 + {k}$ et $f({p}) = {v}$, donc $a × {d^2} + ({k}) = {v}$, d’où $a = {a}$. Ainsi $f(x) = {a}(x - {m})^2 + {k}$.
+- solution: Le sommet est $S({m} ; {k})$, donc $α = {m}$ et $β = {k}$ :
+- solution: $f(x) = a(x - {m})^2 + {k}$
+- solution: Le point $A$ est sur la parabole, donc $f({p}) = {v}$ :
+- solution: $a({p} - ({m}))^2 + {k} = {v}$
+- solution: ${d^2}a + {k} = {v}$
+- solution: ${d^2}a = {v-k}$
+- solution: $a = {a}$
+- solution: On remplace $a$ :
+- solution: $f(x) = {a}(x - {m})^2 + {k}$

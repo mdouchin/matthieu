@@ -20,7 +20,14 @@ Une boulangerie fabrique chaque jour $x$ dizaines de tartes, avec $0 ≤ x ≤ {
 - wrong: {m}
 - wrong: 0 ; {s}
 - hint: Divisez d’abord les deux membres par $-10$.
-- solution: En divisant par $-10$, on obtient $x^2 - {2*m}x + {r*s} = 0$. $Δ = {4*d^2}$, et les solutions sont ${r}$ et ${s}$.
+- solution: On divise les deux membres par $-10$ :
+- solution: $-10x^2 + {b}x - {-c} = 0$
+- solution: $x^2 - {2*m}x + {r*s} = 0$
+- solution: On calcule le discriminant :
+- solution: $Δ = b^2 - 4ac = (-{2*m})^2 - 4 × 1 × {r*s} = {4*m^2} - {4*r*s} = {4*d^2}$
+- solution: $√Δ = √{4*d^2} = {2*d}$
+- solution: $x_1 = ({2*m} - {2*d})/2 = {2*r}/2 = {r}$
+- solution: $x_2 = ({2*m} + {2*d})/2 = {2*s}/2 = {s}$
 
 ## Question
 
@@ -31,7 +38,10 @@ Une boulangerie fabrique chaque jour $x$ dizaines de tartes, avec $0 ≤ x ≤ {
 - wrong: [0 ; {s}[
 - wrong: [{r} ; {s}]
 - hint: $a = -10$ est négatif.
-- solution: Comme $a < 0$, $B(x)$ est strictement positif entre ses racines : entre ${10*r}$ et ${10*s}$ tartes.
+- solution: Les racines de $B$ sont ${r}$ et ${s}$.
+- solution: $a = -10$ est négatif : $B(x)$ est strictement positif entre les racines.
+- solution: $S = ]{r} ; {s}[$
+- solution: La boulangerie gagne de l’argent entre ${10*r}$ et ${10*s}$ tartes.
 
 ## Question
 
@@ -42,7 +52,11 @@ Une boulangerie fabrique chaque jour $x$ dizaines de tartes, avec $0 ≤ x ≤ {
 - wrong: 10(x - {m})^2 + {k}
 - wrong: -10(x - {m})^2 + {-k}
 - hint: $α$ est la moyenne des racines, et $β = B(α)$.
-- solution: $α = ({r} + {s})/2 = {m}$ et $B({m}) = {k}$. Donc $B(x) = -10(x - {m})^2 + {k}$.
+- solution: $α$ est la moyenne des racines :
+- solution: $α = ({r} + {s})/2 = {m}$
+- solution: $β$ est l’image de $α$ :
+- solution: $β = B({m}) = -10 × {m}^2 + {b} × {m} - {-c} = {-10*m^2} + {b*m} - {-c} = {k}$
+- solution: $B(x) = a(x - α)^2 + β = -10(x - {m})^2 + {k}$
 
 ## Question
 
@@ -53,4 +67,7 @@ Une boulangerie fabrique chaque jour $x$ dizaines de tartes, avec $0 ≤ x ≤ {
 - wrong: {k}
 - wrong: {10*s}
 - hint: $x$ est un nombre de dizaines.
-- solution: Le maximum est atteint pour $x = {m}$ dizaines, soit ${10*m}$ tartes. Le bénéfice est alors de ${k}$ euros.
+- solution: $a = -10$ est négatif : le bénéfice est maximal en $α = {m}$.
+- solution: $x$ est un nombre de dizaines de tartes :
+- solution: ${m} × 10 = {10*m}$
+- solution: Il faut fabriquer ${10*m}$ tartes. Le bénéfice est alors de ${k}$ euros.

@@ -26,7 +26,6 @@ const SINGLE_FIELDS = [
     'expect',
     'answer',
     'hint',
-    'solution',
 ];
 
 const REQUIRED_FIELDS = ['question', 'expect', 'answer', 'solution'];
@@ -55,7 +54,8 @@ function pickFields(fields, names) {
  * @param {string[]} lines Lignes.
  * @param {string} place Endroit, pour les messages.
  * @param {string[]} problems Problèmes trouvés, à compléter.
- * @return {Object} Champs ; `wrong` est la liste des réponses fausses.
+ * @return {Object} Champs ; `wrong` est la liste des réponses fausses, et `solution` a une étape par
+ *     ligne.
  */
 function readFields(lines, place, problems) {
     const fields = { wrong: [] };
@@ -63,6 +63,8 @@ function readFields(lines, place, problems) {
         const [, name, value] = line.match(/^- (\w+): (.+)$/) || [];
         if (name === 'wrong') {
             fields.wrong.push(value);
+        } else if (name === 'solution') {
+            fields.solution = fields.solution ? `${fields.solution}\n${value}` : value;
         } else if (!SINGLE_FIELDS.includes(name) || fields[name]) {
             problems.push(`${place} : ligne inconnue ou en double : ${line}`);
         } else {

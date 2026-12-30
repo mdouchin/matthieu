@@ -64,7 +64,7 @@ function readNumber(text) {
  * @param {string} text Par exemple « 2 ; 3 », « x = 2 ou x = 3 », « S = {2 ; 3} » ou « ∅ ».
  * @return {number[]} Nombres, du plus petit au plus grand.
  */
-function readSet(text) {
+export function readSet(text) {
     const content = removePrefix(text);
     if (EMPTY_SET_PATTERN.test(content)) {
         return [];
