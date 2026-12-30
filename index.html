@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.9.0 – © 2026 Michaël Douchin
+Matthieu 0.9.2 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -2991,7 +2991,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.9.0",
+    "version": "0.9.2",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -3516,7 +3516,7 @@ textarea {
       { "id": "bi-sd-05", "type": "check", "level": "bases", "about": "Calculer une image", "sheet": "", "draw": "a = 2..4 ; x = -4..-1 ; c = 1..9", "questions": [{ "expect": "number", "answer": "{a*x^2 + c}", "wrong": ["{-a*x^2 + c}", "{2*a*x + c}", "{(a*x)^2 + c}"], "question": "Soit $f(x) = {a}x^2 + {c}$. Calculez $f({x})$.", "solution": "On remplace $x$, avec des parenthèses. Le carré porte seulement sur $x$ :\n$f({x}) = {a} × ({x})^2 + {c} = {a} × {x^2} + {c} = {a*x^2 + c}$" }], "chapter": "second-degre" },
       { "id": "bi-sd-06", "type": "check", "level": "bases", "about": "Factoriser avec un facteur commun", "sheet": "produit-nul", "draw": "a = 2..7 ; b = 2..9", "where": "gcd(a;b) = 1", "questions": [{ "expect": "factored", "answer": "x({a}x + {b})", "wrong": ["x({a} + {b})", "{a}x(x + {b})", "{a+b}x^3"], "question": "Factorisez ${a}x^2 + {b}x$.", "solution": "$x$ est dans les deux termes :\n${a}x^2 + {b}x = x × {a}x + x × {b} = x({a}x + {b})$" }], "chapter": "second-degre" },
       { "id": "bi-de-01", "type": "check", "level": "bases", "about": "Pente d’une droite", "sheet": "", "draw": "p = -3..2 ; d = 1..4 ; y = -5..5 ; m = -4..4", "where": "m ≠ 0 ; d ≠ m", "questions": [{ "expect": "number", "answer": "{m}", "wrong": ["{-m}", "{m*d}", "{m + 1}"], "question": "Une droite passe par $A({p} ; {y})$ et $B({p + d} ; {y + m*d})$. Quelle est sa pente ?", "solution": "On divise la différence des ordonnées par celle des abscisses :\n$({y + m*d} - ({y}))/({p + d} - ({p})) = {m*d}/{d} = {m}$" }], "chapter": "derivation" },
-      { "id": "bi-de-02", "type": "check", "level": "bases", "about": "Équation réduite d’une droite", "sheet": "", "draw": "m = -5..5 ; a = -3..4 ; p = -6..6", "where": "m ≠ 0 ; a ≠ 0 ; p ≠ 0", "questions": [{ "expect": "line", "answer": "{m}x + {p}", "wrong": ["{m}x + {m*a + p}", "{p}x + {m}", "{m}x + {-p}"], "question": "Une droite a pour pente ${m}$ et passe par $A({a} ; {m*a + p})$. Donnez son équation réduite.", "solution": "L’équation est de la forme $y = {m}x + p$. On remplace par les coordonnées de A :\n${m*a + p} = {m} × ({a}) + p$\n$p = {p}$\n$y = {m}x + {p}$" }], "chapter": "derivation" },
+      { "id": "bi-de-02", "type": "check", "level": "bases", "about": "Équation réduite d’une droite", "sheet": "", "draw": "m = -5..5 ; a = -3..4 ; p = -6..6", "where": "m ≠ 0 ; a ≠ 0 ; p ≠ 0", "questions": [{ "expect": "line", "answer": "{m}x + {p}", "wrong": ["{m}x + {m*a + p}", "{p}x + {m}", "{m}x + {-p}"], "question": "Une droite a pour pente ${m}$ et passe par $A({a} ; {m*a + p})$. Donnez son équation réduite.", "solution": "L’équation est de la forme $y = ax + b$ (on écrit aussi $y = mx + p$). La pente est $a = {m}$.\nLe point $A({a} ; {m*a + p})$ est sur la droite. On remplace $x$ par ${a}$ et $y$ par ${m*a + p}$ :\n${m*a + p} = {m} × ({a}) + b$\n${m*a + p} = {m*a} + b$\n$b = {m*a + p} - ({m*a}) = {p}$\nL’équation réduite est $y = {m}x + {p}$." }], "chapter": "derivation" },
       { "id": "bi-de-03", "type": "check", "level": "bases", "about": "Développer avec la lettre h", "sheet": "", "draw": "a = 2..7", "questions": [{ "expect": "function", "answer": "{a^2} + {2*a}h + h^2", "wrong": ["{a^2} + h^2", "{a^2} + {a}h + h^2", "{2*a} + 2h"], "question": "Développez $({a} + h)^2$.", "solution": "$({a} + h)^2 = {a}^2 + 2 × {a} × h + h^2 = {a^2} + {2*a}h + h^2$" }], "chapter": "derivation" },
       { "id": "bi-de-04", "type": "check", "level": "bases", "about": "Simplifier une fraction par h", "sheet": "", "draw": "a = 2..9 ; k = 2..5", "questions": [{ "expect": "function", "answer": "{a} + {k}h", "wrong": ["{a} + {k}h^2", "{a}h + {k}h", "{a + k}h"], "question": "Simplifiez $({a}h + {k}h^2)/h$, pour $h ≠ 0$.", "solution": "On met $h$ en facteur, puis on simplifie :\n$({a}h + {k}h^2)/h = (h({a} + {k}h))/h = {a} + {k}h$" }], "chapter": "derivation" },
       { "id": "bi-de-05", "type": "check", "level": "bases", "about": "Écrire une puissance négative", "sheet": "", "draw": "n = 2..5", "questions": [{ "expect": "choice", "answer": "$x^(-{n})$", "wrong": ["$-x^{n}$", "$x^(1/{n})$", "$-{n}x$"], "question": "Quelle autre écriture de $1/x^{n}$ est juste ?", "solution": "Par définition, $x^(-n) = 1/x^n$.\nDonc $1/x^{n} = x^(-{n})$." }], "chapter": "derivation" },
@@ -4168,16 +4168,56 @@ textarea {
     listForms: () => listForms,
     writeEquality: () => writeEquality
   });
+
+  // src/content/letters.js
+  var MAX_KEYS = 8;
+  var FORMULA_PATTERN = /\$([^$]+)\$/g;
+  var LETTER_PATTERN = /P_~?[A-Z]\(|[A-Zfgh]'?\(|x_\d|~?[A-Z]|[∩∪]|[a-zα-ω]'?/g;
+  var POINT_PATTERN = /[A-Z]\([^()]*;[^()]*\)/g;
+  var DEFAULT_LETTERS = ["x1", "x2", "a", "b", "c", "α", "β", "f("];
+  var CHAPTER_LETTERS = {
+    derivation: ["f(", "f'(", "a", "h", "b", "u", "v", "'", "y"],
+    probabilites: ["P(", "∩", "∪", "A", "B", "~A", "P_A(", "p"],
+    variations: ["f(", "f'(", "a", "b", "x1", "x2", "u", "'"]
+  };
+  var KIND_LETTERS = { line: ["y", "a", "b", "m", "p"] };
+  var HIDDEN_KEYS = ["x", "S", "f", "g"];
+  var GROUPS = [/\($/, /^~?[A-Z]$/, /^[∩∪]$/, /./];
+  function sortKeys(keys) {
+    const getRank = (key) => GROUPS.findIndex((pattern) => pattern.test(key));
+    return [...new Set(keys)].sort(
+      (first, second) => getRank(first) - getRank(second) || first.localeCompare(second)
+    );
+  }
+  function readLetters(formula) {
+    return (formula.match(LETTER_PATTERN) || []).map((letter) => letter.replace(/_(?=\d)/, ""));
+  }
+  function readTextLetters(text) {
+    return [...text.matchAll(FORMULA_PATTERN)].flatMap(
+      ([, formula]) => readLetters(formula.replace(POINT_PATTERN, ""))
+    );
+  }
+  function chooseLetters(question, exercise) {
+    const { chapter, text = "" } = exercise;
+    const isUseful = (key) => !HIDDEN_KEYS.includes(key) && (chapter === "probabilites" || !/^~?[A-Z]$/.test(key));
+    const wanted = [
+      ...readTextLetters(question.text),
+      ...KIND_LETTERS[question.expect] || [],
+      ...readTextLetters(question.solution),
+      ...readTextLetters(text),
+      ...CHAPTER_LETTERS[chapter] || DEFAULT_LETTERS
+    ];
+    return sortKeys([...new Set(wanted)].filter(isUseful).slice(0, MAX_KEYS));
+  }
+
+  // src/content/formulas.js
   var FORMULA_FORMS = { RECOGNISE: 1, FILL: 2, WRITE: 3, SPOT: 4, SITUATION: 5 };
   var SIGNS = ["+", "−", "×"];
   function writeEquality({ left, sign = "=" }, right) {
     return `$${left} ${sign} ${right}$`;
   }
-  var LETTER_PATTERN = /P_~?[A-Z]\(|P\(|[fg]'?\(|x_\d|~?[AB]|[∩∪]|[a-zα-ωΔ]'?/g;
   function listLetters({ left, answer, wrong }) {
-    const symbols = [left, answer, ...wrong].join(" ").match(LETTER_PATTERN);
-    const keys = symbols.map((symbol) => symbol.replace(/_(?=\d)/, ""));
-    return [...new Set(keys)].sort((first, second) => first.localeCompare(second));
+    return sortKeys([left, answer, ...wrong].flatMap(readLetters));
   }
   function isProperty(formula) {
     return Boolean(formula.question);
@@ -6197,10 +6237,15 @@ ${note}`;
       return checks.includes(true) ? true : null;
     });
   }
+  var WHOLE_KINDS = ["line", "expanded", "factored", "canonical", "function"];
   function normalizeProbability(text) {
     return normalizeFormula(text).replace(/\s/g, "").replace(/P(~?[A-Z])\(/g, "P_$1(");
   }
-  function findStepName(line, question) {
+  function findStepName(line, question, kind = "") {
+    const [, letter] = line.match(/^\s*([a-wzα-ω])\s*=/) || [];
+    if (letter && WHOLE_KINDS.includes(kind)) {
+      return letter;
+    }
     const [, name = ""] = line.match(/^\s*(P[^=]*\([^=]*\))\s*=/i) || [];
     const isAsked = normalizeProbability(question).includes(normalizeProbability(name));
     return isAsked ? "" : name.trim();
@@ -6239,24 +6284,17 @@ ${note}`;
     "↵": { action: "goNext", name: "Ligne suivante", path: "M20 5v8H5M10 8l-5 5 5 5" },
     "⇥": { action: "goNext", name: "Case suivante", path: "M3 12h13M11 7l5 5-5 5M20 6v12" }
   };
-  var KEY_LABELS = {
-    "^": "x<sup>n</sup>",
-    "f'(": "f′(",
-    "'": "′",
-    x1: "x<sub>1</sub>",
-    x2: "x<sub>2</sub>",
-    "~A": '<span class="opposite">A</span>',
-    "~B": '<span class="opposite">B</span>',
-    "P_A(": "P<sub>A</sub>(",
-    "P_B(": "P<sub>B</sub>(",
-    "P_~A(": 'P<sub><span class="opposite">A</span></sub>('
-  };
-  var LETTERS = ["x1", "x2", "a", "b", "c", "α", "β", "f(x)"];
-  var CHAPTER_LETTERS = {
-    derivation: ["f(", "f'(", "a", "h", "u", "v", "'", "y"],
-    probabilites: ["P(", "P_A(", "A", "B", "~A", "∩", "∪", "p"],
-    variations: ["f(", "f'(", "a", "x1", "x2", "u", "v", "'"]
-  };
+  var OPPOSITE = '<span class="opposite">$1</span>';
+  var LABEL_RULES = [
+    [/~([A-Z])/, OPPOSITE],
+    [/^P_(.+)\($/, "P<sub>$1</sub>("],
+    [/^x(\d)$/, "x<sub>$1</sub>"],
+    [/'/, "′"]
+  ];
+  function renderKeyLabel(key) {
+    return key === "^" ? "x<sup>n</sup>" : LABEL_RULES.reduce((label, [pattern, html]) => label.replace(pattern, html), key);
+  }
+  var LETTERS = ["x1", "x2", "a", "b", "c", "α", "β", "f("];
   var EXTRA_SIGNS = {
     set: [";", "∅"],
     interval: [";", "∅"],
@@ -6271,14 +6309,14 @@ ${note}`;
     ["1", "2", "3", ")", "+∞", "▶"],
     ["0", ",", "−", "+", "⌨", "⇥"]
   ];
-  function getKeyRows(kind, chapter, ownLetters = []) {
+  function getKeyRows(kind, ownLetters = []) {
     if (kind === "table") {
       return { small: [], main: TABLE_ROWS };
     }
     const [first, second] = EXTRA_SIGNS[kind] || [">", "<"];
-    const letters = ownLetters.length ? ownLetters.filter((key) => key !== "x") : CHAPTER_LETTERS[chapter] || LETTERS;
+    const letters = ownLetters.length ? ownLetters.filter((key) => key !== "x") : LETTERS;
     return {
-      small: kind === "interval" ? [letters, INTERVAL_SIGNS] : [letters],
+      small: [letters, kind === "interval" ? INTERVAL_SIGNS : []].filter((row) => row.length),
       main: [
         ["x", "x²", "²", "√", "(", ")"],
         ["7", "8", "9", "/", "Δ", "⌫"],
@@ -6342,6 +6380,7 @@ ${note}`;
   // src/components/formula-field.js
   var OPERATOR_KEYS = ["+", "−", "×", "/", "="];
   var LETTER_KEYS = /^(?:x\d|~|P_)/;
+  var SPECIAL_KEYS = /^(?:~|P_)|[α-ω∩∪]/;
   var MAX_ROW_LENGTH = 6;
   var KINDS = {
     number: { keys: ["x", "x²", "²", "√", "(", ")", "Δ"], example: "−3, 5/2 ou 1+√5" },
@@ -6381,7 +6420,7 @@ ${note}`;
     const buttons = joinHtml(
       keys,
       (key) => `
-            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? KEY_LABELS[key] || key : key}</button>`
+            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? renderKeyLabel(key) : key}</button>`
     );
     return `<div class="keys">${buttons}${lastKey}</div>`;
   }
@@ -6428,7 +6467,7 @@ ${note}`;
      * @return {string} HTML.
      */
     render() {
-      const { kind, onSubmit, work, chapter, letters = [] } = this.props;
+      const { kind, onSubmit, work, letters = [] } = this.props;
       if (!kind) {
         return "";
       }
@@ -6439,13 +6478,14 @@ ${note}`;
       }
       const { keys, example } = KINDS[kind];
       const hasLines = this.hasLines();
+      const shownLetters = kind === "formula" ? letters : letters.filter((key) => SPECIAL_KEYS.test(key));
       const nextKey = hasLines ? '<button type="button" class="key enter" data-action="addLine" aria-label="Ligne suivante">↵</button>' : "";
-      const keyboard = (letters.length ? renderKeys(letters) : "") + renderKeys(OPERATOR_KEYS, nextKey) + splitKeys(keys).map((row) => renderKeys(row)).join("");
+      const keyboard = (shownLetters.length ? renderKeys(shownLetters) : "") + renderKeys(OPERATOR_KEYS, nextKey) + splitKeys(keys).map((row) => renderKeys(row)).join("");
       const buttons = renderButton("Valider", "submit") + renderButton("Je ne sais pas", "giveUp", "alt");
       return `
             ${lines}
             <div ${onSubmit ? "" : "data-before-answer"}>
-            <input class="inp" data-keyboard="${kind}" data-chapter="${chapter || ""}" data-letters="${letters.join(" ")}" ${getInputMode()} aria-label="${hasLines ? "Votre calcul" : "Votre réponse"}"
+            <input class="inp" data-keyboard="${kind}" data-letters="${letters.join(" ")}" ${getInputMode()} aria-label="${hasLines ? "Votre calcul" : "Votre réponse"}"
                 placeholder="${example}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
@@ -6640,7 +6680,7 @@ ${note}`;
     warnAboutStep(current) {
       const { work, question = "" } = this.props;
       const line = current || work.lines[work.lines.length - 1];
-      const name = line === this.state.warnedLine ? "" : findStepName(line, question);
+      const name = line === this.state.warnedLine ? "" : findStepName(line, question, this.props.kind);
       if (!name) {
         return "";
       }
@@ -6728,10 +6768,10 @@ ${note}`;
   var FIELD_TAGS = "m-formula-field, m-variation-table";
   function renderKey(key) {
     const special = ACTION_KEYS[key];
-    return special ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg></button>` : `<button type="button" data-action="write" data-key="${key}">${KEY_LABELS[key] || key}</button>`;
+    return special ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg></button>` : `<button type="button" data-action="write" data-key="${key}">${renderKeyLabel(key)}</button>`;
   }
   var MathKeyboard = class extends Component {
-    state = { kind: "", chapter: "", canSubmit: false };
+    state = { kind: "", letters: "", canSubmit: false };
     /** Champ où l'on écrit. */
     input = null;
     /**
@@ -6752,14 +6792,14 @@ ${note}`;
      * @return {string} HTML.
      */
     render() {
-      const { kind, chapter, letters, canSubmit } = this.state;
+      const { kind, letters, canSubmit } = this.state;
       if (!kind) {
         return "";
       }
-      const { small, main } = getKeyRows(kind, chapter, letters ? letters.split(" ") : []);
+      const { small, main } = getKeyRows(kind, letters ? letters.split(" ") : []);
       const renderRow2 = (className) => (row) => `<div class="${className}">${joinHtml(row, renderKey)}</div>`;
-      const buttons = canSubmit ? `<button type="button" class="ok" data-action="submit">Valider</button>
-               <button type="button" class="act" data-action="giveUp">Je ne sais pas</button>` : '<button type="button" class="act" data-action="close">Fermer le clavier</button>';
+      const buttons = canSubmit ? `<button type="button" class="act" data-action="giveUp">Je ne sais pas</button>
+               <button type="button" class="ok" data-action="submit">Valider</button>` : '<button type="button" class="act" data-action="close">Fermer le clavier</button>';
       return `
             <div class="kb" role="group" aria-label="Clavier de maths">
                 ${joinHtml(small, renderRow2("kr small"))}
@@ -6809,9 +6849,9 @@ ${note}`;
      * @return {void}
      */
     open() {
-      const { keyboard: kind, chapter, letters } = this.input.dataset;
+      const { keyboard: kind, letters } = this.input.dataset;
       const canSubmit = Boolean(this.getField().props.onSubmit);
-      const wanted = { kind, chapter, letters, canSubmit };
+      const wanted = { kind, letters, canSubmit };
       if (Object.keys(wanted).some((name) => wanted[name] !== this.state[name])) {
         this.setState(wanted);
       }
@@ -7065,7 +7105,7 @@ ${note}`;
   // src/math/solution.js
   var MAX_LEFT_LENGTH = 14;
   var CALCULATION_PATTERN = /^\$[^$]+\$(?: ou \$[^$]+\$)*$/;
-  var FORMULA_PATTERN = /^\$([^$]+)\$$/;
+  var FORMULA_PATTERN2 = /^\$([^$]+)\$$/;
   function splitEqualities(formula) {
     const members = formula.split("=").map((member) => member.trim());
     return members.filter(
@@ -7085,7 +7125,7 @@ ${note}`;
     if (isFigure(line)) {
       return renderFigure(line);
     }
-    const [, formula = ""] = line.match(FORMULA_PATTERN) || [];
+    const [, formula = ""] = line.match(FORMULA_PATTERN2) || [];
     const members = formula ? splitEqualities(formula) : [];
     if (members.length > 2) {
       return renderEqualities(members);
@@ -7404,7 +7444,7 @@ ${note}`;
         const index = Number(field.dataset.question);
         field.setProps({
           kind: exercise.questions[index].expect,
-          chapter: exercise.chapter,
+          letters: chooseLetters(exercise.questions[index], exercise),
           value: answers[index] || "",
           expected: exercise.questions[index].options[0],
           onInput: (text) => this.saveAnswer(index, text)
@@ -8276,11 +8316,11 @@ ${note}`;
      */
     setUpAnswer(question, onAnswer4) {
       const work = this.getWork(question);
-      const { chapter } = this.exercise;
+      const letters = question.letters || chooseLetters(question, this.exercise);
       const draft = this.find("[data-draft]");
       if (draft) {
         const hasKind = isTypedQuestion(question) && question.expect !== "table";
-        draft.setProps({ kind: hasKind ? question.expect : "number", work, chapter });
+        draft.setProps({ kind: hasKind ? question.expect : "number", work, letters });
       }
       const field = this.find("[data-answer]");
       if (field) {
@@ -8288,8 +8328,7 @@ ${note}`;
         store.set("hint", TYPING_HINTS[question.expect] ?? TYPING_HINT);
         field.setProps({
           kind: question.expect,
-          chapter,
-          letters: question.letters,
+          letters,
           question: question.text,
           work,
           value: work.table,
@@ -13707,6 +13746,12 @@ ${note}`;
  */
 /**
  * @file Énoncés à nombres variables : tirage des valeurs et remplacement dans les textes.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Lettres utiles pour écrire une réponse : celles de l'exercice d'abord.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
