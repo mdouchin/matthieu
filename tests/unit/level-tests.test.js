@@ -43,9 +43,17 @@ test('deux tests de suite sans question répétée', () => {
         assert.equal(first.exerciseIds.length, getTestLength(level));
         store.set('tests', [first]);
         const usedIds = first.exerciseIds.map((reference) => getExercise(reference).id);
-        const calculations = buildTest(level).filter(({ skill }) => skill !== 'sd-log');
+        const calculations = buildTest(level).filter(({ skill }) => !skill.endsWith('-log'));
         const repeated = calculations.filter(({ id }) => usedIds.includes(id));
         assert.ok(repeated.length <= 1, `${level} : ${repeated.map(({ id }) => id)}`);
+    }
+});
+
+test('test d’un seul chapitre', () => {
+    for (const level of [...LEVELS, ALL_LEVELS]) {
+        const questions = buildTest(level, 'derivation');
+        assert.equal(questions.length, getTestLength(level));
+        assert.ok(questions.every(({ chapter }) => chapter === 'derivation'));
     }
 });
 

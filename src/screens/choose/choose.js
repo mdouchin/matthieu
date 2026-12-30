@@ -45,8 +45,11 @@ class ChooseScreen extends Component {
     render() {
         const filters = store.get('draftFilters');
         const skillCounts = this.countByValue('skill');
-        const groups = joinHtml(SKILL_GROUPS, (group, index) =>
-            this.renderSkillGroup(group, index, skillCounts),
+        const shownChapters = READY_CHAPTERS.filter(
+            ({ id }) => !filters.chapter.length || filters.chapter.includes(id),
+        );
+        const groups = joinHtml(shownChapters, ({ id, name }) =>
+            this.renderChapterSkills(id, name, skillCounts),
         );
         return `
             <m-quick-start></m-quick-start>
@@ -54,7 +57,6 @@ class ChooseScreen extends Component {
             ${this.renderChapters()}
             <h3 class="sub">Niveau</h3>
             ${this.renderChips('level')}
-            <h3 class="sub">Compétences</h3>
             ${groups}
             ${this.renderStartBar(filters)}`;
     }
@@ -66,7 +68,9 @@ class ChooseScreen extends Component {
      * @return {Object<string, number>} Nombre d'exercices par valeur.
      */
     countByValue(key) {
-        const filters = store.get('draftFilters');
+        const draft = store.get('draftFilters');
+        // changer de chapitre retire les compétences de l'ancien : elles ne comptent pas ici
+        const filters = key === 'chapter' ? { ...draft, skill: [] } : draft;
         const counts = {};
         for (const exercise of EXERCISES) {
             if (matchesFilters(exercise, filters, key)) {
@@ -98,6 +102,21 @@ class ChooseScreen extends Component {
             });
         });
         return `<div class="chips">${chips}</div>`;
+    }
+
+    /**
+     * Affiche les compétences d'un chapitre.
+     *
+     * @param {string} id Chapitre.
+     * @param {string} name Nom du chapitre.
+     * @param {Object<string, number>} counts Nombre d'exercices par compétence.
+     * @return {string} HTML.
+     */
+    renderChapterSkills(id, name, counts) {
+        const groups = joinHtml(SKILL_GROUPS, (group, index) =>
+            group.chapter === id ? this.renderSkillGroup(group, index, counts) : '',
+        );
+        return `<h3 class="sub">Compétences : ${name}</h3>${groups}`;
     }
 
     /**
@@ -192,7 +211,14 @@ class ChooseScreen extends Component {
         const newValues = values.includes(value)
             ? values.filter((other) => other !== value)
             : [...values, value];
-        this.changeFilters({ [key]: newValues }, `[data-key="${key}"][data-value="${value}"]`);
+        const changes = { [key]: newValues };
+        if (key === 'chapter' && newValues.length) {
+            // les compétences d'un chapitre retiré ne sont plus à l'écran
+            const skills = SKILL_GROUPS.filter(({ chapter }) => newValues.includes(chapter));
+            const isShown = (skill) => skills.some((group) => skill in group.skills);
+            changes.skill = store.get('draftFilters').skill.filter(isShown);
+        }
+        this.changeFilters(changes, `[data-key="${key}"][data-value="${value}"]`);
     }
 
     /**

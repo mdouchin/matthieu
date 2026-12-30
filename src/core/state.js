@@ -43,5 +43,6 @@ export const store = new Store({
     welcomeLevel: null, // niveau choisi dans les premiers pas
     sheetBrowser: { level: '', query: '' },
     openPanels: {}, // volets dépliés à garder ouverts quand un écran est redessiné
+    testChapter: '', // chapitre des tests de niveau ; vide pour suivre le réglage de la séance
     toast: null,
 });

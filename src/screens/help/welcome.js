@@ -7,6 +7,7 @@
 
 import { renderButton, renderChip } from '../../components/markup.js';
 import { APP_INFO } from '../../content/app-info.js';
+import { READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { ALL_LEVELS, LEVELS } from '../../core/constants.js';
 import { canInstallApp, IS_IOS } from '../../core/device.js';
@@ -115,7 +116,7 @@ class WelcomeScreen extends Component {
         const levels = this.renderPicks('chooseLevel', LEVEL_CHOICES, store.get('welcomeLevel'));
         return `
             <div class="hello"><m-logo></m-logo><h2>Bonjour, je suis ${APP_INFO.name} !</h2></div>
-            <p>Je vous aide à réussir les maths de première, un peu chaque jour. Premier chapitre : le second degré.</p>
+            <p>Je vous aide à réussir les maths de première, un peu chaque jour. Chapitres écrits : ${READY_CHAPTERS.map(({ name }) => name.toLowerCase()).join(', ')}.</p>
             <h3>Où en êtes-vous ?</h3>
             ${levels}
             ${canInstallApp() ? this.renderInstallTip() : ''}`;

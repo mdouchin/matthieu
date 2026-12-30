@@ -14,7 +14,7 @@ import { FormulaError, normalizeFormula } from './tokenizer.js';
 const SAMPLE_VALUES = [-2.7, -1.3, 0.4, 1.9, 3.1];
 
 /** Réponses qui sont une expression en x : deux écritures doivent y être égales pour tout x. */
-const EXPRESSION_KINDS = ['expanded', 'factored', 'canonical'];
+const EXPRESSION_KINDS = ['expanded', 'factored', 'canonical', 'function', 'line'];
 
 /** Écart relatif sous lequel deux nombres différents sont sans doute un arrondi. */
 const ROUNDING = 0.02;
@@ -28,7 +28,16 @@ const UNCHECKED_PATTERN = /[<>≤≥≠≈∈⇔⇒;[\]∪]/;
 /** Début d'une ligne qui donne un résultat : « x = », « x₁ = » ou « S = ». */
 const RESULT_PATTERN = /^(?:S|x(?:_\d)?)\s*=/;
 
-const FUNCTION_PATTERN = /^[a-zA-Z]\(x\)$/;
+/**
+ * Nom de la fonction cherchée : f(x), ou f'(x) si l'on demande une dérivée. Dans une équation de
+ * tangente, ni f(x) ni f'(x) n'est la réponse.
+ */
+const TARGET_PATTERNS = { function: /^[^uv]'\(x\)$/, line: /^$/ };
+
+const DEFAULT_TARGET = /^[a-zA-Z]\(x\)$/;
+
+/** Lettres qui n'ont pas de valeur fixe : x, et h dans un taux de variation. */
+const UNKNOWN_PATTERN = /[xh]/;
 
 /**
  * @typedef {Object} WorkContext Ce que l'on sait de la question.
@@ -56,10 +65,13 @@ export function normalizeLine(text) {
  */
 function evaluateMember(member, { kind, expected }, values) {
     const isExpression = EXPRESSION_KINDS.includes(kind);
-    const source = FUNCTION_PATTERN.test(member) && isExpression && expected ? expected : member;
+    const target = TARGET_PATTERNS[kind] || DEFAULT_TARGET;
+    const source = target.test(member) && isExpression && expected ? expected : member;
     try {
         const node = parseExpression(source);
-        const results = SAMPLE_VALUES.map((value) => evaluate(node, { ...values, x: value }));
+        const results = SAMPLE_VALUES.map((value) =>
+            evaluate(node, { h: value / 3 + 0.05, ...values, x: value }),
+        );
         return results.some(Number.isNaN) ? null : results;
     } catch (error) {
         if (error instanceof FormulaError) {
@@ -103,8 +115,8 @@ function checkEquality(left, right, context, values) {
     if (left.results.every((result, index) => areEqual(result, right.results[index]))) {
         return true;
     }
-    const isLeftUnknown = left.text.includes('x');
-    const isRightUnknown = right.text.includes('x');
+    const isLeftUnknown = UNKNOWN_PATTERN.test(left.text);
+    const isRightUnknown = UNKNOWN_PATTERN.test(right.text);
     if (!isLeftUnknown && !isRightUnknown) {
         const [first, second] = [left.results[0], right.results[0]];
         return Math.abs(first - second) <= ROUNDING * Math.abs(second) ? null : false;
@@ -113,7 +125,8 @@ function checkEquality(left, right, context, values) {
     if (isSatisfied !== null) {
         return isSatisfied;
     }
-    const isIdentity = EXPRESSION_KINDS.includes(context.kind);
+    const hasEquation = left.text.includes('x') || right.text.includes('x');
+    const isIdentity = EXPRESSION_KINDS.includes(context.kind) || !hasEquation;
     return isLeftUnknown && isRightUnknown && isIdentity ? false : null;
 }
 
@@ -132,7 +145,7 @@ function checkMembers(members, context, values) {
         .map((text) => ({ text, results: evaluateMember(text, context, values) }))
         .filter(({ results }) => results);
     const last = evaluated[evaluated.length - 1];
-    if (isDefinition && last && !last.text.includes('x')) {
+    if (isDefinition && last && !UNKNOWN_PATTERN.test(last.text)) {
         [values[name]] = last.results;
     }
     const checks = evaluated

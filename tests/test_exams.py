@@ -17,6 +17,7 @@ def run(browser, check):
     """
     test_level_test(browser, check)
     test_exam(browser, check)
+    test_chapters(browser, check)
 
 
 def test_level_test(browser, check):
@@ -56,6 +57,31 @@ def test_level_test(browser, check):
     has_mark = page.evaluate("matthieu.getMark(helpers.get('tests')[0])") == 18
     is_escaped = "<b>é" in result
     check("note du test et réponse échappée", "Réussi" in result and is_escaped and has_mark)
+
+
+def test_chapters(browser, check):
+    """Choisit un chapitre pour un test, puis pour une série.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    open_tab(page, "tests")
+    page.click("[data-action=chooseChapter][data-value=derivation]")
+    page.click("[data-action=startTest][data-level=bases]")
+    ids = page.evaluate("helpers.get('runningTest').exerciseIds")
+    is_filtered = len(ids) == 12 and all(name.startswith("de-") for name in ids)
+    page.evaluate("matthieu.navigate('choose')")
+    page.click("[data-key=skill][data-value=sd-rac]")
+    page.click("[data-key=chapter][data-value=derivation]")
+    skills = page.evaluate("helpers.get('draftFilters').skill")
+    is_hidden = page.locator("[data-value=sd-rac]").count() == 0 and skills == []
+    check(
+        "chapitre au choix pour les tests et les séries",
+        is_filtered and is_hidden and get_page_width(page) <= 320,
+        [ids, skills],
+    )
 
 
 def test_exam(browser, check):

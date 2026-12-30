@@ -39,7 +39,7 @@ function renderKey(key) {
  * composant du champ fournit submit(), giveUp() et goNext().
  */
 class MathKeyboard extends Component {
-    state = { kind: '', canSubmit: false };
+    state = { kind: '', chapter: '', canSubmit: false };
 
     /** Champ où l'on écrit. */
     input = null;
@@ -63,11 +63,11 @@ class MathKeyboard extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, canSubmit } = this.state;
+        const { kind, chapter, canSubmit } = this.state;
         if (!kind) {
             return '';
         }
-        const { small, main } = getKeyRows(kind);
+        const { small, main } = getKeyRows(kind, chapter);
         const renderRow = (className) => (row) =>
             `<div class="${className}">${joinHtml(row, renderKey)}</div>`;
         const buttons = canSubmit
@@ -127,10 +127,11 @@ class MathKeyboard extends Component {
      * @return {void}
      */
     open() {
-        const { keyboard: kind } = this.input.dataset;
+        const { keyboard: kind, chapter } = this.input.dataset;
         const canSubmit = Boolean(this.getField().props.onSubmit);
-        if (kind !== this.state.kind || canSubmit !== this.state.canSubmit) {
-            this.setState({ kind, canSubmit });
+        const wanted = { kind, chapter, canSubmit };
+        if (Object.keys(wanted).some((name) => wanted[name] !== this.state[name])) {
+            this.setState(wanted);
         }
         this.makeRoom();
     }

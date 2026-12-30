@@ -27,6 +27,7 @@ const REPLACEMENTS = [
     [/[*·⋅]/g, '×'],
     [/[−–]/g, '-'],
     [/[\u00a0\u202f]/g, ' '],
+    [/[’′`´]/g, "'"],
 ];
 
 /** Fonctions qui servent aux calculs des énoncés ; elles ne s'affichent jamais. */
@@ -36,7 +37,7 @@ const TOKEN_PATTERNS = [
     ['number', /^\d+(?:[.,]\d+)?/],
     ['word', new RegExp(`^(?:${WORDS.join('|')})(?=\\()`)],
     ['name', /^(?:\+∞|[a-zA-Zα-ωΑ-ΩΔ∞ℝ∅…](?:_[0-9a-zA-Z])?'?)/],
-    ['operator', /^[-+±×/^()√]/],
+    ['operator', /^[-+±×/^()√']/],
     ['symbol', /^(?:\\[{}]|[=<>≤≥≠≈∈∉⇔⇒;[\]∪∩|↦:%↗↘])/],
 ];
 

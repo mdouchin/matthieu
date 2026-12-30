@@ -43,10 +43,11 @@ export function getRunningTest() {
  * Compose un nouveau test et le démarre.
  *
  * @param {string} level Niveau, ou ALL_LEVELS.
+ * @param {string} [chapter] Chapitre, ou ALL_CHAPTERS.
  * @return {void}
  */
-export function startTest(level) {
-    const exerciseIds = buildTest(level).map(createReference);
+export function startTest(level, chapter) {
+    const exerciseIds = buildTest(level, chapter).map(createReference);
     store.set('runningTest', { level, exerciseIds, results: '', answers: {} });
     resumeTest();
 }

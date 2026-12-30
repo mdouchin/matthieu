@@ -166,9 +166,11 @@ function checkSheet(sheet) {
  * @return {string[]} Problèmes trouvés.
  */
 function checkCollections() {
-    const poorTests = [...LEVELS, ALL_LEVELS]
-        .filter((level) => buildTest(level).length !== getTestLength(level))
-        .map((level) => `pas assez de questions : ${getTestName(level)}`);
+    const poorTests = READY_CHAPTERS.flatMap(({ id, name }) =>
+        [...LEVELS, ALL_LEVELS]
+            .filter((level) => buildTest(level, id).length !== getTestLength(level))
+            .map((level) => `pas assez de questions : ${getTestName(level)}, ${name}`),
+    );
     const poorChapters = READY_CHAPTERS.filter(({ id }) => {
         const problems = EXERCISES.filter(
             ({ type, chapter }) => type === 'problem' && chapter === id,

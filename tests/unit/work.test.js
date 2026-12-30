@@ -47,6 +47,14 @@ test('une ligne qui commence par = continue la précédente', () => {
     assert.deepEqual(checkLines(lines, context), [null, true, false]);
 });
 
+test('dérivée : f(x) n’est pas la réponse, f′(x) l’est, et h est une inconnue', () => {
+    const lines = ['f(x) = x^3 + x^2', "u'(x) = 2x", "f'(x) = 3x^2 + 2x", "f'(x) = 3x^2"];
+    const context = { kind: 'function', expected: '3x^2 + 2x' };
+    assert.deepEqual(checkLines(lines, context), [null, null, true, false]);
+    const rate = ['(9 + 6h + h^2 - 9)/h', '= 6 + h', '= 6 + 2h'];
+    assert.deepEqual(checkLines(rate, { kind: 'number', expected: '6' }), [null, true, false]);
+});
+
 test('un arrondi et une ligne illisible ne sont pas des erreurs', () => {
     assert.deepEqual(checkLines(['√2 = 1,41', 'donc ('], { kind: 'number' }), [null, null]);
 });

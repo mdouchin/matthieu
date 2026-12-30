@@ -8,7 +8,7 @@
 import { LEVEL_NAMES } from '../core/constants.js';
 import { READY_CHAPTERS } from './chapters.js';
 import { isLong } from './exercises.js';
-import { SKILL_GROUPS, SKILL_NAMES } from './skills.js';
+import { getGroupTitle, SKILL_GROUPS, SKILL_NAMES } from './skills.js';
 
 /** Critères de choix : champ de l'exercice → noms des valeurs possibles. */
 export const FILTER_VALUES = {
@@ -66,7 +66,7 @@ export function describeFilters(filters) {
         const keys = Object.keys(group.skills);
         const chosen = keys.filter((key) => filters.skill.includes(key));
         if (chosen.length === keys.length) {
-            skills.push(group.name);
+            skills.push(getGroupTitle(group));
         } else {
             skills.push(...chosen.map((key) => group.skills[key]));
         }

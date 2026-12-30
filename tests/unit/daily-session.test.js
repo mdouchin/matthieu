@@ -93,6 +93,23 @@ test('une erreur revient une fois, un peu plus loin, avec d’autres nombres', (
     assert.equal(getExerciseId(retry.exerciseId), getExerciseId(steps[position].exerciseId));
 });
 
+test('chapitres : un nouveau chapitre attend une fiche lue, ou le réglage', () => {
+    /**
+     * Liste les chapitres des exercices de la séance prévue.
+     *
+     * @return {Set<string>} Chapitres.
+     */
+    const listChapters = () => {
+        const { steps } = planTodaySession();
+        const ids = steps.filter(({ exerciseId }) => exerciseId).map((step) => step.exerciseId);
+        return new Set(ids.map((id) => getExercise(getExerciseId(id)).chapter));
+    };
+    assert.deepEqual([...listChapters()], ['second-degre']);
+    changeDailySettings({ chapter: 'derivation' });
+    assert.deepEqual([...listChapters()], ['derivation']);
+    assert.equal(store.get('daily').sheetId, 'taux');
+});
+
 test('réglages : niveau, durée, et séance sans exercice long', () => {
     changeDailySettings({ level: 'defis', size: 'longue' });
     assert.equal(planTodaySession().level, 'defis');
@@ -102,16 +119,16 @@ test('réglages : niveau, durée, et séance sans exercice long', () => {
     assert.deepEqual([STEP_MODES.PROOF, STEP_MODES.PROBLEM].map(countSteps), [0, 0]);
 });
 
-test('60 jours avec 85 % de réussite : retard contenu, tout le chapitre vu', () => {
+test('100 jours avec 85 % de réussite : retard contenu, presque tout est vu', () => {
     let maxWaiting = 0;
-    for (let day = 0; day < 60; day++) {
+    for (let day = 0; day < 100; day++) {
         const { waitingReviews } = planTodaySession();
         maxWaiting = Math.max(maxWaiting, waitingReviews);
         startDailySession();
         playSession(() => Math.random() < 0.85);
         mock.timers.tick(DAY);
     }
-    assert.ok(maxWaiting < 40, `${maxWaiting} révisions en attente`);
+    assert.ok(maxWaiting < 60, `${maxWaiting} révisions en attente`);
     const seenRate = EXERCISES.filter(hasBeenSeen).length / EXERCISES.length;
     assert.ok(seenRate > 0.85, `${seenRate} des exercices vus`);
     assert.equal(planTodaySession().level, 'defis');

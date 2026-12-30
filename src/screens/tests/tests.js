@@ -5,7 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderButton } from '../../components/markup.js';
+import { renderButton, renderChip } from '../../components/markup.js';
 import { getChapter, READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from '../../core/constants.js';
@@ -13,6 +13,7 @@ import { formatShortDate } from '../../core/dates.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
+import { CHAPTER_CHOICES, getDailySettings } from '../../learning/daily-settings.js';
 import { getRunningExam } from '../../learning/exam.js';
 import { EXAM_PARTS, getExamDuration } from '../../learning/exam-parts.js';
 import { getTestLength } from '../../learning/test-builder.js';
@@ -41,6 +42,8 @@ function renderBestMark(tests) {
 
 /** Écran « Tests » : tests de niveau, devoirs blancs et tableau des résultats. */
 class TestsScreen extends Component {
+    static slices = ['testChapter'];
+
     /**
      * Oublie un test ou un devoir commencé avec des données qui n'existent plus.
      *
@@ -65,6 +68,7 @@ class TestsScreen extends Component {
         return `
             ${runningTest ? this.renderRunningTest(runningTest) : ''}
             <h2 class="${runningTest ? '' : 'top'}">Passer un test</h2>
+            ${this.renderChapters()}
             <div class="quick">
                 ${joinHtml([ALL_LEVELS, ...LEVELS], (level) => this.renderTestButton(level))}
             </div>
@@ -112,6 +116,46 @@ class TestsScreen extends Component {
                 ${renderButton('Reprendre le devoir', 'resumeExam')}
                 <p class="small mut">Commencer un autre devoir abandonne celui-ci.</p>
             </div>`;
+    }
+
+    /**
+     * Donne le chapitre des tests : le dernier touché, sinon celui de la séance.
+     *
+     * @return {string} Chapitre, ou ALL_CHAPTERS.
+     */
+    getChapterChoice() {
+        return store.get('testChapter') || getDailySettings().chapter;
+    }
+
+    /**
+     * Affiche le choix du chapitre.
+     *
+     * @return {string} HTML.
+     */
+    renderChapters() {
+        const current = this.getChapterChoice();
+        const chips = joinHtml(CHAPTER_CHOICES, (id) => {
+            const chapter = getChapter(id);
+            return renderChip({
+                label: chapter ? chapter.name : 'Tous les chapitres',
+                action: 'chooseChapter',
+                value: id,
+                isPressed: id === current,
+            });
+        });
+        return `<div class="chips above">${chips}</div>`;
+    }
+
+    /**
+     * Change le chapitre des tests.
+     *
+     * @param {HTMLElement} button Puce touchée.
+     * @return {void}
+     */
+    chooseChapter(button) {
+        const { value } = button.dataset;
+        store.set('testChapter', value);
+        this.find(`[data-action="chooseChapter"][data-value="${value}"]`).focus();
     }
 
     /**
@@ -199,7 +243,7 @@ class TestsScreen extends Component {
      * @return {void}
      */
     startTest(button) {
-        startTest(button.dataset.level);
+        startTest(button.dataset.level, this.getChapterChoice());
     }
 
     /**

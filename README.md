@@ -4,16 +4,17 @@
 
 Application libre pour la spécialité mathématiques de première générale. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
 
-Pour les élèves de première, la révision du bac et l'entrée en terminale. Un seul chapitre est écrit pour l'instant : **le second degré**.
+Pour les élèves de première, la révision du bac et l'entrée en terminale. Deux chapitres sont écrits : **le second degré** et **la dérivation**.
 
 - Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
-- 97 questions à nombres variables : on tape sa réponse ou on la choisit
+- 182 questions à nombres variables : on tape sa réponse ou on la choisit
 - Sur téléphone, un clavier de maths remplace celui du système
 - Tableaux de variations à compléter : valeurs et flèches
 - Lecture de courbes : racines, sommet, signe, inéquations, expression
-- 6 démonstrations à remettre dans l'ordre
-- 12 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
-- 11 fiches de cours, avec recherche
+- 12 démonstrations à remettre dans l'ordre
+- 20 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
+- 21 fiches de cours, avec recherche
+- Un chapitre, ou tous : au choix pour la séance, les séries et les tests
 - Tests par niveau, et devoir blanc chronométré noté sur 20
 
 Le contenu suit le programme officiel de spécialité de première générale. Il n'a pas été relu par un professeur de mathématiques. Corrections bienvenues.
@@ -136,7 +137,8 @@ Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGEN
 1. Créer un dossier du nom du chapitre (voir `src/content/chapters.js`) dans `data/questions/`, `data/proofs/`, `data/problems/` et `data/sheets/`.
 2. Déclarer ses compétences dans `src/content/skills.js`.
 3. Si le chapitre demande une nouvelle sorte de réponse, l'ajouter à `src/math/answer.js` et à `src/components/formula-field.js`, ou lui faire un composant comme `variation-table.js`.
-4. Passer `isReady` à `true` dans `src/content/chapters.js` quand tout est écrit.
+4. Ajouter au clavier les lettres propres au chapitre, dans `src/components/keyboard-keys.js`.
+5. Passer `isReady` à `true` dans `src/content/chapters.js` quand tout est écrit.
 
 ## Publier une version
 

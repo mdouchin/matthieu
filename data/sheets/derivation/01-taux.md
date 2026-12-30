@@ -1,0 +1,38 @@
+---
+id: taux
+level: bases
+skills: de-tau
+preview: $(f(b) - f(a))/(b - a)$
+---
+
+# Le taux de variation
+
+Le taux de variation de $f$ entre $a$ et $b$ est $(f(b) - f(a))/(b - a)$ : on divise la variation de $f(x)$ par celle de $x$. C’est la pente de la droite qui passe par les deux points de la courbe, appelée *sécante*.
+
+curve: 1/2x^2 - 2 & 1/2x + 1 | x: -4..4 | y: -3..5 | points: (-2 ; 0) (3 ; 2.5)
+
+| Situation | Ce que le taux représente |
+|---|---|
+| une courbe | la pente d’une sécante |
+| une distance selon le temps | une vitesse moyenne |
+| un coût selon la quantité | le coût moyen d’une unité de plus |
+
+## Avec h
+
+On note souvent $b = a + h$. Alors $b - a = h$, et le taux s’écrit $(f(a + h) - f(a))/h$.
+
+- On calcule et on développe $f(a + h)$.
+- On soustrait $f(a)$ : les termes sans $h$ s’éliminent.
+- On met $h$ en facteur, puis on simplifie.
+
+## Examples
+
+| Exemple | Explication |
+|---|---|
+| $f(x) = x^2$ entre 1 et 3 | $(9 - 1)/(3 - 1) = 4$ |
+| $f(x) = x^2$ entre 3 et $3 + h$ | $(9 + 6h + h^2 - 9)/h = 6 + h$ |
+| 150 km en 2 h | vitesse moyenne : $150/2 = 75$ km/h |
+
+## Trap
+
+On soustrait dans le même ordre en haut et en bas : $f(b) - f(a)$ sur $b - a$. Sinon, le signe est faux.

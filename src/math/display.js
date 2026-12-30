@@ -87,6 +87,7 @@ const HTML_RENDERERS = {
         const isTall = node.type === 'fraction' || /class="frac"/.test(renderNode(node));
         return `<span class="${isTall ? 'par tall' : 'par'}">${renderNode(node)}</span>`;
     },
+    prime: ({ node }) => `${renderNode(node)}′`,
     call: ({ name, args }) =>
         `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`,
 };
@@ -126,12 +127,16 @@ const TEXT_WRITERS = {
     fraction: ({ top, bottom }) => `${writeFractionPart(top)}/${writeFractionPart(bottom)}`,
     power: ({ base, exponent }) => {
         const text = writeNode(exponent);
-        return writeNode(base) + ({ 2: '²', 3: '³' }[text] || `^${text}`);
+        const isShort = ['number', 'name'].includes(exponent.type);
+        return (
+            writeNode(base) + ({ 2: '²', 3: '³' }[text] || (isShort ? `^${text}` : `^(${text})`))
+        );
     },
     negative: ({ node }) => `-${writeNode(node)}`,
     root: ({ node }) =>
         ['number', 'name'].includes(node.type) ? `√${writeNode(node)}` : `√(${writeNode(node)})`,
     group: ({ node }) => `(${writeNode(node)})`,
+    prime: ({ node }) => `${writeNode(node)}'`,
     call: ({ name, args }) => `${name}(${args.map(writeNode).join(' ; ')})`,
 };
 

@@ -1,5 +1,13 @@
 # Changements
 
+## 0.5.0 – 30 décembre 2026
+
+- Nouveau chapitre, la dérivation : 85 questions, 6 démonstrations, 8 problèmes guidés et 10 fiches
+- Réponses qui sont une fonction, sous n'importe quelle forme, ou une équation de droite ; notations f′, u, v et (uv)′
+- Calcul ligne à ligne : f′(x) et les taux de variation en h sont vérifiés
+- Clavier : lettres propres à la dérivation, x³ et xⁿ
+- Choix du chapitre pour la séance du jour et pour les tests de niveau
+
 ## 0.4.0 – 30 décembre 2026
 
 - Sur téléphone et tablette, un clavier de maths remplace celui du système : chiffres, lettres, signes, effacement, déplacement du curseur, ligne ou case suivante

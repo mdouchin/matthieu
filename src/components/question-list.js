@@ -57,6 +57,7 @@ class QuestionList extends Component {
             const index = Number(field.dataset.question);
             field.setProps({
                 kind: exercise.questions[index].expect,
+                chapter: exercise.chapter,
                 value: answers[index] || '',
                 onInput: (text) => this.saveAnswer(index, text),
             });

@@ -6,6 +6,7 @@
  */
 
 import { getChapter } from '../../content/chapters.js';
+import { getGroupTitle } from '../../content/skills.js';
 import { NEUTRAL_FAMILY, renderFamilyIcon } from '../../content/families.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
@@ -123,7 +124,7 @@ class HomeAdvice extends Component {
         if (sheet) {
             navigate('sheet', { id: sheet.id });
         } else {
-            startPractice(mistakes, group.name);
+            startPractice(mistakes, getGroupTitle(group));
         }
     }
 

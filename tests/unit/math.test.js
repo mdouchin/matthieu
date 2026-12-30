@@ -210,3 +210,13 @@ test('plan : zones et noms, élément inconnu refusé', () => {
     assert.match(renderFigure(plan), /class="zone".*>A<\/text>/s);
     assert.throws(() => renderFigure('plan: 4 2 | rond: 1,1'));
 });
+
+test('fonctions et droites : toute écriture d’une dérivée, équation réduite d’une tangente', () => {
+    assert.equal(checkAnswer('function', "f'(x) = √x/(2x)", '1/(2√x)'), 'correct');
+    assert.equal(checkAnswer('function', '2x', '1/(2√x)'), 'wrong');
+    assert.equal(checkAnswer('function', '-1/(3(3 + h))', '-1/(9 + 3h)'), 'correct');
+    assert.equal(checkAnswer('line', 'y = 6x - 9', '6x - 9'), 'correct');
+    assert.equal(checkAnswer('line', 'y = 9 + 6(x - 3)', '6x - 9'), 'otherForm');
+    assert.equal(writeFormula("(uv)' = u'v + uv'"), "(uv)' = u'v + uv'");
+    assert.equal(writeFormula('x^(n-1)'), 'x^(n - 1)');
+});

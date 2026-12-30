@@ -155,3 +155,6 @@ details h3 {
 .go .alt {
     flex: 0 0 34%;
 }
+.chips.above {
+    margin-bottom: 12px;
+}

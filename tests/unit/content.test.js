@@ -70,6 +70,30 @@ test('transformations : la réponse est égale à l’énoncé pour tout x', () 
     }
 });
 
+test('dérivées : égales à la pente de la fonction, calculée avec un très petit écart', () => {
+    const step = 1e-5;
+    const exercises = EXERCISES.filter(
+        ({ skill, questions }) => /^de-(fon|som|pro|quo)$/.test(skill) && questions,
+    );
+    let checkCount = 0;
+    for (const { id } of exercises) {
+        for (const { text, expect, options } of drawMany(id)) {
+            const [, source] = text.match(/\$f\(x\) = ([^$]+)\$/) || [];
+            if (expect !== 'function' || !source) {
+                continue;
+            }
+            for (const value of [0.37, 1.62, 4.3]) {
+                const compute = (abscissa) => evaluateText(source, { x: abscissa });
+                const slope = (compute(value + step) - compute(value - step)) / (2 * step);
+                const gap = Math.abs(evaluateText(options[0], { x: value }) - slope);
+                assert.ok(gap <= 1e-3 * Math.max(1, Math.abs(slope)), `${id} : ${text}`);
+                checkCount++;
+            }
+        }
+    }
+    assert.ok(checkCount > 3000, `${checkCount} contrôles`);
+});
+
 test('repère d’un exercice : il redonne les mêmes nombres', () => {
     for (const exercise of EXERCISES) {
         const reference = createReference(exercise);

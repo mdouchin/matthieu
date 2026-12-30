@@ -54,6 +54,8 @@ Les définitions sont séparées par ` ; `, avec un espace de chaque côté. Une
 | `expanded` | une expression développée et réduite | `x^2 - 5x + 6` |
 | `factored` | une expression factorisée | `(x - 2)(x - 3)` |
 | `canonical` | une forme canonique | `(x - 1)^2 + 3` |
+| `function` | une fonction de $x$ ou de $h$, sous n'importe quelle forme | `3x^2 - 1/x^2` |
+| `line` | l'équation réduite d'une droite, sans « y = » | `3x - 2` |
 | `table` | un tableau de variations | `table: 0 ; 2 ; 5 \| 1 ↘ -3 ↗ 6` |
 | `choice` | un choix, jamais tapé | un texte, une formule entre `$`, ou une figure |
 

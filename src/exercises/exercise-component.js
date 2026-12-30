@@ -109,10 +109,11 @@ export class ExerciseComponent extends Component {
      */
     setUpAnswer(question, onAnswer) {
         const work = this.getWork(question);
+        const { chapter } = this.exercise;
         const draft = this.find('[data-draft]');
         if (draft) {
             const hasKind = isTypedQuestion(question) && question.expect !== 'table';
-            draft.setProps({ kind: hasKind ? question.expect : 'number', work });
+            draft.setProps({ kind: hasKind ? question.expect : 'number', work, chapter });
         }
         const field = this.find('[data-answer]');
         if (field) {
@@ -120,6 +121,7 @@ export class ExerciseComponent extends Component {
             store.set('hint', isTable ? '' : TYPING_HINT);
             field.setProps({
                 kind: question.expect,
+                chapter,
                 work,
                 value: work.table,
                 onInput: (text) => {

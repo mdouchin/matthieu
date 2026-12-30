@@ -23,9 +23,26 @@ export const ACTION_KEYS = {
 };
 
 /** Touches dont le nom diffère de ce qu'elles écrivent. */
-export const KEY_LABELS = { x1: 'x<sub>1</sub>', x2: 'x<sub>2</sub>' };
+export const KEY_LABELS = {
+    '^': 'x<sup>n</sup>',
+    "f'(": 'f′(',
+    "'": '′',
+    x1: 'x<sub>1</sub>',
+    x2: 'x<sub>2</sub>',
+};
 
 const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f(x)'];
+
+/** Lettres propres à certains chapitres. */
+const CHAPTER_LETTERS = { derivation: ['f(', "f'(", 'a', 'h', 'u', 'v', "'", 'y'] };
+
+/** Signes de la troisième et de la quatrième rangée, selon la réponse. */
+const EXTRA_SIGNS = {
+    set: [';', '∅'],
+    interval: [';', '∅'],
+    function: ['x³', '^'],
+    line: ['x³', '^'],
+};
 
 const INTERVAL_SIGNS = [']', '[', '∪', '−∞', '+∞', 'ℝ', '≤', '≥'];
 
@@ -40,16 +57,17 @@ const TABLE_ROWS = [
  * Donne les rangées du clavier.
  *
  * @param {string} kind Sorte de réponse (voir math/answer.js).
+ * @param {string} [chapter] Chapitre (voir content/chapters.js).
  * @return {{small: string[][], main: string[][]}} Rangées fines, puis rangées principales.
  */
-export function getKeyRows(kind) {
+export function getKeyRows(kind, chapter) {
     if (kind === 'table') {
         return { small: [], main: TABLE_ROWS };
     }
-    const hasSolutions = ['set', 'interval'].includes(kind);
-    const [first, second] = hasSolutions ? [';', '∅'] : ['>', '<'];
+    const [first, second] = EXTRA_SIGNS[kind] || ['>', '<'];
+    const letters = CHAPTER_LETTERS[chapter] || LETTERS;
     return {
-        small: kind === 'interval' ? [LETTERS, INTERVAL_SIGNS] : [LETTERS],
+        small: kind === 'interval' ? [letters, INTERVAL_SIGNS] : [letters],
         main: [
             ['x', 'x²', '²', '√', '(', ')'],
             ['7', '8', '9', '/', 'Δ', '⌫'],

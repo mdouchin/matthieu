@@ -33,6 +33,11 @@ const KINDS = {
     },
     expanded: { keys: ['x', 'x²', '²', '(', ')'], example: '3x² − 2x + 1' },
     factored: { keys: ['x', 'x²', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
+    function: {
+        keys: ['x', 'x²', '²', '^', '√', '(', ')'],
+        example: '3x² − 1/x, ou 1/(2√x)',
+    },
+    line: { keys: ['x', 'y', '²', '(', ')'], example: 'y = 3x − 2' },
     canonical: { keys: ['x', 'x²', '²', '(', ')'], example: '2(x − 1)² + 3' },
 };
 
@@ -126,7 +131,7 @@ class FormulaField extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, onSubmit, work } = this.props;
+        const { kind, onSubmit, work, chapter } = this.props;
         if (!kind) {
             return '';
         }
@@ -149,7 +154,7 @@ class FormulaField extends Component {
         return `
             ${lines}
             <div ${onSubmit ? '' : 'data-before-answer'}>
-            <input class="inp" data-keyboard="${kind}" ${getInputMode()} aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
+            <input class="inp" data-keyboard="${kind}" data-chapter="${chapter || ''}" ${getInputMode()} aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
                 placeholder="${example}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">

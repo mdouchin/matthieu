@@ -26,6 +26,9 @@ export const ANSWER_STATUS = {
 /** Valeurs de x où l'on compare deux expressions. */
 const SAMPLE_VALUES = [-2.7, -1.3, 0.4, 1.9, 3.1];
 
+/** Valeur positive de plus, pour les fonctions qui ne sont définies que là. */
+const EXTRA_SAMPLE = 5.3;
+
 /** Écart relatif sous lequel une réponse fausse est sans doute une valeur approchée. */
 const APPROXIMATION = 0.02;
 
@@ -33,7 +36,7 @@ const EMPTY_SET_PATTERN =
     /^(?:∅|\\?\{\s*\\?\}|aucune?(?: solution| racine)?|pas de solution|vide)$/i;
 
 /** Début facultatif d'une réponse : « S = », « x = », « x1 = », « f(x) = »… */
-const PREFIX_PATTERN = /^(?:S|P|Δ|[a-zαβ](?:_?\d)?|[a-zA-Z]\(x\))\s*(?:=|∈)\s*/;
+const PREFIX_PATTERN = /^(?:S|P|Δ|[a-zαβ](?:_?\d)?|y|[a-zA-Z]'?\(x\))\s*(?:=|∈)\s*/;
 
 /**
  * Retire le début facultatif d'une réponse, par exemple « x = ».
@@ -134,6 +137,24 @@ function compareExpressions(given, expected, form) {
         return ANSWER_STATUS.WRONG;
     }
     return hasForm(givenNode, form) ? ANSWER_STATUS.CORRECT : ANSWER_STATUS.OTHER_FORM;
+}
+
+/**
+ * Compare deux fonctions, sans contrôler leur forme. Certaines ne sont pas définies partout,
+ * comme √x : on compare là où la réponse attendue a une valeur.
+ *
+ * @param {string} given Expression donnée, en x ou en h.
+ * @param {string} expected Expression attendue.
+ * @return {string} Résultat.
+ */
+function compareFunctions(given, expected) {
+    const [givenNode, expectedNode] = [removePrefix(given), expected].map(parseExpression);
+    const isEqual = [...SAMPLE_VALUES, EXTRA_SAMPLE].every((value) => {
+        const values = { x: value, h: value / 3 + 0.05 };
+        const image = evaluate(expectedNode, values);
+        return Number.isNaN(image) || areEqual(evaluate(givenNode, values), image);
+    });
+    return isEqual ? ANSWER_STATUS.CORRECT : ANSWER_STATUS.WRONG;
 }
 
 /**
@@ -262,6 +283,8 @@ const COMPARERS = {
     expanded: (given, expected) => compareExpressions(given, expected, 'expanded'),
     factored: (given, expected) => compareExpressions(given, expected, 'factored'),
     canonical: (given, expected) => compareExpressions(given, expected, 'canonical'),
+    function: compareFunctions,
+    line: (given, expected) => compareExpressions(given, expected, 'expanded'),
     table: compareTables,
 };
 

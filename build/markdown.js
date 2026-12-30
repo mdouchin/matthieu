@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { CHAPTERS } from '../src/content/chapters.js';
 import { listFiles, readText } from './paths.js';
 
 /**
@@ -88,7 +89,8 @@ function parseDocument(place, problems) {
 }
 
 /**
- * Lit tous les documents d'un dossier, chapitre par chapitre, dans l'ordre des noms (1, 2, 10).
+ * Lit tous les documents d'un dossier, chapitre par chapitre dans l'ordre du programme, puis dans l'ordre des
+ * noms (1, 2, 10).
  *
  * @param {string} folder Dossier de data/, qui contient un dossier par chapitre.
  * @param {string[]} problems Problèmes trouvés, à compléter.
@@ -96,7 +98,11 @@ function parseDocument(place, problems) {
  */
 export function readDocuments(folder, problems) {
     const { compare } = new Intl.Collator('en', { numeric: true });
-    return listFiles(`data/${folder}`, '').flatMap((chapter) =>
+    const chapters = CHAPTERS.map(({ id }) => id);
+    const folders = listFiles(`data/${folder}`, '').sort(
+        (first, second) => chapters.indexOf(first) - chapters.indexOf(second),
+    );
+    return folders.flatMap((chapter) =>
         listFiles(`data/${folder}/${chapter}`, '.md')
             .sort(compare)
             .map((fileName) => parseDocument(`data/${folder}/${chapter}/${fileName}`, problems)),

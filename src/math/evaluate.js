@@ -67,6 +67,9 @@ const EVALUATORS = {
     negative: ({ node }, values) => -evaluate(node, values),
     root: ({ node }, values) => Math.sqrt(evaluate(node, values)),
     group: ({ node }, values) => evaluate(node, values),
+    prime: () => {
+        throw new FormulaError('cette dérivée ne se calcule pas ici');
+    },
     call: ({ name, args }, values) => {
         if (!FUNCTIONS[name]) {
             throw new FormulaError(`« ${name} » n’est pas définie`);

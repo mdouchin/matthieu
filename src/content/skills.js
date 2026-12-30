@@ -5,6 +5,8 @@
  * @license GPL-3.0-or-later
  */
 
+import { getChapter } from './chapters.js';
+
 /**
  * Compétences travaillées, par chapitre et par activité. La clé d'une compétence figure dans les
  * données et dans les choix enregistrés : ne pas la changer. `family` donne la couleur et l'icône
@@ -44,7 +46,50 @@ export const SKILL_GROUPS = [
         chapter: 'second-degre',
         skills: { 'sd-pro': 'Problèmes guidés' },
     },
+    {
+        name: 'Calculer',
+        family: 'calculer',
+        chapter: 'derivation',
+        skills: {
+            'de-tau': 'Taux de variation',
+            'de-nom': 'Nombre dérivé',
+            'de-tan': 'Équation de tangente',
+            'de-fon': 'Fonctions de référence',
+            'de-som': 'Dérivée d’une somme',
+            'de-pro': 'Dérivée d’un produit',
+            'de-quo': 'Dérivée d’un quotient',
+            'de-app': 'Approximation affine',
+        },
+    },
+    {
+        name: 'Lire une courbe',
+        family: 'lire',
+        chapter: 'derivation',
+        skills: { 'de-lec': 'Lire un nombre dérivé', 'de-cou': 'Tangentes et sécantes' },
+    },
+    {
+        name: 'Raisonner',
+        family: 'raisonner',
+        chapter: 'derivation',
+        skills: { 'de-log': 'Vrai ou faux', 'de-dem': 'Démonstrations' },
+    },
+    {
+        name: 'Chercher',
+        family: 'chercher',
+        chapter: 'derivation',
+        skills: { 'de-prb': 'Problèmes guidés' },
+    },
 ];
+
+/**
+ * Nomme un groupe hors de son chapitre, par exemple « Calculer · Dérivation ».
+ *
+ * @param {{name: string, chapter: string}} group Groupe.
+ * @return {string} Nom complet.
+ */
+export function getGroupTitle({ name, chapter }) {
+    return `${name} · ${getChapter(chapter).name}`;
+}
 
 /** Nom de chaque compétence. */
 export const SKILL_NAMES = Object.assign({}, ...SKILL_GROUPS.map((group) => group.skills));

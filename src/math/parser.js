@@ -17,11 +17,15 @@ import { FormulaError, tokenize } from './tokenizer.js';
  * - fraction : `top` et `bottom` ;
  * - power : `base` et `exponent` ;
  * - negative, root et group (parenthèses) : `node` ;
- * - call : `name` et `args`.
+ * - call : `name` et `args` ;
+ * - prime : `node`, une expression dont on écrit la dérivée, comme (uv)'.
  */
 
 /** Noms de fonctions : f(x) est une image, alors que a(x) est un produit. */
-const FUNCTION_NAMES = ['f', 'g', 'h', 'P', 'A', 'B', 'V', "f'"];
+const FUNCTION_NAMES = ['f', 'g', 'h', 'u', 'v', 'P', 'A', 'B', 'C', 'V'].flatMap((name) => [
+    name,
+    `${name}'`,
+]);
 
 const FACTOR_STARTS = ['(', '√'];
 
@@ -160,7 +164,11 @@ class Parser {
      * @return {FormulaNode} Puissance, ou sa base seule.
      */
     parsePower() {
-        const base = this.parseAtom();
+        let base = this.parseAtom();
+        if (this.isNext("'")) {
+            this.take();
+            base = { type: 'prime', node: base };
+        }
         if (!this.isNext('^')) {
             return base;
         }

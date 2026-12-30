@@ -10,6 +10,7 @@ import { APP_INFO } from '../../content/app-info.js';
 import { EXERCISES } from '../../content/exercises.js';
 import { createFilters, matchesFilters } from '../../content/filters.js';
 import { renderFamilyIcon } from '../../content/families.js';
+import { READY_CHAPTERS } from '../../content/chapters.js';
 import { SKILL_GROUPS } from '../../content/skills.js';
 import { Component, defineComponent } from '../../core/component.js';
 import {
@@ -40,7 +41,7 @@ class ProgressScreen extends Component {
             ${this.renderLevels()}
             <h2>Exercices acquis par compétence</h2>
             <p class="small mut">Touchez une ligne pour travailler cette compétence.</p>
-            ${joinHtml(SKILL_GROUPS, (group) => this.renderSkillGroup(group))}
+            ${joinHtml(READY_CHAPTERS, (chapter) => this.renderChapter(chapter))}
             <h2>Outils</h2>
             ${renderButton('Passer un test', 'showTests', 'alt')}
             ${renderButton('Sauvegarder ou restaurer', 'showBackup', 'alt')}
@@ -115,6 +116,17 @@ class ProgressScreen extends Component {
                 <summary>Comment c’est calculé</summary>
                 <p class="small mut">Un exercice est acquis après deux ou trois bonnes réponses espacées de suite. Pour la réussite, une bonne réponse ne compte que si l’exercice n’a pas été revu depuis 12 heures. Un niveau est retenu à 70 % de réussite, avec ${MIN_ANSWERS_FOR_LEVEL} réponses au moins, si les précédents le sont aussi.</p>
             </details>`;
+    }
+
+    /**
+     * Affiche les jauges d'un chapitre.
+     *
+     * @param {{id: string, name: string}} chapter Chapitre.
+     * @return {string} HTML.
+     */
+    renderChapter({ id, name }) {
+        const groups = SKILL_GROUPS.filter(({ chapter }) => chapter === id);
+        return `<h3 class="sub">${name}</h3>${joinHtml(groups, (group) => this.renderSkillGroup(group))}`;
     }
 
     /**

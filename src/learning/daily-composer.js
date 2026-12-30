@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { isInChapter } from '../content/chapters.js';
 import { createReference, EXERCISES, isLong } from '../content/exercises.js';
 import { getSheet, getSheetExercises, SHEETS } from '../content/sheets.js';
 import { listFamilySkills } from '../content/skills.js';
@@ -75,6 +76,7 @@ function listShortExercises(sheet) {
 function pickSheet(level, previousId) {
     const candidates = SHEETS.filter(
         (sheet) =>
+            isInChapter(sheet, getDailySettings().chapter) &&
             isWithinLevel(sheet, level) &&
             sheet.id !== previousId &&
             listShortExercises(sheet).length >= MIN_SHEET_EXERCISES,
@@ -118,6 +120,20 @@ function pickExercises(candidates, level, count, usedIds) {
 }
 
 /**
+ * Liste les chapitres où l'on peut proposer des exercices : celui de la fiche du jour, et ceux
+ * dont une fiche est déjà lue. Un chapitre qui n'est pas commencé attend son tour.
+ *
+ * @param {import('../content/sheets.js').Sheet} sheet Fiche du jour.
+ * @return {Set<string>} Chapitres.
+ */
+function listStartedChapters(sheet) {
+    const readSheets = store.get('readSheets');
+    const { chapter } = getDailySettings();
+    const started = SHEETS.filter((item) => readSheets[item.id] && isInChapter(item, chapter));
+    return new Set([sheet, ...started].map((item) => item.chapter));
+}
+
+/**
  * Liste les exercices d'une activité.
  *
  * @param {string} family Activité (voir skills.js).
@@ -152,13 +168,18 @@ export function composeSession(announced) {
     const settings = getDailySettings();
     const size = SESSION_SIZES[settings.size];
     const kept = announced && announced.level === level ? getSheet(announced.sheetId) : undefined;
-    const sheet = kept || pickSheet(level, announced ? announced.previousSheetId : undefined);
+    const isKept = kept && isInChapter(kept, settings.chapter);
+    const sheet = isKept
+        ? kept
+        : pickSheet(level, announced ? announced.previousSheetId : undefined);
 
     const allReviews = listReviews();
     const reviews = shuffle(allReviews.slice(0, size.reviews));
     const usedIds = new Set(reviews.map(({ id }) => id));
     const pick = (candidates, count) => pickExercises(candidates, level, count, usedIds);
-    const isShort = (exercise) => !isLong(exercise);
+    const chapters = listStartedChapters(sheet);
+    const isShort = (exercise) => !isLong(exercise) && chapters.has(exercise.chapter);
+    const isLongStarted = (exercise) => isLong(exercise) && chapters.has(exercise.chapter);
     const hasLongExercise = settings.problems === 'avec';
 
     const practice = pick(listShortExercises(sheet), size.practice);
@@ -166,8 +187,11 @@ export function composeSession(announced) {
     practice.push(...pick(listFamily('calculer', isShort), missingCount));
     const curves = pick(listFamily('lire', isShort), size.curves);
     const reasoning = pick(listFamily('raisonner', isShort), size.reasoning);
-    const proofs = pick(listFamily('raisonner', isLong), hasLongExercise ? size.proofs : 0);
-    const problems = pick(listFamily('chercher', isLong), hasLongExercise ? size.problems : 0);
+    const proofs = pick(listFamily('raisonner', isLongStarted), hasLongExercise ? size.proofs : 0);
+    const problems = pick(
+        listFamily('chercher', isLongStarted),
+        hasLongExercise ? size.problems : 0,
+    );
 
     const isNewSheet = !store.get('readSheets')[sheet.id];
     const half = Math.ceil(reviews.length / 2);

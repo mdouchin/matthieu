@@ -113,16 +113,25 @@ function tidyGroup({ node }) {
     return isSimple ? content : { type: 'group', node: content };
 }
 
+/**
+ * Simplifie un quotient. Le signe moins d'un numérateur passe devant.
+ *
+ * @param {{top: Object, bottom: Object}} node Quotient.
+ * @return {import('./parser.js').FormulaNode} Quotient simplifié.
+ */
+function tidyFraction(node) {
+    const [top, bottom] = [node.top, node.bottom].map((part) => ungroup(tidy(part)));
+    return top.type === 'negative'
+        ? { type: 'negative', node: { type: 'fraction', top: ungroup(top.node), bottom } }
+        : { type: 'fraction', top, bottom };
+}
+
 /** Simplification de chaque sorte d'élément. */
 const TIDIERS = {
     sum: tidySum,
     product: tidyProduct,
     group: tidyGroup,
-    fraction: ({ top, bottom }) => ({
-        type: 'fraction',
-        top: ungroup(tidy(top)),
-        bottom: ungroup(tidy(bottom)),
-    }),
+    fraction: tidyFraction,
     negative: ({ node }) => {
         const content = tidy(node);
         if (content.type === 'negative') {

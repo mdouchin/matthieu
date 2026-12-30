@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { ALL_CHAPTERS, isInChapter } from '../content/chapters.js';
 import { ALL_LEVELS, LEVELS } from '../core/constants.js';
 import { pickRandom, pickWeighted, shuffle } from '../core/random.js';
 import { store } from '../core/state.js';
@@ -83,16 +84,20 @@ function drawQuestions(candidates, count, getUsageRank, usedIds) {
  * Compose un test.
  *
  * @param {string} level Niveau, ou ALL_LEVELS.
+ * @param {string} [chapter] Chapitre, ou ALL_CHAPTERS.
  * @return {import('../content/exercises.js').Exercise[]} Questions, dans l'ordre.
  */
-export function buildTest(level) {
+export function buildTest(level, chapter = ALL_CHAPTERS) {
     const getUsageRank = createUsageRanking(store.get('tests'));
     const usedIds = new Set();
     const mix = level === ALL_LEVELS ? GENERAL_TEST_MIX : LEVEL_TEST_MIX;
     const levels = level === ALL_LEVELS ? LEVELS : [level];
     return levels.flatMap((currentLevel) => {
         const levelExercises = EXERCISES.filter(
-            (exercise) => exercise.level === currentLevel && !isLong(exercise),
+            (exercise) =>
+                exercise.level === currentLevel &&
+                !isLong(exercise) &&
+                isInChapter(exercise, chapter),
         );
         const questions = Object.entries(mix).flatMap(([family, count]) => {
             const skills = listFamilySkills(family);

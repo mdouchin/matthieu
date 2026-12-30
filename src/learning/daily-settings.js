@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { ALL_CHAPTERS, isInChapter, READY_CHAPTERS } from '../content/chapters.js';
 import { EXERCISES } from '../content/exercises.js';
 import { ALL_LEVELS, LEVELS } from '../core/constants.js';
 import { store } from '../core/state.js';
@@ -24,7 +25,16 @@ export const PROBLEM_CHOICES = ['avec', 'sans'];
 /** Jours d'entraînement visés par semaine. */
 export const WEEKLY_GOALS = ['3', '5', '7'];
 
-const DEFAULT_SETTINGS = { level: '', size: 'normale', problems: 'avec', goal: '5' };
+const DEFAULT_SETTINGS = {
+    chapter: ALL_CHAPTERS,
+    level: '',
+    size: 'normale',
+    problems: 'avec',
+    goal: '5',
+};
+
+/** Chapitres que l'on peut travailler : tous, ou un seul. */
+export const CHAPTER_CHOICES = [ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)];
 
 /** Part des exercices d'un niveau à avoir vus avant de passer au suivant. */
 const SEEN_RATE = 0.8;
@@ -32,11 +42,14 @@ const SEEN_RATE = 0.8;
 /**
  * Donne les réglages de la séance du jour.
  *
- * @return {{level: string, size: string, problems: string, goal: string}} Réglages valides ; un
+ * @return {{chapter: string, level: string, size: string, problems: string, goal: string}} Réglages valides ; un
  *     niveau vide signifie « choisi par l'application ».
  */
 export function getDailySettings() {
     const settings = { ...DEFAULT_SETTINGS, ...store.get('dailySettings') };
+    if (!CHAPTER_CHOICES.includes(settings.chapter)) {
+        settings.chapter = ALL_CHAPTERS;
+    }
     if (!LEVELS.includes(settings.level)) {
         settings.level = '';
     }
@@ -82,7 +95,10 @@ function getProvenLevel(test) {
  * @return {boolean} Vrai si l'on peut passer au niveau suivant.
  */
 function isLevelExplored(level) {
-    const exercises = EXERCISES.filter((exercise) => exercise.level === level);
+    const { chapter } = getDailySettings();
+    const exercises = EXERCISES.filter(
+        (exercise) => exercise.level === level && isInChapter(exercise, chapter),
+    );
     return exercises.filter(hasBeenSeen).length >= exercises.length * SEEN_RATE;
 }
 

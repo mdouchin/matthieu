@@ -13,7 +13,7 @@
 export const CHAPTERS = [
     { id: 'suites', name: 'Suites numériques', part: 'Algèbre', isReady: false },
     { id: 'second-degre', name: 'Second degré', part: 'Algèbre', isReady: true },
-    { id: 'derivation', name: 'Dérivation', part: 'Analyse', isReady: false },
+    { id: 'derivation', name: 'Dérivation', part: 'Analyse', isReady: true },
     { id: 'variations', name: 'Variations des fonctions', part: 'Analyse', isReady: false },
     { id: 'exponentielle', name: 'Fonction exponentielle', part: 'Analyse', isReady: false },
     { id: 'trigonometrie', name: 'Trigonométrie', part: 'Analyse', isReady: false },
@@ -35,6 +35,20 @@ export const CHAPTERS = [
 
 /** Chapitres complets. */
 export const READY_CHAPTERS = CHAPTERS.filter(({ isReady }) => isReady);
+
+/** Réglage qui garde tous les chapitres. Ce nom est enregistré : ne pas le changer. */
+export const ALL_CHAPTERS = 'tous';
+
+/**
+ * Dit si un exercice ou une fiche fait partie du chapitre choisi.
+ *
+ * @param {{chapter: string}} item Exercice ou fiche.
+ * @param {string} chapter Chapitre, ou ALL_CHAPTERS.
+ * @return {boolean} Vrai s'il en fait partie.
+ */
+export function isInChapter(item, chapter) {
+    return chapter === ALL_CHAPTERS || item.chapter === chapter;
+}
 
 /**
  * Trouve un chapitre.

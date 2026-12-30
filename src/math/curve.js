@@ -50,9 +50,10 @@ export function readCurves(text) {
         if (name === 'x' || name === 'y') {
             figure[name] = value.split('..').map(Number);
         } else if (name === 'points') {
-            figure.points = [...value.matchAll(/\(([^;]+);([^)]+)\)/g)].map(([, left, right]) =>
-                [left, right].map((part) => evaluate(parseExpression(part))),
-            );
+            figure.points = value
+                .slice(1, -1)
+                .split(/\)\s+\((?=[^)]*;)/)
+                .map((point) => point.split(';').map((part) => evaluate(parseExpression(part))));
         } else if (name === 'numbers') {
             figure.hasNumbers = true;
         } else {

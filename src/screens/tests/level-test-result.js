@@ -9,7 +9,7 @@ import { renderGivenAnswer } from '../../components/given-answer.js';
 import { renderHeading } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY } from '../../content/families.js';
-import { SKILL_GROUPS } from '../../content/skills.js';
+import { getGroupTitle, SKILL_GROUPS } from '../../content/skills.js';
 import { defineComponent } from '../../core/component.js';
 import { ALL_LEVELS, LEVEL_NAMES, PASS_RATE } from '../../core/constants.js';
 import { formatLongDate } from '../../core/dates.js';
@@ -70,7 +70,10 @@ class LevelTestResult extends ResultComponent {
             name: LEVEL_NAMES[level],
             family: NEUTRAL_FAMILY,
         }));
-        const groupMeters = this.renderMeters(byGroup, (index) => SKILL_GROUPS[index]);
+        const groupMeters = this.renderMeters(byGroup, (index) => ({
+            name: getGroupTitle(SKILL_GROUPS[index]),
+            family: SKILL_GROUPS[index].family,
+        }));
         return `
             <m-score-ring mark="${getMark(test)}"></m-score-ring>
             <p class="mid">
