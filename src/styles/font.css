@@ -1,0 +1,14 @@
+/*
+ * Police de caractères.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+@font-face {
+    font-family: Nunito;
+    font-weight: 200 1000;
+    font-display: swap;
+    src: url('../../assets/nunito.woff2') format('woff2');
+}

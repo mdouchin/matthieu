@@ -1,0 +1,118 @@
+/**
+ * @file Tests de la séance du jour, jusqu’à 60 jours d’utilisation.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+import assert from 'node:assert/strict';
+import { beforeEach, mock, test } from 'node:test';
+import { EXERCISES, getExercise, getExerciseId } from '../../src/content/exercises.js';
+import { DAY } from '../../src/core/constants.js';
+import { store } from '../../src/core/state.js';
+import { eraseProgress } from '../../src/learning/backup.js';
+import { STEP_MODES } from '../../src/learning/daily-composer.js';
+import {
+    finishLesson,
+    planTodaySession,
+    startDailySession,
+    startExtraSession,
+} from '../../src/learning/daily-session.js';
+import { changeDailySettings } from '../../src/learning/daily-settings.js';
+import { hasBeenSeen } from '../../src/learning/progress.js';
+import { answerQuestion, showNextQuestion } from '../../src/learning/series.js';
+
+mock.timers.enable({ apis: ['Date'], now: new Date(2026, 0, 5, 9) });
+
+beforeEach(() => {
+    eraseProgress();
+    store.set('dailySettings', {});
+});
+
+/**
+ * Joue la séance en cours jusqu'au bout.
+ *
+ * @param {function(): boolean} isAnswerCorrect Décide de chaque réponse.
+ * @return {void}
+ */
+function playSession(isAnswerCorrect) {
+    while (store.get('series').exercise) {
+        if (store.get('series').exercise.type === 'lesson') {
+            finishLesson();
+        } else {
+            answerQuestion({ isCorrect: isAnswerCorrect() });
+            showNextQuestion();
+        }
+    }
+}
+
+/**
+ * Compte les étapes d'une sorte dans la séance prévue.
+ *
+ * @param {string} mode Sorte d'étape.
+ * @return {number} Nombre d'étapes.
+ */
+function countSteps(mode) {
+    return store.get('daily').steps.filter((step) => step.mode === mode).length;
+}
+
+test('première séance : une fiche de cours, ses exercices, puis un problème', () => {
+    const { steps, sheetId, level } = planTodaySession();
+    assert.equal(level, 'bases');
+    assert.equal(sheetId, 'formes');
+    assert.equal(steps[0].mode, STEP_MODES.SHEET);
+    assert.equal(steps[steps.length - 1].mode, STEP_MODES.PROBLEM);
+    const ids = steps.slice(1).map(({ exerciseId }) => getExerciseId(exerciseId));
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(getExercise(ids[0]).sheet, 'formes');
+});
+
+test('séance menée à son terme, fiche lue, puis séance suivante sur une autre fiche', () => {
+    planTodaySession();
+    startDailySession();
+    playSession(() => true);
+    const { isDone, position, steps, answered, correct } = store.get('daily');
+    assert.ok(isDone);
+    assert.equal(position, steps.length);
+    assert.equal(correct, answered);
+    assert.deepEqual(store.get('readSheets'), { formes: 1 });
+    startExtraSession();
+    assert.equal(store.get('daily').sheetId, 'parabole');
+});
+
+test('une erreur revient une fois, un peu plus loin, avec d’autres nombres', () => {
+    planTodaySession();
+    startDailySession();
+    finishLesson();
+    const { steps, position } = store.get('daily');
+    answerQuestion({ isCorrect: false });
+    const changed = store.get('daily');
+    assert.equal(changed.steps.length, steps.length + 1);
+    const retry = changed.steps[position + 4];
+    assert.equal(retry.mode, STEP_MODES.RETRY);
+    assert.equal(getExerciseId(retry.exerciseId), getExerciseId(steps[position].exerciseId));
+});
+
+test('réglages : niveau, durée, et séance sans exercice long', () => {
+    changeDailySettings({ level: 'defis', size: 'longue' });
+    assert.equal(planTodaySession().level, 'defis');
+    assert.deepEqual([STEP_MODES.PROOF, STEP_MODES.PROBLEM].map(countSteps), [1, 1]);
+    changeDailySettings({ problems: 'sans' });
+    planTodaySession();
+    assert.deepEqual([STEP_MODES.PROOF, STEP_MODES.PROBLEM].map(countSteps), [0, 0]);
+});
+
+test('60 jours avec 85 % de réussite : retard contenu, tout le chapitre vu', () => {
+    let maxWaiting = 0;
+    for (let day = 0; day < 60; day++) {
+        const { waitingReviews } = planTodaySession();
+        maxWaiting = Math.max(maxWaiting, waitingReviews);
+        startDailySession();
+        playSession(() => Math.random() < 0.85);
+        mock.timers.tick(DAY);
+    }
+    assert.ok(maxWaiting < 40, `${maxWaiting} révisions en attente`);
+    const seenRate = EXERCISES.filter(hasBeenSeen).length / EXERCISES.length;
+    assert.ok(seenRate > 0.85, `${seenRate} des exercices vus`);
+    assert.equal(planTodaySession().level, 'defis');
+});

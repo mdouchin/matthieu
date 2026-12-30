@@ -1,0 +1,42 @@
+---
+id: delta
+level: methodes
+skills: sd-equ
+preview: $Δ = b^2 - 4ac$
+---
+
+# Résoudre une équation avec le discriminant
+
+Pour résoudre $ax^2 + bx + c = 0$, on calcule le discriminant $Δ = b^2 - 4ac$. Son signe donne le nombre de solutions.
+
+| signe de $Δ$ | solutions | factorisation |
+|---|---|---|
+| $Δ > 0$ | $x = (-b ± √Δ)/(2a)$ | $a(x - x_1)(x - x_2)$ |
+| $Δ = 0$ | $x_0 = -b/(2a)$ | $a(x - x_0)^2$ |
+| $Δ < 0$ | aucune | aucune |
+
+## Méthode
+
+- On met tout dans le même membre, pour avoir « $= 0$ ».
+- On repère $a$, $b$ et $c$, avec leurs signes.
+- On calcule $Δ$, puis on conclut selon son signe.
+- On vérifie : en remplaçant $x$ par la solution, on doit trouver 0.
+
+## Quand s’en passer
+
+- Si $c = 0$ : on met $x$ en facteur.
+- Si $b = 0$ : on isole $x^2$.
+- S’il y a une identité remarquable ou une racine évidente, on factorise directement.
+
+## Examples
+
+| Exemple | Explication |
+|---|---|
+| $2x^2 - 5x + 3 = 0$ | $Δ = 25 - 24 = 1$, donc $x = (5 ± 1)/4$ : 1 et $3/2$ |
+| $x^2 - 6x + 9 = 0$ | $Δ = 36 - 36 = 0$, donc une seule solution : 3 |
+| $x^2 + x + 1 = 0$ | $Δ = 1 - 4 = -3$ : aucune solution réelle |
+| $x^2 - x - 1 = 0$ | $Δ = 1 + 4 = 5$, donc $x = (1 ± √5)/2$ |
+
+## Trap
+
+Si $b = -5$, alors $b^2 = (-5)^2 = 25$, et non $-25$. Et si $c$ est négatif, $-4ac$ devient positif quand $a$ est positif.

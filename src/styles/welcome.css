@@ -1,0 +1,82 @@
+/*
+ * Premiers pas.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+.dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 5px;
+    background: var(--line);
+}
+.dots .on {
+    width: 24px;
+    background: var(--acc);
+}
+.hello {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.hello h2 {
+    margin: 0;
+}
+.hello .logo svg {
+    width: 132px;
+    height: 132px;
+}
+.cheer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 6px 0 14px;
+}
+.cheer p {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.cheer .logo svg {
+    width: 96px;
+    height: 96px;
+}
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 20px;
+}
+.links .known {
+    min-height: 40px;
+}
+.picks {
+    display: grid;
+    gap: 8px;
+}
+.picks .fc {
+    min-height: 48px;
+    text-align: left;
+}
+.where {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 14px;
+    margin: 0;
+}
+.where dt {
+    font-weight: 800;
+    color: var(--link);
+}
+.where dd {
+    margin: 0;
+}

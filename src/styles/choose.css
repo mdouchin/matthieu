@@ -1,0 +1,157 @@
+/*
+ * Choix des exercices.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 24px 0 8px;
+}
+h3.sub {
+    margin: 14px 0 8px;
+}
+h3 {
+    font-size: 0.9rem;
+    margin: 0;
+    color: var(--mut);
+    font-weight: 600;
+}
+.quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.quick button {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 14px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--acc);
+    color: var(--accfg);
+    text-align: left;
+}
+.quick b {
+    font-weight: 800;
+}
+.quick button:only-child {
+    grid-column: 1/-1;
+}
+.quick .wide {
+    grid-column: 1/-1;
+}
+.quick span {
+    font-size: 0.85rem;
+}
+.grp {
+    margin-top: 12px;
+    padding: 10px 14px 14px;
+    border-radius: 14px;
+    background: var(--bg);
+}
+.grp h3 {
+    color: var(--link);
+    font-size: 1rem;
+    font-weight: 800;
+}
+.grp .fc,
+.grp .meter .lb {
+    background: var(--card);
+}
+.gh {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.all {
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fc {
+    min-height: 42px;
+    padding: 6px 13px;
+    border: 2px solid transparent;
+    border-radius: 21px;
+    background: var(--bg);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+.fc small {
+    color: var(--mut);
+    margin-left: 2px;
+}
+.fc[aria-pressed='true'],
+.grp .fc[aria-pressed='true'],
+.fc[aria-pressed='true'] small {
+    background: var(--acc);
+    color: var(--accfg);
+    border-color: var(--acc);
+}
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+details {
+    margin-top: 18px;
+}
+summary {
+    padding: 10px 0;
+    cursor: pointer;
+    color: var(--link);
+    font-weight: 700;
+}
+details h3 {
+    margin: 12px 0 8px;
+}
+.go {
+    position: sticky;
+    bottom: var(--navh);
+    margin: 18px -18px -22px;
+    padding: 10px 18px 14px;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 18px 18px;
+}
+.go .sum {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--mut);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.go .next {
+    margin-top: 8px;
+}
+.lucky {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--acc);
+    color: var(--accfg);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+.go .alt {
+    flex: 0 0 34%;
+}

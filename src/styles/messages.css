@@ -1,0 +1,44 @@
+/*
+ * Messages et logo.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.toast {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + max(var(--navh), env(safe-area-inset-bottom, 0px)));
+    z-index: 9;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--fg);
+    color: var(--card);
+    text-align: center;
+    font-weight: 600;
+}
+.logo svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+}
+.brand .logo {
+    display: inline-block;
+    margin-right: 7px;
+    vertical-align: -8px;
+}
+.named {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 1.6rem;
+}
+.named .logo svg {
+    width: 88px;
+    height: 88px;
+}

@@ -1,0 +1,133 @@
+/*
+ * Accueil, prévu pour tenir sur un écran de téléphone.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-29
+ * @license GPL-3.0-or-later
+ */
+
+.hday {
+    padding: 14px 16px 6px;
+    border-radius: 14px;
+    background: var(--acc);
+    color: var(--accfg);
+}
+.hday h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.hday p {
+    margin: 2px 0 0;
+}
+.hday .next {
+    margin-top: 10px;
+    background: var(--accfg);
+    color: var(--acc);
+}
+.hlink {
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.hrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--bg);
+    text-align: left;
+    line-height: 1.3;
+}
+.hrow .fi,
+.hrow b {
+    color: var(--link);
+}
+.hrow small {
+    font-size: 0.86rem;
+}
+.hstats {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--bg);
+}
+.hnum {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    font-size: 0.82rem;
+    line-height: 1.25;
+}
+.hnum b {
+    display: block;
+    color: var(--link);
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+.hweek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-top: 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+.hdays {
+    display: flex;
+    gap: 2px;
+}
+.hdays i {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--card);
+    font-size: 0.68rem;
+    font-style: normal;
+}
+.hdays .now {
+    box-shadow: 0 0 0 2px var(--link);
+}
+.hdays .on {
+    background: var(--acc);
+    color: var(--accfg);
+}
+.hcuts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+.hcuts button {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 10px 2px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--acc);
+    color: var(--accfg);
+    font-size: 0.78rem;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+}
+.hcuts .fi {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+}

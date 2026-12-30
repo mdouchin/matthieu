@@ -1,0 +1,47 @@
+/**
+ * @file Chapitres du programme de spécialité de première générale.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+/**
+ * Chapitres, dans l'ordre du programme officiel. L'identifiant est aussi le nom du dossier dans
+ * data/ : ne pas le changer. `isReady` devient vrai quand tout le contenu du chapitre est écrit :
+ * d'ici là, il est seulement annoncé dans le menu.
+ */
+export const CHAPTERS = [
+    { id: 'suites', name: 'Suites numériques', part: 'Algèbre', isReady: false },
+    { id: 'second-degre', name: 'Second degré', part: 'Algèbre', isReady: true },
+    { id: 'derivation', name: 'Dérivation', part: 'Analyse', isReady: false },
+    { id: 'variations', name: 'Variations des fonctions', part: 'Analyse', isReady: false },
+    { id: 'exponentielle', name: 'Fonction exponentielle', part: 'Analyse', isReady: false },
+    { id: 'trigonometrie', name: 'Trigonométrie', part: 'Analyse', isReady: false },
+    { id: 'produit-scalaire', name: 'Produit scalaire', part: 'Géométrie', isReady: false },
+    { id: 'geometrie-reperee', name: 'Géométrie repérée', part: 'Géométrie', isReady: false },
+    {
+        id: 'probabilites',
+        name: 'Probabilités conditionnelles',
+        part: 'Probabilités',
+        isReady: false,
+    },
+    {
+        id: 'variables-aleatoires',
+        name: 'Variables aléatoires',
+        part: 'Probabilités',
+        isReady: false,
+    },
+];
+
+/** Chapitres complets. */
+export const READY_CHAPTERS = CHAPTERS.filter(({ isReady }) => isReady);
+
+/**
+ * Trouve un chapitre.
+ *
+ * @param {string} id Identifiant.
+ * @return {Object|undefined} Chapitre.
+ */
+export function getChapter(id) {
+    return CHAPTERS.find((chapter) => chapter.id === id);
+}

@@ -1,0 +1,41 @@
+---
+id: canonique
+level: methodes
+skills: sd-can
+preview: $a(x - α)^2 + β$
+---
+
+# La forme canonique
+
+Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’une fois. Le sommet de la parabole est $(α ; β)$, avec $α = -b/(2a)$ et $β = f(α)$.
+
+## Compléter le carré
+
+- On part de $x^2 + 2px = (x + p)^2 - p^2$.
+- $p$ est la *moitié* du coefficient de $x$.
+- On remplace dans l’expression, puis on réduit.
+
+| étape | avec $x^2 + 6x + 2$ |
+|---|---|
+| la moitié de 6 | $p = 3$ |
+| le début du carré | $x^2 + 6x = (x + 3)^2 - 9$ |
+| on ajoute $c$ | $(x + 3)^2 - 9 + 2$ |
+| on réduit | $(x + 3)^2 - 7$ |
+
+## Quand a n’est pas égal à 1
+
+- On met $a$ en facteur dans les deux premiers termes : $2x^2 - 12x + 5 = 2(x^2 - 6x) + 5$.
+- On complète le carré dans la parenthèse : $2((x - 3)^2 - 9) + 5$.
+- On développe et on réduit : $2(x - 3)^2 - 13$.
+
+## Examples
+
+| Exemple | Explication |
+|---|---|
+| $x^2 - 4x + 7 = (x - 2)^2 + 3$ | la moitié de $-4$ est $-2$, et $7 - 4 = 3$ |
+| $x^2 + x = (x + 1/2)^2 - 1/4$ | la moitié de 1 est $1/2$ |
+| $-x^2 + 2x + 3 = -(x - 1)^2 + 4$ | $-(x^2 - 2x) + 3$, puis $-((x - 1)^2 - 1) + 3$ |
+
+## Trap
+
+$(x + 3)^2 - 7$ a pour sommet $(-3 ; -7)$ : on lit $x - α$, donc $α = -3$.

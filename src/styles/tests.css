@@ -1,0 +1,60 @@
+/*
+ * Tests et résultats.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.opt.sel {
+    border-color: var(--acc);
+    box-shadow: inset 0 0 0 1px var(--acc);
+}
+h2.top {
+    margin-top: 0;
+}
+.fb.first {
+    margin-top: 0;
+    padding-top: 0;
+    border: 0;
+}
+.tests {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+}
+.tests th {
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--mut);
+    padding: 6px 4px;
+}
+.tests td {
+    border-top: 1px solid var(--line);
+    padding: 0 4px;
+    height: 46px;
+}
+.tests tbody tr {
+    cursor: pointer;
+}
+.tests td button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.yes {
+    color: var(--ok);
+}
+.nope {
+    color: var(--ko);
+}
+.cor {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}

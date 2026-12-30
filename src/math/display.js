@@ -1,0 +1,254 @@
+/**
+ * @file Affichage d’une formule, en HTML et en texte simple.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+import { parseRow, ungroup } from './parser.js';
+import { tidy } from './tidy.js';
+
+const THIN_SPACE = '\u2009';
+
+/** Longueur jusqu'à laquelle une expression ne se coupe pas en fin de ligne. */
+const MAX_UNBROKEN_LENGTH = 18;
+
+/** Empêche d'aller à la ligne entre une formule et la ponctuation qui la suit. */
+const WORD_JOINER = '\u2060';
+
+/** Signes collés à ce qui les suit ou les précède : crochets et accolades. */
+const TIGHT_SYMBOLS = ['[', ']', '\\{', '\\}', '|', '%'];
+
+/** Signes suivis d'un espace, mais collés à ce qui précède. */
+const SEPARATORS = [';', ':'];
+
+const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉';
+
+const HTML_SIGNS = { '<': '&lt;', '>': '&gt;', '-': '−', '\\{': '{', '\\}': '}' };
+
+/**
+ * Écrit un signe.
+ *
+ * @param {string} sign Signe.
+ * @return {string} HTML.
+ */
+function renderSign(sign) {
+    return HTML_SIGNS[sign] || sign;
+}
+
+/**
+ * Écrit un nom : une lettre en italique, avec son indice.
+ *
+ * @param {string} name Nom, par exemple « x_1 ».
+ * @return {string} HTML.
+ */
+function renderName(name) {
+    const [letter, index] = name.replace("'", '′').split('_');
+    const letterHtml = /[a-zα-ω]/.test(letter) && letter !== 'π' ? `<i>${letter}</i>` : letter;
+    return index ? `${letterHtml}<sub>${index}</sub>` : letterHtml;
+}
+
+/**
+ * Dit s'il faut écrire le signe × entre deux facteurs.
+ *
+ * @param {{isExplicit: boolean, node: Object}} factor Second facteur.
+ * @return {boolean} Vrai si le signe est écrit, ou si l'on lirait un seul nombre sans lui.
+ */
+function needsTimes({ isExplicit, node }) {
+    const start = node.type === 'power' ? node.base : node;
+    return isExplicit || start.type === 'number';
+}
+
+/** HTML de chaque sorte d'élément. */
+const HTML_RENDERERS = {
+    number: ({ value }) => value,
+    name: ({ name }) => renderName(name),
+    sum: ({ terms }) =>
+        terms
+            .map(({ sign, node }, index) => {
+                const space = index ? ' ' : '';
+                const signHtml = index || sign !== '+' ? `${space}${renderSign(sign)}${space}` : '';
+                return signHtml + renderNode(node);
+            })
+            .join(''),
+    product: ({ factors }) =>
+        factors
+            .map((factor, index) => {
+                const times = index && needsTimes(factor) ? ' × ' : '';
+                return times + renderNode(factor.node);
+            })
+            .join(''),
+    fraction: ({ top, bottom }) =>
+        `<span class="frac"><span>${renderNode(ungroup(top))}</span><span>${renderNode(ungroup(bottom))}</span></span>`,
+    power: ({ base, exponent }) => `${renderNode(base)}<sup>${renderNode(exponent)}</sup>`,
+    negative: ({ node }) => `−${renderNode(node)}`,
+    root: ({ node }) => `<span class="root"><span>${renderNode(node)}</span></span>`,
+    group: ({ node }) => {
+        const isTall = node.type === 'fraction' || /class="frac"/.test(renderNode(node));
+        return `<span class="${isTall ? 'par tall' : 'par'}">${renderNode(node)}</span>`;
+    },
+    call: ({ name, args }) =>
+        `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`,
+};
+
+/**
+ * Écrit un calcul en HTML.
+ *
+ * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @return {string} HTML.
+ */
+function renderNode(node) {
+    return HTML_RENDERERS[node.type](node);
+}
+
+/** Texte de chaque sorte d'élément. */
+const TEXT_WRITERS = {
+    number: ({ value }) => value,
+    name: ({ name }) => name.replace(/_(\d)/, (match, digit) => SUBSCRIPTS[digit]).replace('_', ''),
+    sum: ({ terms }) =>
+        terms
+            .map(({ sign, node }, index) => {
+                const space = index ? ' ' : '';
+                const signText = index || sign !== '+' ? `${space}${sign}${space}` : '';
+                return signText + writeNode(node);
+            })
+            .join(''),
+    product: ({ factors }) =>
+        factors
+            .map((factor, index) => {
+                const times = index && needsTimes(factor) ? ' × ' : '';
+                const isFraction = factor.node.type === 'fraction';
+                return (
+                    times + (isFraction ? `(${writeNode(factor.node)})` : writeNode(factor.node))
+                );
+            })
+            .join(''),
+    fraction: ({ top, bottom }) => `${writeFractionPart(top)}/${writeFractionPart(bottom)}`,
+    power: ({ base, exponent }) => {
+        const text = writeNode(exponent);
+        return writeNode(base) + ({ 2: '²', 3: '³' }[text] || `^${text}`);
+    },
+    negative: ({ node }) => `-${writeNode(node)}`,
+    root: ({ node }) =>
+        ['number', 'name'].includes(node.type) ? `√${writeNode(node)}` : `√(${writeNode(node)})`,
+    group: ({ node }) => `(${writeNode(node)})`,
+    call: ({ name, args }) => `${name}(${args.map(writeNode).join(' ; ')})`,
+};
+
+/**
+ * Écrit un calcul sur une ligne de texte.
+ *
+ * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @return {string} Texte, que l'on peut relire avec parseExpression().
+ */
+function writeNode(node) {
+    return TEXT_WRITERS[node.type](node);
+}
+
+/**
+ * Écrit le haut ou le bas d'un quotient, entre parenthèses si besoin.
+ *
+ * @param {import('./parser.js').FormulaNode} node Élément.
+ * @return {string} Texte.
+ */
+function writeFractionPart(node) {
+    const content = ungroup(node);
+    const isShort = ['number', 'name', 'root', 'power', 'call'].includes(content.type);
+    return isShort ? writeNode(content) : `(${writeNode(content)})`;
+}
+
+/**
+ * Assemble les calculs et les signes d'une ligne.
+ *
+ * @param {string} text Ligne de maths.
+ * @param {function(Object): string} writeExpression Écriture d'un calcul simplifié.
+ * @param {function(string): string} writeSign Écriture d'un signe.
+ * @return {string} Ligne assemblée.
+ */
+function assembleRow(text, writeExpression, writeSign) {
+    return parseRow(text)
+        .map(({ symbol, node }) => {
+            if (!symbol) {
+                return writeExpression(tidy(node));
+            }
+            const sign = writeSign(symbol);
+            if (TIGHT_SYMBOLS.includes(symbol)) {
+                return sign;
+            }
+            return SEPARATORS.includes(symbol) ? `${THIN_SPACE}${sign} ` : ` ${sign} `;
+        })
+        .join('')
+        .trim();
+}
+
+/**
+ * Affiche un calcul, d'un seul tenant s'il est court.
+ *
+ * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @return {string} HTML.
+ */
+function renderExpression(node) {
+    const isShort = writeNode(node).length <= MAX_UNBROKEN_LENGTH;
+    return isShort ? `<span class="expr">${renderNode(node)}</span>` : renderNode(node);
+}
+
+/**
+ * Affiche une ligne de maths. Les lecteurs d'écran lisent la version en texte simple.
+ *
+ * @param {string} text Ligne, par exemple « f(x) = 2x^2 - 3 ».
+ * @return {string} HTML.
+ */
+export function renderFormula(text) {
+    const html = assembleRow(text, renderExpression, renderSign);
+    const isShort = writeFormula(text).length <= MAX_UNBROKEN_LENGTH;
+    const plain = writeFormula(text).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<span class="math ${isShort ? 'expr' : ''}"><span class="sr">${plain}</span><span aria-hidden="true">${html}</span></span>`;
+}
+
+/**
+ * Écrit une ligne de maths en texte simple.
+ *
+ * @param {string} text Ligne.
+ * @return {string} Texte.
+ */
+export function writeFormula(text) {
+    return assembleRow(text, writeNode, (sign) => sign.replace('\\', ''));
+}
+
+/**
+ * Remplace les formules d'un texte, écrites entre deux signes $.
+ *
+ * @param {string} text Texte.
+ * @param {function(string): string} convert Écriture d'une formule.
+ * @return {string} Texte converti.
+ */
+function replaceFormulas(text, convert) {
+    return text.replace(/\$([^$]+)\$/g, (match, formula) => convert(formula));
+}
+
+/**
+ * Affiche un texte : les formules entre $, le gras entre astérisques.
+ *
+ * @param {string} text Texte.
+ * @return {string} HTML.
+ */
+export function renderText(text) {
+    const parts = text.split(/(\$[^$]+\$)/);
+    const withBold = parts.map((part) =>
+        part.startsWith('$') ? part : part.replace(/\*([^*]+)\*/g, '<b>$1</b>'),
+    );
+    return replaceFormulas(withBold.join(''), renderFormula).replace(
+        /<\/span>(?=[.,)])/g,
+        `</span>${WORD_JOINER}`,
+    );
+}
+
+/**
+ * Écrit un texte sans mise en forme, par exemple pour un signalement.
+ *
+ * @param {string} text Texte.
+ * @return {string} Texte simple.
+ */
+export function writeText(text) {
+    return replaceFormulas(text.replace(/\*([^*$]+)\*/g, '$1'), writeFormula);
+}

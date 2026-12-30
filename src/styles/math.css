@@ -1,0 +1,252 @@
+/*
+ * Formules, figures et saisie des réponses.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+.math {
+    font-family: 'Times New Roman', 'Liberation Serif', 'Noto Serif', serif;
+    font-size: 1.12em;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+}
+b .math,
+strong .math {
+    font-weight: 700;
+}
+.math i {
+    padding-right: 0.04em;
+}
+.math sup,
+.math sub {
+    font-size: 0.7em;
+    line-height: 0;
+}
+/* Une expression courte ne se coupe pas en fin de ligne. */
+.expr {
+    white-space: nowrap;
+}
+/* Quotient : deux lignes séparées par un trait, à hauteur du signe égal. */
+.frac {
+    display: inline-flex;
+    flex-direction: column;
+    margin: 0 0.12em;
+    font-size: 0.86em;
+    line-height: 1.15;
+    text-align: center;
+    vertical-align: 0.55em;
+}
+.frac > span {
+    padding: 0 0.2em;
+}
+.frac > span + span {
+    border-top: 0.09em solid;
+}
+/* Racine carrée : le signe est dessiné, pour s'étirer avec son contenu. */
+.root {
+    position: relative;
+    display: inline-block;
+    margin: 0 0.08em;
+    padding-left: 0.62em;
+}
+.root::before {
+    position: absolute;
+    inset: 0.04em auto 0.06em 0;
+    width: 0.64em;
+    background: currentColor;
+    clip-path: polygon(
+        0 58%,
+        24% 50%,
+        50% 84%,
+        90% 0,
+        100% 0,
+        100% 5%,
+        55% 100%,
+        44% 100%,
+        18% 58%,
+        3% 63%
+    );
+    content: '';
+}
+.root > span {
+    display: inline-block;
+    padding: 0 0.12em 0 0.06em;
+    border-top: 0.075em solid;
+    line-height: 1.12;
+}
+.par::before {
+    content: '(';
+}
+.par::after {
+    content: ')';
+}
+/* Autour d'un quotient, les parenthèses sont dessinées à sa hauteur. */
+.par.tall {
+    position: relative;
+    display: inline-block;
+    margin: 0 0.06em;
+    padding: 0 0.3em;
+}
+.par.tall::before,
+.par.tall::after {
+    position: absolute;
+    top: -0.05em;
+    bottom: -0.05em;
+    width: 0.26em;
+    border: 0 solid;
+    content: '';
+}
+.par.tall::before {
+    left: 0;
+    border-left-width: 0.085em;
+    border-radius: 0.3em 0 0 0.3em / 50% 0 0 50%;
+}
+.par.tall::after {
+    right: 0;
+    border-right-width: 0.085em;
+    border-radius: 0 0.3em 0.3em 0 / 0 50% 50% 0;
+}
+.par.tall + sup {
+    vertical-align: 1.3em;
+}
+
+.figure {
+    display: block;
+    width: min(100%, var(--w));
+    height: auto;
+    max-height: 40vh;
+    margin: 0 auto 16px;
+    background: var(--card);
+}
+.figure .grid {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+}
+.figure .axis {
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.figure .curve {
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+.figure .c1 {
+    stroke: #d0480c;
+}
+.dark .figure .c1 {
+    stroke: #ffb08a;
+}
+.figure circle {
+    fill: var(--fg);
+    stroke: var(--card);
+    stroke-width: 1.5;
+}
+.figure text {
+    fill: var(--mut);
+    stroke: var(--card);
+    stroke-width: 3;
+    paint-order: stroke;
+    font: 600 11.5px var(--font);
+}
+
+/* Quatre courbes à comparer. */
+.opts.pics {
+    grid-template-columns: 1fr 1fr;
+}
+.pics .opt {
+    padding: 8px;
+}
+.pics .figure {
+    margin: 0;
+    border-radius: 8px;
+}
+.pics .opt::after {
+    display: block;
+    text-align: center;
+}
+
+.inp::placeholder {
+    color: var(--mut);
+    font-size: 0.95rem;
+    font-weight: 500;
+    opacity: 1;
+}
+.preview {
+    min-height: 2.5em;
+    margin: 0;
+    padding: 6px 13px 0;
+    font-size: 1.25rem;
+}
+.advice {
+    margin: 4px 0 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg);
+    font-weight: 600;
+}
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.key {
+    flex: 1 1 33px;
+    max-width: 72px;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font:
+        600 1.15rem 'Times New Roman',
+        serif;
+}
+
+.steps {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.steps.placed {
+    padding: 8px;
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+}
+.steps p {
+    margin: 6px;
+}
+.step {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg);
+    text-align: left;
+    line-height: 1.5;
+}
+.step b {
+    color: var(--link);
+    font-weight: 800;
+}
+.step:disabled {
+    opacity: 1;
+}
+.done {
+    margin-bottom: 18px;
+}
+.done p {
+    margin: 0;
+}
+.done .fb {
+    margin-top: 8px;
+}

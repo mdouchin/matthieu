@@ -1,0 +1,39 @@
+# Contrôle chaque proposition de modification : contenu, mise en forme et tests en navigateur.
+#
+# @author Michaël Douchin
+# @date 2026-12-29
+# @license GPL-3.0-or-later
+
+name: Contrôle
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contenu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - name: Moteur de maths et règles
+        run: npm run test:unit
+  tests:
+    runs-on: ubuntu-latest
+    needs: contenu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: npm run test:browser

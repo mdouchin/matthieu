@@ -1,0 +1,177 @@
+"""Exercices et séries libres.
+
+@author Michaël Douchin
+@date 2026-12-30
+@license GPL-3.0-or-later
+"""
+
+import sys
+
+from browser import open_tab, press, read_card, start_series
+
+
+def run(browser, check):
+    """Lance les tests de ce fichier.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    test_exercises(browser, check)
+    test_typing(browser, check)
+    test_problem(browser, check)
+    test_choices(browser, check)
+    test_result(browser, check)
+
+
+def test_exercises(browser, check):
+    """Affiche et résout tous les exercices, sur un petit téléphone.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    page.set_default_timeout(120000)
+    draw_count = 20 if "--complet" in sys.argv else 2
+    problems = page.evaluate("(count) => helpers.tryExercises(count)", draw_count)
+    check("les exercices s'affichent, se corrigent et tiennent à 320 px", not problems, problems)
+
+
+def test_typing(browser, check):
+    """Vérifie la saisie d'une réponse : aperçu, touches et messages sans pénalité.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.evaluate("helpers.showExercise('sd-fac-04#1')")
+    answer = page.evaluate("helpers.get('series').exercise.questions[0].options[0]")
+    page.fill(".inp", "x")
+    page.click("[data-key='²']")
+    is_previewed = page.locator(".preview sup").inner_text() == "2"
+    page.fill(".inp", "(x-1")
+    press(page, "Valider")
+    is_unreadable = "pas à lire" in read_card(page)
+    expanded = page.evaluate("""
+        helpers.get('series').exercise.questions[0].text.match(/= ([^$]+)\\$/)[1]
+    """)
+    page.fill(".inp", expanded)
+    page.keyboard.press("Enter")
+    is_other_form = "pas la forme demandée" in read_card(page)
+    is_free = page.evaluate("helpers.get('series').phase") == "question"
+    page.fill(".inp", answer)
+    page.keyboard.press("Enter")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    check(
+        "saisie : aperçu, touches, et écriture à reprendre sans erreur comptée",
+        is_previewed and is_unreadable and is_other_form and is_free and is_correct,
+        [is_previewed, is_unreadable, is_other_form, is_free, is_correct],
+    )
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")
+    press(page, "Un coup de pouce")
+    is_hint_shown = "Coup de pouce :" in read_card(page)
+    press(page, "Choisir parmi")
+    has_choices = page.locator(".opt").count() == 4
+    page.reload()
+    is_kept = page.evaluate("helpers.get('isTypingMode')") is False
+    check(
+        "coup de pouce, et choix entre taper et choisir retenu",
+        is_hint_shown and has_choices and is_kept,
+        [is_hint_shown, has_choices, is_kept],
+    )
+
+
+def test_problem(browser, check):
+    """Suit un problème guidé avec une erreur, au clavier.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.evaluate("helpers.showExercise('sd-pro-1#1')")
+    page.fill(".inp", "999")
+    page.keyboard.press("Enter")
+    is_corrected = "Pas tout à fait" in read_card(page) and page.locator(".inp").count() == 0
+    page.keyboard.press("Enter")
+    is_next = "Question 2 sur 4" in read_card(page)
+    for index in range(1, 4):
+        answer = page.evaluate(
+            "(index) => helpers.get('series').exercise.questions[index].options[0]", index
+        )
+        page.fill(".inp:not([readonly])", answer)
+        page.keyboard.press("Enter")
+        if index < 3:
+            page.keyboard.press("Enter")
+    is_passed = page.evaluate("helpers.get('series').answer.isCorrect")
+    is_counted = "3 questions sur 4" in read_card(page)
+    check(
+        "problème : une question à la fois, une erreur permise",
+        is_corrected and is_next and is_passed and is_counted,
+        [is_corrected, is_next, is_passed, is_counted],
+    )
+
+
+def test_choices(browser, check):
+    """Vérifie l'écran « S'exercer » et le passage d'un écran à l'autre.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    open_tab(page, "choose")
+    page.click(".fc[data-value=bases]")
+    page.click(".all[data-group='0']")
+    page.click(".fc[data-value=sd-equ]")
+    page.click("[data-action=start]")
+    is_filtered = page.evaluate("""
+        helpers.get('series').total === 10 && matthieu.getPool().every((exercise) =>
+            exercise.level === 'bases' && matthieu.getGroupIndex(exercise.skill) === 0 &&
+            exercise.skill !== 'sd-equ')
+    """)
+    check("choix par niveau et compétence", is_filtered)
+    question = page.evaluate("helpers.get('series').exercise.ref")
+    open_tab(page, "choose")
+    page.click(".fc[data-value=defis]")
+    press(page, "Reprendre ma série")
+    is_kept = page.evaluate("helpers.get('series').exercise.ref") == question
+    check("changer d'écran ne perd pas la question", is_kept)
+    start_series(page)
+    has_long = page.evaluate("matthieu.getPool().some(matthieu.isLong)")
+    check("exercices longs jamais mélangés sans l'avoir choisi", not has_long)
+
+
+def test_result(browser, check):
+    """Vérifie l'abandon d'une question et le bilan d'une série.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    start_series(page, skill=["sd-equ", "sd-rac"])
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")
+    start_series(page, skill=["sd-can"])
+    page.evaluate("matthieu.store.patch('series', { total: 3 })")
+    page.evaluate("matthieu.showExercise(matthieu.getExercise('sd-can-03#2'))")
+    page.keyboard.press("Enter")
+    is_unanswered = page.evaluate("helpers.get('series').phase") == "question"
+    page.click("[data-action=giveUp]")
+    is_mistake = page.evaluate("""
+        helpers.get('series').score === 0 &&
+        matthieu.getEntry(helpers.get('series').mistakes[0]).box === 0
+    """)
+    is_answer_shown = "Voici la réponse" in page.inner_text("m-correction")
+    check(
+        "« Je ne sais pas » compte comme une erreur",
+        is_unanswered and is_mistake and is_answer_shown,
+    )
+    press(page, "Continuer")
+    while page.evaluate("helpers.answer(true)"):
+        pass
+    result = read_card(page)
+    is_complete = "2 réponses justes sur 3" in result and "À retenir" in result
+    check("bilan de série", is_complete, result[:120])

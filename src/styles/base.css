@@ -1,0 +1,215 @@
+/*
+ * Couleurs, typographie et éléments de base.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+:root {
+    --card: #fff;
+    --fg: #1c1a2e;
+    --mut: #5a586e;
+    --line: #dcdae8;
+    --level: #e4e2ee; /* étiquette de niveau */
+    --ok: #13713f;
+    --okbg: #d9f5e3;
+    --ko: #b3202c;
+    --kobg: #ffe1e0;
+    --navh: 0px; /* place prise en bas par le menu, sur un téléphone */
+    --navtop: 50px; /* place prise en haut par le menu, sur un grand écran */
+    --font: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+}
+/* la classe « dark » est posée par applyTheme() */
+:root.dark {
+    --card: #1e1d2b;
+    --fg: #f0eff8;
+    --mut: #aaa8c0;
+    --line: #3a384e;
+    --level: #45435c;
+    --ok: #74dba2;
+    --okbg: #153a28;
+    --ko: #ff9a94;
+    --kobg: #47201f;
+    color-scheme: dark;
+}
+html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+    box-sizing: border-box;
+}
+/*
+ * Une couleur par famille d'exercices (voir content/families.js), et rien d'autre : les niveaux
+ * et les écrans généraux sont neutres. --acc aplat, --accfg texte dessus, --link texte coloré,
+ * --bg fond clair.
+ */
+.f-calculer {
+    --acc: #1d4ed8;
+    --accfg: #fff;
+    --link: #1d4ed8;
+    --bg: #e6eeff;
+}
+.f-raisonner {
+    --acc: #7026d9;
+    --accfg: #fff;
+    --link: #6a22cf;
+    --bg: #f1e8ff;
+}
+.f-lire {
+    --acc: #0b6b62;
+    --accfg: #fff;
+    --link: #0b6b62;
+    --bg: #dcf5ef;
+}
+.f-cours {
+    --acc: #ffc21a;
+    --accfg: #2b1d00;
+    --link: #7a5200;
+    --bg: #fff3cc;
+}
+.f-chercher {
+    --acc: #b93a0b;
+    --accfg: #fff;
+    --link: #a8340a;
+    --bg: #ffece0;
+}
+.f-neutre {
+    --acc: #46657f;
+    --accfg: #fff;
+    --link: #46657f;
+    --bg: #e7eef4;
+}
+.dark .f-calculer {
+    --link: #9dbbff;
+    --bg: #172242;
+}
+.dark .f-raisonner {
+    --link: #cdaeff;
+    --bg: #291a44;
+}
+.dark .f-lire {
+    --link: #7fdccf;
+    --bg: #0f302d;
+}
+.dark .f-cours {
+    --link: #ffd566;
+    --bg: #352908;
+}
+.dark .f-chercher {
+    --link: #ffb08a;
+    --bg: #3a1e12;
+}
+.dark .f-neutre {
+    --acc: #46657f;
+    --link: #b3cde2;
+    --bg: #26333f;
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.5 var(--font);
+    overflow-x: clip;
+    transition: background 0.25s;
+}
+main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+}
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+button {
+    cursor: pointer;
+}
+button:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+}
+.mut {
+    color: var(--mut);
+}
+.small {
+    font-size: 0.85rem;
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Composants sans boîte propre : leur contenu se place directement dans l'élément parent. */
+m-exam-clock,
+m-fullscreen-button,
+m-level-badge,
+m-logo,
+m-meter,
+m-navigation,
+m-random-sheet,
+m-theme-button,
+m-word-link {
+    display: contents;
+}
+
+/* Composants affichés sur toute la largeur. */
+m-about-screen,
+m-backup-screen,
+m-choice-list,
+m-choose-screen,
+m-correction,
+m-daily-plan,
+m-daily-result-screen,
+m-daily-settings,
+m-data-check-screen,
+m-erase-button,
+m-exam-intro-screen,
+m-exam-part,
+m-exam-part-intro,
+m-exam-result,
+m-exam-screen,
+m-exercise-lesson,
+m-exercise-problem,
+m-exercise-proof,
+m-exercise-question,
+m-formula-field,
+m-hint,
+m-home-screen,
+m-level-filter,
+m-level-test-result,
+m-page-header,
+m-progress-screen,
+m-question-list,
+m-quick-start,
+m-report-form,
+m-restore-form,
+m-score-ring,
+m-screen-outlet,
+m-series-result,
+m-sheet-body,
+m-sheet-link,
+m-sheet-menu,
+m-sheet-screen,
+m-sheets-screen,
+m-test-result-screen,
+m-tests-screen,
+m-toast,
+m-training-screen,
+m-welcome-screen,
+m-step-list {
+    display: block;
+}
+
+.is-answered [data-before-answer] {
+    display: none;
+}

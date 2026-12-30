@@ -1,0 +1,173 @@
+/*
+ * Carte d’exercice et correction.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.card {
+    position: relative;
+    margin-top: -34px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: 0 6px 22px rgb(30 20 70/0.12);
+}
+.fi {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    margin-right: 0.4em;
+    vertical-align: -0.28em;
+}
+.kind {
+    color: var(--link);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.q {
+    font: 700 1.5rem/1.35 var(--font);
+    margin: 0 0 20px;
+}
+.q.mid {
+    font-size: 1.25rem;
+}
+.q.text {
+    font-size: 1.08rem;
+    line-height: 1.55;
+    font-weight: 500;
+}
+.mid {
+    text-align: center;
+}
+.q.mid {
+    text-align: left;
+}
+.clue {
+    margin: -10px 0 18px;
+    color: var(--mut);
+}
+.clue b {
+    color: var(--fg);
+}
+.opts {
+    display: grid;
+    gap: 8px;
+}
+.opt {
+    text-align: left;
+    padding: 13px 14px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--bg);
+    font: 600 1.05rem var(--font);
+}
+.opt:hover:not(:disabled) {
+    border-color: var(--acc);
+}
+.opt.good {
+    background: var(--okbg);
+    border-color: var(--ok);
+    color: var(--ok);
+}
+.opt.bad {
+    background: var(--kobg);
+    border-color: var(--ko);
+    color: var(--ko);
+}
+.opt.good:disabled,
+.opt.bad:disabled,
+.opt.sel:disabled {
+    opacity: 1;
+}
+.opt.good::after {
+    content: ' ✓';
+}
+.opt.bad::after {
+    content: ' ✗';
+}
+.inp {
+    width: 100%;
+    padding: 13px;
+    font: 600 1.15rem var(--font);
+    border: 2px solid var(--acc);
+    border-radius: 12px;
+    background: var(--bg);
+}
+.fb {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+}
+.fb strong {
+    display: block;
+    margin-bottom: 4px;
+}
+.fb > div {
+    margin-top: 10px;
+}
+.fb.res {
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+}
+.res.y {
+    background: var(--okbg);
+}
+.res.n {
+    background: var(--kobg);
+}
+.res > strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+.res.y > strong {
+    color: var(--ok);
+}
+.res.n > strong {
+    color: var(--ko);
+}
+.res .mut {
+    color: inherit;
+    opacity: 0.82;
+}
+.ring {
+    display: grid;
+    place-items: center;
+    width: 148px;
+    height: 148px;
+    margin: 8px auto 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--card) 79%, transparent 80%),
+        conic-gradient(var(--acc) calc(var(--p) * 1%), var(--bg) 0);
+    color: var(--mut);
+}
+.ring b {
+    font-size: 2.7rem;
+    font-weight: 800;
+    color: var(--fg);
+    line-height: 1;
+}
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.tiles div {
+    padding: 12px 6px;
+    border-radius: 14px;
+    background: var(--acc);
+    color: var(--accfg);
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.tiles b {
+    display: block;
+    font-size: 1.8rem;
+    line-height: 1.15;
+    font-weight: 800;
+}

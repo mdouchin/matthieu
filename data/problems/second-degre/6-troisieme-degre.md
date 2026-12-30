@@ -1,0 +1,56 @@
+---
+id: sd-pro-6
+level: defis
+skill: sd-pro
+sheet: troisieme
+draw: e = 1 | -1 | 2 ; r = -4..4 ; s = -4..4
+where: r < s ; r ≠ e ; s ≠ e ; r * s ≠ 0 ; r + s ≠ 0 ; e + r + s ≠ 0 ; e*r + e*s + r*s ≠ 0
+let: b = -(e+r+s) ; c = e*r + e*s + r*s ; d = -e*r*s
+---
+
+# Une équation du troisième degré
+
+On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ le membre de gauche.
+
+## Question
+
+- question: Calculez $P({e})$.
+- expect: number
+- answer: 0
+- wrong: {d}
+- wrong: 1
+- wrong: {b + c + d}
+- solution: $P({e}) = {e^3} + ({b*e^2}) + ({c*e}) + ({d}) = 0$ : ${e}$ est une racine de $P$.
+
+## Question
+
+- question: On peut donc écrire $P(x) = (x - {e})(x^2 + ux + v)$. Que vaut $v$ ?
+- expect: number
+- answer: {r*s}
+- wrong: {d}
+- wrong: {-r*s}
+- wrong: {c}
+- hint: Développez et comparez les termes sans $x$.
+- solution: Le terme sans $x$ du produit est $-({e}) × v$. Il vaut ${d}$, donc $v = {r*s}$.
+
+## Question
+
+- question: Que vaut $u$ ?
+- expect: number
+- answer: {-(r+s)}
+- wrong: {r+s}
+- wrong: {b}
+- wrong: {b - e}
+- hint: Comparez les termes en $x^2$.
+- solution: Le coefficient de $x^2$ du produit est $u - ({e})$. Il vaut ${b}$, donc $u = {-(r+s)}$.
+
+## Question
+
+- question: Quelles sont les trois solutions de $P(x) = 0$ ?
+- expect: set
+- answer: {e} ; {r} ; {s}
+- wrong: {r} ; {s}
+- wrong: {-e} ; {-r} ; {-s}
+- wrong: {e}
+- hint: Un produit est nul si l’un de ses facteurs est nul.
+- solution: $x = {e}$, ou $x^2 + {-(r+s)}x + {r*s} = 0$. Cette équation a pour discriminant ${(s-r)^2}$ et pour solutions ${r}$ et ${s}$.

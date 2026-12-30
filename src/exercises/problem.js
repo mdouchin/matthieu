@@ -1,0 +1,124 @@
+/**
+ * @file Problème guidé : une question après l’autre, chacune corrigée avant la suivante.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+import { renderButton } from '../components/markup.js';
+import { defineComponent } from '../core/component.js';
+import { joinHtml } from '../core/text.js';
+import { renderText } from '../math/display.js';
+import { describeResult, ExerciseComponent } from './exercise-component.js';
+
+/** Un problème est réussi avec une erreur au plus. */
+const MAX_MISTAKES = 1;
+
+/** Problème guidé : une question après l'autre, chacune corrigée avant la suivante. */
+export class ProblemExercise extends ExerciseComponent {
+    state = { results: [], isCorrecting: false, isHintShown: false };
+
+    /**
+     * Résume l'exercice dans un bilan.
+     *
+     * @param {import('../content/exercises.js').Exercise} exercise Exercice.
+     * @return {string} HTML.
+     */
+    static renderSummary({ title }) {
+        return `Problème : <b>${title}</b>`;
+    }
+
+    /**
+     * Affiche le texte, les questions déjà faites et la question en cours.
+     *
+     * @return {string} HTML.
+     */
+    render() {
+        const { title, text, questions } = this.exercise;
+        const { results, isCorrecting } = this.state;
+        const done = joinHtml(results, (result, index) => this.renderDone(result, index));
+        const isFinished = results.length === questions.length;
+        let current = '';
+        if (isCorrecting && !isFinished) {
+            current = renderButton('Question suivante', 'goForward');
+        } else if (!isFinished) {
+            const position = `Question ${results.length + 1} sur ${questions.length}`;
+            current = `<h3>${position}</h3>${this.renderQuestion(questions[results.length])}`;
+        }
+        return `
+            ${this.renderHeading(title)}
+            <p class="doc">${renderText(text)}</p>
+            ${done}
+            <div data-current>${current}</div>`;
+    }
+
+    /**
+     * Affiche une question corrigée.
+     *
+     * @param {{isCorrect: boolean, verdict: string}} result Résultat.
+     * @param {number} index Rang de la question.
+     * @return {string} HTML.
+     */
+    renderDone({ isCorrect, verdict }, index) {
+        const { text, solution } = this.exercise.questions[index];
+        return `
+            <section class="done">
+                <p><b>${index + 1}.</b> ${renderText(text)}</p>
+                <div class="fb res ${isCorrect ? 'y' : 'n'}">
+                    <strong>${verdict}</strong><div>${renderText(solution)}</div>
+                </div>
+            </section>`;
+    }
+
+    /**
+     * Installe la réponse à la question en cours, ou place le clavier sur le bouton.
+     *
+     * @return {void}
+     */
+    afterRender() {
+        const question = this.exercise.questions[this.state.results.length];
+        if (this.state.isCorrecting) {
+            const button = this.find('[data-action="goForward"]');
+            if (button) {
+                button.focus({ preventScroll: true });
+                button.scrollIntoView({ block: 'nearest' });
+            }
+        } else if (question) {
+            this.setUpAnswer(question, (answer) => this.correct(answer, question));
+        }
+    }
+
+    /**
+     * Corrige la question en cours. À la dernière, transmet le résultat du problème.
+     *
+     * @param {Object} answer Réponse donnée.
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {void}
+     */
+    correct(answer, question) {
+        const result = { ...answer, verdict: describeResult(answer, question) };
+        const results = [...this.state.results, result];
+        this.setState({ results, isCorrecting: true, isHintShown: false });
+        const { length } = this.exercise.questions;
+        if (results.length === length) {
+            const correctCount = results.filter(({ isCorrect }) => isCorrect).length;
+            this.submitAnswer({
+                isCorrect: correctCount >= length - MAX_MISTAKES,
+                text: results.map(({ text }) => text || '?').join(' | '),
+                verdict: `${correctCount} question${correctCount > 1 ? 's' : ''} sur ${length}`,
+            });
+        }
+    }
+
+    /**
+     * Passe à la question suivante.
+     *
+     * @return {void}
+     */
+    goForward() {
+        this.setState({ isCorrecting: false });
+        this.find('[data-current]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+}
+
+defineComponent('m-exercise-problem', ProblemExercise);

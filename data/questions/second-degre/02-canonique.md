@@ -1,0 +1,107 @@
+---
+skill: sd-can
+sheet: canonique
+---
+
+# Forme canonique
+
+## sd-can-01
+
+- level: bases
+- draw: a = 1..4 ; m = -6..6 ; k = -8..8 ; t = -1 | 1
+- where: m ≠ 0 ; k ≠ 0 ; abs(m) ≠ abs(k)
+- question: Soit $f(x) = {t*a}(x - {m})^2 + {k}$. Quelle est l’abscisse du sommet de sa parabole ?
+- expect: number
+- answer: {m}
+- wrong: {-m}
+- wrong: {k}
+- wrong: {-k}
+- hint: Comparez avec $a(x - α)^2 + β$. Attention au signe devant $α$.
+- solution: La forme canonique est $a(x - α)^2 + β$, et le sommet a pour coordonnées $(α ; β)$. Ici $α = {m}$ et $β = {k}$.
+
+## sd-can-02
+
+- level: bases
+- draw: m = -7..7
+- where: m ≠ 0 ; abs(m) ≠ 1 ; abs(m) ≠ 2 ; abs(m) ≠ 4
+- question: Complétez : $x^2 + {2*m}x = (x + {m})^2 - …$
+- expect: number
+- answer: {m^2}
+- wrong: {2*m}
+- wrong: {4*m^2}
+- wrong: {abs(m)}
+- hint: Développez $(x + {m})^2$ : qu’y a-t-il en trop ?
+- solution: $(x + {m})^2 = x^2 + {2*m}x + {m^2}$. Il y a ${m^2}$ en trop, que l’on retire : $x^2 + {2*m}x = (x + {m})^2 - {m^2}$.
+
+## sd-can-03
+
+- level: methodes
+- draw: m = -6..6 ; k = -9..9
+- where: m ≠ 0 ; k ≠ 0 ; m^2 + k ≠ 0
+- let: b = -2*m ; c = m^2 + k
+- question: Mettez $f(x) = x^2 + {b}x + {c}$ sous forme canonique.
+- expect: canonical
+- answer: (x - {m})^2 + {k}
+- wrong: (x + {m})^2 + {k}
+- wrong: (x - {m})^2 + {c}
+- wrong: (x - {m})^2 + {-k}
+- hint: $x^2 + {b}x$ est le début du développement de $(x - {m})^2$.
+- solution: $x^2 + {b}x = (x - {m})^2 - {m^2}$. Donc $f(x) = (x - {m})^2 - {m^2} + {c} = (x - {m})^2 + {k}$.
+
+## sd-can-04
+
+- level: bases
+- draw: a = 1..4 ; m = -6..6 ; k = -8..8 ; t = -1 | 1
+- where: m ≠ 0 ; k ≠ 0 ; abs(m) ≠ abs(k)
+- question: Quelles sont les coordonnées du sommet de la parabole d’équation $y = {t*a}(x - {m})^2 + {k}$ ?
+- expect: choice
+- answer: $({m} ; {k})$
+- wrong: $({-m} ; {k})$
+- wrong: $({k} ; {m})$
+- wrong: $({m} ; {-k})$
+- solution: Avec $a(x - α)^2 + β$, le sommet est $(α ; β)$, donc ici $({m} ; {k})$.
+
+## sd-can-05
+
+- level: defis
+- draw: a = 2 | 3 | -1 | -2 ; m = -4..4 ; k = -9..9
+- where: m ≠ 0 ; k ≠ 0 ; a * m^2 + k ≠ 0
+- let: b = -2*a*m ; c = a*m^2 + k
+- question: Mettez $f(x) = {a}x^2 + {b}x + {c}$ sous forme canonique.
+- expect: canonical
+- answer: {a}(x - {m})^2 + {k}
+- wrong: {a}(x + {m})^2 + {k}
+- wrong: {a}(x - {m})^2 + {c}
+- wrong: {a}(x - {m})^2 + {-k}
+- hint: Mettez d’abord ${a}$ en facteur dans les deux premiers termes.
+- solution: $f(x) = {a}(x^2 - {2*m}x) + {c}$. Or $x^2 - {2*m}x = (x - {m})^2 - {m^2}$. Donc $f(x) = {a}(x - {m})^2 - ({a*m^2}) + {c} = {a}(x - {m})^2 + {k}$.
+
+## sd-can-06
+
+- level: defis
+- draw: b = -7 | -5 | -3 | -1 | 1 | 3 | 5 | 7 ; c = -4..6
+- where: c ≠ 0 ; b^2 ≠ 4*c
+- let: k = c - b^2/4
+- question: Mettez $f(x) = x^2 + {b}x + {c}$ sous forme canonique.
+- expect: canonical
+- answer: (x + {b/2})^2 + {k}
+- wrong: (x - {b/2})^2 + {k}
+- wrong: (x + {b/2})^2 + {c}
+- wrong: (x + {b/2})^2 + {c - b^2}
+- hint: La moitié de ${b}$ est ${b/2}$, et son carré ${b^2/4}$.
+- solution: $x^2 + {b}x = (x + {b/2})^2 - {b^2/4}$. Donc $f(x) = (x + {b/2})^2 - {b^2/4} + {c} = (x + {b/2})^2 + {k}$.
+
+## sd-can-07
+
+- level: methodes
+- draw: a = 1 | 2 | -1 | -2 ; m = -4..4 ; k = -6..6 ; d = 1 | 2
+- where: m ≠ 0 ; k ≠ 0
+- let: p = m + d ; v = a*d^2 + k
+- question: La parabole de $f$ a pour sommet $S({m} ; {k})$ et passe par $A({p} ; {v})$. Quelle est la forme canonique de $f$ ?
+- expect: canonical
+- answer: {a}(x - {m})^2 + {k}
+- wrong: {a}(x + {m})^2 + {k}
+- wrong: {-a}(x - {m})^2 + {k}
+- wrong: {a+3}(x - {m})^2 + {k}
+- hint: $f(x) = a(x - {m})^2 + {k}$ : il reste à trouver $a$ avec le point $A$.
+- solution: $f(x) = a(x - {m})^2 + {k}$ et $f({p}) = {v}$, donc $a × {d^2} + ({k}) = {v}$, d’où $a = {a}$. Ainsi $f(x) = {a}(x - {m})^2 + {k}$.

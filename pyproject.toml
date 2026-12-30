@@ -1,0 +1,14 @@
+# Règles de qualité du code Python : black --check outils tests && ruff check outils tests
+
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "D1", "C90", "N"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["browser", "test_daily", "test_display", "test_exams", "test_series", "test_sheets", "test_storage"]

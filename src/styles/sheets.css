@@ -1,0 +1,221 @@
+/*
+ * Fiches de cours.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.lvf {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 12px 0 0;
+}
+.lvf .fc {
+    padding: 6px 11px;
+}
+.lvb {
+    padding: 1px 9px;
+    border-radius: 9px;
+    background: var(--level);
+    color: var(--fg);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+.tilesf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 10px;
+}
+.tilef {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bg);
+    text-align: left;
+}
+.tilef .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.seen {
+    color: var(--ok);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.vig {
+    display: grid;
+    place-items: center;
+    min-height: 62px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--link);
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+}
+.tilef .tt {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.25;
+}
+.tilef .lb {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--card);
+}
+.tilef .lb i {
+    display: block;
+    height: 100%;
+    background: var(--acc);
+}
+.back,
+.flink {
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-weight: 700;
+    text-align: left;
+}
+.flink {
+    display: block;
+    margin-top: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+.ft .kind {
+    margin: 0;
+}
+.ftitle {
+    margin: 6px 0 12px;
+    font-size: 1.55rem;
+    line-height: 1.2;
+}
+.idea {
+    margin: 0 0 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--acc);
+    color: var(--accfg);
+    font-weight: 600;
+}
+.card h3 {
+    margin: 18px 0 8px;
+}
+.gh h3 {
+    margin: 0;
+}
+.scrollx {
+    margin: 0 -8px;
+    overflow-x: auto;
+    border-radius: 12px;
+}
+.gt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+}
+.gt th,
+.gt td {
+    padding: 8px 7px;
+    text-align: left;
+    vertical-align: top;
+}
+.gt thead th {
+    background: var(--bg);
+    color: var(--link);
+    font-weight: 700;
+}
+.gt tbody th {
+    font-weight: 600;
+}
+.gt tbody tr + tr > * {
+    border-top: 1px solid var(--line);
+}
+.gt b,
+.rules b,
+.trap b {
+    color: var(--link);
+    font-weight: 800;
+}
+.rules {
+    margin: 16px 0;
+    padding-left: 20px;
+}
+.rules li + li {
+    margin-top: 8px;
+}
+.trap {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 2px solid var(--acc);
+    border-radius: 14px;
+}
+.pn .next {
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+@media (max-width: 359px) {
+    .gt {
+        font-size: 0.84rem;
+    }
+    .gt th,
+    .gt td {
+        padding: 7px 5px;
+    }
+    .lvf .fc {
+        padding: 6px 8px;
+    }
+    .nav .fs {
+        flex-basis: 34px;
+    }
+}
+.brand {
+    margin: 22px 0 0;
+    color: var(--mut);
+    font-size: 0.85rem;
+    text-align: center;
+}
+.brand .flink {
+    display: inline;
+    margin: 0;
+}
+.card a {
+    color: var(--link);
+    font-weight: 600;
+}
+.exs {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border-radius: 12px;
+    background: var(--bg);
+}
+.exs b {
+    font-weight: 700;
+}
+.vig .figure {
+    width: 92px;
+    margin: 0;
+}
+.vig .figure text {
+    display: none;
+}

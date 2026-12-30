@@ -1,0 +1,270 @@
+/**
+ * @file Lecture d’une formule : du texte à l’arbre de calcul.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+import { FormulaError, tokenize } from './tokenizer.js';
+
+/**
+ * @typedef {Object} FormulaNode Élément d'un arbre de calcul. Selon `type` :
+ *
+ * - number : `value` (texte, avec une virgule) ;
+ * - name : `name` ;
+ * - sum : `terms`, liste de { sign, node }, où sign vaut '+', '-' ou '±' ;
+ * - product : `factors`, liste de { isExplicit, node } ; isExplicit si le signe × est écrit ;
+ * - fraction : `top` et `bottom` ;
+ * - power : `base` et `exponent` ;
+ * - negative, root et group (parenthèses) : `node` ;
+ * - call : `name` et `args`.
+ */
+
+/** Noms de fonctions : f(x) est une image, alors que a(x) est un produit. */
+const FUNCTION_NAMES = ['f', 'g', 'h', 'P', 'A', 'B', 'V', "f'"];
+
+const FACTOR_STARTS = ['(', '√'];
+
+/** Lecteur de formules, par descente récursive : somme, produit, puissance, atome. */
+class Parser {
+    /**
+     * Prépare la lecture.
+     *
+     * @param {import('./tokenizer.js').Token[]} tokens Morceaux.
+     */
+    constructor(tokens) {
+        this.tokens = tokens;
+        this.position = 0;
+    }
+
+    /**
+     * Donne le morceau suivant sans avancer.
+     *
+     * @return {import('./tokenizer.js').Token|undefined} Morceau, ou rien à la fin.
+     */
+    peek() {
+        return this.tokens[this.position];
+    }
+
+    /**
+     * Dit si le morceau suivant est un signe donné.
+     *
+     * @param {...string} texts Signes possibles.
+     * @return {boolean} Vrai si l'un d'eux suit.
+     */
+    isNext(...texts) {
+        const token = this.peek();
+        return token !== undefined && texts.includes(token.text);
+    }
+
+    /**
+     * Avance d'un morceau.
+     *
+     * @return {import('./tokenizer.js').Token} Morceau lu.
+     */
+    take() {
+        const token = this.peek();
+        if (!token) {
+            throw new FormulaError('la formule n’est pas finie');
+        }
+        this.position++;
+        return token;
+    }
+
+    /**
+     * Avance d'un morceau, qui doit être celui attendu.
+     *
+     * @param {string} text Signe attendu.
+     * @return {void}
+     */
+    expect(text) {
+        if (!this.isNext(text)) {
+            throw new FormulaError(`il manque « ${text} »`);
+        }
+        this.position++;
+    }
+
+    /**
+     * Lit une somme.
+     *
+     * @return {FormulaNode} Somme, ou son seul terme.
+     */
+    parseSum() {
+        const terms = [];
+        let sign = this.isNext('+', '±') ? this.take().text : '+';
+        terms.push({ sign, node: this.parseTerm() });
+        while (this.isNext('+', '-', '±')) {
+            sign = this.take().text;
+            terms.push({ sign, node: this.parseTerm() });
+        }
+        return terms.length === 1 && terms[0].sign === '+' ? terms[0].node : { type: 'sum', terms };
+    }
+
+    /**
+     * Lit un terme : un produit ou un quotient, avec un éventuel signe moins devant.
+     *
+     * @return {FormulaNode} Terme.
+     */
+    parseTerm() {
+        if (this.isNext('-')) {
+            this.take();
+            return { type: 'negative', node: this.parseTerm() };
+        }
+        let factors = [{ isExplicit: false, node: this.parsePower() }];
+        while (this.isNext('×', '/') || this.startsFactor()) {
+            if (this.isNext('/')) {
+                this.take();
+                const top = createProduct(factors);
+                const bottom = this.parseFactor();
+                factors = [{ isExplicit: false, node: { type: 'fraction', top, bottom } }];
+            } else {
+                const isExplicit = this.isNext('×');
+                if (isExplicit) {
+                    this.take();
+                }
+                factors.push({ isExplicit, node: this.parseFactor() });
+            }
+        }
+        return createProduct(factors);
+    }
+
+    /**
+     * Dit si un facteur suit sans signe, comme dans 2x ou 3(x + 1).
+     *
+     * @return {boolean} Vrai si c'est le cas.
+     */
+    startsFactor() {
+        const token = this.peek();
+        return (
+            token !== undefined &&
+            (['number', 'name', 'word'].includes(token.type) || FACTOR_STARTS.includes(token.text))
+        );
+    }
+
+    /**
+     * Lit un facteur, qui peut être négatif après × ou /.
+     *
+     * @return {FormulaNode} Facteur.
+     */
+    parseFactor() {
+        if (this.isNext('-')) {
+            this.take();
+            return { type: 'negative', node: this.parsePower() };
+        }
+        return this.parsePower();
+    }
+
+    /**
+     * Lit une puissance.
+     *
+     * @return {FormulaNode} Puissance, ou sa base seule.
+     */
+    parsePower() {
+        const base = this.parseAtom();
+        if (!this.isNext('^')) {
+            return base;
+        }
+        this.take();
+        return { type: 'power', base, exponent: ungroup(this.parseFactor()) };
+    }
+
+    /**
+     * Lit un nombre, une lettre, une racine ou une parenthèse.
+     *
+     * @return {FormulaNode} Atome.
+     */
+    parseAtom() {
+        const token = this.take();
+        if (token.type === 'number') {
+            return { type: 'number', value: token.text.replace('.', ',') };
+        }
+        if (token.type === 'word') {
+            return { type: 'call', name: token.text, args: this.parseArguments() };
+        }
+        if (token.type === 'name') {
+            const isCall = FUNCTION_NAMES.includes(token.text) && this.isNext('(');
+            return isCall
+                ? { type: 'call', name: token.text, args: this.parseArguments() }
+                : { type: 'name', name: token.text };
+        }
+        if (token.text === '√') {
+            return { type: 'root', node: ungroup(this.parseAtom()) };
+        }
+        if (token.text === '(') {
+            this.position--;
+            const contents = this.parseArguments();
+            // des coordonnées, comme (2 ; 3), s'affichent comme les valeurs d'une fonction
+            return contents.length > 1
+                ? { type: 'call', name: '', args: contents }
+                : { type: 'group', node: contents[0] };
+        }
+        throw new FormulaError(`signe mal placé : ${token.text}`);
+    }
+
+    /**
+     * Lit les valeurs données à une fonction, séparées par des points-virgules.
+     *
+     * @return {FormulaNode[]} Valeurs.
+     */
+    parseArguments() {
+        this.expect('(');
+        const args = [this.parseSum()];
+        while (this.isNext(';')) {
+            this.take();
+            args.push(this.parseSum());
+        }
+        this.expect(')');
+        return args;
+    }
+}
+
+/**
+ * Réunit des facteurs.
+ *
+ * @param {Object[]} factors Facteurs.
+ * @return {FormulaNode} Produit, ou son seul facteur.
+ */
+export function createProduct(factors) {
+    return factors.length === 1 ? factors[0].node : { type: 'product', factors };
+}
+
+/**
+ * Retire des parenthèses.
+ *
+ * @param {FormulaNode} node Élément.
+ * @return {FormulaNode} Son contenu si c'est une parenthèse, sinon lui-même.
+ */
+export function ungroup(node) {
+    return node.type === 'group' ? ungroup(node.node) : node;
+}
+
+/**
+ * Lit un seul calcul, sans signe d'égalité ni séparateur.
+ *
+ * @param {string} text Formule.
+ * @return {FormulaNode} Arbre de calcul. Lève FormulaError si la formule est mal écrite.
+ */
+export function parseExpression(text) {
+    const parser = new Parser(tokenize(text));
+    const node = parser.parseSum();
+    if (parser.peek()) {
+        throw new FormulaError(`signe mal placé : ${parser.peek().text}`);
+    }
+    return node;
+}
+
+/**
+ * Lit une ligne de maths : des calculs séparés par des signes (=, ≤, ;, crochets…).
+ *
+ * @param {string} text Ligne.
+ * @return {Array<{symbol: string}|{node: FormulaNode}>} Signes et calculs, dans l'ordre.
+ */
+export function parseRow(text) {
+    const parser = new Parser(tokenize(text));
+    const items = [];
+    while (parser.peek()) {
+        const isSymbol = parser.peek().type === 'symbol';
+        items.push(isSymbol ? { symbol: parser.take().text } : { node: parser.parseSum() });
+    }
+    return items;
+}

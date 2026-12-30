@@ -1,0 +1,24 @@
+/*
+ * Assemblage des feuilles de style.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+@import './font.css';
+@import './base.css';
+@import './layout.css';
+@import './math.css';
+@import './documents.css';
+@import './messages.css';
+@import './report.css';
+@import './welcome.css';
+@import './daily.css';
+@import './home.css';
+@import './tests.css';
+@import './choose.css';
+@import './exercises.css';
+@import './controls.css';
+@import './progress.css';
+@import './sheets.css';

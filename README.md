@@ -1,0 +1,140 @@
+<img src="assets/logo.svg" width="96" alt="">
+
+# Matthieu
+
+Application libre pour la spécialité mathématiques de première générale. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
+
+Pour les élèves de première, la révision du bac et l'entrée en terminale. Un seul chapitre est écrit pour l'instant : **le second degré**.
+
+- Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
+- 92 questions à nombres variables : on tape sa réponse ou on la choisit
+- Lecture de courbes : racines, sommet, signe, inéquations, expression
+- 6 démonstrations à remettre dans l'ordre
+- 8 problèmes guidés, corrigés question par question
+- 11 fiches de cours, avec recherche
+- Tests par niveau, et devoir blanc chronométré noté sur 20
+
+Le contenu suit le programme officiel de spécialité de première générale. Il n'a pas été relu par un professeur de mathématiques. Corrections bienvenues.
+
+## Construire et tester
+
+    npm install                # une fois
+    npm run build              # écrit dist/index.html
+    npm run check:content      # tire chaque énoncé 40 fois et contrôle chaque réponse
+    npm run check              # idem, plus la documentation, les en-têtes et la mise en forme
+    npm run test:unit          # moteur de maths, règles et contenu, sans navigateur : quelques secondes
+    npm test                   # tout : règles, construction, parcours en navigateur ; demande : pip install playwright && playwright install chromium
+
+`dist/index.html` contient toute l'application, en 0,5 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
+
+Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
+
+## Organisation
+
+| Dossier | Contenu |
+|---|---|
+| `src/main.js` | Démarrage de l'application |
+| `src/core/` | Socle : état central (`store.js`, `state.js`), enregistrement, base des composants, passage d'un écran à l'autre, textes, dates, hasard |
+| `src/math/` | Moteur de maths : lecture et affichage des formules, correction des réponses, tirage des nombres, courbes |
+| `src/content/` | Contenu pédagogique : chapitres, compétences, exercices, fiches |
+| `src/learning/` | Règles d'apprentissage, sans affichage : progression, séance, tests, devoir, sauvegarde |
+| `src/components/` | Composants web réutilisables |
+| `src/exercises/` | Un composant par sorte d'exercice : question, démonstration, problème, fiche |
+| `src/layout/` | Éléments communs à tous les écrans : navigation, bandeau |
+| `src/screens/` | Les écrans, un dossier par partie de l'application |
+| `src/styles/` | Les feuilles de style, par thème |
+| `build/` | Construction de la page |
+| `data/` | Tout le contenu, en Markdown, un dossier par chapitre. Décrit dans `data/README.md`. |
+| `assets/` | La police Nunito, le logo et les icônes (refaits par `outils/logo.py`) |
+| `outils/` | Fabrication du logo |
+| `tests/unit/` | Les tests unitaires, sans navigateur |
+| `tests/` | Les parcours dans un vrai navigateur : `npm run test:browser`, avec `-- --complet` pour tirer vingt fois chaque exercice |
+
+Les dépendances vont dans un seul sens : `core` ← `math` ← `content` ← `learning` ← `components` ← `exercises` ← `screens`. Une règle d'apprentissage ne touche jamais à l'affichage. Seule exception : `src/learning/content-check.js` appelle les fonctions d'affichage de `src/math/`, pour vérifier que chaque formule s'écrit.
+
+## Moteur de maths
+
+Les énoncés contiennent des formules entre deux signes `$` et des nombres variables entre accolades :
+
+    Factorisez $f(x) = x^2 - {r+s}x + {r*s}$.
+
+1. `template.js` tire les nombres et remplit les accolades. La même graine donne toujours les mêmes nombres : un exercice se retrouve par son repère, `sd-fac-04#1234`.
+2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple.
+3. `answer.js` corrige ce que l'on tape. `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
+4. `figure.js` dessine les courbes en SVG.
+
+## État central
+
+Tout ce que l'application sait est dans `store` (`src/core/state.js`), découpé en tranches : `progress`, `journal`, `series`, `daily`, `tests`, `route`…
+
+    store.get('series')                          // lire
+    store.patch('series', { position: 3 })       // changer quelques champs
+    store.subscribe(['series'], callback)        // être prévenu
+
+- Les tranches de `src/core/persistence.js` sont enregistrées dans le navigateur à chaque changement.
+- Un composant ne change la progression que par les fonctions de `src/learning/`.
+- Ce qui ne concerne qu'un composant (une case cochée, un bouton armé) reste dans son `state`, changé par `setState()`.
+
+## Écrire un composant
+
+    /** Compteur : <m-counter label="Exercices"></m-counter>. */
+    class CounterComponent extends Component {
+        static slices = ['journal'];            // redessiné quand cette tranche change
+
+        /**
+         * Affiche le compteur.
+         *
+         * @return {string} HTML.
+         */
+        render() {
+            return `<button data-action="reset">${this.getAttribute('label')}</button>`;
+        }
+
+        /**
+         * Remet le compteur à zéro. Appelée par data-action.
+         *
+         * @return {void}
+         */
+        reset() {}
+    }
+
+    defineComponent('m-counter', CounterComponent);
+
+Les valeurs simples passent par des attributs, les objets et les fonctions par `setProps()`. Il n'y a pas de shadow DOM, pour garder un style commun. Ajouter ensuite le fichier à l'`index.js` de son dossier.
+
+## Règles à respecter
+
+Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGENTS.md`.
+
+- **Ne jamais changer ni réutiliser un identifiant d'exercice** : il relie l'exercice à la progression enregistrée.
+- **Ne jamais changer un nom enregistré** : les clés de `src/core/persistence.js`, les noms courts de `src/core/storage-formats.js`, les compétences et les niveaux.
+- Chaque fichier commence par un en-tête (description, auteur, date, licence), et chaque fonction a sa documentation avec `@param` et `@return`. Seules les fonctions fléchées courtes, passées en paramètre ou tenant en une expression, en sont dispensées.
+- Indentation de 4 espaces, 420 lignes par fichier au plus, pas de conditions imbriquées sur une ligne. `npm run check` le vérifie.
+- Pas de `(?<=` ni de `(?<!` dans les expressions régulières : ils bloquent les iPhone restés à iOS 15.
+
+## Ajouter un chapitre
+
+1. Créer un dossier du nom du chapitre (voir `src/content/chapters.js`) dans `data/questions/`, `data/proofs/`, `data/problems/` et `data/sheets/`.
+2. Déclarer ses compétences dans `src/content/skills.js`.
+3. Si le chapitre demande une nouvelle sorte de réponse, l'ajouter à `src/math/answer.js` et à `src/components/formula-field.js`.
+4. Passer `isReady` à `true` dans `src/content/chapters.js` quand tout est écrit.
+
+## Publier une version
+
+1. Changer `version` et `date` dans `app.json`, et compléter `CHANGELOG.md`.
+2. Construire et tester.
+3. Pousser sur la branche `main` : `.github/workflows/pages.yml` met la page en ligne sur GitHub Pages (à activer une fois dans Settings > Pages > Source : GitHub Actions).
+
+Renseigner aussi `depot` dans `app.json` avec l'adresse du dépôt : l'application affichera alors les liens vers le code et les signalements.
+
+## Auteur et licences
+
+© 2026 Michaël Douchin. Le code et le contenu ont été écrits avec Claude (Anthropic). L'architecture vient de [Germaine](https://github.com/mdouchin/germaine), du même auteur.
+
+| Partie | Licence |
+|---|---|
+| Code (`src/`, `build/`, `outils/`, `tests/`) | GPL-3.0-or-later, voir `LICENSE` |
+| Contenu (`data/`) et logo | CC BY-SA 4.0, voir `licences/` |
+| Police (`assets/nunito.woff2`) : © The Nunito Project Authors | OFL 1.1 |
+
+Matthieu n'est lié ni au ministère de l'Éducation nationale, ni à aucun organisme d'examen.

@@ -1,0 +1,67 @@
+/**
+ * @file Liste des écrans, avec leur titre et leur famille.
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+import { getFamily, NEUTRAL_FAMILY } from '../content/families.js';
+import { getGreeting } from '../core/dates.js';
+import { store } from '../core/state.js';
+
+/**
+ * Écrans : composant, titre, onglet actif et famille.
+ * `family` est la famille d'exercices qui donne sa couleur à l'écran ; sans elle, il est neutre.
+ */
+export const SCREENS = {
+    home: {
+        tag: 'm-home-screen',
+        tab: 'home',
+        /**
+         * Salue selon l'heure.
+         *
+         * @return {string} Titre.
+         */
+        get title() {
+            return getGreeting();
+        },
+    },
+    session: { tag: 'm-session-screen', title: 'Ma séance du jour', tab: 'home' },
+    dailyResult: {
+        tag: 'm-daily-result-screen',
+        title: 'Ma séance du jour',
+        tab: 'home',
+    },
+    welcome: { tag: 'm-welcome-screen', title: 'Premiers pas', tab: 'home' },
+    training: { tag: 'm-training-screen', title: '', tab: 'home' },
+    choose: {
+        tag: 'm-choose-screen',
+        title: 'S’exercer',
+        tab: 'choose',
+    },
+    dataCheck: { tag: 'm-data-check-screen', title: 'Contrôle', tab: 'choose' },
+    sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'sheets', family: 'cours' },
+    sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'sheets', family: 'cours' },
+    tests: { tag: 'm-tests-screen', title: 'Tests et devoirs', tab: 'tests' },
+    testResult: { tag: 'm-test-result-screen', title: 'Tests et devoirs', tab: 'tests' },
+    examIntro: { tag: 'm-exam-intro-screen', title: 'Tests et devoirs', tab: 'tests' },
+    exam: { tag: 'm-exam-screen', title: 'Tests et devoirs', tab: 'tests' },
+    progress: { tag: 'm-progress-screen', title: 'Vos progrès', tab: 'progress' },
+    backup: { tag: 'm-backup-screen', title: 'Vos progrès', tab: 'progress' },
+    about: { tag: 'm-about-screen', title: 'Vos progrès', tab: 'progress' },
+};
+
+/**
+ * Choisit la famille qui donne sa couleur à la page : celle de l'exercice, sinon celle de l'écran.
+ * Les écrans généraux sont neutres.
+ *
+ * @return {string} Nom de la famille.
+ */
+export function getPageFamily() {
+    const { screen } = store.get('route');
+    const { exercise } = store.get('series');
+    if (screen === 'training' && exercise) {
+        return exercise.type === 'lesson' ? 'cours' : getFamily(exercise.skill);
+    }
+    return (SCREENS[screen] && SCREENS[screen].family) || NEUTRAL_FAMILY;
+}

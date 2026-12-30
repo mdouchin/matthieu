@@ -1,0 +1,78 @@
+/*
+ * Boutons et liens.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.next {
+    display: block;
+    margin-top: 14px;
+    width: 100%;
+    padding: 13px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--acc);
+    color: var(--accfg);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+.next.no {
+    background: #b3202c;
+    color: #fff;
+}
+.next.alt {
+    background: var(--bg);
+    color: var(--link);
+}
+/* Pour continuer : toujours au même endroit, à portée du pouce droit. */
+.next.float {
+    position: fixed;
+    right: max(34px, calc(50vw - 286px));
+    bottom: 30%;
+    z-index: 4;
+    width: auto;
+    min-width: 150px;
+    margin: 0;
+    padding: 14px 22px;
+    box-shadow: 0 4px 16px rgb(0 0 0/0.35);
+}
+.under {
+    min-height: 30vh;
+}
+.two {
+    display: flex;
+    gap: 8px;
+}
+[hidden] {
+    display: none !important;
+}
+.known {
+    display: block;
+    margin-top: 10px;
+    padding: 8px 0;
+    background: none;
+    border: 0;
+    color: var(--mut);
+    text-decoration: underline;
+    font-size: 0.85rem;
+}
+select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+}
+.hint {
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--mut);
+}

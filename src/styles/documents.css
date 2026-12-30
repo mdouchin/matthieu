@@ -1,0 +1,67 @@
+/*
+ * Énoncés longs et questions.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+
+.doc {
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+fieldset {
+    border: 0;
+    margin: 0 0 18px;
+    padding: 0;
+}
+legend {
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 6px;
+}
+.ro {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 12px;
+    margin-top: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.ro input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--acc);
+}
+.ro:has(input:checked) {
+    border-color: var(--acc);
+}
+.ro.good {
+    border-color: var(--ok);
+    background: var(--okbg);
+    color: var(--ok);
+}
+.ro.bad {
+    border-color: var(--ko);
+    background: var(--kobg);
+    color: var(--ko);
+}
+.xh {
+    position: sticky;
+    top: calc(var(--navtop) + env(safe-area-inset-top, 0px));
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    margin: -22px -18px 14px;
+    padding: 12px 18px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    border-radius: 18px 18px 0 0;
+    font-variant-numeric: tabular-nums;
+}

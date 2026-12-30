@@ -1,0 +1,30 @@
+{
+    "name": "matthieu",
+    "private": true,
+    "description": "Application libre pour la spécialité mathématiques de première générale",
+    "author": "Michaël Douchin",
+    "license": "GPL-3.0-or-later",
+    "type": "module",
+    "scripts": {
+        "build": "node build/index.js",
+        "check:content": "node build/check-content.js",
+        "check": "npm run check:content && eslint . && prettier --check \"**/*.{js,css}\"",
+        "format": "prettier --write \"**/*.{js,css}\"",
+        "test": "npm run test:unit && npm run build && npm run test:browser",
+        "test:unit": "node --import ./tests/unit/setup.js --test --test-reporter=spec \"tests/unit/*.test.js\"",
+        "test:browser": "python3 tests/run_tests.py"
+    },
+    "devDependencies": {
+        "esbuild": "0.25.0",
+        "eslint": "9.39.5",
+        "eslint-plugin-jsdoc": "50.8.0",
+        "prettier": "3.4.2"
+    },
+    "prettier": {
+        "tabWidth": 4,
+        "printWidth": 100,
+        "singleQuote": true,
+        "embeddedLanguageFormatting": "off"
+    },
+    "version": "0.1.0"
+}
