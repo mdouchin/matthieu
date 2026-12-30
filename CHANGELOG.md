@@ -1,5 +1,10 @@
 # Changements
 
+## 0.2.1 – 30 décembre 2026
+
+- Ligne reprise : le curseur se place à la fin, et non plus au début
+- Démonstration animée dans le README, refaite par `outils/demo.py`
+
 ## 0.2.0 – 30 décembre 2026
 
 - Calcul écrit ligne à ligne sous la question : Entrée passe à la ligne, chaque égalité est vérifiée, et une ligne peut être reprise

@@ -218,7 +218,7 @@ class FormulaField extends Component {
         const rank = work.lines.indexOf(line);
         work.current = line;
         this.setState({ answer: line, editedLine: rank, message: '' });
-        this.find('.inp').focus();
+        this.focusEnd();
     }
 
     /**
@@ -229,8 +229,19 @@ class FormulaField extends Component {
     afterRender() {
         const field = this.find('.inp');
         if (field && this.props.onSubmit && !this.state.isLocked) {
-            field.focus();
+            this.focusEnd();
         }
+    }
+
+    /**
+     * Place le curseur à la fin du champ.
+     *
+     * @return {void}
+     */
+    focusEnd() {
+        const field = this.find('.inp');
+        field.focus();
+        field.setSelectionRange(field.value.length, field.value.length);
     }
 
     /**

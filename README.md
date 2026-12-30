@@ -16,6 +16,18 @@ Pour les élèves de première, la révision du bac et l'entrée en terminale. U
 
 Le contenu suit le programme officiel de spécialité de première générale. Il n'a pas été relu par un professeur de mathématiques. Corrections bienvenues.
 
+## Un exercice, du calcul à la solution
+
+<img src="docs/calcul-ligne-a-ligne.gif" width="375" alt="Résolution de x² + 7x + 6 = 0 : le discriminant, une erreur de calcul marquée « à revoir » puis corrigée, les deux solutions, et la correction détaillée.">
+
+1. On écrit son calcul ligne à ligne. Entrée, ou la touche ↵, passe à la ligne suivante.
+2. Chaque égalité est vérifiée : ✓ si elle est juste, « à revoir » sinon, sans compter d'erreur.
+3. On touche une ligne pour la corriger.
+4. La dernière ligne est la réponse. Deux solutions peuvent s'écrire sur deux lignes, `x1 = …` puis `x2 = …`.
+5. Après « Valider », la solution montre chaque étape, sous le calcul de l'élève.
+
+Pour refaire l'animation quand l'écran change : `npm run build`, puis `python3 outils/demo.py` (demande Playwright et Pillow).
+
 ## Construire et tester
 
     npm install                # une fois
@@ -46,7 +58,8 @@ Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 | `build/` | Construction de la page |
 | `data/` | Tout le contenu, en Markdown, un dossier par chapitre. Décrit dans `data/README.md`. |
 | `assets/` | La police Nunito, le logo et les icônes (refaits par `outils/logo.py`) |
-| `outils/` | Fabrication du logo |
+| `docs/` | Images de la documentation |
+| `outils/` | Fabrication du logo, et enregistrement de la démonstration animée (`outils/demo.py`) |
 | `tests/unit/` | Les tests unitaires, sans navigateur |
 | `tests/` | Les parcours dans un vrai navigateur : `npm run test:browser`, avec `-- --complet` pour tirer vingt fois chaque exercice |
 

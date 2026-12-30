@@ -110,7 +110,8 @@ def test_work_lines(browser, check):
         page.keyboard.press("Enter")
     is_wrong_marked = page.locator(".work .n").count() == 1
     page.click("[data-line='0']")
-    page.fill(".inp", "Δ = 25 - 24 = 1")
+    page.keyboard.press("Backspace")  # le curseur est à la fin de la ligne reprise
+    page.keyboard.type("1")
     page.keyboard.press("Enter")
     is_fixed = page.locator(".work .y").count() == 1 and page.locator(".work .n").count() == 0
     press(page, "Un coup de pouce")
