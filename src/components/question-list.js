@@ -5,15 +5,16 @@
  * @license GPL-3.0-or-later
  */
 
-import { isTypedQuestion, renderOption } from '../content/questions.js';
+import { getFieldTag, isTypedQuestion, renderOption } from '../content/questions.js';
 import { Component, defineComponent } from '../core/component.js';
-import { escapeHtml, joinHtml } from '../core/text.js';
+import { joinHtml } from '../core/text.js';
 import { getOptionOrder, isAnswered, isRightAnswer } from '../learning/scoring.js';
 import { renderText } from '../math/display.js';
 import { renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
 import './formula-field.js';
-import { renderPreview } from './work-lines.js';
+import { renderGivenAnswer } from './given-answer.js';
+import './variation-table.js';
 
 /**
  * Questions d'un exercice.
@@ -52,7 +53,7 @@ class QuestionList extends Component {
      */
     afterRender() {
         const { exercise, answers = [] } = this.props;
-        for (const field of this.querySelectorAll('m-formula-field')) {
+        for (const field of this.querySelectorAll('[data-field]')) {
             const index = Number(field.dataset.question);
             field.setProps({
                 kind: exercise.questions[index].expect,
@@ -72,7 +73,8 @@ class QuestionList extends Component {
     renderControl(question, index) {
         const { canType, exercise, seed, answers = [] } = this.props;
         if (canType && isTypedQuestion(question)) {
-            return `<m-formula-field data-question="${index}"></m-formula-field>`;
+            const tag = getFieldTag(question);
+            return `<${tag} data-field data-question="${index}"></${tag}>`;
         }
         return joinHtml(
             getOptionOrder(question, seed),
@@ -100,7 +102,7 @@ class QuestionList extends Component {
         if (typeof answer === 'number') {
             given = renderOption(question, question.options[answer]);
         } else if (isAnswered(answer)) {
-            given = renderPreview(answer) || escapeHtml(answer);
+            given = renderGivenAnswer(question, answer);
         }
         const expected = isRight
             ? ''

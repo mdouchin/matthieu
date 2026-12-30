@@ -5,16 +5,15 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderPreview } from '../../components/work-lines.js';
+import { renderGivenAnswer } from '../../components/given-answer.js';
 import { renderHeading } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY } from '../../content/families.js';
-import { renderOption } from '../../content/questions.js';
 import { SKILL_GROUPS } from '../../content/skills.js';
 import { defineComponent } from '../../core/component.js';
 import { ALL_LEVELS, LEVEL_NAMES, PASS_RATE } from '../../core/constants.js';
 import { formatLongDate } from '../../core/dates.js';
-import { escapeHtml, joinHtml } from '../../core/text.js';
+import { joinHtml } from '../../core/text.js';
 import { renderExerciseSummary } from '../../exercises/registry.js';
 import { startFilteredSeries } from '../../learning/free-series.js';
 import {
@@ -117,7 +116,7 @@ class LevelTestResult extends ResultComponent {
             }
             const answer = test.answers[index];
             const answerHtml = answer
-                ? `<div class="mut small">Votre réponse : ${this.renderGivenAnswer(exercise, answer)}</div>`
+                ? `<div class="mut small">Votre réponse : ${renderGivenAnswer(exercise.questions[0], answer)}</div>`
                 : '';
             corrections.push(
                 `<div class="cor">${renderExerciseSummary(exercise)}${answerHtml}</div>`,
@@ -127,20 +126,6 @@ class LevelTestResult extends ResultComponent {
             return '<p>Aucune erreur.</p>';
         }
         return `<h2>Corrections (${corrections.length})</h2>${corrections.join('')}`;
-    }
-
-    /**
-     * Affiche la réponse donnée : une proposition, ou un texte tapé.
-     *
-     * @param {import('../../content/exercises.js').Exercise} exercise Exercice.
-     * @param {string} answer Réponse.
-     * @return {string} HTML.
-     */
-    renderGivenAnswer({ questions: [question] }, answer) {
-        if (question.options.includes(answer)) {
-            return renderOption(question, answer);
-        }
-        return renderPreview(answer) || escapeHtml(answer);
     }
 
     /**

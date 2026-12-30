@@ -18,3 +18,4 @@ import './score-ring.js';
 import './sheet-body.js';
 import './sheet-link.js';
 import './step-list.js';
+import './variation-table.js';

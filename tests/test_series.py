@@ -20,6 +20,7 @@ def run(browser, check):
     test_exercises(browser, check)
     test_typing(browser, check)
     test_work_lines(browser, check)
+    test_variation_table(browser, check)
     test_problem(browser, check)
     test_choices(browser, check)
     test_result(browser, check)
@@ -135,6 +136,32 @@ def test_work_lines(browser, check):
     is_drafted = page.locator(".work .y").count() == 1 and page.locator(".opt").count() > 1
     is_free = page.evaluate("helpers.get('series').phase") == "question"
     check("brouillon au-dessus des réponses à choisir", is_drafted and is_free)
+
+
+def test_variation_table(browser, check):
+    """Complète un tableau de variations, incomplet puis faux, dans un problème avec sa figure.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    page.evaluate("helpers.showExercise('sd-pro-9#1')")
+    has_plan = page.locator(".plan .zone").count() == 1
+    page.fill("[data-row=bounds][data-index='0']", "0")
+    press(page, "Valider")
+    is_guided = "Il manque une valeur" in read_card(page)
+    press(page, "Un coup de pouce")
+    is_kept = page.input_value("[data-row=bounds][data-index='0']") == "0"
+    page.evaluate("helpers.fillTable(helpers.find('m-variation-table'), 'table: 0 ; 5 | 1 ↗ 2')")
+    press(page, "Valider")
+    is_wrong = "Pas tout à fait" in read_card(page)
+    has_tables = page.locator(".done .vtable").count() == 3  # le sien, le bon, la solution
+    check(
+        "tableau de variations : guidé, gardé, corrigé à côté du bon",
+        has_plan and is_guided and is_kept and is_wrong and has_tables,
+        [has_plan, is_guided, is_kept, is_wrong, page.locator(".done .vtable").count()],
+    )
 
 
 def test_problem(browser, check):

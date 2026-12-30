@@ -52,13 +52,49 @@ window.helpers = {
     },
 
     /**
+     * Remplit un tableau de variations, case par case.
+     *
+     * @param {HTMLElement} field Composant <m-variation-table>.
+     * @param {string} text Tableau, par exemple « table: 0 ; 2 | 1 ↗ 5 ».
+     * @return {void}
+     */
+    fillTable(field, text) {
+        const [bounds, variations] = text.replace('table:', '').split('|');
+        const arrows = variations.match(/[↗↘]/g);
+        if (arrows.length === 1) {
+            field.querySelector('[data-action="changeSize"]').click();
+        }
+        const write = (row, values) =>
+            values.forEach((value, index) => {
+                const cell = field.querySelector(`[data-row="${row}"][data-index="${index}"]`);
+                cell.value = value.trim();
+                cell.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        write('bounds', bounds.split(';'));
+        write('values', variations.split(/[↗↘]/));
+        arrows.forEach((arrow, index) => {
+            const turn = () =>
+                field.querySelector(`[data-action="turnArrow"][data-index="${index}"]`);
+            turn().click(); // croissante
+            if (arrow === '↘') {
+                turn().click();
+            }
+        });
+    },
+
+    /**
      * Répond juste à la question affichée, en tapant ou en choisissant.
      *
      * @param {Object} question Question.
      * @return {void}
      */
     answerQuestion(question) {
-        const { find, press } = window.helpers;
+        const { find, press, fillTable } = window.helpers;
+        if (find('m-variation-table .cell')) {
+            fillTable(find('m-variation-table'), question.options[0]);
+            press('submit');
+            return;
+        }
         const field = find('m-formula-field .inp:not([readonly])');
         if (field) {
             [field.value] = question.options;

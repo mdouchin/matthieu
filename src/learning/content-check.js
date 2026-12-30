@@ -91,8 +91,11 @@ function checkDraws(exercise) {
     const problems = new Set();
     for (let seed = 1; seed <= DRAW_COUNT; seed++) {
         try {
-            const { questions = [], text = '' } = drawExercise(exercise, seed);
+            const { questions = [], text = '', figure } = drawExercise(exercise, seed);
             renderText(text);
+            if (figure) {
+                renderFigure(figure);
+            }
             questions.flatMap(checkQuestion).forEach((problem) => problems.add(problem));
         } catch (error) {
             problems.add(error.message);

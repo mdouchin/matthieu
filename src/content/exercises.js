@@ -21,6 +21,7 @@ import { LONG_TYPES } from './skills.js';
  * @property {string} sheet Fiche de cours liée.
  * @property {string} [title] Titre d'un problème ou d'une démonstration.
  * @property {string} [text] Texte d'un problème.
+ * @property {string} [figure] Figure d'un problème (voir math/figure.js).
  * @property {import('./questions.js').Question[]} [questions] Questions : une seule pour une
  *     question courte.
  * @property {string} [ref] Repère d'un exercice dont les nombres sont tirés : « id#graine ».
@@ -61,7 +62,8 @@ export function drawExercise(exercise, seed = pickSeed()) {
             return null;
         }
         const text = exercise.text ? fillTemplate(exercise.text, values) : '';
-        return { ...exercise, ref, text, questions };
+        const figure = exercise.figure ? fillTemplate(exercise.figure, values) : '';
+        return { ...exercise, ref, text, figure, questions };
     });
 }
 

@@ -33,7 +33,7 @@ Chaque dossier contient un dossier par chapitre. Les fichiers se corrigent direc
 | `draw` | Nombres tirés au hasard : `-6..6` pour un intervalle d'entiers, `1 \| 2 \| 5` pour une liste |
 | `where` | Conditions à respecter ; sinon, on tire de nouveau |
 | `let` | Nombres qui se déduisent des précédents |
-| `figure` | Courbe à afficher, facultative |
+| `figure` | Courbe, tableau ou plan à afficher, facultatif |
 | `question` | Énoncé |
 | `expect` | Sorte de réponse, voir plus bas |
 | `answer` | Bonne réponse |
@@ -54,6 +54,7 @@ Les définitions sont séparées par ` ; `, avec un espace de chaque côté. Une
 | `expanded` | une expression développée et réduite | `x^2 - 5x + 6` |
 | `factored` | une expression factorisée | `(x - 2)(x - 3)` |
 | `canonical` | une forme canonique | `(x - 1)^2 + 3` |
+| `table` | un tableau de variations | `table: 0 ; 2 ; 5 \| 1 ↘ -3 ↗ 6` |
 | `choice` | un choix, jamais tapé | un texte, une formule entre `$`, ou une figure |
 
 ## Écrire des maths
@@ -80,6 +81,23 @@ Fonctions disponibles : `abs`, `gcd(a;b)`, `isSquare` (1 ou 0), `max`, `min`, `r
     curve: (x - 1)^2 - 4 & 2x | x: -3..5 | y: -5..4 | points: (1 ; -4) (3 ; 0) | numbers
 
 Une ou deux courbes, séparées par `&`, puis la fenêtre, les points marqués, et `numbers` pour écrire toutes les graduations.
+
+Un tableau de variations de $f$ : les valeurs de $x$, puis les images et les flèches. Pas d’image en `-∞` ni en `+∞`.
+
+    table: -∞ ; 2 ; +∞ | ↘ -3 ↗
+
+Un plan : largeur et hauteur, puis des éléments. Les points se comptent depuis le coin en haut à gauche.
+
+    plan: 10 4 | shape: 0,0 10,0 10,4 0,4 | zone: 0,0 1,0 1,1 0,1 | label: 0,0 nw A | label: 1/2,0 n x
+
+| Élément | Dessin |
+|---|---|
+| `shape` | un polygone vide |
+| `zone` | un polygone coloré |
+| `line` | une ligne brisée |
+| `label` | un point, un côté (`n`, `s`, `e`, `w`, `ne`… ou `c`), puis un nom. Une lettre minuscule s’écrit en italique |
+
+Une solution peut contenir une figure : une ligne `solution` qui ne contient qu’elle. Un problème a une `figure` dans son en-tête, visible pendant toutes ses questions.
 
 ## Une démonstration
 

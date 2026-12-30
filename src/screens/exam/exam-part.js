@@ -14,6 +14,7 @@ import { EXAM_PARTS } from '../../learning/exam-parts.js';
 import { countMissingInPart, finishExamPart, getCurrentPartId } from '../../learning/exam.js';
 import { countMissingAnswers } from '../../learning/scoring.js';
 import { renderText } from '../../math/display.js';
+import { renderFigure } from '../../math/figure.js';
 
 /** Partie du devoir en cours : dix questions sur une page, ou un problème à la fois. */
 class ExamPart extends Component {
@@ -53,11 +54,12 @@ class ExamPart extends Component {
      * @param {import('../../content/exercises.js').Exercise} problem Problème.
      * @return {string} HTML.
      */
-    renderProblem({ title, text }) {
+    renderProblem({ title, text, figure }) {
         return `
             <div class="chips tabs"></div>
             <h2>${title}</h2>
-            <p class="doc">${renderText(text)}</p>`;
+            <p class="doc">${renderText(text)}</p>
+            ${figure ? renderFigure(figure) : ''}`;
     }
 
     /**

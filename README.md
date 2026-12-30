@@ -7,10 +7,11 @@ Application libre pour la spécialité mathématiques de première générale. U
 Pour les élèves de première, la révision du bac et l'entrée en terminale. Un seul chapitre est écrit pour l'instant : **le second degré**.
 
 - Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
-- 92 questions à nombres variables : on tape sa réponse ou on la choisit
+- 97 questions à nombres variables : on tape sa réponse ou on la choisit
+- Tableaux de variations à compléter : valeurs et flèches
 - Lecture de courbes : racines, sommet, signe, inéquations, expression
 - 6 démonstrations à remettre dans l'ordre
-- 8 problèmes guidés, corrigés question par question
+- 12 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
 - 11 fiches de cours, avec recherche
 - Tests par niveau, et devoir blanc chronométré noté sur 20
 
@@ -47,7 +48,7 @@ Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 |---|---|
 | `src/main.js` | Démarrage de l'application |
 | `src/core/` | Socle : état central (`store.js`, `state.js`), enregistrement, base des composants, passage d'un écran à l'autre, textes, dates, hasard |
-| `src/math/` | Moteur de maths : lecture et affichage des formules, correction des réponses, tirage des nombres, courbes |
+| `src/math/` | Moteur de maths : lecture et affichage des formules, correction des réponses, tirage des nombres, courbes, tableaux de variations et plans |
 | `src/content/` | Contenu pédagogique : chapitres, compétences, exercices, fiches |
 | `src/learning/` | Règles d'apprentissage, sans affichage : progression, séance, tests, devoir, sauvegarde |
 | `src/components/` | Composants web réutilisables |
@@ -74,7 +75,7 @@ Les énoncés contiennent des formules entre deux signes `$` et des nombres vari
 1. `template.js` tire les nombres et remplit les accolades. La même graine donne toujours les mêmes nombres : un exercice se retrouve par son repère, `sd-fac-04#1234`.
 2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple.
 3. `answer.js` corrige ce que l'on tape. `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
-4. `figure.js` dessine les courbes en SVG.
+4. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques.
 
 ## État central
 
@@ -129,7 +130,7 @@ Les agents de code (Claude Code, Codex, Cursor…) lisent ces règles dans `AGEN
 
 1. Créer un dossier du nom du chapitre (voir `src/content/chapters.js`) dans `data/questions/`, `data/proofs/`, `data/problems/` et `data/sheets/`.
 2. Déclarer ses compétences dans `src/content/skills.js`.
-3. Si le chapitre demande une nouvelle sorte de réponse, l'ajouter à `src/math/answer.js` et à `src/components/formula-field.js`.
+3. Si le chapitre demande une nouvelle sorte de réponse, l'ajouter à `src/math/answer.js` et à `src/components/formula-field.js`, ou lui faire un composant comme `variation-table.js`.
 4. Passer `isReady` à `true` dans `src/content/chapters.js` quand tout est écrit.
 
 ## Publier une version

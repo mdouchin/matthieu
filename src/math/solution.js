@@ -6,6 +6,7 @@
  */
 
 import { renderFormula, renderText, writeFormula } from './display.js';
+import { isFigure, renderFigure } from './figure.js';
 
 /** Au-delà, le membre de gauche a sa propre ligne, et les suivants viennent dessous. */
 const MAX_LEFT_LENGTH = 14;
@@ -48,10 +49,13 @@ function renderEqualities([left, ...others]) {
 /**
  * Affiche une ligne de la solution.
  *
- * @param {string} line Phrase, ou calcul.
+ * @param {string} line Phrase, calcul ou figure.
  * @return {string} HTML.
  */
 function renderLine(line) {
+    if (isFigure(line)) {
+        return renderFigure(line);
+    }
     const [, formula = ''] = line.match(FORMULA_PATTERN) || [];
     const members = formula ? splitEqualities(formula) : [];
     if (members.length > 2) {

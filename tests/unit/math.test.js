@@ -11,8 +11,10 @@ import { createRandom } from '../../src/core/random.js';
 import { checkAnswer } from '../../src/math/answer.js';
 import { renderFormula, renderText, writeFormula } from '../../src/math/display.js';
 import { evaluateText, isTrue } from '../../src/math/evaluate.js';
-import { readFigure, renderFigure } from '../../src/math/figure.js';
+import { readCurves } from '../../src/math/curve.js';
+import { renderFigure } from '../../src/math/figure.js';
 import { formatNumber, formatQuadraticRoot, formatRoot } from '../../src/math/numbers.js';
+import { readTable, writeTable } from '../../src/math/table.js';
 import { drawTemplate, fillTemplate, TemplateError } from '../../src/math/template.js';
 import { FormulaError } from '../../src/math/tokenizer.js';
 
@@ -169,7 +171,7 @@ test('énoncé : calculs, conditions et accolades', () => {
 
 test('figure : fenêtre, points et courbes', () => {
     const text = 'curve: x^2 - 1 & 2x | x: -3..3 | y: -2..4 | points: (1 ; 0) (-1 ; 0)';
-    const figure = readFigure(text);
+    const figure = readCurves(text);
     assert.deepEqual(
         [figure.x, figure.y],
         [
@@ -182,4 +184,29 @@ test('figure : fenêtre, points et courbes', () => {
         [-1, 0],
     ]);
     assert.equal(renderFigure(text).match(/class="curve/g).length, 2);
+});
+
+test('tableau de variations : lecture, affichage et correction', () => {
+    const expected = 'table: 0 ; 2 ; 4 | 24 ↗ 32 ↘ 24';
+    const check = (text) => checkAnswer('table', text, expected);
+    assert.equal(writeTable(readTable(expected)), expected);
+    assert.equal(renderFigure(expected).match(/<svg/g).length, 2);
+    assert.equal(check('table: 0 ; 4/2 ; 4 | 24 ↗ 32 ↘ 24'), 'correct');
+    assert.equal(check('table: 0 ; 2 ; 4 | 24 ↘ 32 ↗ 24'), 'wrong');
+    assert.equal(check('table: 0 ; 4 | 24 ↗ 24'), 'wrong');
+    assert.equal(check('table: 0 ; 2 ; 4 | 24 ↗ 32 ? 24'), 'unreadable');
+    assert.equal(check('table: 0 ; 2 ; 4 | 24 ↗ ↘ 24'), 'unreadable');
+    const infinite = 'table: -∞ ; 1 ; +∞ | ↘ -3 ↗';
+    assert.equal(checkAnswer('table', infinite, infinite), 'correct');
+    assert.equal(checkAnswer('table', 'table: 0 ; 1 ; 5 | 1 ↘ -3 ↗ 2', infinite), 'wrong');
+});
+
+test('une borne finie à la place de l’infini est une erreur', () => {
+    assert.equal(checkAnswer('interval', ']1 ; 2]', ']-∞ ; 2]'), 'wrong');
+});
+
+test('plan : zones et noms, élément inconnu refusé', () => {
+    const plan = 'plan: 4 2 | shape: 0,0 4,0 4,2 0,2 | zone: 0,0 1/2,0 0,1 | label: 0,0 nw A';
+    assert.match(renderFigure(plan), /class="zone".*>A<\/text>/s);
+    assert.throws(() => renderFigure('plan: 4 2 | rond: 1,1'));
 });

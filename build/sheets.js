@@ -12,7 +12,7 @@ const RESERVED_SECTIONS = ['Examples', 'Trap'];
 
 const MIN_EXAMPLES = 2;
 
-const FIGURE_START = 'curve:';
+const FIGURE_PATTERN = /^(?:curve|table|plan):/;
 
 /**
  * Découpe des lignes en tableaux, figures, règles et paragraphes.
@@ -51,7 +51,7 @@ function readBlocks(lines, place, problems) {
         endTable();
         if (line.startsWith('- ')) {
             blocks.push({ type: 'rule', text: readList([line])[0] });
-        } else if (line.startsWith(FIGURE_START)) {
+        } else if (FIGURE_PATTERN.test(line)) {
             blocks.push({ type: 'figure', text: line });
         } else if (line.trim()) {
             blocks.push({ type: 'text', text: readParagraphs([line]) });

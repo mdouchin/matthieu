@@ -1,5 +1,13 @@
 # Changements
 
+## 0.3.0 – 30 décembre 2026
+
+- Tableaux de variations à compléter : valeurs, flèches, avec ou sans changement de sens
+- Figures géométriques cotées dans les énoncés
+- Quatre problèmes en deux parties, étude d'une fonction puis situation concrète : le vitrail, le local sous le toit, le prix du concert, le drapeau à croix
+- Cinq questions sur les tableaux de variations, et une partie dans la fiche « Variations et optimisation »
+- Une borne finie donnée à la place de l'infini n'est plus prise pour une valeur approchée
+
 ## 0.2.1 – 30 décembre 2026
 
 - Ligne reprise : le curseur se place à la fin, et non plus au début

@@ -8,6 +8,7 @@
 import { areEqual, evaluate } from './evaluate.js';
 import { hasForm } from './forms.js';
 import { parseExpression, parseRow } from './parser.js';
+import { isInfinite, readTable } from './table.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
 
 /**
@@ -88,7 +89,9 @@ function compareNumbers(given, expected) {
     if (areEqual(given, expected)) {
         return ANSWER_STATUS.CORRECT;
     }
-    const isClose = Math.abs(given - expected) <= APPROXIMATION * Math.abs(expected);
+    const isClose =
+        Number.isFinite(expected) &&
+        Math.abs(given - expected) <= APPROXIMATION * Math.abs(expected);
     const isExpectedSimple = Number.isInteger(expected * 100);
     return isClose && !isExpectedSimple ? ANSWER_STATUS.APPROXIMATE : ANSWER_STATUS.WRONG;
 }
@@ -205,6 +208,35 @@ function compareIntervals(given, expected) {
 }
 
 /**
+ * Liste les nombres d'un tableau de variations. Il n'y a pas d'image en −∞ ni en +∞.
+ *
+ * @param {import('./table.js').VariationTable} table Tableau.
+ * @return {number[]} Valeurs de x, puis images.
+ */
+function readTableNumbers({ bounds, values }) {
+    const images = values.filter((value, index) => !isInfinite(bounds[index]));
+    return [...bounds, ...images].map(readNumber);
+}
+
+/**
+ * Compare deux tableaux de variations.
+ *
+ * @param {string} givenText Tableau donné.
+ * @param {string} expectedText Tableau attendu.
+ * @return {string} Résultat.
+ */
+function compareTables(givenText, expectedText) {
+    const [given, expected] = [givenText, expectedText].map(readTable);
+    const numbers = readTableNumbers(given);
+    if (given.arrows.includes('?')) {
+        throw new FormulaError('il manque une flèche');
+    }
+    return given.arrows.join() === expected.arrows.join()
+        ? compareSets(numbers, readTableNumbers(expected))
+        : ANSWER_STATUS.WRONG;
+}
+
+/**
  * Range les nombres d'un ensemble de solutions, du plus petit au plus grand.
  *
  * @param {string} text Nombres séparés par « ; », ou « ∅ ».
@@ -230,6 +262,7 @@ const COMPARERS = {
     expanded: (given, expected) => compareExpressions(given, expected, 'expanded'),
     factored: (given, expected) => compareExpressions(given, expected, 'factored'),
     canonical: (given, expected) => compareExpressions(given, expected, 'canonical'),
+    table: compareTables,
 };
 
 /** Sortes de réponses que l'on peut taper. */

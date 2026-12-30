@@ -10,6 +10,7 @@ import { renderWork } from '../components/work-lines.js';
 import { defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
 import { renderText } from '../math/display.js';
+import { isFigure, renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
 import { checkLines } from '../math/work.js';
 import { describeResult, ExerciseComponent } from './exercise-component.js';
@@ -37,7 +38,7 @@ export class ProblemExercise extends ExerciseComponent {
      * @return {string} HTML.
      */
     render() {
-        const { title, text, questions } = this.exercise;
+        const { title, text, figure, questions } = this.exercise;
         const { results, isCorrecting } = this.state;
         const done = joinHtml(results, (result, index) => this.renderDone(result, index));
         const isFinished = results.length === questions.length;
@@ -51,6 +52,7 @@ export class ProblemExercise extends ExerciseComponent {
         return `
             ${this.renderHeading(title)}
             <p class="doc">${renderText(text)}</p>
+            ${figure ? renderFigure(figure) : ''}
             ${done}
             <div data-current>${current}</div>`;
     }
@@ -58,16 +60,17 @@ export class ProblemExercise extends ExerciseComponent {
     /**
      * Affiche une question corrigée.
      *
-     * @param {{isCorrect: boolean, verdict: string, lines: string[]}} result Résultat.
+     * @param {{isCorrect: boolean, verdict: string, lines: string[], text: string}} result Résultat.
      * @param {number} index Rang de la question.
      * @return {string} HTML.
      */
-    renderDone({ isCorrect, verdict, lines }, index) {
+    renderDone({ isCorrect, verdict, lines, text: given }, index) {
         const { text, solution, expect, options } = this.exercise.questions[index];
         return `
             <section class="done">
                 <p><b>${index + 1}.</b> ${renderText(text)}</p>
                 ${lines.length ? renderWork(lines, checkLines(lines, { kind: expect, expected: options[0] })) : ''}
+                ${!isCorrect && isFigure(given) ? renderFigure(given) : ''}
                 <div class="fb res ${isCorrect ? 'y' : 'n'}">
                     <strong>${verdict}</strong>${renderSolution(solution)}
                 </div>

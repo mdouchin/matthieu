@@ -13,7 +13,7 @@ import { fillTemplate } from '../math/template.js';
 /**
  * @typedef {Object} Question Question posée, avec ses nombres.
  * @property {string} text Énoncé ; les formules sont entre deux signes $.
- * @property {string} [figure] Description d'une courbe (voir math/figure.js).
+ * @property {string} [figure] Description d'une figure (voir math/figure.js).
  * @property {string} expect Sorte de réponse : 'choice', ou l'une de TYPED_KINDS.
  * @property {string[]} options Réponses proposées ; la bonne est toujours la première.
  * @property {string} [hint] Coup de pouce.
@@ -31,6 +31,16 @@ export const TRUE_FALSE = ['Vrai', 'Faux'];
  */
 export function isTypedQuestion(question) {
     return TYPED_KINDS.includes(question.expect);
+}
+
+/**
+ * Donne le composant où écrire la réponse à une question.
+ *
+ * @param {Question} question Question que l'on peut taper.
+ * @return {string} Nom de la balise.
+ */
+export function getFieldTag({ expect }) {
+    return expect === 'table' ? 'm-variation-table' : 'm-formula-field';
 }
 
 /**

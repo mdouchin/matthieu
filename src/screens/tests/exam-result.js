@@ -19,6 +19,7 @@ import { startFilteredSeries } from '../../learning/free-series.js';
 import { countCorrectAnswers } from '../../learning/scoring.js';
 import { getMark, getVerdict } from '../../learning/test-results.js';
 import { renderText } from '../../math/display.js';
+import { renderFigure } from '../../math/figure.js';
 import { ResultComponent } from './result-component.js';
 
 /** Résultat d'un devoir blanc : note par partie et corrections. */
@@ -83,7 +84,7 @@ class ExamResult extends ResultComponent {
      * @return {string} HTML.
      */
     renderCorrection(exercise) {
-        const { ref, title, text, skill, questions } = exercise;
+        const { ref, title, text, figure, skill, questions } = exercise;
         const points = countCorrectAnswers(exercise, this.props.test.answers[ref]);
         const isRight = points === questions.length;
         const mark = isRight ? '<span class="yes">✓</span>' : '<span class="nope">✗</span>';
@@ -91,6 +92,7 @@ class ExamResult extends ResultComponent {
             <details class="cor f-${getFamily(skill)}">
                 <summary>${mark} ${title || SKILL_NAMES[skill]} · ${points}/${questions.length}</summary>
                 ${text ? `<p class="doc">${renderText(text)}</p>` : ''}
+                ${figure ? renderFigure(figure) : ''}
                 <m-question-list data-exercise="${ref}"></m-question-list>
             </details>`;
     }

@@ -7,7 +7,7 @@
 
 import { renderDiscreetLink, renderHeading } from '../components/markup.js';
 import { getFamily, renderFamilyIcon } from '../content/families.js';
-import { isTypedQuestion, renderOption } from '../content/questions.js';
+import { getFieldTag, isTypedQuestion, renderOption } from '../content/questions.js';
 import { SKILL_NAMES } from '../content/skills.js';
 import { Component } from '../core/component.js';
 import { LEVEL_NAMES } from '../core/constants.js';
@@ -68,12 +68,14 @@ export class ExerciseComponent extends Component {
     renderQuestion(question) {
         const isTyping = isTypedQuestion(question) && store.get('isTypingMode');
         const { isHintShown, isDraftShown } = this.state;
+        const tag = getFieldTag(question);
+        const hasDraft = isDraftShown && !(isTyping && tag === 'm-formula-field');
         return `
             <p class="q">${renderText(question.text)}</p>
             ${question.figure ? renderFigure(question.figure) : ''}
             ${isHintShown ? `<p class="clue"><b>Coup de pouce :</b> ${renderText(question.hint)}</p>` : ''}
-            ${isDraftShown && !isTyping ? '<m-formula-field data-draft></m-formula-field>' : ''}
-            ${isTyping ? '<m-formula-field data-answer></m-formula-field>' : '<m-choice-list></m-choice-list>'}
+            ${hasDraft ? '<m-formula-field data-draft></m-formula-field>' : ''}
+            ${isTyping ? `<${tag} data-answer></${tag}>` : '<m-choice-list></m-choice-list>'}
             ${this.renderLinks(question)}`;
     }
 
@@ -87,11 +89,12 @@ export class ExerciseComponent extends Component {
         const { isHintShown, isDraftShown } = this.state;
         const canType = isTypedQuestion(question);
         const isTyping = canType && store.get('isTypingMode');
+        const hasLines = isTyping && getFieldTag(question) === 'm-formula-field';
         const switchLabel = isTyping ? 'Choisir parmi des réponses' : 'Taper ma réponse';
         return `
             <div class="links">
                 ${question.hint && !isHintShown ? renderDiscreetLink('Un coup de pouce', 'showHint') : ''}
-                ${isTyping || isDraftShown ? '' : renderDiscreetLink('Un brouillon', 'showDraft')}
+                ${hasLines || isDraftShown ? '' : renderDiscreetLink('Un brouillon', 'showDraft')}
                 ${canType ? renderDiscreetLink(switchLabel, 'switchMode') : ''}
             </div>`;
     }
@@ -108,14 +111,20 @@ export class ExerciseComponent extends Component {
         const work = this.getWork(question);
         const draft = this.find('[data-draft]');
         if (draft) {
-            draft.setProps({ kind: isTypedQuestion(question) ? question.expect : 'number', work });
+            const hasKind = isTypedQuestion(question) && question.expect !== 'table';
+            draft.setProps({ kind: hasKind ? question.expect : 'number', work });
         }
         const field = this.find('[data-answer]');
         if (field) {
-            store.set('hint', TYPING_HINT);
+            const isTable = question.expect === 'table';
+            store.set('hint', isTable ? '' : TYPING_HINT);
             field.setProps({
                 kind: question.expect,
                 work,
+                value: work.table,
+                onInput: (text) => {
+                    work.table = isTable ? text : '';
+                },
                 expected: question.options[0],
                 onSubmit: (text, isCorrect) => onAnswer({ isCorrect, text, hasGivenUp: false }),
                 onGiveUp: () => onAnswer({ isCorrect: false, text: '', hasGivenUp: true }),
@@ -130,7 +139,7 @@ export class ExerciseComponent extends Component {
         }));
         this.find('m-choice-list').setProps({
             options,
-            layout: isFigure(question.options[0]) ? 'pics' : '',
+            layout: question.options[0].startsWith('curve:') ? 'pics' : '',
             onChoose: ({ isCorrect, text }) => onAnswer({ isCorrect, text, hasGivenUp: false }),
         });
         store.set('hint', `Touches 1 à ${options.length} pour répondre, Entrée pour continuer.`);
@@ -140,12 +149,13 @@ export class ExerciseComponent extends Component {
      * Donne le calcul écrit pour une question. Il reste quand l'exercice est redessiné.
      *
      * @param {import('../content/questions.js').Question} question Question.
-     * @return {{lines: string[], current: string}} Lignes écrites et ligne en cours.
+     * @return {{lines: string[], current: string, table: string}} Lignes écrites, ligne en
+     *     cours et tableau commencé.
      */
     getWork(question) {
         if (this.workQuestion !== question) {
             this.workQuestion = question;
-            this.work = { lines: [], current: '' };
+            this.work = { lines: [], current: '', table: '' };
         }
         return this.work;
     }
@@ -202,6 +212,9 @@ export function describeResult({ isCorrect, hasGivenUp }, question) {
     }
     const [expected] = question.options;
     const start = hasGivenUp ? 'Voici la réponse' : 'Pas tout à fait';
+    if (question.expect === 'table') {
+        return `${start}. Le bon tableau :${renderFigure(expected)}`;
+    }
     return isFigure(expected)
         ? `${start}.${renderFigure(expected)}`
         : `${start} : ${renderOption(question, expected)}`;

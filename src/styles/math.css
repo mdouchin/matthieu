@@ -321,3 +321,116 @@ strong .math {
 .chain .whole {
     grid-column: 1 / -1;
 }
+
+/* Plan coté. */
+.plan .shape {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+.plan .zone {
+    fill: var(--acc);
+    fill-opacity: 0.22;
+    stroke: var(--acc);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+.plan text {
+    fill: var(--fg);
+    font-size: 14px;
+}
+.plan .unknown {
+    font:
+        italic 600 17px 'Times New Roman',
+        serif;
+}
+
+/* Tableau de variations : une ligne pour x, une ligne plus haute pour f(x). */
+.vtable {
+    display: grid;
+    grid-template-columns: 2.8em minmax(0, 1fr);
+    width: min(100%, 360px);
+    margin: 0 auto 16px;
+    border: 1.5px solid var(--mut);
+    background: var(--card);
+    color: var(--fg);
+    font-size: 1rem;
+    font-weight: 500;
+}
+.solution .vtable,
+.opt .vtable {
+    margin: 0 auto;
+}
+strong .vtable {
+    margin-top: 8px;
+}
+.vtable > b {
+    display: grid;
+    place-items: center;
+    border-right: 1.5px solid var(--mut);
+}
+.vtable .row {
+    display: flex;
+    padding: 0 3px;
+    text-align: center;
+}
+.vtable > :nth-child(n + 3) {
+    border-top: 1.5px solid var(--mut);
+}
+.vtable .row > * {
+    flex: 1.6 1 0;
+    align-self: center;
+    min-width: 0;
+    padding: 5px 0;
+}
+.vtable .row > i,
+.vtable .row > .arrow {
+    flex-grow: 1;
+}
+.vtable .tall {
+    min-height: 104px;
+}
+.vtable .tall > .high {
+    align-self: start;
+}
+.vtable .tall > .low {
+    align-self: end;
+}
+.vtable svg {
+    width: 34px;
+    max-width: 100%;
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.vtable .cell {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 1px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    font: 600 1rem var(--font);
+    text-align: center;
+}
+.vtable .cell:focus {
+    border-color: var(--acc);
+}
+.vtable button {
+    display: grid;
+    width: 100%;
+    min-height: 52px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 1.3rem;
+}
+.vtable .empty {
+    background: var(--bg);
+    color: var(--mut);
+}

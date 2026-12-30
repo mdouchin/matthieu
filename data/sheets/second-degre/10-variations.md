@@ -17,6 +17,17 @@ Une fonction du second degré change de sens une seule fois, en $α = -b/(2a)$. 
 - $α$ est aussi le milieu des racines, quand il y en a deux.
 - Deux nombres à la même distance de $α$ ont la même image.
 
+## Dresser un tableau de variations
+
+Exemple : $f(x) = x^2 - 4x + 1$ sur $[0 ; 5]$.
+
+table: 0 ; 2 ; 5 | 1 ↘ -3 ↗ 6
+
+- On calcule $α$ : ici, $α = 4/2 = 2$.
+- Le signe de $a$ donne le sens des flèches.
+- On calcule l’image de $α$ et celles des bornes : $f(0) = 1$, $f(2) = -3$ et $f(5) = 6$.
+- Si $α$ n’est pas dans l’intervalle, il n’y a qu’une seule flèche.
+
 ## Résoudre un problème d’optimisation
 
 - On choisit l’inconnue $x$, et on dit entre quelles valeurs elle varie.

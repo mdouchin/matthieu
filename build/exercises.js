@@ -133,7 +133,7 @@ export function readQuestions(problems) {
  */
 export function readProblems(problems) {
     return readDocuments('problems', problems).map(({ place, fields, title, intro, sections }) => ({
-        ...pickFields(fields, ['id', 'skill', 'level', 'sheet', ...DRAW_FIELDS]),
+        ...pickFields(fields, ['id', 'skill', 'level', 'sheet', 'figure', ...DRAW_FIELDS]),
         type: 'problem',
         title,
         text: readParagraphs(intro),

@@ -39,6 +39,19 @@ export class QuestionExercise extends ExerciseComponent {
     }
 
     /**
+     * Rappelle le tableau de variations de l'élève s'il est faux : son champ a disparu.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @param {{isCorrect: boolean, text: string}} answer Réponse.
+     * @return {string} HTML.
+     */
+    renderGivenTable({ expect }, { isCorrect, text }) {
+        return expect === 'table' && !isCorrect && text
+            ? `<p>Votre tableau :</p>${renderFigure(text)}`
+            : '';
+    }
+
+    /**
      * Installe la réponse.
      *
      * @return {void}
@@ -49,7 +62,8 @@ export class QuestionExercise extends ExerciseComponent {
             this.submitAnswer({
                 ...answer,
                 verdict: describeResult(answer, question),
-                details: renderSolution(question.solution),
+                details:
+                    this.renderGivenTable(question, answer) + renderSolution(question.solution),
             }),
         );
     }

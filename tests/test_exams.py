@@ -76,13 +76,23 @@ def test_exam(browser, check):
     widths = [get_page_width(page)]
     press(page, "Terminer")
     press(page, "Commencer")
-    fields = page.locator(".inp")
     expected = page.evaluate("""
         matthieu.getExercise(helpers.get('exam').exerciseIds.problemes[0]).questions
             .filter(matthieu.isTypedQuestion).map(({ options }) => options[0])
     """)
-    for index, answer in enumerate(expected):
-        fields.nth(index).fill(answer)
+    page.evaluate(
+        """(answers) => document.querySelectorAll('[data-field]').forEach((field, index) => {
+            if (field.matches('m-variation-table')) {
+                helpers.fillTable(field, answers[index]);
+                return;
+            }
+            const input = field.querySelector('.inp');
+            input.value = answers[index];
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        })""",
+        expected,
+    )
+    first_value = page.locator("[data-field] input").first.input_value()
     page.evaluate("""
         document.querySelectorAll('.card input[value="0"][type=radio]')
             .forEach((input) => input.click())
@@ -91,11 +101,11 @@ def test_exam(browser, check):
     widths.append(get_page_width(page))
     page.click("[data-action=showExercise][data-value='1']")
     page.click("[data-action=showExercise][data-value='0']")
-    is_kept = page.locator(".inp").first.input_value() == expected[0]
+    is_kept = page.locator("[data-field] input").first.input_value() == first_value != ""
     page.reload()
     open_tab(page, "tests")
     press(page, "Reprendre le devoir")
-    is_resumed = page.locator(".inp").first.input_value() == expected[0]
+    is_resumed = page.locator("[data-field] input").first.input_value() == first_value != ""
     press(page, "Terminer")
     press(page, "sans réponse")
     parts = page.evaluate("helpers.get('tests')[0].parts")
