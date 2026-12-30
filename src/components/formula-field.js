@@ -20,18 +20,18 @@ const MAX_ROW_LENGTH = 6;
 
 /** Autres touches, et exemple, selon la sorte de réponse (voir math/answer.js). */
 const KINDS = {
-    number: { keys: ['x', '√', '²', '(', ')', 'Δ'], example: '−3, 5/2 ou 1+√5' },
+    number: { keys: ['x', 'x²', '²', '√', '(', ')', 'Δ'], example: '−3, 5/2 ou 1+√5' },
     set: {
-        keys: ['x', '√', '²', '(', ')', 'Δ', ';', '∅'],
+        keys: ['x', 'x²', '²', '√', '(', ')', 'Δ', ';', '∅'],
         example: '−1 ; 5/2, ou ∅ s’il n’y en a pas',
     },
     interval: {
-        keys: ['x', ']', '[', ';', '−∞', '+∞', '∪', 'ℝ', '∅'],
+        keys: ['x²', '²', '√', 'Δ', ';', '∅', ']', '[', '−∞', '+∞', '∪', 'ℝ'],
         example: ']−∞ ; 2] ∪ [5 ; +∞[',
     },
-    expanded: { keys: ['x', '²', '(', ')'], example: '3x² − 2x + 1' },
-    factored: { keys: ['x', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
-    canonical: { keys: ['x', '²', '(', ')'], example: '2(x − 1)² + 3' },
+    expanded: { keys: ['x', 'x²', '²', '(', ')'], example: '3x² − 2x + 1' },
+    factored: { keys: ['x', 'x²', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
+    canonical: { keys: ['x', 'x²', '²', '(', ')'], example: '2(x − 1)² + 3' },
 };
 
 /** Ce qu'il faut corriger dans l'écriture, sans compter d'erreur. */

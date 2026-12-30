@@ -1,5 +1,9 @@
 # Changements
 
+## 0.3.1 – 30 décembre 2026
+
+- Touche x² sous toutes les réponses à taper, et touche ² agrandie
+
 ## 0.3.0 – 30 décembre 2026
 
 - Tableaux de variations à compléter : valeurs, flèches, avec ou sans changement de sens

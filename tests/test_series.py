@@ -50,8 +50,8 @@ def test_typing(browser, check):
     page = browser.open()
     page.evaluate("helpers.showExercise('sd-fac-04#1')")
     answer = page.evaluate("helpers.get('series').exercise.questions[0].options[0]")
-    page.fill(".inp", "x")
-    page.click("[data-key='²']")
+    page.fill(".inp", "")
+    page.click("[data-key='x²']")
     is_previewed = page.locator(".preview sup").inner_text() == "2"
     for key in ("+", "−", "×", "/"):
         page.click(f"[data-key='{key}']")

@@ -296,6 +296,10 @@ strong .math {
 .work .n small {
     color: var(--ko);
 }
+.key[data-key='²'] {
+    font-size: 1.7rem;
+    line-height: 1;
+}
 .key.enter {
     background: var(--bg);
 }
