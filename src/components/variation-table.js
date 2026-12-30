@@ -6,6 +6,8 @@
  */
 
 import { Component, defineComponent } from '../core/component.js';
+import { getInputMode } from '../core/keyboard-choice.js';
+import { store } from '../core/state.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import {
@@ -19,7 +21,7 @@ import {
     UP,
     writeTable,
 } from '../math/table.js';
-import { renderButton } from './markup.js';
+import { renderButton, renderKeyboardLink } from './markup.js';
 
 /** Signes utiles, absents de certains claviers de téléphone. */
 const KEYS = ['−', '/', '√', '−∞', '+∞'];
@@ -98,10 +100,11 @@ class VariationTableField extends Component {
             renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
             <p class="small">${ADVICE}</p>
-            <span class="vtable editable">${cells}</span>
+            <span class="vtable editable" data-visible>${cells}</span>
             <button type="button" class="known" data-action="changeSize">${sizeLabel}</button>
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
             <div class="keys">${keys}</div>
+            ${renderKeyboardLink()}
             ${this.props.onSubmit ? buttons : ''}`;
     }
 
@@ -115,7 +118,7 @@ class VariationTableField extends Component {
      */
     renderCell(row, text, index) {
         const name = row === 'bounds' ? 'Valeur de x' : 'Image';
-        return `<input class="cell" aria-label="${name}, colonne ${index + 1}" autocomplete="off"
+        return `<input class="cell" data-keyboard="table" ${getInputMode()} aria-label="${name}, colonne ${index + 1}" autocomplete="off"
             data-row="${row}" data-index="${index}" data-on-input="updateCell"
             value="${escapeHtml(text)}">`;
     }
@@ -193,6 +196,31 @@ class VariationTableField extends Component {
         cell.setRangeText(dataset.key, cell.selectionStart, cell.selectionEnd, 'end');
         cell.focus();
         this.updateCell(cell);
+    }
+
+    /**
+     * Passe à la case suivante, de gauche à droite puis de haut en bas.
+     *
+     * @return {void}
+     */
+    goNext() {
+        const cells = [...this.querySelectorAll('.cell')];
+        const next = cells[cells.indexOf(document.activeElement) + 1];
+        if (next) {
+            next.focus({ preventScroll: true });
+            next.select();
+        }
+    }
+
+    /**
+     * Revient au clavier de l'application. Le choix est retenu.
+     *
+     * @return {void}
+     */
+    useAppKeyboard() {
+        store.set('usesPhoneKeyboard', false);
+        this.refresh();
+        this.find('[data-keyboard]').focus();
     }
 
     /**

@@ -9,6 +9,7 @@ import './components/index.js';
 import './exercises/index.js';
 import './layout/index.js';
 import './screens/index.js';
+import { followKeyboardChoice } from './core/keyboard-choice.js';
 import { enableKeyboardShortcuts } from './core/keyboard.js';
 import { showToast } from './core/notifications.js';
 import { findSliceByKey, loadSlice, persistChanges } from './core/persistence.js';
@@ -72,6 +73,7 @@ function startApplication() {
         );
     });
     followTheme();
+    followKeyboardChoice();
     enableKeyboardShortcuts();
     store.subscribe(['route', 'series'], applyPageColor);
     window.addEventListener('storage', followOtherTabs);
@@ -80,7 +82,8 @@ function startApplication() {
         <m-page-header></m-page-header>
         <m-screen-outlet class="card"></m-screen-outlet>
         <m-hint></m-hint>
-        <m-toast></m-toast>`;
+        <m-toast></m-toast>
+        <m-math-keyboard></m-math-keyboard>`;
     openFirstScreen();
     exposeForTests();
 }

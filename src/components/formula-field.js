@@ -6,10 +6,12 @@
  */
 
 import { Component, defineComponent } from '../core/component.js';
+import { getInputMode, usesAppKeyboard } from '../core/keyboard-choice.js';
+import { store } from '../core/state.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
 import { checkLines, getWorkAnswer } from '../math/work.js';
-import { renderButton } from './markup.js';
+import { renderButton, renderKeyboardLink } from './markup.js';
 import { renderPreview, renderWork } from './work-lines.js';
 
 /** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
@@ -40,6 +42,9 @@ const MESSAGES = {
     [ANSWER_STATUS.OTHER_FORM]: 'C’est bien égal, mais ce n’est pas la forme demandée.',
     [ANSWER_STATUS.APPROXIMATE]: 'Vous y êtes presque : donnez la valeur exacte, pas arrondie.',
 };
+
+/** Part de l'écran qui reste visible au-dessus du clavier de l'application. */
+const READING_SHARE = 0.5;
 
 const NO_ANSWER_MESSAGE = 'Terminez par une ligne qui donne la réponse, par exemple x = 3.';
 
@@ -144,13 +149,14 @@ class FormulaField extends Component {
         return `
             ${lines}
             <div ${onSubmit ? '' : 'data-before-answer'}>
-            <input class="inp" aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
+            <input class="inp" data-keyboard="${kind}" ${getInputMode()} aria-label="${work ? 'Votre calcul' : 'Votre réponse'}"
                 placeholder="${example}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
-            <p class="preview" aria-live="polite">${renderPreview(answer)}</p>
+            <p class="preview" data-visible aria-live="polite">${renderPreview(answer)}</p>
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
             ${keyboard}
+            ${renderKeyboardLink()}
             ${onSubmit ? buttons : ''}
             </div>`;
     }
@@ -202,6 +208,31 @@ class FormulaField extends Component {
     }
 
     /**
+     * Passe à la suite, à la demande du clavier de l'application.
+     *
+     * @return {void}
+     */
+    goNext() {
+        const field = this.find('.inp');
+        if (!this.props.work) {
+            field.blur(); // une seule ligne : la réponse est finie, le clavier se ferme
+        } else if (field.value.trim()) {
+            this.addLine();
+        }
+    }
+
+    /**
+     * Revient au clavier de l'application. Le choix est retenu.
+     *
+     * @return {void}
+     */
+    useAppKeyboard() {
+        store.set('usesPhoneKeyboard', false);
+        this.refresh();
+        this.find('[data-keyboard]').focus();
+    }
+
+    /**
      * Reprend une ligne déjà écrite. Vidée, elle disparaît.
      *
      * @param {HTMLElement} button Ligne.
@@ -228,9 +259,23 @@ class FormulaField extends Component {
      */
     afterRender() {
         const field = this.find('.inp');
-        if (field && this.props.onSubmit && !this.state.isLocked) {
+        if (field && this.props.onSubmit && !this.state.isLocked && this.canTakeFocus(field)) {
             this.focusEnd();
         }
+    }
+
+    /**
+     * Dit si le champ peut prendre le curseur sans cacher l'énoncé. Sur un téléphone, le clavier
+     * de l'application couvre le bas de l'écran : si le champ y est, on laisse d'abord lire.
+     *
+     * @param {HTMLElement} field Champ.
+     * @return {boolean} Vrai aussi dès que le calcul est commencé.
+     */
+    canTakeFocus(field) {
+        const { work } = this.props;
+        const hasStarted = work.lines.length || work.current || this.state.message;
+        const { bottom } = field.getBoundingClientRect();
+        return !usesAppKeyboard() || hasStarted || bottom < innerHeight * READING_SHARE;
     }
 
     /**

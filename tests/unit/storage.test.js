@@ -27,6 +27,7 @@ test('noms enregistrés : ils ne doivent jamais changer', () => {
         'matthieu.progress': '{"sd-equ-01":{"b":3,"d":1000,"s":500,"c":1}}',
         'matthieu.journal': '{"2026-12-30":[4,3]}',
         'matthieu.typing': '0',
+        'matthieu.phoneKeyboard': '1',
         'matthieu.settings': '{"level":"methodes","size":"courte","problems":"sans","goal":"3"}',
         'matthieu.readSheets': '{"delta":1}',
         'matthieu.tests':
@@ -38,6 +39,7 @@ test('noms enregistrés : ils ne doivent jamais changer', () => {
     assert.deepEqual(state.progress['sd-equ-01'], { box: 3, dueAt: 1000, seenAt: 500, cold: 1 });
     assert.deepEqual(state.journal, { '2026-12-30': [4, 3] });
     assert.equal(state.isTypingMode, false);
+    assert.equal(state.usesPhoneKeyboard, true);
     assert.equal(state.dailySettings.size, 'courte');
     assert.deepEqual(state.readSheets, { delta: 1 });
     assert.equal(state.tests[0].exerciseIds[0], 'sd-equ-01#7');

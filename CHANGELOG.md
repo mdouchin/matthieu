@@ -1,5 +1,10 @@
 # Changements
 
+## 0.4.0 – 30 décembre 2026
+
+- Sur téléphone et tablette, un clavier de maths remplace celui du système : chiffres, lettres, signes, effacement, déplacement du curseur, ligne ou case suivante
+- Une touche ouvre le clavier du téléphone, un lien revient à celui de l'application ; le choix est retenu
+
 ## 0.3.1 – 30 décembre 2026
 
 - Touche x² sous toutes les réponses à taper, et touche ² agrandie

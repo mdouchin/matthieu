@@ -14,6 +14,15 @@ export const IS_IOS = /iPhone|iPad|iPod/.test(userAgent);
 export const IS_ANDROID = /Android/.test(userAgent);
 
 /**
+ * Dit si l'on écrit avec le doigt : téléphone ou tablette, sans souris.
+ *
+ * @return {boolean} Faux sur un ordinateur.
+ */
+export function hasTouchScreen() {
+    return matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
+
+/**
  * Dit si l'application peut être ajoutée à l'écran d'accueil du téléphone.
  *
  * @return {boolean} Faux si elle y est déjà, ou si elle est affichée dans une autre page.

@@ -46,6 +46,16 @@ export function renderDiscreetLink(label, action) {
 }
 
 /**
+ * Affiche le lien pour revenir au clavier de l'application. Il n'est visible que sur un écran
+ * tactile, avec le clavier du téléphone.
+ *
+ * @return {string} HTML.
+ */
+export function renderKeyboardLink() {
+    return `<div class="phone-only">${renderDiscreetLink('Clavier de l’application', 'useAppKeyboard')}</div>`;
+}
+
+/**
  * Affiche une puce à activer.
  *
  * @param {Object} chip Puce.

@@ -17,6 +17,11 @@ const PERSISTED_SLICES = {
     journal: { key: 'matthieu.journal', format: formats.plainFormat, getDefault: () => ({}) },
     filters: { key: 'matthieu.filters', format: formats.plainFormat, getDefault: () => null },
     isTypingMode: { key: 'matthieu.typing', format: formats.flagFormat, getDefault: () => true },
+    usesPhoneKeyboard: {
+        key: 'matthieu.phoneKeyboard',
+        format: formats.flagFormat,
+        getDefault: () => false,
+    },
     tests: { key: 'matthieu.tests', format: formats.testListFormat, getDefault: () => [] },
     runningTest: {
         key: 'matthieu.runningTest',

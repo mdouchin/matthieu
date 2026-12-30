@@ -11,6 +11,7 @@ import './formula-field.js';
 import './level-badge.js';
 import './level-filter.js';
 import './logo.js';
+import './math-keyboard.js';
 import './meter.js';
 import './question-list.js';
 import './random-sheet.js';

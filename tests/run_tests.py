@@ -19,6 +19,7 @@ from playwright.sync_api import sync_playwright
 import test_daily
 import test_display
 import test_exams
+import test_keyboard
 import test_series
 import test_sheets
 import test_storage
@@ -26,6 +27,7 @@ from browser import Browser
 
 TEST_MODULES = [
     test_series,
+    test_keyboard,
     test_daily,
     test_exams,
     test_storage,

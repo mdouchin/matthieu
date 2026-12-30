@@ -33,14 +33,17 @@ class Browser:
         """
         self.browser.close()
 
-    def create_context(self, width=375):
+    def create_context(self, width=375, has_touch=False):
         """Crée un navigateur vierge, sans rien en mémoire.
 
         @param width: Largeur de l'écran.
+        @param has_touch: Vrai pour imiter un téléphone, sans souris.
         @return: Contexte Playwright.
         """
         viewport = {"width": width, "height": PAGE_HEIGHT}
-        context = self.browser.new_context(viewport=viewport)
+        context = self.browser.new_context(
+            viewport=viewport, has_touch=has_touch, is_mobile=has_touch
+        )
         context.add_init_script(HELPERS_SCRIPT)
         return context
 

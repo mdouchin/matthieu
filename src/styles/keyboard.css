@@ -1,0 +1,124 @@
+/*
+ * Clavier de l'application, sur les écrans tactiles.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+
+.kb {
+    --keyh: 42px;
+
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: 5px;
+    padding: 8px max(6px, 50vw - 300px) calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    box-shadow: 0 -4px 18px rgb(0 0 0/0.12);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.kr {
+    display: flex;
+    gap: 5px;
+}
+.kb button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--keyh);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--card);
+    font:
+        600 1.25rem 'Times New Roman',
+        serif;
+}
+.kb .small button {
+    height: calc(var(--keyh) - 7px);
+    font-size: 1.08rem;
+}
+.kb sub {
+    font-size: 0.68em;
+    line-height: 0;
+}
+.kb [data-key='²'] {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+.kb .act {
+    background: transparent;
+    color: var(--link);
+    font: 700 1.1rem var(--font);
+}
+.kb svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+.kb button:active {
+    background: var(--acc);
+    color: var(--accfg);
+}
+.kb .end button {
+    font: 700 0.95rem var(--font);
+}
+.kb .end .ok {
+    flex-grow: 1.8;
+    border-color: var(--acc);
+    background: var(--acc);
+    color: var(--accfg);
+}
+/* Petit téléphone : des touches moins hautes laissent voir le calcul. */
+@media (max-height: 700px) {
+    .kb {
+        --keyh: 36px;
+
+        gap: 4px;
+        padding-top: 6px;
+    }
+}
+
+/* Téléphone couché. */
+@media (max-height: 480px) {
+    .kb {
+        --keyh: 27px;
+
+        gap: 3px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+    .kb button {
+        font-size: 1rem;
+    }
+    .kb .end button {
+        font-size: 0.85rem;
+    }
+}
+@media (max-width: 345px) {
+    .kb .small button {
+        font-size: 0.98rem;
+    }
+}
+
+/* Le clavier remplace les touches et les boutons placés sous les champs. */
+.app-keyboard :is(m-formula-field, m-variation-table) .keys,
+.keyboard-open :is(m-formula-field, m-variation-table) .next,
+.keyboard-open .nav,
+:root:not(.phone-keyboard) .phone-only {
+    display: none;
+}
+.keyboard-open main {
+    padding-bottom: calc(var(--kbh) + 24px);
+}

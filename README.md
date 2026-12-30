@@ -8,6 +8,7 @@ Pour les élèves de première, la révision du bac et l'entrée en terminale. U
 
 - Séance quotidienne guidée : révisions espacées, une fiche de cours, des exercices, un problème
 - 97 questions à nombres variables : on tape sa réponse ou on la choisit
+- Sur téléphone, un clavier de maths remplace celui du système
 - Tableaux de variations à compléter : valeurs et flèches
 - Lecture de courbes : racines, sommet, signe, inéquations, expression
 - 6 démonstrations à remettre dans l'ordre
@@ -76,6 +77,10 @@ Les énoncés contiennent des formules entre deux signes `$` et des nombres vari
 2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple.
 3. `answer.js` corrige ce que l'on tape. `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
 4. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques.
+
+## Clavier de l'application
+
+Sur un écran tactile, un champ marqué `data-keyboard` n'ouvre pas le clavier du téléphone. `src/components/math-keyboard.js` suit le curseur, s'ouvre en bas de l'écran et écrit dans ce champ. Ses touches sont dans `keyboard-keys.js`, selon la sorte de réponse. Le composant du champ fournit `submit()`, `giveUp()` et `goNext()`. Le choix de l'élève (`usesPhoneKeyboard`) est retenu.
 
 ## État central
 
