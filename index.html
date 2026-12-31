@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.11.0 – © 2026 Michaël Douchin
+Matthieu 0.11.1 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -944,6 +944,9 @@ strong .vtable {
   font-size: 1.8rem;
   line-height: 1;
 }
+.kb [data-key=ou] {
+  font: 700 1.05rem var(--font);
+}
 .kb .act {
   background: transparent;
   color: var(--link);
@@ -966,8 +969,17 @@ strong .vtable {
 .kb .end button {
   font: 700 0.95rem var(--font);
 }
+.kb .end button {
+  white-space: nowrap;
+}
+.kb .end .act {
+  flex-grow: 1.15;
+}
+.kb .end .enter {
+  border: 2px solid var(--acc);
+  color: var(--link);
+}
 .kb .end .ok {
-  flex-grow: 1.8;
   border-color: var(--acc);
   background: var(--acc);
   color: var(--accfg);
@@ -3026,7 +3038,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.11.0",
+    "version": "0.11.1",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -6294,6 +6306,19 @@ ${note}`;
     return extractAnswer(kind, last);
   }
 
+  // src/components/answer-messages.js
+  var MESSAGES = {
+    [ANSWER_STATUS.UNREADABLE]: "Je n’arrive pas à lire cette réponse. Vérifiez son écriture.",
+    [ANSWER_STATUS.OTHER_FORM]: "C’est bien égal, mais ce n’est pas la forme demandée.",
+    [ANSWER_STATUS.PARENTHESES]: "Ajoutez des parenthèses autour du dénominateur, par exemple 1/(2a) : regardez l’aperçu.",
+    [ANSWER_STATUS.APPROXIMATE]: "Vous y êtes presque : donnez la valeur exacte, pas arrondie."
+  };
+  var NO_ANSWER_MESSAGE = "Terminez par une ligne qui donne la réponse, par exemple x = 3.";
+  var WORK_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.";
+  var SET_ADVICE = "Une ligne par étape, avec Entrée. Pour deux solutions : x = 1 ou x = 2. Pour aucune : ∅.";
+  var SINGLE_MESSAGE = "Vous donnez une seule solution. S’il y en a une autre, ajoutez-la sur la même ligne : x = 1 ou x = 2. Sinon, validez de nouveau.";
+  var DRAFT_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵.";
+
   // src/components/keyboard-keys.js
   var ACTION_KEYS = {
     "⌫": { action: "erase", name: "Effacer", path: "M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6" },
@@ -6304,9 +6329,20 @@ ${note}`;
       name: "Clavier du téléphone",
       path: "M2 6h20v12H2zM6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10"
     },
-    "↵": { action: "goNext", name: "Ligne suivante", path: "M20 5v8H5M10 8l-5 5 5 5" },
-    "⇥": { action: "goNext", name: "Case suivante", path: "M3 12h13M11 7l5 5-5 5M20 6v12" }
+    "↵": {
+      action: "goNext",
+      name: "Entrée : ligne suivante",
+      label: "Entrée",
+      path: "M20 5v8H5M10 8l-5 5 5 5"
+    },
+    "⇥": {
+      action: "goNext",
+      name: "Case suivante",
+      label: "Case",
+      path: "M3 12h13M11 7l5 5-5 5M20 6v12"
+    }
   };
+  var KEY_TEXTS = { ou: " ou " };
   var OPPOSITE = '<span class="opposite">$1</span>';
   var LABEL_RULES = [
     [/~([A-Z])/, OPPOSITE],
@@ -6330,13 +6366,14 @@ ${note}`;
     ["7", "8", "9", "/", "√", "⌫"],
     ["4", "5", "6", "(", "−∞", "◀"],
     ["1", "2", "3", ")", "+∞", "▶"],
-    ["0", ",", "−", "+", "⌨", "⇥"]
+    ["0", ",", "−", "+", "⌨", "×"]
   ];
   function getKeyRows(kind, ownLetters = []) {
     if (kind === "table") {
       return { small: [], main: TABLE_ROWS };
     }
     const [first, second] = EXTRA_SIGNS[kind] || [">", "<"];
+    const separator = kind === "formula" ? ";" : "ou";
     const letters = ownLetters.length ? ownLetters.filter((key) => key !== "x") : LETTERS;
     return {
       small: [letters, kind === "interval" ? INTERVAL_SIGNS : []].filter((row) => row.length),
@@ -6345,9 +6382,25 @@ ${note}`;
         ["7", "8", "9", "/", "Δ", "⌫"],
         ["4", "5", "6", "×", first, "◀"],
         ["1", "2", "3", "−", second, "▶"],
-        ["0", ",", "=", "+", "⌨", "↵"]
+        ["0", ",", "=", "+", "⌨", separator]
       ]
     };
+  }
+
+  // src/components/field-keys.js
+  var LETTER_KEYS = /^(?:x\d|~|P_)/;
+  var MAX_ROW_LENGTH = 6;
+  function splitKeys(keys) {
+    const middle = Math.ceil(keys.length / 2);
+    return keys.length > MAX_ROW_LENGTH ? [keys.slice(0, middle), keys.slice(middle)] : [keys];
+  }
+  function renderKeys(keys, lastKey = "") {
+    const buttons = joinHtml(
+      keys,
+      (key) => `
+            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? renderKeyLabel(key) : key}</button>`
+    );
+    return `<div class="keys">${buttons}${lastKey}</div>`;
   }
 
   // src/components/markup.js
@@ -6402,14 +6455,12 @@ ${note}`;
 
   // src/components/formula-field.js
   var OPERATOR_KEYS = ["+", "−", "×", "/", "="];
-  var LETTER_KEYS = /^(?:x\d|~|P_)/;
   var SPECIAL_KEYS = /^(?:~|P_)|[α-ω∩∪]/;
-  var MAX_ROW_LENGTH = 6;
   var KINDS = {
     number: { keys: ["x", "x²", "²", "√", "(", ")", "Δ"], example: "−3, 5/2 ou 1+√5" },
     set: {
       keys: ["x", "x²", "²", "√", "(", ")", "Δ", ";", "∅"],
-      example: "−1 ; 5/2, ou ∅ s’il n’y en a pas"
+      example: "x = −1 ou x = 5/2"
     },
     interval: {
       keys: ["x²", "²", "√", "Δ", ";", "∅", "]", "[", "−∞", "+∞", "∪", "ℝ"],
@@ -6425,28 +6476,7 @@ ${note}`;
     line: { keys: ["x", "y", "²", "(", ")"], example: "y = 3x − 2" },
     canonical: { keys: ["x", "x²", "²", "(", ")"], example: "2(x − 1)² + 3" }
   };
-  var MESSAGES = {
-    [ANSWER_STATUS.UNREADABLE]: "Je n’arrive pas à lire cette réponse. Vérifiez son écriture.",
-    [ANSWER_STATUS.OTHER_FORM]: "C’est bien égal, mais ce n’est pas la forme demandée.",
-    [ANSWER_STATUS.PARENTHESES]: "Ajoutez des parenthèses autour du dénominateur, par exemple 1/(2a) : regardez l’aperçu.",
-    [ANSWER_STATUS.APPROXIMATE]: "Vous y êtes presque : donnez la valeur exacte, pas arrondie."
-  };
   var READING_SHARE = 0.5;
-  var NO_ANSWER_MESSAGE = "Terminez par une ligne qui donne la réponse, par exemple x = 3.";
-  var WORK_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.";
-  var DRAFT_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵.";
-  function splitKeys(keys) {
-    const middle = Math.ceil(keys.length / 2);
-    return keys.length > MAX_ROW_LENGTH ? [keys.slice(0, middle), keys.slice(middle)] : [keys];
-  }
-  function renderKeys(keys, lastKey = "") {
-    const buttons = joinHtml(
-      keys,
-      (key) => `
-            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? renderKeyLabel(key) : key}</button>`
-    );
-    return `<div class="keys">${buttons}${lastKey}</div>`;
-  }
   var FormulaField = class extends Component {
     state = { answer: "", message: "", isLocked: false, editedLine: -1, warnedLine: "" };
     /**
@@ -6513,7 +6543,7 @@ ${note}`;
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
             <p class="preview" data-visible aria-live="polite">${renderPreview(answer)}</p>
-            ${message ? `<p class="advice" role="status">${message}</p>` : ""}
+            ${message ? `<p class="advice" data-visible role="status">${message}</p>` : ""}
             ${keyboard}
             ${renderKeyboardLink()}
             ${onSubmit ? buttons : ""}
@@ -6528,7 +6558,8 @@ ${note}`;
       const { work, onSubmit } = this.props;
       const { isLocked, editedLine } = this.state;
       if (!work.lines.length) {
-        const advice = onSubmit ? WORK_ADVICE : DRAFT_ADVICE;
+        const answerAdvice = this.props.kind === "set" ? SET_ADVICE : WORK_ADVICE;
+        const advice = onSubmit ? answerAdvice : DRAFT_ADVICE;
         return isLocked || !this.hasLines() ? "" : `<p class="small" data-before-answer>${advice}</p>`;
       }
       const checks = checkLines(work.lines, this.props);
@@ -6574,6 +6605,14 @@ ${note}`;
       } else if (field.value.trim()) {
         this.addLine();
       }
+    }
+    /**
+     * Donne la touche du clavier de l'application qui passe à la suite.
+     *
+     * @return {string} Signe, vide si la réponse tient sur une ligne.
+     */
+    getNextKey() {
+      return this.hasLines() ? "↵" : "";
     }
     /**
      * Revient au clavier de l'application. Le choix est retenu.
@@ -6685,7 +6724,7 @@ ${note}`;
       }
       const status = checkAnswer(kind, answer, expected);
       const stepMessage = status === ANSWER_STATUS.WRONG ? this.warnAboutStep(current) : "";
-      const message = MESSAGES[status] || stepMessage;
+      const message = MESSAGES[status] || stepMessage || this.warnAboutSingle(answer);
       if (!message) {
         this.storeLine();
       }
@@ -6709,6 +6748,22 @@ ${note}`;
       }
       this.state.warnedLine = line;
       return `Cette ligne donne ${escapeHtml(name)}. Si c’est une étape, continuez votre calcul. Si c’est votre réponse, validez de nouveau.`;
+    }
+    /**
+     * Demande une confirmation, une seule fois par réponse, quand on ne donne qu'une solution. La
+     * réponse peut être juste ou fausse : le message n'aide donc pas à deviner.
+     *
+     * @param {string} answer Réponse.
+     * @return {string} Message, vide s'il n'y a rien à confirmer.
+     */
+    warnAboutSingle(answer) {
+      const { kind, work } = this.props;
+      const isWarned = answer === this.state.warnedLine;
+      if (kind !== "set" || !work || isWarned || readSet(answer).length !== 1) {
+        return "";
+      }
+      this.state.warnedLine = answer;
+      return SINGLE_MESSAGE;
     }
     /**
      * Abandonne la question : elle compte comme une erreur, sans fausse réponse à taper.
@@ -6793,8 +6848,12 @@ ${note}`;
     const special = ACTION_KEYS[key];
     return special ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg></button>` : `<button type="button" data-action="write" data-key="${key}">${renderKeyLabel(key)}</button>`;
   }
+  function renderNextKey(key) {
+    const { action, name, label, path } = ACTION_KEYS[key];
+    return `<button type="button" class="enter" data-action="${action}" aria-label="${name}">${label} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  }
   var MathKeyboard = class extends Component {
-    state = { kind: "", letters: "", canSubmit: false };
+    state = { kind: "", letters: "", canSubmit: false, nextKey: "" };
     /** Champ où l'on écrit. */
     input = null;
     /**
@@ -6815,7 +6874,7 @@ ${note}`;
      * @return {string} HTML.
      */
     render() {
-      const { kind, letters, canSubmit } = this.state;
+      const { kind, letters, canSubmit, nextKey } = this.state;
       if (!kind) {
         return "";
       }
@@ -6827,7 +6886,7 @@ ${note}`;
             <div class="kb" role="group" aria-label="Clavier de maths">
                 ${joinHtml(small, renderRow2("kr small"))}
                 ${joinHtml(main, renderRow2("kr"))}
-                <div class="kr end">${buttons}</div>
+                <div class="kr end">${buttons}${nextKey ? renderNextKey(nextKey) : ""}</div>
             </div>`;
     }
     /**
@@ -6873,8 +6932,9 @@ ${note}`;
      */
     open() {
       const { keyboard: kind, letters } = this.input.dataset;
-      const canSubmit = Boolean(this.getField().props.onSubmit);
-      const wanted = { kind, letters, canSubmit };
+      const field = this.getField();
+      const canSubmit = Boolean(field.props.onSubmit);
+      const wanted = { kind, letters, canSubmit, nextKey: field.getNextKey() };
       if (Object.keys(wanted).some((name) => wanted[name] !== this.state[name])) {
         this.setState(wanted);
       }
@@ -6906,7 +6966,7 @@ ${note}`;
       const { classList, style } = document.documentElement;
       style.setProperty("--kbh", `${height}px`);
       classList.add("keyboard-open");
-      const content = field.querySelector("[data-visible]") || this.input;
+      const content = [...field.querySelectorAll("[data-visible]")].pop() || this.input;
       const hiddenHeight = content.getBoundingClientRect().bottom + GAP2 - (innerHeight - height);
       if (hiddenHeight > 0) {
         scrollBy({ top: hiddenHeight, behavior: "instant" });
@@ -6962,11 +7022,12 @@ ${note}`;
     write({ dataset }) {
       const input = this.focusInput();
       if (input) {
-        this.replace(input.selectionStart, input.selectionEnd, dataset.key);
+        const text = KEY_TEXTS[dataset.key] || dataset.key;
+        this.replace(input.selectionStart, input.selectionEnd, text);
       }
     }
     /**
-     * Efface la sélection, ou le signe placé avant le curseur.
+     * Efface la sélection, ou ce qu'a écrit la touche précédente : un signe, ou « ou » entier.
      *
      * @return {void}
      */
@@ -6976,7 +7037,9 @@ ${note}`;
         return;
       }
       const { selectionStart: start, selectionEnd: end } = input;
-      this.replace(start === end ? Math.max(0, start - 1) : start, end, "");
+      const before = input.value.slice(0, start);
+      const word = Object.values(KEY_TEXTS).find((text) => before.endsWith(text)) || " ";
+      this.replace(start === end ? Math.max(0, start - word.length) : start, end, "");
     }
     /**
      * Déplace le curseur.
@@ -7380,6 +7443,14 @@ ${note}`;
       cell.setRangeText(dataset.key, cell.selectionStart, cell.selectionEnd, "end");
       cell.focus();
       this.updateCell(cell);
+    }
+    /**
+     * Donne la touche du clavier de l'application qui passe à la suite.
+     *
+     * @return {string} Signe.
+     */
+    getNextKey() {
+      return "⇥";
     }
     /**
      * Passe à la case suivante, de gauche à droite puis de haut en bas.
@@ -13411,9 +13482,21 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
+ * @file Conseils et messages du champ où l'on tape sa réponse.
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+/**
  * @file Touches du clavier de l’application, selon la réponse à écrire.
  * @author Michaël Douchin
  * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Touches placées sous un champ, pour les signes absents d'un clavier d'ordinateur.
+ * @author Michaël Douchin
+ * @date 2026-12-31
  * @license GPL-3.0-or-later
  */
 /**
