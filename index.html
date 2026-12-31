@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.16.0 – © 2026 Michaël Douchin
+Matthieu 0.17.1 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -376,6 +376,11 @@ m-step-list {
   padding: 2px;
   border: 0;
   background: none;
+}
+.home-link {
+  display: grid;
+  place-items: center;
+  color: inherit;
 }
 .home-link .logo svg {
   display: block;
@@ -1089,6 +1094,33 @@ m-demo-link .known {
   color: var(--link);
   font-size: inherit;
 }
+.veil {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.55);
+}
+.ask {
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.ask h2 {
+  margin: 0 0 8px;
+}
+.ask p {
+  margin: 0 0 6px;
+}
+.ask .next {
+  margin-top: 10px;
+}
 
 /* src/styles/documents.css */
 .doc {
@@ -1365,6 +1397,31 @@ legend {
   width: 20px;
   height: 20px;
 }
+.ongoing {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ongoing .hrow {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.drop {
+  flex: none;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--mut);
+  font-weight: 700;
+}
+.drop[data-is-confirmed] {
+  background: #b3202c;
+  color: #fff;
+}
 
 /* src/styles/tests.css */
 .opt.sel {
@@ -1558,11 +1615,6 @@ details h3 {
 }
 select.above {
   margin-bottom: 12px;
-}
-.resume {
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
 }
 .pick {
   display: grid;
@@ -2794,6 +2846,7 @@ textarea {
       format: plainFormat,
       getDefault: () => null
     },
+    savedSeries: { key: "matthieu.series", format: plainFormat, getDefault: () => null },
     exam: { key: "matthieu.exam", format: plainFormat, getDefault: () => null },
     daily: { key: "matthieu.daily", format: plainFormat, getDefault: () => null },
     // réglages de l'ancienne séance du jour : gardés pour relire ce qui est déjà enregistré
@@ -2932,6 +2985,8 @@ textarea {
       exercise: null,
       questionNumber: 0,
       // change à chaque nouvelle question, même si l'exercice est le même
+      steps: [],
+      // questions déjà corrigées du problème en cours
       position: 0,
       total: 0,
       score: 0,
@@ -2963,6 +3018,8 @@ textarea {
     // vrai pendant qu'on écrit une phrase au clavier du téléphone
     isDemoOpen: false,
     // vrai quand l'exemple animé couvre la page
+    dialog: null,
+    // question posée par-dessus la page (voir components/dialog.js)
     toast: null
   });
 
@@ -3197,7 +3254,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.16.0",
+    "version": "0.17.1",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -4107,19 +4164,22 @@ textarea {
       withoutSubscripts
     );
   }
+  function readToken(text) {
+    for (const [type, pattern] of TOKEN_PATTERNS) {
+      const match = text.match(pattern);
+      if (match) {
+        return { type, text: match[0] };
+      }
+    }
+    throw new FormulaError(`signe inconnu : ${text[0]}`);
+  }
   function tokenize(text) {
     const tokens = [];
     let rest = normalizeFormula(text).trimStart();
     while (rest) {
-      const found = TOKEN_PATTERNS.map(([type2, pattern]) => [type2, rest.match(pattern)]).find(
-        ([, match2]) => match2
-      );
-      if (!found) {
-        throw new FormulaError(`signe inconnu : ${rest[0]}`);
-      }
-      const [type, [match]] = found;
-      tokens.push({ type, text: match });
-      rest = rest.slice(match.length).trimStart();
+      const token = readToken(rest);
+      tokens.push(token);
+      rest = rest.slice(token.text.length).trimStart();
     }
     return tokens;
   }
@@ -5164,6 +5224,13 @@ ${note}`;
   }
 
   // src/math/display.js
+  var display_exports = {};
+  __export(display_exports, {
+    renderFormula: () => renderFormula,
+    renderText: () => renderText,
+    writeFormula: () => writeFormula,
+    writeText: () => writeText
+  });
   var THIN_SPACE = " ";
   var MAX_UNBROKEN_LENGTH = 18;
   var WORD_JOINER = "⁠";
@@ -6535,6 +6602,7 @@ ${note}`;
       exercise: exercise.ref || !exercise.id ? exercise : drawExercise(exercise),
       phase: "question",
       answer: null,
+      steps: [],
       questionNumber: store.get("series").questionNumber + 1
     });
     scrollTo(0, 0);
@@ -7971,6 +8039,11 @@ ${note}`;
   }
 
   // src/math/solution.js
+  var solution_exports = {};
+  __export(solution_exports, {
+    renderSolution: () => renderSolution,
+    splitEqualities: () => splitEqualities
+  });
   var MAX_LEFT_LENGTH = 14;
   var CALCULATION_PATTERN = /^\$[^$]+\$(?: ou \$[^$]+\$)*$/;
   var FORMULA_PATTERN2 = /^\$([^$]+)\$$/;
@@ -8717,27 +8790,511 @@ ${note}`;
   defineComponent("m-demo-link", DemoLink);
   defineComponent("m-writing-demo", WritingDemo);
 
-  // src/content/families.js
-  var FAMILY_ICONS = {
-    calculer: "M5 3.500h14v17H5zM8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01",
-    lire: "M4 4v16h16M7 6c2 13 8 13 11 0",
-    raisonner: "M4 6h9M4 12h9M4 18h9M16.500 5.500l1.500 1.500l3-3M16.500 17.500l1.500 1.500l3-3",
-    chercher: "M9 17.500h6M10 21h4M12 3a6.500 6.500 0 0 0-4 11.600c.7.6 1 1.400 1 2.400h6c0-1 .3-1.800 1-2.400A6.500 6.500 0 0 0 12 3z",
-    cours: "M12 6.500c-3-2-6-2-9-1v13c3-1 6-1 9 1c3-2 6-2 9-1v-13c-3-1-6-1-9 1zM12 6.500v13",
-    neutre: "M4.5 11a7.5 7.5 0 0 1 13-4l2 2M19.5 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4l-2-2M4.5 20v-5h5"
+  // src/components/dialog.js
+  var Dialog = class extends Component {
+    static slices = ["dialog"];
+    /**
+     * Ferme avec Échap, et garde le curseur dans la boîte.
+     *
+     * @return {void}
+     */
+    onMount() {
+      addEventListener("keydown", (event) => {
+        if (!store.get("dialog")) {
+          return;
+        }
+        if (event.key === "Escape") {
+          this.close();
+        }
+        if (event.key === "Tab") {
+          this.moveFocus(event);
+        }
+      });
+    }
+    /**
+     * Affiche la question.
+     *
+     * @return {string} HTML, vide s'il n'y en a pas.
+     */
+    render() {
+      const dialog = store.get("dialog");
+      if (!dialog) {
+        return "";
+      }
+      const buttons = joinHtml(
+        dialog.buttons,
+        ({ label, variant = "" }, index) => `<button class="next ${variant}" data-action="choose" data-index="${index}">${label}</button>`
+      );
+      return `
+            <div class="veil">
+                <div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text">
+                    <h2 id="ask-title">${dialog.title}</h2>
+                    <p id="ask-text">${escapeHtml(dialog.text)}</p>
+                    ${buttons}
+                </div>
+            </div>`;
+    }
+    /**
+     * Place le curseur sur la première réponse.
+     *
+     * @return {void}
+     */
+    afterRender() {
+      const button = this.find(".next");
+      if (button) {
+        button.focus({ preventScroll: true });
+      }
+    }
+    /**
+     * Passe d'un bouton à l'autre sans sortir de la boîte.
+     *
+     * @param {KeyboardEvent} event Touche Tab.
+     * @return {void}
+     */
+    moveFocus(event) {
+      event.preventDefault();
+      const buttons = [...this.querySelectorAll(".next")];
+      const step = event.shiftKey ? -1 : 1;
+      const index = buttons.indexOf(document.activeElement) + step;
+      buttons[(index + buttons.length) % buttons.length].focus();
+    }
+    /**
+     * Ferme la boîte, puis suit la réponse. Une réponse qui efface un travail se touche deux fois.
+     *
+     * @param {HTMLElement} button Réponse touchée.
+     * @return {void}
+     */
+    choose(button) {
+      const { run, needsConfirmation } = store.get("dialog").buttons[button.dataset.index];
+      if (needsConfirmation && !button.dataset.isConfirmed) {
+        button.dataset.isConfirmed = "true";
+        button.textContent = "Vos réponses seront perdues. Abandonner ?";
+        return;
+      }
+      this.close();
+      run();
+    }
+    /**
+     * Ferme la boîte sans rien changer.
+     *
+     * @return {void}
+     */
+    close() {
+      store.set("dialog", null);
+    }
   };
-  var NEUTRAL_FAMILY = "neutre";
-  function getFamily(skill) {
-    const group = SKILL_GROUPS.find(({ skills }) => skill in skills);
-    return group ? group.family : NEUTRAL_FAMILY;
+  defineComponent("m-dialog", Dialog);
+
+  // src/learning/running-work.js
+  var running_work_exports = {};
+  __export(running_work_exports, {
+    WORK_KINDS: () => WORK_KINDS,
+    getRunningWork: () => getRunningWork,
+    leaveTo: () => leaveTo,
+    openStep: () => openStep,
+    startInstead: () => startInstead
+  });
+
+  // src/learning/exam-parts.js
+  var EXAM_PARTS = {
+    flash: {
+      name: "Questions flash",
+      exerciseCount: 10,
+      minutes: 12,
+      points: 6,
+      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
+    },
+    problemes: {
+      name: "Problèmes",
+      exerciseCount: 2,
+      minutes: 35,
+      points: 14,
+      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
+    }
+  };
+  function getExamDuration() {
+    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
   }
-  function renderFamilyIcon(family) {
-    return `
-        <svg class="fi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="${FAMILY_ICONS[family]}"/>
-        </svg>`;
+
+  // src/learning/exam.js
+  var exam_exports = {};
+  __export(exam_exports, {
+    EXAM_STAGES: () => EXAM_STAGES,
+    countMissingInPart: () => countMissingInPart,
+    finishExam: () => finishExam,
+    finishExamPart: () => finishExamPart,
+    getCurrentPartId: () => getCurrentPartId,
+    getRunningExam: () => getRunningExam,
+    startExam: () => startExam,
+    startExamPart: () => startExamPart
+  });
+
+  // src/learning/test-builder.js
+  var test_builder_exports = {};
+  __export(test_builder_exports, {
+    buildTest: () => buildTest,
+    createUsageRanking: () => createUsageRanking,
+    getTestLength: () => getTestLength
+  });
+
+  // src/learning/question-picker.js
+  var MEMORY_SIZE = 8;
+  var RETRY_DELAY = 15 * MINUTE;
+  var NEW_EXERCISE_RATE = 0.4;
+  function getSkillWeight(exercises) {
+    return Math.sqrt(exercises.length);
   }
+  function groupBySkill(exercises) {
+    const groups = {};
+    for (const exercise of exercises) {
+      groups[exercise.skill] = groups[exercise.skill] || [];
+      groups[exercise.skill].push(exercise);
+    }
+    return groups;
+  }
+  function pickNewExercise(exercises) {
+    const groups = groupBySkill(exercises);
+    const skill = pickWeighted(Object.keys(groups), (key) => getSkillWeight(groups[key]));
+    return pickRandom(groups[skill]);
+  }
+  function getReviewUrgency(exercise) {
+    const { box, dueAt, seenAt } = getEntry(exercise);
+    const now = Date.now();
+    const lateness = Math.min(5, (now - dueAt) / DAY);
+    const oldness = Math.min(3, (now - (seenAt || dueAt)) / (10 * DAY));
+    return 7 - box + lateness + oldness;
+  }
+  function pickNextReview(exercises) {
+    const byDate = exercises.slice().sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
+    return pickRandom(byDate.slice(0, 8));
+  }
+  function avoidRecent(exercises, recentKeys) {
+    const lastKey = recentKeys[recentKeys.length - 1];
+    let candidates = exercises.filter((exercise) => !recentKeys.includes(exercise.id));
+    if (candidates.length < 5) {
+      candidates = exercises.filter((exercise) => exercise.id !== lastKey);
+    }
+    return candidates.length ? candidates : exercises;
+  }
+  function findRetries(exercises, recentKeys) {
+    const lastKeys = recentKeys.slice(-3);
+    return exercises.filter((exercise) => {
+      if (!isDue(exercise) || lastKeys.includes(exercise.id)) {
+        return false;
+      }
+      const { box, seenAt } = getEntry(exercise);
+      return box === 0 && Date.now() - (seenAt || 0) < RETRY_DELAY;
+    });
+  }
+  function pickExercise(exercises, recentKeys) {
+    const retries = findRetries(exercises, recentKeys);
+    if (retries.length && flipCoin()) {
+      return pickRandom(retries);
+    }
+    const candidates = avoidRecent(exercises, recentKeys);
+    const dueExercises = candidates.filter(isDue);
+    const newExercises = candidates.filter((exercise) => !hasBeenSeen(exercise));
+    if (newExercises.length && (!dueExercises.length || Math.random() < NEW_EXERCISE_RATE)) {
+      return pickNewExercise(newExercises);
+    }
+    if (dueExercises.length) {
+      return pickWeighted(dueExercises, getReviewUrgency);
+    }
+    return pickNextReview(candidates);
+  }
+  function rememberExercise(recentKeys, exercise) {
+    return [...recentKeys, exercise.id].slice(-MEMORY_SIZE);
+  }
+
+  // src/learning/test-builder.js
+  var LEVEL_TEST_MIX = { calculer: 7, lire: 3, raisonner: 2 };
+  var GENERAL_TEST_MIX = { calculer: 5, lire: 2, raisonner: 1 };
+  var NEVER_USED = -1;
+  function getTestLength(level) {
+    const mix = level === ALL_LEVELS ? GENERAL_TEST_MIX : LEVEL_TEST_MIX;
+    const count = Object.values(mix).reduce((total, number) => total + number, 0);
+    return level === ALL_LEVELS ? count * LEVELS.length : count;
+  }
+  function createUsageRanking(tests) {
+    const ranks = /* @__PURE__ */ new Map();
+    tests.forEach(
+      (test, rank) => test.exerciseIds.forEach((reference) => ranks.set(getExerciseId(reference), rank))
+    );
+    return (exercise) => ranks.has(exercise.id) ? ranks.get(exercise.id) : NEVER_USED;
+  }
+  function drawQuestions(candidates, count, getUsageRank, usedIds) {
+    const questions = [];
+    const countBySkill = {};
+    while (questions.length < count) {
+      const free = candidates.filter((exercise) => !usedIds.has(exercise.id));
+      if (!free.length) {
+        break;
+      }
+      const oldestRank = Math.min(...free.map(getUsageRank));
+      const groups = groupBySkill(
+        free.filter((exercise) => getUsageRank(exercise) === oldestRank)
+      );
+      const skill = pickWeighted(Object.keys(groups), (key) => {
+        const repetitions = 1 + (countBySkill[key] || 0);
+        return getSkillWeight(groups[key]) / repetitions ** 2;
+      });
+      const question = pickRandom(groups[skill]);
+      countBySkill[skill] = (countBySkill[skill] || 0) + 1;
+      questions.push(question);
+      usedIds.add(question.id);
+    }
+    return questions;
+  }
+  function buildTest(level, chapter = ALL_CHAPTERS) {
+    const getUsageRank = createUsageRanking(store.get("tests"));
+    const usedIds = /* @__PURE__ */ new Set();
+    const mix = level === ALL_LEVELS ? GENERAL_TEST_MIX : LEVEL_TEST_MIX;
+    const levels = level === ALL_LEVELS ? LEVELS : [level];
+    return levels.flatMap((currentLevel) => {
+      const levelExercises = EXERCISES.filter(
+        (exercise) => exercise.level === currentLevel && !isLong(exercise) && isInChapter(exercise, chapter)
+      );
+      const questions = Object.entries(mix).flatMap(([family, count]) => {
+        const skills = listFamilySkills(family);
+        const candidates = levelExercises.filter(({ skill }) => skills.includes(skill));
+        return drawQuestions(candidates, count, getUsageRank, usedIds);
+      });
+      return shuffle(questions);
+    });
+  }
+
+  // src/learning/test-results.js
+  var test_results_exports = {};
+  __export(test_results_exports, {
+    computeTestRates: () => computeTestRates,
+    countHits: () => countHits,
+    estimateFromTest: () => estimateFromTest,
+    getMark: () => getMark,
+    getShortName: () => getShortName,
+    getTestName: () => getTestName,
+    getVerdict: () => getVerdict,
+    isExam: () => isExam,
+    isPassed: () => isPassed
+  });
+  function isExam(test) {
+    return Boolean(test.parts);
+  }
+  function countHits(test) {
+    return [...test.results].filter((result) => result === "1").length;
+  }
+  function getMark(test) {
+    if (!isExam(test)) {
+      return Math.round(countHits(test) / test.results.length * 20);
+    }
+    const mark = Object.entries(test.parts).reduce(
+      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
+      0
+    );
+    return Math.round(mark);
+  }
+  function isPassed(test) {
+    if (isExam(test)) {
+      return getMark(test) >= EXAM_PASS_MARK;
+    }
+    return countHits(test) / test.results.length >= PASS_RATE;
+  }
+  function getVerdict(test) {
+    if (test.level === ALL_LEVELS) {
+      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
+    }
+    return isPassed(test) ? "Réussi" : "Non réussi";
+  }
+  function getShortName(test) {
+    if (isExam(test)) {
+      return "Devoir";
+    }
+    return test.level === ALL_LEVELS ? "Général" : LEVEL_LABELS[test.level];
+  }
+  function getTestName(level) {
+    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_LABELS[level]}`;
+  }
+  function addToCount(counts, key, isCorrect) {
+    const [correct, total] = counts[key] || [0, 0];
+    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
+  }
+  function computeTestRates(test) {
+    const byGroup = {};
+    const byLevel = {};
+    test.exerciseIds.forEach((reference, index) => {
+      const exercise = getExercise(getExerciseId(reference));
+      if (exercise) {
+        const isCorrect = test.results[index] === "1";
+        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
+        addToCount(byLevel, exercise.level, isCorrect);
+      }
+    });
+    return { byGroup, byLevel };
+  }
+  function estimateFromTest(test) {
+    const { byLevel } = computeTestRates(test);
+    let estimate = null;
+    for (const level of LEVELS) {
+      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
+        break;
+      }
+      estimate = level;
+    }
+    return estimate;
+  }
+
+  // src/learning/exam.js
+  var EXAM_STAGES = { BEFORE: "before", RUNNING: "run" };
+  var HARDEST_LEVEL = "defis";
+  var PART_FILTERS = {
+    flash: (exercise) => !isLong(exercise) && exercise.level !== HARDEST_LEVEL,
+    problemes: (exercise) => exercise.type === "problem"
+  };
+  function getRunningExam() {
+    const exam = store.get("exam");
+    const isValid = exam && getChapter(exam.chapter) && exam.exerciseIds && EXAM_PART_IDS[exam.partIndex] && exam.answers && EXAM_PART_IDS.every((partId) => {
+      const ids = exam.exerciseIds[partId];
+      return Array.isArray(ids) && ids.length > 0 && ids.every(getExercise);
+    });
+    return isValid ? exam : null;
+  }
+  function drawExercises(partId, chapter) {
+    const getUsageRank = createUsageRanking(store.get("tests").filter(isExam));
+    const candidates = EXERCISES.filter(
+      (exercise) => exercise.chapter === chapter && PART_FILTERS[partId](exercise)
+    );
+    return shuffle(candidates).sort((first, second) => getUsageRank(first) - getUsageRank(second)).slice(0, EXAM_PARTS[partId].exerciseCount).sort((first, second) => LEVELS.indexOf(first.level) - LEVELS.indexOf(second.level)).map(createReference);
+  }
+  function startExam(chapter) {
+    store.set("exam", {
+      chapter,
+      partIndex: 0,
+      stage: EXAM_STAGES.BEFORE,
+      secondsLeft: 0,
+      exerciseIndex: 0,
+      exerciseIds: Object.fromEntries(
+        EXAM_PART_IDS.map((partId) => [partId, drawExercises(partId, chapter)])
+      ),
+      answers: {},
+      seed: randomInt(1e6)
+    });
+    navigate("exam");
+  }
+  function getCurrentPartId() {
+    return EXAM_PART_IDS[store.get("exam").partIndex];
+  }
+  function startExamPart() {
+    const secondsLeft = EXAM_PARTS[getCurrentPartId()].minutes * 60;
+    store.patch("exam", { stage: EXAM_STAGES.RUNNING, secondsLeft, exerciseIndex: 0 });
+  }
+  function finishExamPart() {
+    const { partIndex } = store.get("exam");
+    if (partIndex === EXAM_PART_IDS.length - 1) {
+      finishExam();
+      return;
+    }
+    store.patch("exam", {
+      partIndex: partIndex + 1,
+      stage: EXAM_STAGES.BEFORE,
+      exerciseIndex: 0
+    });
+  }
+  function countMissingInPart() {
+    const { exerciseIds, answers } = store.get("exam");
+    return exerciseIds[getCurrentPartId()].reduce(
+      (total, reference) => total + countMissingAnswers(getExercise(reference), answers[reference]),
+      0
+    );
+  }
+  function gradePart(exam, partId) {
+    let points = 0;
+    let maximum = 0;
+    for (const exercise of exam.exerciseIds[partId].map(getExercise)) {
+      const correctCount = countCorrectAnswers(exercise, exam.answers[exercise.ref]);
+      points += correctCount;
+      maximum += exercise.questions.length;
+      recordAnswer(exercise, correctCount === exercise.questions.length);
+    }
+    return [points, maximum];
+  }
+  function collectAnswers(exam) {
+    const answers = {};
+    for (const exercise of Object.values(exam.exerciseIds).flat().map(getExercise)) {
+      const given = exam.answers[exercise.ref] || [];
+      answers[exercise.ref] = exercise.questions.map(
+        (question, index) => isAnswered(given[index]) ? given[index] : null
+      );
+    }
+    return answers;
+  }
+  function finishExam() {
+    const exam = store.get("exam");
+    const result = {
+      date: Date.now(),
+      level: ALL_LEVELS,
+      chapter: exam.chapter,
+      parts: Object.fromEntries(EXAM_PART_IDS.map((partId) => [partId, gradePart(exam, partId)])),
+      exerciseIds: Object.values(exam.exerciseIds).flat(),
+      results: "",
+      answers: collectAnswers(exam),
+      estimate: null
+    };
+    store.set("tests", [...store.get("tests"), result]);
+    store.set("exam", null);
+    navigate("testResult", { index: store.get("tests").length - 1 });
+  }
+
+  // src/learning/path-diagnosis.js
+  var path_diagnosis_exports = {};
+  __export(path_diagnosis_exports, {
+    PATH_MODES: () => PATH_MODES,
+    diagnose: () => diagnose
+  });
+  var PATH_MODES = { STEP: "step", SKIP: "skip", CHECK: "check" };
+  function isMissing(sheetId, key) {
+    const step = getLessonStep(sheetId, key);
+    return Boolean(step) && getStepStatus(sheetId, step) !== STATUS.DONE;
+  }
+  function hasFailedIn({ sheetId, firstTries }, key) {
+    const step = getLessonStep(sheetId, key);
+    return Boolean(step) && step.exercises.some(({ id }) => firstTries[id] === false);
+  }
+  function hasFailedBasics({ sheetId, firstTries }) {
+    const { exercises } = getLessonStep(sheetId, LESSON_STEPS.TRAIN);
+    return exercises.some(({ id, level }) => level === LEVELS[0] && firstTries[id] === false);
+  }
+  function diagnose(path) {
+    const { mode, sheetId, stepKey } = path;
+    const { READ, FORMULAS: FORMULAS2, TRAIN, SOLVE } = LESSON_STEPS;
+    if (mode === PATH_MODES.SKIP) {
+      const failed = listSkippedSteps(sheetId, stepKey).find(({ key }) => hasFailedIn(path, key));
+      return failed ? { key: failed.key, reason: "skip" } : null;
+    }
+    if (!isMissing(sheetId, stepKey)) {
+      return null;
+    }
+    if (stepKey === FORMULAS2 || !hasFailedIn(path, stepKey)) {
+      return { key: stepKey, reason: "again" };
+    }
+    if (hasFailedIn(path, FORMULAS2)) {
+      return { key: FORMULAS2, reason: "formulas" };
+    }
+    if (stepKey === TRAIN && hasFailedBasics(path)) {
+      return { key: READ, reason: "read" };
+    }
+    if (stepKey === SOLVE && isMissing(sheetId, TRAIN)) {
+      return { key: TRAIN, reason: "train" };
+    }
+    return { key: stepKey, reason: "method" };
+  }
+
+  // src/learning/path-series.js
+  var path_series_exports = {};
+  __export(path_series_exports, {
+    isFaultless: () => isFaultless,
+    startCheck: () => startCheck,
+    startSkipTest: () => startSkipTest,
+    startStep: () => startStep
+  });
 
   // src/learning/path-plans.js
   var LEVEL_LENGTH = 2;
@@ -8835,6 +9392,471 @@ ${note}`;
     const chosen = step.key === LESSON_STEPS.TRAIN ? planTraining(step) : sortByNeed(step.exercises).slice(0, SOLVE_LENGTH);
     return chosen.map(createReference);
   }
+
+  // src/learning/path-series.js
+  var SKIP_LENGTH = 3;
+  var MISTAKES_BEFORE_PROBE = 2;
+  var PROBE_COUNT = 2;
+  function beginPath(queue, path) {
+    beginSeries({
+      kind: SERIES_KINDS.PATH,
+      total: queue.length,
+      path: { probes: [], firstTries: {}, ...path, queue }
+    });
+  }
+  function startStep(sheetId, stepKey) {
+    if (stepKey === LESSON_STEPS.READ) {
+      navigate("sheet", { id: sheetId });
+      return;
+    }
+    const step = getLessonStep(sheetId, stepKey);
+    beginPath(planStep(step), { mode: PATH_MODES.STEP, sheetId, stepKey });
+  }
+  function createSkipPools({ key, exercises }) {
+    if (key === LESSON_STEPS.FORMULAS) {
+      return [shuffle(exercises).map((item) => referToFormula(item, FORMULA_FORMS.WRITE))];
+    }
+    return LEVELS.map(
+      (level) => shuffle(exercises.filter((item) => item.level === level)).map(createReference)
+    );
+  }
+  function startSkipTest(sheetId, stepKey) {
+    const pools = listSkippedSteps(sheetId, stepKey).flatMap(createSkipPools);
+    const queue = [];
+    while (queue.length < SKIP_LENGTH && pools.some((pool) => pool.length)) {
+      const pool = pools.shift();
+      if (pool.length) {
+        queue.push(pool.shift());
+      }
+      pools.push(pool);
+    }
+    beginPath(queue, { mode: PATH_MODES.SKIP, sheetId, stepKey });
+  }
+  function startCheck(chapter) {
+    beginPath(listChecks(chapter).map(createReference), { mode: PATH_MODES.CHECK, chapter });
+  }
+  function isFaultless({ firstTries }) {
+    return Object.values(firstTries).every(Boolean);
+  }
+  function showNext() {
+    const { path, position } = store.get("series");
+    if (position < path.queue.length) {
+      showExercise(getExercise(path.queue[position]), { total: path.queue.length });
+      return;
+    }
+    if (path.mode === PATH_MODES.SKIP && isFaultless(path)) {
+      const keys = listSkippedSteps(path.sheetId, path.stepKey).map(({ key }) => key);
+      validateSteps(path.sheetId, [LESSON_STEPS.READ, ...keys]);
+      store.patch("readSheets", { [path.sheetId]: 1 });
+    }
+    leaveQuestions("finished", { total: path.queue.length });
+  }
+  function planProbes({ sheetId, stepKey, probes, firstTries }) {
+    const mistakeCount = Object.values(firstTries).filter((isCorrect) => !isCorrect).length;
+    const step = getLessonStep(sheetId, LESSON_STEPS.FORMULAS);
+    if (!step || probes.length || stepKey === LESSON_STEPS.FORMULAS || mistakeCount < MISTAKES_BEFORE_PROBE) {
+      return [];
+    }
+    return shuffle(step.exercises).slice(0, PROBE_COUNT).map(referToGap);
+  }
+  function queueRetry(queue, position, exercise) {
+    const isRetry = queue.slice(0, position).map(getExerciseId).includes(exercise.id);
+    if (exercise.type === "formula" || !isRetry) {
+      for (const { distance, reference } of planRetries(exercise)) {
+        queue.splice(position + 1 + distance, 0, reference);
+      }
+    }
+  }
+  function onAnswer({ isCorrect }, exercise) {
+    const { path, position } = store.get("series");
+    const newPath = {
+      ...path,
+      firstTries: { [exercise.id]: isCorrect, ...path.firstTries },
+      queue: [...path.queue]
+    };
+    if (path.mode === PATH_MODES.CHECK) {
+      store.patch("checks", { [exercise.id]: isCorrect ? 1 : 0 });
+    }
+    if (path.mode === PATH_MODES.STEP && !isCorrect && !path.probes.includes(exercise.ref)) {
+      queueRetry(newPath.queue, position, exercise);
+      const probes = planProbes(newPath);
+      newPath.queue.splice(position + 1, 0, ...probes);
+      newPath.probes = [...path.probes, ...probes];
+    }
+    return { path: newPath, total: newPath.queue.length };
+  }
+  function getLabel() {
+    const { mode, sheetId, stepKey, chapter } = store.get("series").path;
+    if (mode === PATH_MODES.CHECK) {
+      return `Bilan de départ · ${getChapter(chapter).name}`;
+    }
+    const name = mode === PATH_MODES.SKIP ? "Mini-test" : STEP_TEXTS[stepKey].name;
+    return `${name} · ${getSheet(sheetId).title}`;
+  }
+  registerSeriesKind(SERIES_KINDS.PATH, {
+    showNext,
+    onAnswer,
+    getLabel,
+    isLearningFormula: () => true,
+    getStartingBox: () => 0
+    // la leçon est encore fraîche : réussir aussitôt prouve moins
+  });
+
+  // src/learning/saved-series.js
+  var saved_series_exports = {};
+  __export(saved_series_exports, {
+    discardSavedSeries: () => discardSavedSeries,
+    followSeries: () => followSeries,
+    getSavedSeries: () => getSavedSeries,
+    isSeriesRunning: () => isSeriesRunning,
+    resumeSavedSeries: () => resumeSavedSeries
+  });
+  var SAVED_KINDS = [SERIES_KINDS.FREE, SERIES_KINDS.PRACTICE, SERIES_KINDS.PATH];
+  var FINAL_PHASES = ["corrected", "finished"];
+  var PLAIN_FIELDS = [
+    "kind",
+    "phase",
+    "steps",
+    "position",
+    "total",
+    "score",
+    "recentKeys",
+    "startingLevel",
+    "practiceLabel",
+    "path"
+  ];
+  function getReference(exercise) {
+    return exercise.ref || exercise.id;
+  }
+  function isSeriesRunning() {
+    const { kind, phase, position, total } = store.get("series");
+    const isStarted = phase === "question" || phase === "corrected" && position < total;
+    return SAVED_KINDS.includes(kind) && isStarted;
+  }
+  function saveSeries() {
+    const series = store.get("series");
+    if (isSeriesRunning()) {
+      store.set("savedSeries", {
+        ...Object.fromEntries(PLAIN_FIELDS.map((field) => [field, series[field]])),
+        label: getSeriesLabel(),
+        exercise: getReference(series.exercise),
+        mistakes: series.mistakes.map(getReference),
+        practice: series.practiceExercises.map(getReference)
+      });
+    } else if (SAVED_KINDS.includes(series.kind) && FINAL_PHASES.includes(series.phase)) {
+      store.set("savedSeries", null);
+    }
+  }
+  function followSeries() {
+    store.subscribe(["series"], saveSeries);
+  }
+  function getSavedSeries() {
+    const saved = store.get("savedSeries");
+    if (!saved || !SAVED_KINDS.includes(saved.kind)) {
+      return null;
+    }
+    const { path } = saved;
+    const references = [saved.exercise, ...saved.mistakes, ...saved.practice];
+    const queue = path ? path.queue : [];
+    const hasSheet = !path || !path.sheetId || Boolean(getSheet(path.sheetId));
+    return hasSheet && [...references, ...queue].every(getExercise) ? saved : null;
+  }
+  function resumeSavedSeries() {
+    if (isSeriesRunning()) {
+      resumeSeries();
+      return;
+    }
+    const saved = getSavedSeries();
+    const { questionNumber } = store.get("series");
+    store.set("series", {
+      ...createEmptySeries(),
+      ...Object.fromEntries(PLAIN_FIELDS.map((field) => [field, saved[field]])),
+      questionNumber: questionNumber + 1,
+      exercise: getExercise(saved.exercise),
+      mistakes: saved.mistakes.map(getExercise),
+      practiceExercises: saved.practice.map(getExercise)
+    });
+    if (saved.phase === "corrected") {
+      showNextQuestion();
+    }
+    navigate("training");
+  }
+  function discardSavedSeries() {
+    if (SAVED_KINDS.includes(store.get("series").kind)) {
+      clearSeries();
+    }
+    store.set("savedSeries", null);
+  }
+
+  // src/learning/test-series.js
+  var test_series_exports = {};
+  __export(test_series_exports, {
+    finishTest: () => finishTest,
+    getRunningTest: () => getRunningTest,
+    resumeTest: () => resumeTest,
+    startTest: () => startTest
+  });
+  var PAUSE_AFTER_ANSWER = 300;
+  function getRunningTest() {
+    const test = store.get("runningTest");
+    const isValid = test && Array.isArray(test.exerciseIds) && test.exerciseIds.length > 0 && test.exerciseIds.every(getExercise) && typeof test.results === "string" && test.answers;
+    return isValid ? test : null;
+  }
+  function startTest(level, chapter) {
+    const exerciseIds = buildTest(level, chapter).map(createReference);
+    store.set("runningTest", { level, exerciseIds, results: "", answers: {} });
+    resumeTest();
+  }
+  function resumeTest() {
+    const test = store.get("runningTest");
+    beginSeries({
+      kind: SERIES_KINDS.TEST,
+      total: test.exerciseIds.length,
+      position: test.results.length,
+      score: countHits(test)
+    });
+  }
+  function showNext2() {
+    const { exerciseIds } = store.get("runningTest");
+    const { position } = store.get("series");
+    if (position >= exerciseIds.length) {
+      finishTest();
+    } else {
+      showExercise(getExercise(exerciseIds[position]));
+    }
+  }
+  function onAnswer2(answer) {
+    const test = store.get("runningTest");
+    const answers = { ...test.answers };
+    if (!answer.isCorrect) {
+      answers[test.results.length] = answer.text || "";
+    }
+    const results = test.results + (answer.isCorrect ? "1" : "0");
+    store.set("runningTest", { ...test, results, answers });
+    setTimeout(() => {
+      const { kind, phase } = store.get("series");
+      const isWaiting = kind === SERIES_KINDS.TEST && phase === "corrected";
+      if (isWaiting && isCurrentScreen("training")) {
+        showNextQuestion();
+      }
+    }, PAUSE_AFTER_ANSWER);
+  }
+  function finishTest() {
+    const test = { ...store.get("runningTest"), date: Date.now(), estimate: null };
+    if (test.level === ALL_LEVELS) {
+      test.estimate = estimateFromTest(test);
+    }
+    store.set("tests", [...store.get("tests"), test]);
+    store.set("runningTest", null);
+    clearSeries();
+    navigate("testResult", { index: store.get("tests").length - 1 });
+  }
+  registerSeriesKind(SERIES_KINDS.TEST, {
+    showNext: showNext2,
+    onAnswer: onAnswer2,
+    getLabel: () => getTestName(store.get("runningTest").level)
+  });
+
+  // src/learning/running-work.js
+  var WORK_KINDS = { SERIES: "series", TEST: "test", EXAM: "exam" };
+  var DESCRIBERS = {
+    [WORK_KINDS.EXAM]: () => {
+      const exam = getRunningExam();
+      return exam && {
+        title: "Reprendre le devoir",
+        noun: "le devoir",
+        details: `${getChapter(exam.chapter).name} · ${EXAM_PARTS[EXAM_PART_IDS[exam.partIndex]].name}`,
+        hasAnswers: exam.partIndex > 0 || Object.keys(exam.answers).length > 0,
+        resume: () => navigate("exam"),
+        discard: () => store.set("exam", null)
+      };
+    },
+    [WORK_KINDS.TEST]: () => {
+      const test = getRunningTest();
+      return test && {
+        title: "Reprendre le test",
+        noun: "le test",
+        details: `${getTestName(test.level)} · ${test.results.length} sur ${test.exerciseIds.length}`,
+        hasAnswers: test.results.length > 0,
+        resume: resumeTest,
+        discard: () => {
+          if (store.get("series").kind === SERIES_KINDS.TEST) {
+            clearSeries();
+          }
+          store.set("runningTest", null);
+        }
+      };
+    },
+    [WORK_KINDS.SERIES]: () => {
+      const series = getSavedSeries();
+      return series && {
+        title: "Reprendre ma série",
+        noun: "la série",
+        details: `${series.label} · ${series.position} sur ${series.total}`,
+        hasAnswers: series.position > 0 || series.steps.length > 0,
+        resume: resumeSavedSeries,
+        discard: discardSavedSeries
+      };
+    }
+  };
+  function getRunningWork(kind) {
+    const work = DESCRIBERS[kind]();
+    return work ? { kind, ...work } : null;
+  }
+  function getShownWork() {
+    if (isCurrentScreen("exam")) {
+      return getRunningWork(WORK_KINDS.EXAM);
+    }
+    if (!isCurrentScreen("training")) {
+      return null;
+    }
+    if (store.get("series").kind === SERIES_KINDS.TEST) {
+      return getRunningWork(WORK_KINDS.TEST);
+    }
+    return isSeriesRunning() ? getRunningWork(WORK_KINDS.SERIES) : null;
+  }
+  function leaveTo(open) {
+    const work = getShownWork();
+    if (!work) {
+      open();
+      return;
+    }
+    const pause = work.kind === WORK_KINDS.EXAM ? " Le chronomètre s’arrête." : "";
+    store.set("dialog", {
+      title: `Quitter ${work.noun} ?`,
+      text: `${work.details}. Gardé, ce travail vous attend sur l’accueil, là où vous l’avez laissé.${pause}`,
+      buttons: [
+        { label: "Garder pour plus tard", run: open },
+        {
+          label: "Abandonner",
+          variant: "no",
+          needsConfirmation: work.hasAnswers && work.kind !== WORK_KINDS.SERIES,
+          run: () => {
+            work.discard();
+            open();
+          }
+        },
+        { label: "Continuer", variant: "alt", run: () => {
+        } }
+      ]
+    });
+  }
+  function startInstead(kind, start) {
+    const work = getRunningWork(kind);
+    if (!work || !work.hasAnswers) {
+      start();
+      return;
+    }
+    store.set("dialog", {
+      title: "Vous avez déjà commencé",
+      text: `${work.details}. En commencer un autre abandonne celui-ci.`,
+      buttons: [
+        { label: work.title, run: work.resume },
+        { label: "Commencer l’autre", variant: "no", run: start },
+        { label: "Annuler", variant: "alt", run: () => {
+        } }
+      ]
+    });
+  }
+  function openStep(sheetId, stepKey) {
+    const start = () => startStep(sheetId, stepKey);
+    if (stepKey === LESSON_STEPS.READ) {
+      start();
+      return;
+    }
+    const { path } = getSavedSeries() || {};
+    const isSameStep = path && path.mode === PATH_MODES.STEP && path.sheetId === sheetId && path.stepKey === stepKey;
+    if (isSameStep) {
+      resumeSavedSeries();
+    } else {
+      startInstead(WORK_KINDS.SERIES, start);
+    }
+  }
+
+  // src/content/families.js
+  var FAMILY_ICONS = {
+    calculer: "M5 3.500h14v17H5zM8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01",
+    lire: "M4 4v16h16M7 6c2 13 8 13 11 0",
+    raisonner: "M4 6h9M4 12h9M4 18h9M16.500 5.500l1.500 1.500l3-3M16.500 17.500l1.500 1.500l3-3",
+    chercher: "M9 17.500h6M10 21h4M12 3a6.500 6.500 0 0 0-4 11.600c.7.6 1 1.400 1 2.400h6c0-1 .3-1.800 1-2.400A6.500 6.500 0 0 0 12 3z",
+    cours: "M12 6.500c-3-2-6-2-9-1v13c3-1 6-1 9 1c3-2 6-2 9-1v-13c-3-1-6-1-9 1zM12 6.500v13",
+    neutre: "M4.5 11a7.5 7.5 0 0 1 13-4l2 2M19.5 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4l-2-2M4.5 20v-5h5"
+  };
+  var NEUTRAL_FAMILY = "neutre";
+  function getFamily(skill) {
+    const group = SKILL_GROUPS.find(({ skills }) => skill in skills);
+    return group ? group.family : NEUTRAL_FAMILY;
+  }
+  function renderFamilyIcon(family) {
+    return `
+        <svg class="fi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="${FAMILY_ICONS[family]}"/>
+        </svg>`;
+  }
+
+  // src/components/row.js
+  function renderRow(action, title, details, family = NEUTRAL_FAMILY) {
+    return `
+        <button class="hrow f-${family}" data-action="${action}">
+            ${renderFamilyIcon(family)}
+            <span><b>${title}</b><br><small>${details}</small></span>
+        </button>`;
+  }
+
+  // src/components/running-work.js
+  var RunningWork = class extends Component {
+    /**
+     * Affiche une ligne par travail : la toucher le reprend, sa croix l'abandonne.
+     *
+     * @return {string} HTML, vide si rien n'est commencé.
+     */
+    render() {
+      const works = this.getAttribute("kinds").split(" ").map(getRunningWork).filter(Boolean);
+      return joinHtml(
+        works,
+        ({ kind, title, noun, details }) => `
+                <div class="ongoing" data-kind="${kind}">
+                    ${renderRow("resume", title, escapeHtml(details))}
+                    <button class="drop" data-action="drop" aria-label="Abandonner ${noun}">✕</button>
+                </div>`
+      );
+    }
+    /**
+     * Trouve le travail d'une ligne.
+     *
+     * @param {HTMLElement} button Bouton touché.
+     * @return {import('../learning/running-work.js').Work} Travail.
+     */
+    findWork(button) {
+      return getRunningWork(button.closest(".ongoing").dataset.kind);
+    }
+    /**
+     * Reprend un travail.
+     *
+     * @param {HTMLElement} button Ligne touchée.
+     * @return {void}
+     */
+    resume(button) {
+      this.findWork(button).resume();
+    }
+    /**
+     * Abandonne un travail, au deuxième appui.
+     *
+     * @param {HTMLElement} button Croix touchée.
+     * @return {void}
+     */
+    drop(button) {
+      if (!button.dataset.isConfirmed) {
+        button.dataset.isConfirmed = "true";
+        button.textContent = "Abandonner ?";
+        return;
+      }
+      this.findWork(button).discard();
+      this.refresh();
+    }
+  };
+  defineComponent("m-running-work", RunningWork);
 
   // src/learning/mastery.js
   function getRemaining() {
@@ -9224,7 +10246,13 @@ ${note}`;
   // src/exercises/problem.js
   var MAX_MISTAKES = 1;
   var ProblemExercise = class extends ExerciseComponent {
-    state = { results: [], isCorrecting: false, isHintShown: false, isDraftShown: false };
+    state = {
+      results: store.get("series").steps,
+      // déjà faites, quand on reprend le problème
+      isCorrecting: false,
+      isHintShown: false,
+      isDraftShown: false
+    };
     /**
      * Résume l'exercice dans un bilan.
      *
@@ -9309,6 +10337,7 @@ ${note}`;
       };
       const results = [...this.state.results, result];
       this.setState({ results, isCorrecting: true, isHintShown: false, isDraftShown: false });
+      store.patch("series", { steps: results });
       const { length } = this.exercise.questions;
       if (results.length === length) {
         const correctCount = results.filter(({ isCorrect }) => isCorrect).length;
@@ -9560,16 +10589,21 @@ ${note}`;
      * @return {void}
      */
     openTab(button) {
-      TABS.find((tab) => tab.name === button.dataset.tab).open();
+      leaveTo(TABS.find((tab) => tab.name === button.dataset.tab).open);
     }
   };
   defineComponent("m-navigation", NavigationBar);
 
   // src/layout/page-header.js
+  var HOME_ICON = `
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 11.5L12 4.500l8 7M6.500 9.500V19.500h11V9.500M10 19.500v-5h4v5"/>
+    </svg>`;
   var PageHeader = class extends Component {
     static slices = ["route", "series", "runningTest"];
     /**
-     * Affiche Matthieu, qui ramène à l'accueil, puis le titre, ou la série en cours et sa barre d'avancement.
+     * Affiche la maison, qui ramène à l'accueil, puis le titre, ou la série en cours et sa barre.
      *
      * @return {string} HTML.
      */
@@ -9586,7 +10620,7 @@ ${note}`;
             <div class="band">
                 <div class="bar">
                     <button class="home-link" data-action="showHome" aria-label="Accueil">
-                        <m-logo></m-logo>
+                        ${isCurrentScreen("home") ? "<m-logo></m-logo>" : HOME_ICON}
                     </button>
                     ${heading}
                     <div class="tools">
@@ -9636,12 +10670,12 @@ ${note}`;
       this.find(".prog i").style.width = `${total ? position / total * 100 : 0}%`;
     }
     /**
-     * Revient à l'accueil, quand on touche Matthieu.
+     * Revient à l'accueil.
      *
      * @return {void}
      */
     showHome() {
-      navigate("home");
+      leaveTo(() => navigate("home"));
     }
     /**
      * Ouvre l'écran qui permet de changer d'exercices.
@@ -9649,7 +10683,8 @@ ${note}`;
      * @return {void}
      */
     changeExercises() {
-      navigate(isTestSeries() ? "tests" : "choose");
+      const screen = isTestSeries() ? "tests" : "choose";
+      leaveTo(() => navigate(screen));
     }
   };
   defineComponent("m-page-header", PageHeader);
@@ -9820,7 +10855,6 @@ ${note}`;
   __export(free_series_exports, {
     getFilters: () => getFilters,
     getPool: () => getPool,
-    hasFreeSeries: () => hasFreeSeries,
     planSession: () => planSession,
     restartSeries: () => restartSeries,
     startActivity: () => startActivity,
@@ -9830,184 +10864,11 @@ ${note}`;
     startSheetPractice: () => startSheetPractice
   });
 
-  // src/learning/question-picker.js
-  var MEMORY_SIZE = 8;
-  var RETRY_DELAY = 15 * MINUTE;
-  var NEW_EXERCISE_RATE = 0.4;
-  function getSkillWeight(exercises) {
-    return Math.sqrt(exercises.length);
-  }
-  function groupBySkill(exercises) {
-    const groups = {};
-    for (const exercise of exercises) {
-      groups[exercise.skill] = groups[exercise.skill] || [];
-      groups[exercise.skill].push(exercise);
-    }
-    return groups;
-  }
-  function pickNewExercise(exercises) {
-    const groups = groupBySkill(exercises);
-    const skill = pickWeighted(Object.keys(groups), (key) => getSkillWeight(groups[key]));
-    return pickRandom(groups[skill]);
-  }
-  function getReviewUrgency(exercise) {
-    const { box, dueAt, seenAt } = getEntry(exercise);
-    const now = Date.now();
-    const lateness = Math.min(5, (now - dueAt) / DAY);
-    const oldness = Math.min(3, (now - (seenAt || dueAt)) / (10 * DAY));
-    return 7 - box + lateness + oldness;
-  }
-  function pickNextReview(exercises) {
-    const byDate = exercises.slice().sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
-    return pickRandom(byDate.slice(0, 8));
-  }
-  function avoidRecent(exercises, recentKeys) {
-    const lastKey = recentKeys[recentKeys.length - 1];
-    let candidates = exercises.filter((exercise) => !recentKeys.includes(exercise.id));
-    if (candidates.length < 5) {
-      candidates = exercises.filter((exercise) => exercise.id !== lastKey);
-    }
-    return candidates.length ? candidates : exercises;
-  }
-  function findRetries(exercises, recentKeys) {
-    const lastKeys = recentKeys.slice(-3);
-    return exercises.filter((exercise) => {
-      if (!isDue(exercise) || lastKeys.includes(exercise.id)) {
-        return false;
-      }
-      const { box, seenAt } = getEntry(exercise);
-      return box === 0 && Date.now() - (seenAt || 0) < RETRY_DELAY;
-    });
-  }
-  function pickExercise(exercises, recentKeys) {
-    const retries = findRetries(exercises, recentKeys);
-    if (retries.length && flipCoin()) {
-      return pickRandom(retries);
-    }
-    const candidates = avoidRecent(exercises, recentKeys);
-    const dueExercises = candidates.filter(isDue);
-    const newExercises = candidates.filter((exercise) => !hasBeenSeen(exercise));
-    if (newExercises.length && (!dueExercises.length || Math.random() < NEW_EXERCISE_RATE)) {
-      return pickNewExercise(newExercises);
-    }
-    if (dueExercises.length) {
-      return pickWeighted(dueExercises, getReviewUrgency);
-    }
-    return pickNextReview(candidates);
-  }
-  function rememberExercise(recentKeys, exercise) {
-    return [...recentKeys, exercise.id].slice(-MEMORY_SIZE);
-  }
-
   // src/learning/suggested-level.js
   var suggested_level_exports = {};
   __export(suggested_level_exports, {
     getSuggestedLevel: () => getSuggestedLevel
   });
-
-  // src/learning/test-results.js
-  var test_results_exports = {};
-  __export(test_results_exports, {
-    computeTestRates: () => computeTestRates,
-    countHits: () => countHits,
-    estimateFromTest: () => estimateFromTest,
-    getMark: () => getMark,
-    getShortName: () => getShortName,
-    getTestName: () => getTestName,
-    getVerdict: () => getVerdict,
-    isExam: () => isExam,
-    isPassed: () => isPassed
-  });
-
-  // src/learning/exam-parts.js
-  var EXAM_PARTS = {
-    flash: {
-      name: "Questions flash",
-      exerciseCount: 10,
-      minutes: 12,
-      points: 6,
-      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
-    },
-    problemes: {
-      name: "Problèmes",
-      exerciseCount: 2,
-      minutes: 35,
-      points: 14,
-      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
-    }
-  };
-  function getExamDuration() {
-    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
-  }
-
-  // src/learning/test-results.js
-  function isExam(test) {
-    return Boolean(test.parts);
-  }
-  function countHits(test) {
-    return [...test.results].filter((result) => result === "1").length;
-  }
-  function getMark(test) {
-    if (!isExam(test)) {
-      return Math.round(countHits(test) / test.results.length * 20);
-    }
-    const mark = Object.entries(test.parts).reduce(
-      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
-      0
-    );
-    return Math.round(mark);
-  }
-  function isPassed(test) {
-    if (isExam(test)) {
-      return getMark(test) >= EXAM_PASS_MARK;
-    }
-    return countHits(test) / test.results.length >= PASS_RATE;
-  }
-  function getVerdict(test) {
-    if (test.level === ALL_LEVELS) {
-      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
-    }
-    return isPassed(test) ? "Réussi" : "Non réussi";
-  }
-  function getShortName(test) {
-    if (isExam(test)) {
-      return "Devoir";
-    }
-    return test.level === ALL_LEVELS ? "Général" : LEVEL_LABELS[test.level];
-  }
-  function getTestName(level) {
-    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_LABELS[level]}`;
-  }
-  function addToCount(counts, key, isCorrect) {
-    const [correct, total] = counts[key] || [0, 0];
-    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
-  }
-  function computeTestRates(test) {
-    const byGroup = {};
-    const byLevel = {};
-    test.exerciseIds.forEach((reference, index) => {
-      const exercise = getExercise(getExerciseId(reference));
-      if (exercise) {
-        const isCorrect = test.results[index] === "1";
-        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
-        addToCount(byLevel, exercise.level, isCorrect);
-      }
-    });
-    return { byGroup, byLevel };
-  }
-  function estimateFromTest(test) {
-    const { byLevel } = computeTestRates(test);
-    let estimate = null;
-    for (const level of LEVELS) {
-      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
-        break;
-      }
-      estimate = level;
-    }
-    return estimate;
-  }
-
-  // src/learning/suggested-level.js
   var SEEN_RATE = 0.8;
   function getProvenLevel(test) {
     if (isExam(test)) {
@@ -10098,10 +10959,6 @@ ${note}`;
     const suitable = exercises.filter((exercise) => isWithinLevel(exercise, level));
     startPractice(suitable.length ? suitable : exercises, label);
   }
-  function hasFreeSeries() {
-    const { kind, position, total } = store.get("series");
-    return position < total && hasSeries() && ![SERIES_KINDS.DAILY, SERIES_KINDS.TEST].includes(kind);
-  }
   function startSheetPractice(sheet) {
     startPractice(getSheetExercises(sheet), sheet.title);
   }
@@ -10109,7 +10966,7 @@ ${note}`;
     const { kind, practiceExercises, practiceLabel } = store.get("series");
     startSeries(kind, { practiceExercises, practiceLabel });
   }
-  function showNext() {
+  function showNext3() {
     const series = store.get("series");
     const { total: plannedTotal, pool } = planQuestion(series);
     const total = series.total === null ? plannedTotal : series.total;
@@ -10129,10 +10986,10 @@ ${note}`;
     return isSheet ? `Fiche · ${practiceLabel}` : practiceLabel;
   }
   registerSeriesKind(SERIES_KINDS.FREE, {
-    showNext,
+    showNext: showNext3,
     getLabel: () => describeFilters(getFilters())
   });
-  registerSeriesKind(SERIES_KINDS.PRACTICE, { showNext, getLabel: getPracticeLabel });
+  registerSeriesKind(SERIES_KINDS.PRACTICE, { showNext: showNext3, getLabel: getPracticeLabel });
 
   // src/screens/choose/choose.js
   var DURATIONS = [10, 20, 30];
@@ -10163,7 +11020,7 @@ ${note}`;
     render() {
       return `
             <m-practice-tabs></m-practice-tabs>
-            ${hasFreeSeries() ? this.renderResume() : ""}
+            <m-running-work kinds="series"></m-running-work>
             <div class="pick">
                 ${this.renderPlaces()}
                 ${this.renderLevels()}
@@ -10173,19 +11030,6 @@ ${note}`;
             </div>
             <h3 class="sub">Ou directement</h3>
             <m-quick-start></m-quick-start>`;
-    }
-    /**
-     * Propose de revenir à la série en cours.
-     *
-     * @return {string} HTML.
-     */
-    renderResume() {
-      const { position, total } = store.get("series");
-      return `
-            <div class="resume">
-                <strong>${getSeriesLabel()} : ${position} sur ${total}</strong>
-                ${renderButton("Reprendre ma série", "resume", "alt")}
-            </div>`;
     }
     /**
      * Affiche la liste des chapitres et de leurs leçons.
@@ -10344,20 +11188,13 @@ ${note}`;
       this.changeFilters({ withLong: input.checked }, ".tick input");
     }
     /**
-     * Revient à la série en cours.
-     *
-     * @return {void}
-     */
-    resume() {
-      resumeSeries();
-    }
-    /**
      * Enregistre le choix et démarre une série.
      *
      * @return {void}
      */
     start() {
-      startFilteredSeries(createFilters(store.get("draftFilters")));
+      const filters = createFilters(store.get("draftFilters"));
+      startInstead(WORK_KINDS.SERIES, () => startFilteredSeries(filters));
     }
   };
   defineComponent("m-choose-screen", ChooseScreen);
@@ -10424,7 +11261,7 @@ ${note}`;
     }
     beginSeries(settings);
   }
-  function showNext2() {
+  function showNext4() {
     const { position, steps } = store.get("daily");
     if (position < steps.length) {
       showExercise(getExercise(steps[position].exerciseId), { position, total: steps.length });
@@ -10435,7 +11272,7 @@ ${note}`;
     clearSeries();
     navigate("reviewResult", { startingLevel });
   }
-  function onAnswer(answer, exercise) {
+  function onAnswer3(answer, exercise) {
     const session = store.get("daily");
     const step = session.steps[session.position];
     const isRetry = step.mode === STEP_MODES.RETRY;
@@ -10461,8 +11298,8 @@ ${note}`;
     return steps[position].mode === STEP_MODES.RETRY;
   }
   registerSeriesKind(SERIES_KINDS.DAILY, {
-    showNext: showNext2,
-    onAnswer,
+    showNext: showNext4,
+    onAnswer: onAnswer3,
     getLabel: () => "Révisions",
     isLearningFormula
   });
@@ -10505,7 +11342,10 @@ ${note}`;
      */
     startActivity(button) {
       const { family, title } = ACTIVITIES[button.dataset.index];
-      startActivity(family, title, (exercise) => family === "lire" || isLong(exercise));
+      startInstead(
+        WORK_KINDS.SERIES,
+        () => startActivity(family, title, (exercise) => family === "lire" || isLong(exercise))
+      );
     }
     /**
      * Démarre les révisions du jour, ou les reprend.
@@ -10517,183 +11357,6 @@ ${note}`;
     }
   };
   defineComponent("m-quick-start", QuickStart);
-
-  // src/learning/exam.js
-  var exam_exports = {};
-  __export(exam_exports, {
-    EXAM_STAGES: () => EXAM_STAGES,
-    countMissingInPart: () => countMissingInPart,
-    finishExam: () => finishExam,
-    finishExamPart: () => finishExamPart,
-    getCurrentPartId: () => getCurrentPartId,
-    getRunningExam: () => getRunningExam,
-    startExam: () => startExam,
-    startExamPart: () => startExamPart
-  });
-
-  // src/learning/test-builder.js
-  var test_builder_exports = {};
-  __export(test_builder_exports, {
-    buildTest: () => buildTest,
-    createUsageRanking: () => createUsageRanking,
-    getTestLength: () => getTestLength
-  });
-  var LEVEL_TEST_MIX = { calculer: 7, lire: 3, raisonner: 2 };
-  var GENERAL_TEST_MIX = { calculer: 5, lire: 2, raisonner: 1 };
-  var NEVER_USED = -1;
-  function getTestLength(level) {
-    const mix = level === ALL_LEVELS ? GENERAL_TEST_MIX : LEVEL_TEST_MIX;
-    const count = Object.values(mix).reduce((total, number) => total + number, 0);
-    return level === ALL_LEVELS ? count * LEVELS.length : count;
-  }
-  function createUsageRanking(tests) {
-    const ranks = /* @__PURE__ */ new Map();
-    tests.forEach(
-      (test, rank) => test.exerciseIds.forEach((reference) => ranks.set(getExerciseId(reference), rank))
-    );
-    return (exercise) => ranks.has(exercise.id) ? ranks.get(exercise.id) : NEVER_USED;
-  }
-  function drawQuestions(candidates, count, getUsageRank, usedIds) {
-    const questions = [];
-    const countBySkill = {};
-    while (questions.length < count) {
-      const free = candidates.filter((exercise) => !usedIds.has(exercise.id));
-      if (!free.length) {
-        break;
-      }
-      const oldestRank = Math.min(...free.map(getUsageRank));
-      const groups = groupBySkill(
-        free.filter((exercise) => getUsageRank(exercise) === oldestRank)
-      );
-      const skill = pickWeighted(Object.keys(groups), (key) => {
-        const repetitions = 1 + (countBySkill[key] || 0);
-        return getSkillWeight(groups[key]) / repetitions ** 2;
-      });
-      const question = pickRandom(groups[skill]);
-      countBySkill[skill] = (countBySkill[skill] || 0) + 1;
-      questions.push(question);
-      usedIds.add(question.id);
-    }
-    return questions;
-  }
-  function buildTest(level, chapter = ALL_CHAPTERS) {
-    const getUsageRank = createUsageRanking(store.get("tests"));
-    const usedIds = /* @__PURE__ */ new Set();
-    const mix = level === ALL_LEVELS ? GENERAL_TEST_MIX : LEVEL_TEST_MIX;
-    const levels = level === ALL_LEVELS ? LEVELS : [level];
-    return levels.flatMap((currentLevel) => {
-      const levelExercises = EXERCISES.filter(
-        (exercise) => exercise.level === currentLevel && !isLong(exercise) && isInChapter(exercise, chapter)
-      );
-      const questions = Object.entries(mix).flatMap(([family, count]) => {
-        const skills = listFamilySkills(family);
-        const candidates = levelExercises.filter(({ skill }) => skills.includes(skill));
-        return drawQuestions(candidates, count, getUsageRank, usedIds);
-      });
-      return shuffle(questions);
-    });
-  }
-
-  // src/learning/exam.js
-  var EXAM_STAGES = { BEFORE: "before", RUNNING: "run" };
-  var HARDEST_LEVEL = "defis";
-  var PART_FILTERS = {
-    flash: (exercise) => !isLong(exercise) && exercise.level !== HARDEST_LEVEL,
-    problemes: (exercise) => exercise.type === "problem"
-  };
-  function getRunningExam() {
-    const exam = store.get("exam");
-    const isValid = exam && getChapter(exam.chapter) && exam.exerciseIds && EXAM_PART_IDS[exam.partIndex] && exam.answers && EXAM_PART_IDS.every((partId) => {
-      const ids = exam.exerciseIds[partId];
-      return Array.isArray(ids) && ids.length > 0 && ids.every(getExercise);
-    });
-    return isValid ? exam : null;
-  }
-  function drawExercises(partId, chapter) {
-    const getUsageRank = createUsageRanking(store.get("tests").filter(isExam));
-    const candidates = EXERCISES.filter(
-      (exercise) => exercise.chapter === chapter && PART_FILTERS[partId](exercise)
-    );
-    return shuffle(candidates).sort((first, second) => getUsageRank(first) - getUsageRank(second)).slice(0, EXAM_PARTS[partId].exerciseCount).sort((first, second) => LEVELS.indexOf(first.level) - LEVELS.indexOf(second.level)).map(createReference);
-  }
-  function startExam(chapter) {
-    store.set("exam", {
-      chapter,
-      partIndex: 0,
-      stage: EXAM_STAGES.BEFORE,
-      secondsLeft: 0,
-      exerciseIndex: 0,
-      exerciseIds: Object.fromEntries(
-        EXAM_PART_IDS.map((partId) => [partId, drawExercises(partId, chapter)])
-      ),
-      answers: {},
-      seed: randomInt(1e6)
-    });
-    navigate("exam");
-  }
-  function getCurrentPartId() {
-    return EXAM_PART_IDS[store.get("exam").partIndex];
-  }
-  function startExamPart() {
-    const secondsLeft = EXAM_PARTS[getCurrentPartId()].minutes * 60;
-    store.patch("exam", { stage: EXAM_STAGES.RUNNING, secondsLeft, exerciseIndex: 0 });
-  }
-  function finishExamPart() {
-    const { partIndex } = store.get("exam");
-    if (partIndex === EXAM_PART_IDS.length - 1) {
-      finishExam();
-      return;
-    }
-    store.patch("exam", {
-      partIndex: partIndex + 1,
-      stage: EXAM_STAGES.BEFORE,
-      exerciseIndex: 0
-    });
-  }
-  function countMissingInPart() {
-    const { exerciseIds, answers } = store.get("exam");
-    return exerciseIds[getCurrentPartId()].reduce(
-      (total, reference) => total + countMissingAnswers(getExercise(reference), answers[reference]),
-      0
-    );
-  }
-  function gradePart(exam, partId) {
-    let points = 0;
-    let maximum = 0;
-    for (const exercise of exam.exerciseIds[partId].map(getExercise)) {
-      const correctCount = countCorrectAnswers(exercise, exam.answers[exercise.ref]);
-      points += correctCount;
-      maximum += exercise.questions.length;
-      recordAnswer(exercise, correctCount === exercise.questions.length);
-    }
-    return [points, maximum];
-  }
-  function collectAnswers(exam) {
-    const answers = {};
-    for (const exercise of Object.values(exam.exerciseIds).flat().map(getExercise)) {
-      const given = exam.answers[exercise.ref] || [];
-      answers[exercise.ref] = exercise.questions.map(
-        (question, index) => isAnswered(given[index]) ? given[index] : null
-      );
-    }
-    return answers;
-  }
-  function finishExam() {
-    const exam = store.get("exam");
-    const result = {
-      date: Date.now(),
-      level: ALL_LEVELS,
-      chapter: exam.chapter,
-      parts: Object.fromEntries(EXAM_PART_IDS.map((partId) => [partId, gradePart(exam, partId)])),
-      exerciseIds: Object.values(exam.exerciseIds).flat(),
-      results: "",
-      answers: collectAnswers(exam),
-      estimate: null
-    };
-    store.set("tests", [...store.get("tests"), result]);
-    store.set("exam", null);
-    navigate("testResult", { index: store.get("tests").length - 1 });
-  }
 
   // src/screens/exam/exam-clock.js
   var LAST_MINUTE = 60;
@@ -10791,7 +11454,7 @@ ${note}`;
       return `
             ${renderHeading(`Devoir blanc · ${getChapter(chapter).name}`, "Deux parties")}
             ${parts}
-            <p class="small mut">Prenez une feuille pour vos calculs. Vous pouvez vous arrêter et reprendre plus tard : le chronomètre s’arrête quand vous quittez l’écran. La correction s’affiche à la fin.</p>
+            <p class="small mut">Prenez une feuille pour vos calculs. Vous pouvez le quitter pour le reprendre plus tard, le chronomètre arrêté, ou l’abandonner. La correction s’affiche à la fin.</p>
             ${renderButton("Commencer le devoir", "start")}
             ${renderButton("Retour", "goBack", "alt")}`;
     }
@@ -10801,7 +11464,8 @@ ${note}`;
      * @return {void}
      */
     start() {
-      startExam(store.get("route").options.chapter);
+      const { chapter } = store.get("route").options;
+      startInstead(WORK_KINDS.EXAM, () => startExam(chapter));
     }
     /**
      * Revient à l'écran des tests.
@@ -10829,7 +11493,8 @@ ${note}`;
             ${renderHeading(`Devoir blanc · ${position}`, name)}
             <p>${instructions}</p>
             <p><b>${minutes} minutes, ${points} points.</b> Le chronomètre démarre quand vous touchez le bouton.</p>
-            ${renderButton("Commencer", "start")}`;
+            ${renderButton("Commencer", "start")}
+            ${renderButton("Quitter le devoir", "leave", "alt")}`;
     }
     /**
      * Démarre la partie.
@@ -10838,6 +11503,14 @@ ${note}`;
      */
     start() {
       startExamPart();
+    }
+    /**
+     * Quitte le devoir, pour plus tard ou pour de bon.
+     *
+     * @return {void}
+     */
+    leave() {
+      leaveTo(() => navigate("home"));
     }
   };
   defineComponent("m-exam-part-intro", ExamPartIntro);
@@ -10870,7 +11543,8 @@ ${note}`;
             ${this.isFlash ? "" : this.renderProblem(this.shownExercises[0])}
             ${lists}
             ${hasNext ? renderButton("Problème suivant", "showNextExercise") : ""}
-            ${renderButton("Terminer cette partie", "finish", hasNext ? "alt" : "")}`;
+            ${renderButton("Terminer cette partie", "finish", hasNext ? "alt" : "")}
+            ${renderDiscreetLink("Quitter le devoir", "leave")}`;
     }
     /**
      * Affiche les onglets, le titre et le texte d'un problème.
@@ -10960,6 +11634,14 @@ ${note}`;
      */
     showNextExercise() {
       store.patch("exam", { exerciseIndex: store.get("exam").exerciseIndex + 1 });
+    }
+    /**
+     * Quitte le devoir, pour plus tard ou pour de bon.
+     *
+     * @return {void}
+     */
+    leave() {
+      leaveTo(() => navigate("home"));
     }
     /**
      * Termine la partie, après confirmation s'il manque des réponses.
@@ -11106,168 +11788,6 @@ ${note}`;
     return `<span class="pdots" role="img" aria-label="${label}">${dots}</span>`;
   }
 
-  // src/learning/path-series.js
-  var path_series_exports = {};
-  __export(path_series_exports, {
-    isFaultless: () => isFaultless,
-    startCheck: () => startCheck,
-    startSkipTest: () => startSkipTest,
-    startStep: () => startStep
-  });
-
-  // src/learning/path-diagnosis.js
-  var path_diagnosis_exports = {};
-  __export(path_diagnosis_exports, {
-    PATH_MODES: () => PATH_MODES,
-    diagnose: () => diagnose
-  });
-  var PATH_MODES = { STEP: "step", SKIP: "skip", CHECK: "check" };
-  function isMissing(sheetId, key) {
-    const step = getLessonStep(sheetId, key);
-    return Boolean(step) && getStepStatus(sheetId, step) !== STATUS.DONE;
-  }
-  function hasFailedIn({ sheetId, firstTries }, key) {
-    const step = getLessonStep(sheetId, key);
-    return Boolean(step) && step.exercises.some(({ id }) => firstTries[id] === false);
-  }
-  function hasFailedBasics({ sheetId, firstTries }) {
-    const { exercises } = getLessonStep(sheetId, LESSON_STEPS.TRAIN);
-    return exercises.some(({ id, level }) => level === LEVELS[0] && firstTries[id] === false);
-  }
-  function diagnose(path) {
-    const { mode, sheetId, stepKey } = path;
-    const { READ, FORMULAS: FORMULAS2, TRAIN, SOLVE } = LESSON_STEPS;
-    if (mode === PATH_MODES.SKIP) {
-      const failed = listSkippedSteps(sheetId, stepKey).find(({ key }) => hasFailedIn(path, key));
-      return failed ? { key: failed.key, reason: "skip" } : null;
-    }
-    if (!isMissing(sheetId, stepKey)) {
-      return null;
-    }
-    if (stepKey === FORMULAS2 || !hasFailedIn(path, stepKey)) {
-      return { key: stepKey, reason: "again" };
-    }
-    if (hasFailedIn(path, FORMULAS2)) {
-      return { key: FORMULAS2, reason: "formulas" };
-    }
-    if (stepKey === TRAIN && hasFailedBasics(path)) {
-      return { key: READ, reason: "read" };
-    }
-    if (stepKey === SOLVE && isMissing(sheetId, TRAIN)) {
-      return { key: TRAIN, reason: "train" };
-    }
-    return { key: stepKey, reason: "method" };
-  }
-
-  // src/learning/path-series.js
-  var SKIP_LENGTH = 3;
-  var MISTAKES_BEFORE_PROBE = 2;
-  var PROBE_COUNT = 2;
-  function beginPath(queue, path) {
-    beginSeries({
-      kind: SERIES_KINDS.PATH,
-      total: queue.length,
-      path: { probes: [], firstTries: {}, ...path, queue }
-    });
-  }
-  function startStep(sheetId, stepKey) {
-    if (stepKey === LESSON_STEPS.READ) {
-      navigate("sheet", { id: sheetId });
-      return;
-    }
-    const step = getLessonStep(sheetId, stepKey);
-    beginPath(planStep(step), { mode: PATH_MODES.STEP, sheetId, stepKey });
-  }
-  function createSkipPools({ key, exercises }) {
-    if (key === LESSON_STEPS.FORMULAS) {
-      return [shuffle(exercises).map((item) => referToFormula(item, FORMULA_FORMS.WRITE))];
-    }
-    return LEVELS.map(
-      (level) => shuffle(exercises.filter((item) => item.level === level)).map(createReference)
-    );
-  }
-  function startSkipTest(sheetId, stepKey) {
-    const pools = listSkippedSteps(sheetId, stepKey).flatMap(createSkipPools);
-    const queue = [];
-    while (queue.length < SKIP_LENGTH && pools.some((pool) => pool.length)) {
-      const pool = pools.shift();
-      if (pool.length) {
-        queue.push(pool.shift());
-      }
-      pools.push(pool);
-    }
-    beginPath(queue, { mode: PATH_MODES.SKIP, sheetId, stepKey });
-  }
-  function startCheck(chapter) {
-    beginPath(listChecks(chapter).map(createReference), { mode: PATH_MODES.CHECK, chapter });
-  }
-  function isFaultless({ firstTries }) {
-    return Object.values(firstTries).every(Boolean);
-  }
-  function showNext3() {
-    const { path, position } = store.get("series");
-    if (position < path.queue.length) {
-      showExercise(getExercise(path.queue[position]), { total: path.queue.length });
-      return;
-    }
-    if (path.mode === PATH_MODES.SKIP && isFaultless(path)) {
-      const keys = listSkippedSteps(path.sheetId, path.stepKey).map(({ key }) => key);
-      validateSteps(path.sheetId, [LESSON_STEPS.READ, ...keys]);
-      store.patch("readSheets", { [path.sheetId]: 1 });
-    }
-    leaveQuestions("finished", { total: path.queue.length });
-  }
-  function planProbes({ sheetId, stepKey, probes, firstTries }) {
-    const mistakeCount = Object.values(firstTries).filter((isCorrect) => !isCorrect).length;
-    const step = getLessonStep(sheetId, LESSON_STEPS.FORMULAS);
-    if (!step || probes.length || stepKey === LESSON_STEPS.FORMULAS || mistakeCount < MISTAKES_BEFORE_PROBE) {
-      return [];
-    }
-    return shuffle(step.exercises).slice(0, PROBE_COUNT).map(referToGap);
-  }
-  function queueRetry(queue, position, exercise) {
-    const isRetry = queue.slice(0, position).map(getExerciseId).includes(exercise.id);
-    if (exercise.type === "formula" || !isRetry) {
-      for (const { distance, reference } of planRetries(exercise)) {
-        queue.splice(position + 1 + distance, 0, reference);
-      }
-    }
-  }
-  function onAnswer2({ isCorrect }, exercise) {
-    const { path, position } = store.get("series");
-    const newPath = {
-      ...path,
-      firstTries: { [exercise.id]: isCorrect, ...path.firstTries },
-      queue: [...path.queue]
-    };
-    if (path.mode === PATH_MODES.CHECK) {
-      store.patch("checks", { [exercise.id]: isCorrect ? 1 : 0 });
-    }
-    if (path.mode === PATH_MODES.STEP && !isCorrect && !path.probes.includes(exercise.ref)) {
-      queueRetry(newPath.queue, position, exercise);
-      const probes = planProbes(newPath);
-      newPath.queue.splice(position + 1, 0, ...probes);
-      newPath.probes = [...path.probes, ...probes];
-    }
-    return { path: newPath, total: newPath.queue.length };
-  }
-  function getLabel() {
-    const { mode, sheetId, stepKey, chapter } = store.get("series").path;
-    if (mode === PATH_MODES.CHECK) {
-      return `Bilan de départ · ${getChapter(chapter).name}`;
-    }
-    const name = mode === PATH_MODES.SKIP ? "Mini-test" : STEP_TEXTS[stepKey].name;
-    return `${name} · ${getSheet(sheetId).title}`;
-  }
-  registerSeriesKind(SERIES_KINDS.PATH, {
-    showNext: showNext3,
-    onAnswer: onAnswer2,
-    getLabel,
-    isLearningFormula: () => true,
-    getStartingBox: () => 0
-    // la leçon est encore fraîche : réussir aussitôt prouve moins
-  });
-
   // src/screens/sheets/sheet.js
   var SheetScreen = class extends Component {
     /**
@@ -11310,7 +11830,7 @@ ${note}`;
      * @return {void}
      */
     openNextStep() {
-      startStep(this.sheet.id, this.findNextStep().key);
+      openStep(this.sheet.id, this.findNextStep().key);
     }
     /**
      * Affiche les boutons vers la fiche précédente et la suivante.
@@ -11352,7 +11872,7 @@ ${note}`;
      * @return {void}
      */
     practise() {
-      startSheetPractice(this.sheet);
+      startInstead(WORK_KINDS.SERIES, () => startSheetPractice(this.sheet));
     }
     /**
      * Revient à la série en cours.
@@ -11600,9 +12120,15 @@ ${note}`;
   }
   function checkDraws(exercise) {
     const problems = /* @__PURE__ */ new Set();
+    const seenDraws = /* @__PURE__ */ new Set();
     for (let seed = 1; seed <= DRAW_COUNT; seed++) {
       try {
         const { questions = [], text = "", figure } = drawExercise(exercise, seed);
+        const key = JSON.stringify([questions, text, figure]);
+        if (seenDraws.has(key)) {
+          continue;
+        }
+        seenDraws.add(key);
         renderText(text);
         if (figure) {
           renderFigure(figure);
@@ -11984,15 +12510,6 @@ ${note}`;
   };
   defineComponent("m-chapter-list", ChapterList);
 
-  // src/components/row.js
-  function renderRow(action, title, details, family = NEUTRAL_FAMILY) {
-    return `
-        <button class="hrow f-${family}" data-action="${action}">
-            ${renderFamilyIcon(family)}
-            <span><b>${title}</b><br><small>${details}</small></span>
-        </button>`;
-  }
-
   // src/learning/backup.js
   var backup_exports = {};
   __export(backup_exports, {
@@ -12086,6 +12603,7 @@ ${note}`;
   function replaceProgress({ progress, journal, tests, path = {}, readSheets }) {
     store.set("runningTest", null);
     store.set("exam", null);
+    store.set("savedSeries", null);
     store.set("daily", null);
     store.set("progress", progress);
     store.set("journal", journal);
@@ -12109,75 +12627,6 @@ ${note}`;
     return Date.now() - reference > REMINDER_DELAY;
   }
 
-  // src/learning/test-series.js
-  var test_series_exports = {};
-  __export(test_series_exports, {
-    finishTest: () => finishTest,
-    getRunningTest: () => getRunningTest,
-    resumeTest: () => resumeTest,
-    startTest: () => startTest
-  });
-  var PAUSE_AFTER_ANSWER = 300;
-  function getRunningTest() {
-    const test = store.get("runningTest");
-    const isValid = test && Array.isArray(test.exerciseIds) && test.exerciseIds.length > 0 && test.exerciseIds.every(getExercise) && typeof test.results === "string" && test.answers;
-    return isValid ? test : null;
-  }
-  function startTest(level, chapter) {
-    const exerciseIds = buildTest(level, chapter).map(createReference);
-    store.set("runningTest", { level, exerciseIds, results: "", answers: {} });
-    resumeTest();
-  }
-  function resumeTest() {
-    const test = store.get("runningTest");
-    beginSeries({
-      kind: SERIES_KINDS.TEST,
-      total: test.exerciseIds.length,
-      position: test.results.length,
-      score: countHits(test)
-    });
-  }
-  function showNext4() {
-    const { exerciseIds } = store.get("runningTest");
-    const { position } = store.get("series");
-    if (position >= exerciseIds.length) {
-      finishTest();
-    } else {
-      showExercise(getExercise(exerciseIds[position]));
-    }
-  }
-  function onAnswer3(answer) {
-    const test = store.get("runningTest");
-    const answers = { ...test.answers };
-    if (!answer.isCorrect) {
-      answers[test.results.length] = answer.text || "";
-    }
-    const results = test.results + (answer.isCorrect ? "1" : "0");
-    store.set("runningTest", { ...test, results, answers });
-    setTimeout(() => {
-      const { kind, phase } = store.get("series");
-      const isWaiting = kind === SERIES_KINDS.TEST && phase === "corrected";
-      if (isWaiting && isCurrentScreen("training")) {
-        showNextQuestion();
-      }
-    }, PAUSE_AFTER_ANSWER);
-  }
-  function finishTest() {
-    const test = { ...store.get("runningTest"), date: Date.now(), estimate: null };
-    if (test.level === ALL_LEVELS) {
-      test.estimate = estimateFromTest(test);
-    }
-    store.set("tests", [...store.get("tests"), test]);
-    store.set("runningTest", null);
-    clearSeries();
-    navigate("testResult", { index: store.get("tests").length - 1 });
-  }
-  registerSeriesKind(SERIES_KINDS.TEST, {
-    showNext: showNext4,
-    onAnswer: onAnswer3,
-    getLabel: () => getTestName(store.get("runningTest").level)
-  });
-
   // src/screens/home/home-advice.js
   var HomeAdvice = class extends Component {
     /**
@@ -12191,7 +12640,7 @@ ${note}`;
         "Faire une sauvegarde",
         "Vos progrès ne sont que sur cet appareil"
       ) : "";
-      return `${this.renderReviews()}${this.renderResume()}${backup}`;
+      return `${this.renderReviews()}<m-running-work kinds="exam test series"></m-running-work>${backup}`;
     }
     /**
      * Annonce les révisions du jour, ou celles à finir.
@@ -12208,32 +12657,6 @@ ${note}`;
       return renderRow("startReviews", title, details);
     }
     /**
-     * Propose de reprendre un devoir, un test ou une série.
-     *
-     * @return {string} HTML, vide si rien n'est commencé.
-     */
-    renderResume() {
-      const exam = getRunningExam();
-      if (exam) {
-        return renderRow("resumeExam", "Reprendre le devoir", getChapter(exam.chapter).name);
-      }
-      const test = getRunningTest();
-      if (test) {
-        const progress = `${test.results.length} sur ${test.exerciseIds.length}`;
-        return renderRow(
-          "resumeTest",
-          "Reprendre le test",
-          `${getTestName(test.level)} · ${progress}`
-        );
-      }
-      if (hasFreeSeries()) {
-        const { position, total } = store.get("series");
-        const progress = `${getSeriesLabel()} · ${position} sur ${total}`;
-        return renderRow("resumeSeries", "Reprendre ma série", progress);
-      }
-      return "";
-    }
-    /**
      * Ouvre l'écran de sauvegarde.
      *
      * @return {void}
@@ -12248,30 +12671,6 @@ ${note}`;
      */
     startReviews() {
       startReviews();
-    }
-    /**
-     * Revient au devoir commencé.
-     *
-     * @return {void}
-     */
-    resumeExam() {
-      navigate("exam");
-    }
-    /**
-     * Revient au test commencé.
-     *
-     * @return {void}
-     */
-    resumeTest() {
-      resumeTest();
-    }
-    /**
-     * Revient à la série commencée.
-     *
-     * @return {void}
-     */
-    resumeSeries() {
-      resumeSeries();
     }
   };
   defineComponent("m-home-advice", HomeAdvice);
@@ -12488,7 +12887,7 @@ ${note}`;
      * @return {void}
      */
     start() {
-      startCheck(this.getAttribute("chapter"));
+      startInstead(WORK_KINDS.SERIES, () => startCheck(this.getAttribute("chapter")));
     }
   };
   defineComponent("m-path-check", PathCheck);
@@ -12551,7 +12950,7 @@ ${note}`;
      */
     goOn() {
       const { id } = findNextLesson(this.getAttribute("chapter"));
-      startStep(id, listPendingSteps(id)[0].key);
+      openStep(id, listPendingSteps(id)[0].key);
     }
     /**
      * Présente le devoir blanc du chapitre.
@@ -12703,7 +13102,7 @@ ${note}`;
         this.find(".pskip .next").focus();
         return;
       }
-      startStep(sheetId, key);
+      openStep(sheetId, key);
     }
     /**
      * Commence la première étape qui manque.
@@ -12712,7 +13111,7 @@ ${note}`;
      */
     startMissing() {
       const sheetId = this.getAttribute("sheet");
-      startStep(sheetId, listSkippedSteps(sheetId, this.state.askedKey)[0].key);
+      openStep(sheetId, listSkippedSteps(sheetId, this.state.askedKey)[0].key);
     }
     /**
      * Démarre le mini-test.
@@ -12720,7 +13119,10 @@ ${note}`;
      * @return {void}
      */
     startSkip() {
-      startSkipTest(this.getAttribute("sheet"), this.state.askedKey);
+      startInstead(
+        WORK_KINDS.SERIES,
+        () => startSkipTest(this.getAttribute("sheet"), this.state.askedKey)
+      );
     }
   };
   defineComponent("m-path-lesson", PathLesson);
@@ -13047,7 +13449,10 @@ ${note}`;
      * @return {void}
      */
     practise() {
-      startPractice(this.formulas, `À retenir · ${this.chapter.name}`);
+      startInstead(
+        WORK_KINDS.SERIES,
+        () => startPractice(this.formulas, `À retenir · ${this.chapter.name}`)
+      );
     }
   };
   defineComponent("m-summary-screen", SummaryScreen);
@@ -13283,7 +13688,7 @@ ${note}`;
       if (!EXERCISES.some((exercise) => matchesFilters(exercise, filters))) {
         filters.level = [];
       }
-      startFilteredSeries(filters);
+      startInstead(WORK_KINDS.SERIES, () => startFilteredSeries(filters));
     }
     /**
      * Ouvre l'écran des tests.
@@ -13453,7 +13858,7 @@ ${note}`;
       if (sheet) {
         navigate("sheet", { id: sheet.id });
       } else {
-        startPractice(mistakes, getGroupTitle(group));
+        startInstead(WORK_KINDS.SERIES, () => startPractice(mistakes, getGroupTitle(group)));
       }
     }
   };
@@ -13608,7 +14013,10 @@ ${note}`;
      * @return {void}
      */
     practiseWeaknesses() {
-      startFilteredSeries({ skill: this.listMissedSkills() });
+      startInstead(
+        WORK_KINDS.SERIES,
+        () => startFilteredSeries({ skill: this.listMissedSkills() })
+      );
     }
   };
   defineComponent("m-exam-result", ExamResult);
@@ -13727,12 +14135,13 @@ ${note}`;
      */
     practiseWeaknesses() {
       const { level } = this.props.test;
-      startFilteredSeries({
+      const filters = {
         level: level === ALL_LEVELS ? [] : [level],
         skill: this.findWeakGroups().flatMap(
           (index) => Object.keys(SKILL_GROUPS[index].skills)
         )
-      });
+      };
+      startInstead(WORK_KINDS.SERIES, () => startFilteredSeries(filters));
     }
   };
   defineComponent("m-level-test-result", LevelTestResult);
@@ -13788,57 +14197,22 @@ ${note}`;
      * @return {string} HTML.
      */
     render() {
-      const runningTest = getRunningTest();
       return `
             <m-practice-tabs></m-practice-tabs>
-            ${runningTest ? this.renderRunningTest(runningTest) : ""}
-            <h2 class="${runningTest ? "" : "top"}">Passer un test</h2>
+            <m-running-work kinds="exam test"></m-running-work>
+            <h2>Passer un test</h2>
             ${this.renderChapters()}
             <div class="quick">
                 ${joinHtml([ALL_LEVELS, ...LEVELS], (level) => this.renderTestButton(level))}
             </div>
             <p class="small mut">Les questions changent à chaque test. La correction s’affiche à la fin.</p>
             <h2>Passer un devoir blanc</h2>
-            ${this.renderRunningExam()}
             <div class="quick">
                 ${joinHtml(READY_CHAPTERS, (chapter) => this.renderExamButton(chapter))}
             </div>
             <p class="small mut">Des questions flash, puis des problèmes, avec un chronomètre et une note sur 20.</p>
             <h2>Mes tests</h2>
             ${this.renderHistory()}`;
-    }
-    /**
-     * Propose de reprendre le test commencé.
-     *
-     * @param {Object} test Test en cours.
-     * @return {string} HTML.
-     */
-    renderRunningTest({ level, results, exerciseIds }) {
-      const progress = `${results.length} sur ${exerciseIds.length}`;
-      return `
-            <div class="fb first">
-                <strong>${getTestName(level)} en cours : ${progress}</strong>
-                ${renderButton("Reprendre", "resumeTest")}
-                <p class="small mut">Commencer un autre test abandonne celui-ci.</p>
-            </div>`;
-    }
-    /**
-     * Propose de reprendre le devoir commencé.
-     *
-     * @return {string} HTML, vide s'il n'y en a pas.
-     */
-    renderRunningExam() {
-      const exam = getRunningExam();
-      if (!exam) {
-        return "";
-      }
-      const partName = EXAM_PARTS[EXAM_PART_IDS[exam.partIndex]].name.toLowerCase();
-      return `
-            <div class="fb first">
-                <strong>Devoir « ${getChapter(exam.chapter).name} » en cours : ${partName}</strong>
-                ${renderButton("Reprendre le devoir", "resumeExam")}
-                <p class="small mut">Commencer un autre devoir abandonne celui-ci.</p>
-            </div>`;
     }
     /**
      * Donne le chapitre des tests : le dernier touché, sinon tous.
@@ -13949,15 +14323,8 @@ ${note}`;
      * @return {void}
      */
     startTest(button) {
-      startTest(button.dataset.level, this.getChapterChoice());
-    }
-    /**
-     * Reprend le test commencé.
-     *
-     * @return {void}
-     */
-    resumeTest() {
-      resumeTest();
+      const { level } = button.dataset;
+      startInstead(WORK_KINDS.TEST, () => startTest(level, this.getChapterChoice()));
     }
     /**
      * Présente un devoir avant de le commencer.
@@ -13967,14 +14334,6 @@ ${note}`;
      */
     introduceExam(button) {
       navigate("examIntro", { chapter: button.dataset.chapter });
-    }
-    /**
-     * Reprend le devoir commencé.
-     *
-     * @return {void}
-     */
-    resumeExam() {
-      navigate("exam");
     }
     /**
      * Ouvre le détail d'un résultat.
@@ -14150,7 +14509,8 @@ ${note}`;
   }
   function enableKeyboardShortcuts() {
     document.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
+      const isAsking = document.querySelector("[role=alertdialog]") !== null;
+      if (isAsking || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
         return;
       }
       if (event.key === "Enter") {
@@ -14178,6 +14538,7 @@ ${note}`;
       ...chapters_exports,
       ...constants_exports,
       ...dates_exports,
+      ...display_exports,
       ...exam_exports,
       ...exercises_exports,
       ...filters_exports,
@@ -14190,10 +14551,13 @@ ${note}`;
       ...questions_exports,
       ...registry_exports,
       ...reviews_exports,
+      ...running_work_exports,
+      ...saved_series_exports,
       ...router_exports,
       ...series_exports,
       ...sheets_exports,
       ...skills_exports,
+      ...solution_exports,
       ...state_exports,
       ...suggested_level_exports,
       ...test_builder_exports,
@@ -14231,6 +14595,7 @@ ${note}`;
     });
     followTheme();
     followKeyboardChoice();
+    followSeries();
     enableKeyboardShortcuts();
     store.subscribe(["route", "series"], applyPageColor);
     window.addEventListener("storage", followOtherTabs);
@@ -14241,7 +14606,8 @@ ${note}`;
         <m-hint></m-hint>
         <m-toast></m-toast>
         <m-math-keyboard></m-math-keyboard>
-        <m-writing-demo></m-writing-demo>`;
+        <m-writing-demo></m-writing-demo>
+        <m-dialog></m-dialog>`;
     openFirstScreen();
     keepOffline();
     exposeForTests();
@@ -14705,9 +15071,75 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Déclaration des composants réutilisables.
+ * @file Question posée par-dessus la page, avec deux ou trois réponses.
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Parties du devoir blanc.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Choix de la question suivante.
  * @author Michaël Douchin
  * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Composition des tests de niveau.
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Note et détail d’un test.
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Déroulement et note du devoir blanc.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Recherche de ce qui manque après une série du parcours.
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Exercices posés par le parcours : dans quel ordre, et sous quelle forme.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Séries du parcours : une étape de leçon, un mini-test pour sauter des étapes, un bilan.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Série gardée dans le navigateur : on la retrouve après avoir fermé l'application.
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Déroulement d’un test de niveau.
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Travaux en cours : une série, un test et un devoir au plus. Les quitter, les reprendre, les abandonner.
+ * @author Michaël Douchin
+ * @date 2026-12-31
  * @license GPL-3.0-or-later
  */
 /**
@@ -14717,9 +15149,21 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Exercices posés par le parcours : dans quel ordre, et sous quelle forme.
+ * @file Ligne à toucher, avec une icône, un titre et une précision.
  * @author Michaël Douchin
  * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Travaux à reprendre ou à abandonner.
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Déclaration des composants réutilisables.
+ * @author Michaël Douchin
+ * @date 2026-12-28
  * @license GPL-3.0-or-later
  */
 /**
@@ -14843,24 +15287,6 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Choix de la question suivante.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Parties du devoir blanc.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Note et détail d’un test.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
  * @file Niveau proposé pour les activités et les tests.
  * @author Michaël Douchin
  * @date 2026-12-30
@@ -14888,18 +15314,6 @@ ${note}`;
  * @file Raccourcis sous le choix d’exercices.
  * @author Michaël Douchin
  * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Composition des tests de niveau.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Déroulement et note du devoir blanc.
- * @author Michaël Douchin
- * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
@@ -14940,18 +15354,6 @@ ${note}`;
  */
 /**
  * @file Avancement d'une leçon, en points de couleur.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Recherche de ce qui manque après une série du parcours.
- * @author Michaël Douchin
- * @date 2026-12-31
- * @license GPL-3.0-or-later
- */
-/**
- * @file Séries du parcours : une étape de leçon, un mini-test pour sauter des étapes, un bilan.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -15017,19 +15419,7 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Ligne à toucher, avec une icône, un titre et une précision.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
  * @file Sauvegarde et restauration de la progression.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Déroulement d’un test de niveau.
  * @author Michaël Douchin
  * @date 2026-12-28
  * @license GPL-3.0-or-later
