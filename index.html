@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.11.2 – © 2026 Michaël Douchin
+Matthieu 0.11.3 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -3038,7 +3038,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.11.2",
+    "version": "0.11.3",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -4476,11 +4476,21 @@ ${note}`;
     }
     return listFactors(node).every((factor) => getDegree(factor) <= 1);
   }
+  function isReducedTerm(term) {
+    if (term.type === "negative") {
+      return isReducedTerm(term.node);
+    }
+    const hasSum = listFactors(term).some(({ type }) => ["group", "sum"].includes(type));
+    const factors = term.type === "product" ? term.factors.map(({ node }) => ungroup(node)) : [term];
+    const constants = factors.filter((factor) => countUnknowns(factor) === 0);
+    const numbers = constants.filter(({ type }) => ["number", "fraction"].includes(type));
+    const hasPower = constants.some(({ type }) => type === "power");
+    return !hasSum && !hasPower && numbers.length <= 1;
+  }
   function isExpanded(node) {
     const terms = listTerms(node);
     const degrees = terms.map(getDegree);
-    const isMonomial = (term) => listFactors(term).every((factor) => factor.type !== "group");
-    return new Set(degrees).size === degrees.length && terms.every(isMonomial);
+    return new Set(degrees).size === degrees.length && terms.every(isReducedTerm);
   }
   function isCanonical(node) {
     if (countUnknowns(node) !== 1) {
@@ -4490,7 +4500,23 @@ ${note}`;
     const hasSimpleFactors = listFactors(square).every((factor) => getDegree(factor) <= 1);
     return getDegree(square) === 2 && hasSimpleFactors && others.length === 0;
   }
-  var FORM_CHECKS = { factored: isFactored, expanded: isExpanded, canonical: isCanonical };
+  function isResult(node) {
+    if (node.type === "negative") {
+      return isResult(ungroup(node.node));
+    }
+    if (node.type !== "product") {
+      return node.type !== "power";
+    }
+    const types = node.factors.map((factor) => ungroup(factor.node).type);
+    const count = (...wanted) => types.filter((type) => wanted.includes(type)).length;
+    return count("number", "fraction") <= 1 && count("sum") <= 1 && !types.includes("power");
+  }
+  var FORM_CHECKS = {
+    result: isResult,
+    factored: isFactored,
+    expanded: isExpanded,
+    canonical: isCanonical
+  };
   function hasForm(node, form) {
     return FORM_CHECKS[form](ungroup(tidy(node)));
   }
@@ -4829,6 +4855,11 @@ ${note}`;
     const isExpectedSimple = Number.isInteger(expected * 100);
     return isClose && !isExpectedSimple ? ANSWER_STATUS.APPROXIMATE : ANSWER_STATUS.WRONG;
   }
+  function compareResults(given, expected) {
+    const status = compareNumbers(readNumber(given), readNumber(expected));
+    const node = parseExpression(removePrefix(given).replace(/\s*%$/, ""));
+    return status === ANSWER_STATUS.CORRECT && !hasForm(node, "result") ? ANSWER_STATUS.OTHER_FORM : status;
+  }
   function compareSets(given, expected) {
     if (given.length !== expected.length) {
       return ANSWER_STATUS.WRONG;
@@ -4934,7 +4965,7 @@ ${note}`;
     return grouped !== text && areSameFormulas(grouped, expected) ? ANSWER_STATUS.PARENTHESES : ANSWER_STATUS.WRONG;
   }
   var COMPARERS = {
-    number: (given, expected) => compareNumbers(readNumber(given), readNumber(expected)),
+    number: compareResults,
     set: (given, expected) => compareSets(readSet(given), readSet(expected)),
     interval: (given, expected) => compareIntervals(readIntervals(given), readIntervals(expected)),
     expanded: (given, expected) => compareExpressions(given, expected, "expanded"),
@@ -6313,6 +6344,13 @@ ${note}`;
     [ANSWER_STATUS.PARENTHESES]: "Ajoutez des parenthèses autour du dénominateur, par exemple 1/(2a) : regardez l’aperçu.",
     [ANSWER_STATUS.APPROXIMATE]: "Vous y êtes presque : donnez la valeur exacte, pas arrondie."
   };
+  var FORM_MESSAGES = {
+    expanded: "C’est bien égal, mais on demande la forme développée et réduite : sans parenthèses, avec tous les calculs faits.",
+    factored: "C’est bien égal, mais on demande la forme factorisée : un produit, comme 2(x − 1)(x + 3).",
+    canonical: "C’est bien égal, mais on demande la forme canonique, comme 2(x − 1)² + 3.",
+    number: "C’est bien égal, mais terminez le calcul : on demande le résultat.",
+    line: "C’est bien égal, mais on demande l’équation réduite, comme y = 2x − 3."
+  };
   var NO_ANSWER_MESSAGE = "Terminez par une ligne qui donne la réponse, par exemple x = 3.";
   var WORK_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.";
   var SET_ADVICE = "Une ligne par étape, avec Entrée. Pour deux solutions : x = 1 ou x = 2. Pour aucune : ∅.";
@@ -6724,7 +6762,8 @@ ${note}`;
       }
       const status = checkAnswer(kind, answer, expected);
       const stepMessage = status === ANSWER_STATUS.WRONG ? this.warnAboutStep(current) : "";
-      const message = MESSAGES[status] || stepMessage || this.warnAboutSingle(answer);
+      const formMessage = status === ANSWER_STATUS.OTHER_FORM ? FORM_MESSAGES[kind] : "";
+      const message = formMessage || MESSAGES[status] || stepMessage || this.warnAboutSingle(answer);
       if (!message) {
         this.storeLine();
       }
@@ -7166,7 +7205,8 @@ ${note}`;
   function isRightAnswer(question, answer) {
     if (typeof answer === "string") {
       const status = checkAnswer(question.expect, answer, question.options[0]);
-      return status === ANSWER_STATUS.CORRECT;
+      const isUnfinished = question.expect === "number" && status === ANSWER_STATUS.OTHER_FORM;
+      return status === ANSWER_STATUS.CORRECT || isUnfinished;
     }
     return answer === 0;
   }
