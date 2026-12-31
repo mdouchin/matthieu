@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.10.2 – © 2026 Michaël Douchin
+Matthieu 0.11.0 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -13,7 +13,7 @@ Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-
         <title>Matthieu – Les maths de première, un peu chaque jour</title>
         <meta
             name="claude:search"
-            content="Matthieu, application libre pour la spécialité mathématiques de première générale. Premier chapitre : le second degré, avec séance quotidienne, fiches de cours, exercices à nombres variables, lecture de courbes, démonstrations à remettre en ordre, problèmes guidés, tests et devoir blanc chronométré. Réponses tapées et affichées comme des formules. Une lettre pi à lunettes accueille."
+            content="Matthieu, application libre pour la spécialité mathématiques de première générale. Second degré, dérivation, variations et probabilités, avec un parcours par chapitre, révisions espacées, fiches de cours, exercices à nombres variables, lecture de courbes, démonstrations à remettre en ordre, problèmes guidés, tests et devoir blanc chronométré. Réponses tapées et affichées comme des formules. Une lettre pi à lunettes accueille."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%2314213D%22%2F%3E%3Cg%20transform%3D%22translate(4.20%202.36)%20scale(0.92)%22%3E%3Cpath%20d%3D%22M12%2047C15%2029%2025%2021%2042%2021H108C114%2021%20118%2024%20118%2030S114%2039%20108%2039H40C31%2039%2027%2042%2024%2050Z%22%20fill%3D%22%23FFC61A%22%2F%3E%3Cpath%20d%3D%22M37%2034H55C55%2066%2052%2092%2045%20107C42%20113%2036%20115%2031%20112S24%20103%2027%2097C34%2083%2037%2062%2037%2034Z%22%20fill%3D%22%23FFC61A%22%2F%3E%3Cpath%20d%3D%22M77%2034H95C93%2058%2093%2076%2095%2087C96%2094%20100%2096%20105%2094C110%2092%20115%2095%20115%20100C115%20108%20106%20113%2097%20113C84%20113%2077%20104%2076%2089C75%2074%2076%2056%2077%2034Z%22%20fill%3D%22%23FFC61A%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2258%22%20r%3D%2217%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%231F1B24%22%20stroke-width%3D%226%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2259%22%20r%3D%227.5%22%20fill%3D%22%231F1B24%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2258%22%20r%3D%2217%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%231F1B24%22%20stroke-width%3D%226%22%2F%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%2259%22%20r%3D%227.5%22%20fill%3D%22%231F1B24%22%2F%3E%3Cpath%20d%3D%22M62%2055H68%22%20stroke%3D%22%231F1B24%22%20stroke-width%3D%226%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
@@ -1161,14 +1161,6 @@ legend {
 .links .known {
   min-height: 40px;
 }
-.picks {
-  display: grid;
-  gap: 8px;
-}
-.picks .fc {
-  min-height: 48px;
-  text-align: left;
-}
 .where {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1187,85 +1179,13 @@ legend {
   padding-left: 24px;
 }
 
-/* src/styles/daily.css */
-.plan {
-  display: grid;
-  gap: 8px;
-}
-.plan div {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--acc);
-  color: var(--accfg);
-}
-.plan b {
-  min-width: 1.5em;
-  font-size: 2rem;
-  line-height: 1;
-  font-weight: 800;
-  text-align: center;
-}
-.plan span {
-  font-weight: 700;
-  line-height: 1.3;
-}
-.plan .fi {
-  width: 26px;
-  height: 26px;
-  margin: 0 0 0 auto;
-}
-.plan small {
-  font-weight: 500;
-  font-size: 0.88rem;
-}
-.note {
-  margin-top: 18px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--bg);
-}
-.note p {
-  margin: 0;
-}
-
 /* src/styles/home.css */
-.hday {
-  padding: 14px 16px 6px;
-  border-radius: 14px;
-  background: var(--acc);
-  color: var(--accfg);
-}
-.hday h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-.hday p {
-  margin: 2px 0 0;
-}
-.hday .next {
-  margin-top: 10px;
-  background: var(--accfg);
-  color: var(--acc);
-}
-.hlink {
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 0.9rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .hrow {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
-  margin-top: 10px;
+  margin-bottom: 10px;
   padding: 8px 14px;
   border: 0;
   border-radius: 14px;
@@ -1280,44 +1200,81 @@ legend {
 .hrow small {
   font-size: 0.86rem;
 }
-.hstats {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--bg);
-}
-.hweek {
+.chrow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-  font-size: 0.86rem;
-  font-weight: 700;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  line-height: 1.3;
 }
-.hdays {
-  display: flex;
-  gap: 2px;
+.chrow:first-child {
+  border-top: 0;
 }
-.hdays i {
+.chicon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: var(--card);
-  font-size: 0.68rem;
-  font-style: normal;
-}
-.hdays .now {
-  box-shadow: 0 0 0 2px var(--link);
-}
-.hdays .on {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   background: var(--acc);
   color: var(--accfg);
+}
+.chmain {
+  flex: 1;
+  min-width: 0;
+}
+.chtitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chtitle b {
+  font-size: 1.1rem;
+}
+.chcount {
+  flex: none;
+  color: var(--link);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.chmain small {
+  display: block;
+  margin-top: 6px;
+  color: var(--mut);
+  font-size: 0.86rem;
+}
+.chcoming {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--mut);
+  list-style: none;
+}
+.chcoming li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.chcoming .chicon {
+  width: 36px;
+  height: 36px;
+  margin: 0 6px;
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--mut);
+}
+.chcoming svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* src/styles/tests.css */
@@ -1766,6 +1723,15 @@ select {
   font-size: 0.82rem;
   color: var(--mut);
 }
+.note {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.note p {
+  margin: 0;
+}
 
 /* src/styles/progress.css */
 .meter {
@@ -2174,8 +2140,7 @@ textarea {
   font-weight: 600;
 }
 .plesson small,
-.pstep small,
-.hpath small {
+.pstep small {
   display: block;
   color: var(--mut);
   font-size: 0.84rem;
@@ -2285,9 +2250,6 @@ textarea {
 }
 .pskip p {
   margin: 0;
-}
-.hpath > span {
-  flex: 1;
 }
 .pbar {
   display: flex;
@@ -2429,14 +2391,7 @@ textarea {
  * @license GPL-3.0-or-later
  */
 /*
- * Séance du jour.
- *
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/*
- * Accueil, prévu pour tenir sur un écran de téléphone.
+ * Accueil : lignes de conseil, puis liste des chapitres.
  *
  * @author Michaël Douchin
  * @date 2026-12-29
@@ -2674,6 +2629,7 @@ textarea {
     },
     exam: { key: "matthieu.exam", format: plainFormat, getDefault: () => null },
     daily: { key: "matthieu.daily", format: plainFormat, getDefault: () => null },
+    // réglages de l'ancienne séance du jour : gardés pour relire ce qui est déjà enregistré
     dailySettings: {
       key: "matthieu.settings",
       format: plainFormat,
@@ -2829,15 +2785,13 @@ textarea {
     // choix en cours sur l'écran « S'exercer », avant de commencer
     hint: "",
     // aide pour le clavier, sous la carte
-    pathRoute: { screen: "path", options: {} },
-    // dernier écran consulté sous l'onglet « Parcours »
     pathChapter: "",
-    // chapitre montré dans le parcours ; vide pour suivre la leçon en cours
+    // chapitre montré dans le parcours ; vide pour le premier à finir
     sheetBrowser: { level: "", query: "" },
     openPanels: {},
     // volets dépliés à garder ouverts quand un écran est redessiné
     testChapter: "",
-    // chapitre des tests de niveau ; vide pour suivre le réglage de la séance
+    // chapitre des tests de niveau ; vide pour tous
     toast: null
   });
 
@@ -3020,9 +2974,6 @@ textarea {
   function pluralize(count, singular, plural = `${singular}s`) {
     return count > 1 ? plural : singular;
   }
-  function capitalize(text) {
-    return text[0].toUpperCase() + text.slice(1);
-  }
   function formatPercent(part, total) {
     return total ? `${Math.round(part / total * 100)} %` : "–";
   }
@@ -3047,30 +2998,15 @@ textarea {
   var router_exports = {};
   __export(router_exports, {
     isCurrentScreen: () => isCurrentScreen,
-    navigate: () => navigate,
-    openPathTab: () => openPathTab
+    navigate: () => navigate
   });
-  var PATH_SCREENS = ["path", "summary", "sheets", "sheet"];
-  var PARENT_SCREENS = { summary: "path", sheet: "path", sheets: "path" };
   function navigate(screen, options = {}) {
-    if (PATH_SCREENS.includes(screen)) {
-      store.set("pathRoute", { screen, options });
-    }
     store.set("hint", "");
     store.set("route", { screen, options });
     scrollTo(0, options.scroll || 0);
   }
   function isCurrentScreen(screen) {
     return store.get("route").screen === screen;
-  }
-  function openPathTab() {
-    const { screen } = store.get("route");
-    if (!PATH_SCREENS.includes(screen)) {
-      const { screen: lastScreen, options } = store.get("pathRoute");
-      navigate(lastScreen, options);
-      return;
-    }
-    navigate(PARENT_SCREENS[screen] || screen);
   }
 
   // src/content/exercises.js
@@ -3090,7 +3026,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.10.2",
+    "version": "0.11.0",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -3636,36 +3572,36 @@ textarea {
     /* Fiches de cours */
     sheets: [
       { "id": "identites", "chapter": "second-degre", "level": "bases", "skills": ["sd-ide"], "preview": "$(a + b)^2 = a^2 + 2ab + b^2$", "title": "Les trois identités remarquables", "idea": "Trois égalités à savoir par cœur. De gauche à droite, elles servent à *développer* sans tout distribuer ; de droite à gauche, à *factoriser*.", "blocks": [{ "type": "table", "rows": [["Forme factorisée", "Forme développée"], ["$(a + b)^2$", "$a^2 + 2ab + b^2$"], ["$(a - b)^2$", "$a^2 - 2ab + b^2$"], ["$(a - b)(a + b)$", "$a^2 - b^2$"]] }, { "type": "title", "text": "Voir la première sur une figure" }, { "type": "figure", "text": "plan: 10 10 | zone: 0,0 7,0 7,7 0,7 | zone: 7,7 10,7 10,10 7,10 | shape: 0,0 10,0 10,10 0,10 | line: 7,0 7,10 | line: 0,7 10,7 | label: 7/2,7/2 c a² | label: 17/2,17/2 c b² | label: 17/2,7/2 c ab | label: 7/2,17/2 c ab | label: 7/2,0 n a | label: 17/2,0 n b | label: 0,7/2 w a | label: 0,17/2 w b" }, { "type": "text", "text": "Le grand carré a pour côté $a + b$. Il contient un carré d’aire $a^2$, un carré d’aire $b^2$ et *deux* rectangles d’aire $ab$." }, { "type": "title", "text": "Pour développer" }, { "type": "rule", "text": "On repère $a$ et $b$. Dans $(3x + 5)^2$ : $a = 3x$ et $b = 5$." }, { "type": "rule", "text": "On calcule $a^2$, $2ab$ et $b^2$ : $9x^2$, $30x$ et 25." }, { "type": "rule", "text": "$(3x + 5)^2 = 9x^2 + 30x + 25$" }, { "type": "title", "text": "Pour factoriser" }, { "type": "rule", "text": "Deux carrés séparés par un signe moins : c’est $a^2 - b^2$." }, { "type": "rule", "text": "Trois termes, dont deux carrés : on vérifie que le troisième est bien le double produit $2ab$, puis on lit son signe." }], "examples": [["$(x - 4)^2 = x^2 - 8x + 16$", "$a = x$, $b = 4$, $2ab = 8x$"], ["$4x^2 - 25 = (2x - 5)(2x + 5)$", "$a = 2x$ et $b = 5$"], ["$x^2 + 10x + 25 = (x + 5)^2$", "deux carrés, $x^2$ et $5^2$, et $2 × x × 5 = 10x$"]], "trap": "$(a + b)^2$ n’est pas $a^2 + b^2$ : il manque le double produit. Et $(3x)^2 = 9x^2$, pas $3x^2$." },
-      { "id": "produit-nul", "chapter": "second-degre", "level": "bases", "skills": ["sd-nul"], "preview": "$A × B = 0$", "title": "Résoudre avec un produit nul", "idea": "Un produit est nul *si et seulement si* l’un au moins de ses facteurs est nul : $A × B = 0$ équivaut à $A = 0$ ou $B = 0$. Une équation difficile devient ainsi deux équations faciles.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On met tout dans le même membre, pour avoir 0 de l’autre côté." }, { "type": "rule", "text": "On factorise : facteur commun, ou identité remarquable." }, { "type": "rule", "text": "On écrit que chaque facteur peut être nul, avec le mot « ou »." }, { "type": "rule", "text": "On résout chaque petite équation, puis on donne toutes les solutions." }, { "type": "title", "text": "Un exemple complet" }, { "type": "text", "text": "Résolvons $9x^2 = 25$." }, { "type": "text", "text": "$9x^2 - 25 = 0$" }, { "type": "text", "text": "$(3x - 5)(3x + 5) = 0$" }, { "type": "text", "text": "$3x - 5 = 0$ ou $3x + 5 = 0$" }, { "type": "text", "text": "$x = 5/3$ ou $x = -5/3$" }, { "type": "title", "text": "Factoriser, mais comment ?" }, { "type": "table", "rows": [["Ce que l’on voit", "Ce que l’on fait"], ["$x$ dans tous les termes", "$x^2 - 7x = x(x - 7)$"], ["une même parenthèse", "$(x - 1)(x + 2) + 3(x - 1) = (x - 1)(x + 5)$"], ["une différence de deux carrés", "$x^2 - 49 = (x - 7)(x + 7)$"], ["un carré et un double produit", "$x^2 - 6x + 9 = (x - 3)^2$"]] }], "examples": [["$(x - 2)(x + 7) = 0$", "$x = 2$ ou $x = -7$"], ["$x^2 = 7x$", "$x(x - 7) = 0$, donc $x = 0$ ou $x = 7$"], ["$x^2 - 6x + 9 = 0$", "$(x - 3)^2 = 0$ : une seule solution, 3"]], "trap": "La règle ne marche qu’avec 0. De $(x - 2)(x + 7) = 5$, on ne peut pas déduire $x - 2 = 5$. Et ne divisez jamais par $x$ : on perdrait la solution 0." },
-      { "id": "formes", "chapter": "second-degre", "level": "bases", "skills": ["sd-for"], "preview": "$ax^2 + bx + c$", "title": "Second degré : les trois formes", "idea": "Une fonction polynôme du second degré s’écrit $f(x) = ax^2 + bx + c$, avec $a ≠ 0$. La même fonction peut s’écrire de trois façons : on choisit la forme qui répond à la question.", "blocks": [{ "type": "table", "rows": [["forme", "écriture", "ce qu’on y lit"], ["développée", "$ax^2 + bx + c$", "$f(0) = c$"], ["canonique", "$a(x - α)^2 + β$", "le sommet"], ["factorisée", "$a(x - x_1)(x - x_2)$", "les racines"]] }, { "type": "rule", "text": "Le nombre $a$ est le même dans les trois formes." }, { "type": "rule", "text": "La forme factorisée n’existe que si $f$ a une racine." }, { "type": "rule", "text": "Pour vérifier que deux formes sont égales, on développe." }, { "type": "title", "text": "Bien choisir" }, { "type": "table", "rows": [["question", "forme utile"], ["Résoudre $f(x) = 0$, étudier le signe", "factorisée"], ["Trouver le minimum ou le maximum", "canonique"], ["Calculer $f(0)$, ou ajouter deux fonctions", "développée"]] }], "examples": [["$f(x) = 2x^2 - 8x + 6$", "$a = 2$, $b = -8$ et $c = 6$"], ["$2(x - 1)(x - 3)$", "la même fonction : ses racines sont 1 et 3"], ["$2(x - 2)^2 - 2$", "encore la même : son minimum est $-2$, atteint en 2"]], "trap": "Dans $f(x) = 5 - 3x + x^2$, $a$ vaut 1 et $c$ vaut 5. Rangez les termes par degré avant de lire les coefficients." },
-      { "id": "parabole", "chapter": "second-degre", "level": "bases", "skills": ["sd-cou", "sd-exp"], "preview": "curve: x^2 - 1 | x: -3..3 | y: -2..3", "title": "La parabole", "idea": "La courbe d’une fonction du second degré est une parabole. Le signe de $a$ donne son sens, et son sommet est sur son axe de symétrie.", "blocks": [{ "type": "figure", "text": "curve: (x - 1)^2 - 4 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (0 ; -3) | numbers" }, { "type": "rule", "text": "Cette courbe est celle de $f(x) = (x - 1)^2 - 4 = x^2 - 2x - 3$." }, { "type": "rule", "text": "Sommet : $(1 ; -4)$. L’axe de symétrie est la droite verticale $x = 1$." }, { "type": "rule", "text": "Racines : $-1$ et $3$, là où la courbe coupe l’axe horizontal." }, { "type": "rule", "text": "$f(0) = c = -3$, là où la courbe coupe l’axe vertical." }, { "type": "title", "text": "Ce que dit chaque nombre" }, { "type": "table", "rows": [["on regarde", "on en déduit"], ["tournée vers le haut", "$a > 0$"], ["tournée vers le bas", "$a < 0$"], ["deux points sur l’axe horizontal", "$Δ > 0$"], ["un seul point", "$Δ = 0$"], ["aucun point", "$Δ < 0$"]] }, { "type": "rule", "text": "Plus $a$ est loin de 0, plus la parabole est étroite." }, { "type": "rule", "text": "La courbe de $a(x - α)^2 + β$ est celle de $ax^2$, déplacée de $α$ horizontalement et de $β$ verticalement." }], "examples": [["$f(x) = (x - 3)^2 + 1$", "sommet $(3 ; 1)$, tournée vers le haut"], ["$g(x) = -(x + 2)^2 + 4$", "sommet $(-2 ; 4)$, tournée vers le bas"], ["$h(x) = -2x^2$", "sommet à l’origine, plus étroite que celle de $-x^2$"]], "trap": "La courbe de $(x - 3)^2$ est déplacée de 3 vers la *droite*, malgré le signe moins : elle s’annule pour $x = 3$." },
-      { "id": "racines", "chapter": "second-degre", "level": "bases", "skills": ["sd-rac"], "preview": "$(x - x_1)(x - x_2)$", "title": "Racines et forme factorisée", "idea": "Une racine de $f$ est un nombre qui annule $f$ : une solution de $f(x) = 0$. La forme factorisée $a(x - x_1)(x - x_2)$ montre les racines $x_1$ et $x_2$.", "blocks": [{ "type": "rule", "text": "Un produit est nul si et seulement si l’un de ses facteurs est nul." }, { "type": "rule", "text": "Si $f$ s’annule en $x_1$ et en $x_2$, alors $f(x) = a(x - x_1)(x - x_2)$, pour un certain nombre $a$." }, { "type": "rule", "text": "L’axe de symétrie de la parabole passe au milieu des racines : $α = (x_1 + x_2)/2$." }, { "type": "title", "text": "Trouver une fonction à partir de ses racines" }, { "type": "rule", "text": "On écrit $f(x) = a(x - x_1)(x - x_2)$." }, { "type": "rule", "text": "On remplace $x$ par un nombre dont on connaît l’image." }, { "type": "rule", "text": "On résout l’équation d’inconnue $a$." }], "examples": [["$3(x - 2)(x + 5) = 0$", "$x = 2$ ou $x = -5$"], ["$(2x - 3)(x - 1) = 0$", "$x = 3/2$ ou $x = 1$"], ["$f$ s’annule en 1 et 4, et $f(0) = 8$", "$f(0) = a × (-1) × (-4) = 4a = 8$, donc $f(x) = 2(x - 1)(x - 4)$"]], "trap": "$x + 5 = 0$ donne $x = -5$, et non 5. Pour lire une racine, demandez-vous quel nombre annule la parenthèse." },
-      { "id": "canonique", "chapter": "second-degre", "level": "methodes", "skills": ["sd-can"], "preview": "$a(x - α)^2 + β$", "title": "La forme canonique", "idea": "Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’une fois. Le sommet de la parabole est $(α ; β)$, avec $α = -b/(2a)$ et $β = f(α)$.", "blocks": [{ "type": "title", "text": "Compléter le carré" }, { "type": "rule", "text": "On part de $x^2 + 2px = (x + p)^2 - p^2$." }, { "type": "rule", "text": "$p$ est la *moitié* du coefficient de $x$." }, { "type": "rule", "text": "On remplace dans l’expression, puis on réduit." }, { "type": "table", "rows": [["étape", "avec $x^2 + 6x + 2$"], ["la moitié de 6", "$p = 3$"], ["le début du carré", "$x^2 + 6x = (x + 3)^2 - 9$"], ["on ajoute $c$", "$(x + 3)^2 - 9 + 2$"], ["on réduit", "$(x + 3)^2 - 7$"]] }, { "type": "title", "text": "Quand a n’est pas égal à 1" }, { "type": "rule", "text": "On met $a$ en facteur dans les deux premiers termes : $2x^2 - 12x + 5 = 2(x^2 - 6x) + 5$." }, { "type": "rule", "text": "On complète le carré dans la parenthèse : $2((x - 3)^2 - 9) + 5$." }, { "type": "rule", "text": "On développe et on réduit : $2(x - 3)^2 - 13$." }], "examples": [["$x^2 - 4x + 7 = (x - 2)^2 + 3$", "la moitié de $-4$ est $-2$, et $7 - 4 = 3$"], ["$x^2 + x = (x + 1/2)^2 - 1/4$", "la moitié de 1 est $1/2$"], ["$-x^2 + 2x + 3 = -(x - 1)^2 + 4$", "$-(x^2 - 2x) + 3$, puis $-((x - 1)^2 - 1) + 3$"]], "trap": "$(x + 3)^2 - 7$ a pour sommet $(-3 ; -7)$ : on lit $x - α$, donc $α = -3$." },
-      { "id": "delta", "chapter": "second-degre", "level": "methodes", "skills": ["sd-equ"], "preview": "$Δ = b^2 - 4ac$", "title": "Résoudre une équation avec le discriminant", "idea": "Pour résoudre $ax^2 + bx + c = 0$, on calcule le discriminant $Δ = b^2 - 4ac$. Son signe donne le nombre de solutions.", "blocks": [{ "type": "table", "rows": [["signe de $Δ$", "solutions", "factorisation"], ["$Δ > 0$", "$x = (-b ± √Δ)/(2a)$", "$a(x - x_1)(x - x_2)$"], ["$Δ = 0$", "$x_0 = -b/(2a)$", "$a(x - x_0)^2$"], ["$Δ < 0$", "aucune", "aucune"]] }, { "type": "title", "text": "Méthode" }, { "type": "rule", "text": "On met tout dans le même membre, pour avoir « $= 0$ »." }, { "type": "rule", "text": "On repère $a$, $b$ et $c$, avec leurs signes." }, { "type": "rule", "text": "On calcule $Δ$, puis on conclut selon son signe." }, { "type": "rule", "text": "On vérifie : en remplaçant $x$ par la solution, on doit trouver 0." }, { "type": "title", "text": "Quand s’en passer" }, { "type": "rule", "text": "Si $c = 0$ : on met $x$ en facteur." }, { "type": "rule", "text": "Si $b = 0$ : on isole $x^2$." }, { "type": "rule", "text": "S’il y a une identité remarquable ou une racine évidente, on factorise directement." }], "examples": [["$2x^2 - 5x + 3 = 0$", "$Δ = 25 - 24 = 1$, donc $x = (5 ± 1)/4$ : 1 et $3/2$"], ["$x^2 - 6x + 9 = 0$", "$Δ = 36 - 36 = 0$, donc une seule solution : 3"], ["$x^2 + x + 1 = 0$", "$Δ = 1 - 4 = -3$ : aucune solution réelle"], ["$x^2 - x - 1 = 0$", "$Δ = 1 + 4 = 5$, donc $x = (1 ± √5)/2$"]], "trap": "Si $b = -5$, alors $b^2 = (-5)^2 = 25$, et non $-25$. Et si $c$ est négatif, $-4ac$ devient positif quand $a$ est positif." },
+      { "id": "produit-nul", "chapter": "second-degre", "level": "bases", "skills": ["sd-nul"], "preview": "$A × B = 0$", "title": "Résoudre avec un produit nul", "idea": "Un produit est nul *si et seulement si* l’un au moins de ses facteurs est nul : $A × B = 0$ équivaut à $A = 0$ ou $B = 0$. Une équation difficile devient ainsi deux équations faciles.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On met tout dans le même membre, pour avoir 0 de l’autre côté." }, { "type": "rule", "text": "On factorise : facteur commun, ou identité remarquable." }, { "type": "rule", "text": "On écrit que chaque facteur peut être nul, avec le mot « ou »." }, { "type": "rule", "text": "On résout chaque petite équation, puis on donne toutes les solutions." }, { "type": "title", "text": "Un exemple complet" }, { "type": "text", "text": "Résolvons $9x^2 = 25$." }, { "type": "text", "text": "$9x^2 - 25 = 0$" }, { "type": "text", "text": "On reconnaît l’identité remarquable $a^2 - b^2 = (a - b)(a + b)$, avec $a = 3x$ et $b = 5$ :" }, { "type": "text", "text": "$(3x - 5)(3x + 5) = 0$" }, { "type": "text", "text": "$3x - 5 = 0$ ou $3x + 5 = 0$" }, { "type": "text", "text": "$x = 5/3$ ou $x = -5/3$" }, { "type": "title", "text": "Factoriser, mais comment ?" }, { "type": "table", "rows": [["Ce que l’on voit", "Ce que l’on fait"], ["$x$ dans tous les termes", "$x^2 - 7x = x(x - 7)$"], ["une même parenthèse", "$(x - 1)(x + 2) + 3(x - 1) = (x - 1)(x + 5)$"], ["deux carrés séparés par un moins", "$a^2 - b^2 = (a - b)(a + b)$"], ["deux carrés et un double produit", "$a^2 + 2ab + b^2 = (a + b)^2$, ou $a^2 - 2ab + b^2 = (a - b)^2$"]] }, { "type": "text", "text": "Les deux dernières lignes sont les *identités remarquables* :" }, { "type": "rule", "text": "$x^2 - 49 = (x - 7)(x + 7)$, avec $a = x$ et $b = 7$." }, { "type": "rule", "text": "$x^2 - 6x + 9 = (x - 3)^2$, avec $a = x$ et $b = 3$." }, { "type": "rule", "text": "$a$ et $b$ peuvent être des parenthèses : $(2x - 1)^2 - (x + 3)^2 = (x - 4)(3x + 2)$." }], "examples": [["$(x - 2)(x + 7) = 0$", "$x = 2$ ou $x = -7$"], ["$x^2 = 7x$", "$x(x - 7) = 0$, donc $x = 0$ ou $x = 7$"], ["$x^3 = 4x$", "$x(x^2 - 4) = x(x - 2)(x + 2) = 0$ : 0, 2 et $-2$"], ["$x^2 - 6x + 9 = 0$", "$(x - 3)^2 = 0$ : une seule solution, 3"]], "trap": "La règle ne marche qu’avec 0. De $(x - 2)(x + 7) = 5$, on ne peut pas déduire $x - 2 = 5$. Et ne divisez jamais par $x$ : on perdrait la solution 0." },
+      { "id": "formes", "chapter": "second-degre", "level": "bases", "skills": ["sd-for"], "preview": "$ax^2 + bx + c$", "title": "Second degré : les trois formes", "idea": "Une fonction polynôme du second degré s’écrit $f(x) = ax^2 + bx + c$, avec $a ≠ 0$. La même fonction peut s’écrire de trois façons : on choisit la forme qui répond à la question.", "blocks": [{ "type": "table", "rows": [["forme", "écriture", "ce qu’on y lit"], ["développée", "$ax^2 + bx + c$", "$f(0) = c$"], ["canonique", "$a(x - α)^2 + β$", "le sommet"], ["factorisée", "$a(x - x_1)(x - x_2)$", "les racines"]] }, { "type": "rule", "text": "Le nombre $a$ est le même dans les trois formes." }, { "type": "rule", "text": "La forme factorisée n’existe que si $f$ a une racine." }, { "type": "rule", "text": "Pour vérifier que deux formes sont égales, on développe." }, { "type": "rule", "text": "Pour développer $(x - 2)^2$, on utilise l’identité $(a - b)^2 = a^2 - 2ab + b^2$." }, { "type": "title", "text": "Bien choisir" }, { "type": "table", "rows": [["question", "forme utile"], ["Résoudre $f(x) = 0$, étudier le signe", "factorisée"], ["Trouver le minimum ou le maximum", "canonique"], ["Calculer $f(0)$, ou ajouter deux fonctions", "développée"]] }], "examples": [["$f(x) = 2x^2 - 8x + 6$", "$a = 2$, $b = -8$ et $c = 6$"], ["$2(x - 1)(x - 3)$", "la même fonction : ses racines sont 1 et 3"], ["$2(x - 2)^2 - 2$", "encore la même : son minimum est $-2$, atteint en 2"]], "trap": "Dans $f(x) = 5 - 3x + x^2$, $a$ vaut 1 et $c$ vaut 5. Rangez les termes par degré avant de lire les coefficients." },
+      { "id": "parabole", "chapter": "second-degre", "level": "bases", "skills": ["sd-cou", "sd-exp"], "preview": "curve: x^2 - 1 | x: -3..3 | y: -2..3", "title": "La parabole", "idea": "La courbe d’une fonction du second degré est une parabole. Le signe de $a$ donne son sens, et son sommet est sur son axe de symétrie.", "blocks": [{ "type": "figure", "text": "curve: (x - 1)^2 - 4 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (0 ; -3) | numbers" }, { "type": "rule", "text": "Cette courbe est celle de $f(x) = (x - 1)^2 - 4 = x^2 - 2x - 3$." }, { "type": "rule", "text": "Sommet : $(1 ; -4)$. L’axe de symétrie est la droite verticale $x = 1$." }, { "type": "rule", "text": "Racines : $-1$ et $3$, là où la courbe coupe l’axe horizontal." }, { "type": "rule", "text": "$f(0) = c = -3$, là où la courbe coupe l’axe vertical." }, { "type": "title", "text": "Ce que dit chaque nombre" }, { "type": "table", "rows": [["on regarde", "on en déduit"], ["tournée vers le haut", "$a > 0$"], ["tournée vers le bas", "$a < 0$"], ["deux points sur l’axe horizontal", "$Δ > 0$"], ["un seul point", "$Δ = 0$"], ["aucun point", "$Δ < 0$"]] }, { "type": "rule", "text": "Plus $a$ est loin de 0, plus la parabole est étroite." }, { "type": "rule", "text": "La courbe de $a(x - α)^2 + β$ est celle de $ax^2$, déplacée de $α$ horizontalement et de $β$ verticalement." }, { "type": "title", "text": "Résoudre avec la courbe" }, { "type": "rule", "text": "$f(x) = 2$ : on trace la droite horizontale $y = 2$, et on lit les abscisses des points communs." }, { "type": "rule", "text": "$f(x) > 0$ : on lit où la courbe est au-dessus de l’axe horizontal." }, { "type": "rule", "text": "$f(x) ≥ g(x)$ : on lit où la courbe de $f$ est au-dessus de celle de $g$." }, { "type": "title", "text": "Trouver l’expression" }, { "type": "rule", "text": "Avec le sommet, on part de $a(x - α)^2 + β$ ; avec les racines, de $a(x - x_1)(x - x_2)$." }, { "type": "rule", "text": "On remplace $x$ et $f(x)$ par les coordonnées d’un autre point, pour trouver $a$." }], "examples": [["$f(x) = (x - 3)^2 + 1$", "sommet $(3 ; 1)$, tournée vers le haut"], ["$g(x) = -(x + 2)^2 + 4$", "sommet $(-2 ; 4)$, tournée vers le bas"], ["$h(x) = -2x^2$", "sommet à l’origine, plus étroite que celle de $-x^2$"]], "trap": "La courbe de $(x - 3)^2$ est déplacée de 3 vers la *droite*, malgré le signe moins : elle s’annule pour $x = 3$." },
+      { "id": "racines", "chapter": "second-degre", "level": "bases", "skills": ["sd-rac"], "preview": "$(x - x_1)(x - x_2)$", "title": "Racines et forme factorisée", "idea": "Une racine de $f$ est un nombre qui annule $f$ : une solution de $f(x) = 0$. La forme factorisée $a(x - x_1)(x - x_2)$ montre les racines $x_1$ et $x_2$.", "blocks": [{ "type": "rule", "text": "Un produit est nul si et seulement si l’un de ses facteurs est nul." }, { "type": "rule", "text": "Si $f$ s’annule en $x_1$ et en $x_2$, alors $f(x) = a(x - x_1)(x - x_2)$, pour un certain nombre $a$." }, { "type": "rule", "text": "L’axe de symétrie de la parabole passe au milieu des racines : $α = (x_1 + x_2)/2$." }, { "type": "title", "text": "Trouver les racines sans discriminant" }, { "type": "table", "rows": [["Équation", "Ce que l’on fait"], ["$x^2 = k$, avec $k > 0$", "$x = √k$ ou $x = -√k$"], ["$(x - m)^2 = k$, avec $k > 0$", "$x - m = √k$ ou $x - m = -√k$"], ["$ax^2 + bx = 0$", "$x$ en facteur : $x(ax + b) = 0$"]] }, { "type": "text", "text": "La première règle vient de l’identité $a^2 - b^2 = (a - b)(a + b)$ : $x^2 - 9 = (x - 3)(x + 3)$." }, { "type": "title", "text": "Trouver une fonction à partir de ses racines" }, { "type": "rule", "text": "On écrit $f(x) = a(x - x_1)(x - x_2)$." }, { "type": "rule", "text": "On remplace $x$ par un nombre dont on connaît l’image." }, { "type": "rule", "text": "On résout l’équation d’inconnue $a$." }], "examples": [["$3(x - 2)(x + 5) = 0$", "$x = 2$ ou $x = -5$"], ["$(2x - 3)(x - 1) = 0$", "$x = 3/2$ ou $x = 1$"], ["$(x - 2)^2 = 9$", "$x - 2 = 3$ ou $x - 2 = -3$, donc $x = 5$ ou $x = -1$"], ["$f$ s’annule en 1 et 4, et $f(0) = 8$", "$f(0) = a × (-1) × (-4) = 4a = 8$, donc $f(x) = 2(x - 1)(x - 4)$"]], "trap": "$x + 5 = 0$ donne $x = -5$, et non 5. Pour lire une racine, demandez-vous quel nombre annule la parenthèse." },
+      { "id": "canonique", "chapter": "second-degre", "level": "methodes", "skills": ["sd-can"], "preview": "$a(x - α)^2 + β$", "title": "La forme canonique", "idea": "Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’une fois. Le sommet de la parabole est $(α ; β)$, avec $α = -b/(2a)$ et $β = f(α)$.", "blocks": [{ "type": "title", "text": "Compléter le carré" }, { "type": "rule", "text": "L’identité $(x + p)^2 = x^2 + 2px + p^2$ donne $x^2 + 2px = (x + p)^2 - p^2$." }, { "type": "rule", "text": "$p$ est la *moitié* du coefficient de $x$." }, { "type": "rule", "text": "On remplace dans l’expression, puis on réduit." }, { "type": "table", "rows": [["étape", "avec $x^2 + 6x + 2$"], ["la moitié de 6", "$p = 3$"], ["le début du carré", "$x^2 + 6x = (x + 3)^2 - 9$"], ["on ajoute $c$", "$(x + 3)^2 - 9 + 2$"], ["on réduit", "$(x + 3)^2 - 7$"]] }, { "type": "title", "text": "Quand a n’est pas égal à 1" }, { "type": "rule", "text": "On met $a$ en facteur dans les deux premiers termes : $2x^2 - 12x + 5 = 2(x^2 - 6x) + 5$." }, { "type": "rule", "text": "On complète le carré dans la parenthèse : $2((x - 3)^2 - 9) + 5$." }, { "type": "rule", "text": "On développe et on réduit : $2(x - 3)^2 - 13$." }, { "type": "title", "text": "Avec le sommet et un point" }, { "type": "rule", "text": "Le sommet donne $α$ et $β$ ; les coordonnées de l’autre point donnent $a$." }, { "type": "rule", "text": "Sommet $(1 ; 2)$ et point $(3 ; 10)$ : $a(3 - 1)^2 + 2 = 10$, donc $a = 2$." }], "examples": [["$x^2 - 4x + 7 = (x - 2)^2 + 3$", "la moitié de $-4$ est $-2$, et $7 - 4 = 3$"], ["$x^2 + x = (x + 1/2)^2 - 1/4$", "la moitié de 1 est $1/2$"], ["$-x^2 + 2x + 3 = -(x - 1)^2 + 4$", "$-(x^2 - 2x) + 3$, puis $-((x - 1)^2 - 1) + 3$"]], "trap": "$(x + 3)^2 - 7$ a pour sommet $(-3 ; -7)$ : on lit $x - α$, donc $α = -3$." },
+      { "id": "delta", "chapter": "second-degre", "level": "methodes", "skills": ["sd-equ"], "preview": "$Δ = b^2 - 4ac$", "title": "Résoudre une équation avec le discriminant", "idea": "Pour résoudre $ax^2 + bx + c = 0$, on calcule le discriminant $Δ = b^2 - 4ac$. Son signe donne le nombre de solutions.", "blocks": [{ "type": "table", "rows": [["signe de $Δ$", "solutions", "factorisation"], ["$Δ > 0$", "$x = (-b ± √Δ)/(2a)$", "$a(x - x_1)(x - x_2)$"], ["$Δ = 0$", "$x_0 = -b/(2a)$", "$a(x - x_0)^2$"], ["$Δ < 0$", "aucune", "aucune"]] }, { "type": "title", "text": "Méthode" }, { "type": "rule", "text": "On met tout dans le même membre, pour avoir « $= 0$ »." }, { "type": "rule", "text": "On repère $a$, $b$ et $c$, avec leurs signes." }, { "type": "rule", "text": "On calcule $Δ$, puis on conclut selon son signe." }, { "type": "rule", "text": "On vérifie : en remplaçant $x$ par la solution, on doit trouver 0." }, { "type": "title", "text": "Quand s’en passer" }, { "type": "rule", "text": "Si $c = 0$, on met $x$ en facteur : $x^2 - 7x = x(x - 7)$." }, { "type": "rule", "text": "Si $b = 0$, on isole $x^2$ : $x^2 = 9$ donne $x = 3$ ou $x = -3$." }, { "type": "rule", "text": "Une identité remarquable se factorise directement : $x^2 - 6x + 9 = (x - 3)^2$." }, { "type": "rule", "text": "Si 1 ou $-1$ est une racine évidente, l’autre se trouve avec le produit $c/a$." }], "examples": [["$2x^2 - 5x + 3 = 0$", "$Δ = 25 - 24 = 1$, donc $x = (5 ± 1)/4$ : 1 et $3/2$"], ["$x^2 - 6x + 9 = 0$", "$Δ = 36 - 36 = 0$, donc une seule solution : 3"], ["$x^2 + x + 1 = 0$", "$Δ = 1 - 4 = -3$ : aucune solution réelle"], ["$x^2 - x - 1 = 0$", "$Δ = 1 + 4 = 5$, donc $x = (1 ± √5)/2$"]], "trap": "Si $b = -5$, alors $b^2 = (-5)^2 = 25$, et non $-25$. Et si $c$ est négatif, $-4ac$ devient positif quand $a$ est positif." },
       { "id": "demonstration", "chapter": "second-degre", "level": "methodes", "skills": ["sd-dem"], "preview": "$(-b ± √Δ)/(2a)$", "title": "D’où vient la formule ? La démonstration", "idea": "La formule du discriminant se démontre en complétant le carré. C’est la démonstration au programme pour ce chapitre.", "blocks": [{ "type": "title", "text": "Mettre sous forme canonique" }, { "type": "rule", "text": "Comme $a ≠ 0$ : $ax^2 + bx + c = a(x^2 + (b/a)x + c/a)$." }, { "type": "rule", "text": "On complète le carré : $x^2 + (b/a)x = (x + b/(2a))^2 - b^2/(4a^2)$." }, { "type": "rule", "text": "On réduit au même dénominateur : $c/a - b^2/(4a^2) = -(b^2 - 4ac)/(4a^2)$." }, { "type": "rule", "text": "Donc $f(x) = a((x + b/(2a))^2 - Δ/(4a^2))$, avec $Δ = b^2 - 4ac$." }, { "type": "title", "text": "Résoudre" }, { "type": "text", "text": "L’équation $f(x) = 0$ équivaut à $(x + b/(2a))^2 = Δ/(4a^2)$, et $4a^2 > 0$." }, { "type": "table", "rows": [["si", "alors"], ["$Δ < 0$", "un carré n’est jamais négatif : aucune solution"], ["$Δ = 0$", "$x + b/(2a) = 0$ : une seule solution, $-b/(2a)$"], ["$Δ > 0$", "$x + b/(2a) = ±√Δ/(2a)$ : deux solutions"]] }, { "type": "title", "text": "Un peu d’histoire" }, { "type": "rule", "text": "Al-Khwârizmî, à Bagdad au IXe siècle, complète le carré avec des aires. Il n’utilise pas les nombres négatifs : il distingue donc plusieurs types d’équations." }, { "type": "rule", "text": "L’écriture avec des lettres, qui réunit tous les cas en une formule, vient bien plus tard." }], "examples": [["$x^2 + 6x + 5 = (x + 3)^2 - 4$", "l’équation devient $(x + 3)^2 = 4$"], ["$x + 3 = 2$ ou $x + 3 = -2$", "les solutions sont $-1$ et $-5$"]], "trap": "$√(4a^2)$ vaut $2a$ seulement si $a > 0$ ; sinon, il vaut $-2a$. Le signe ± réunit les deux cas : les solutions restent les mêmes." },
-      { "id": "somme", "chapter": "second-degre", "level": "methodes", "skills": ["sd-som"], "preview": "$x_1 + x_2 = -b/a$", "title": "Somme et produit des racines", "idea": "Si $ax^2 + bx + c$ a deux racines $x_1$ et $x_2$, alors leur somme est $-b/a$ et leur produit est $c/a$. On les connaît donc sans résoudre l’équation.", "blocks": [{ "type": "rule", "text": "Ces formules servent à vérifier des racines, ou à trouver la seconde quand on connaît la première." }, { "type": "rule", "text": "Si $a = 1$, la somme est $-b$ et le produit est $c$." }, { "type": "title", "text": "Démonstration rapide" }, { "type": "rule", "text": "$a(x - x_1)(x - x_2) = ax^2 - a(x_1 + x_2)x + ax_1 x_2$." }, { "type": "rule", "text": "On compare avec $ax^2 + bx + c$ : $b = -a(x_1 + x_2)$ et $c = ax_1 x_2$." }, { "type": "title", "text": "Trouver deux nombres" }, { "type": "rule", "text": "Deux nombres de somme $s$ et de produit $p$ sont les solutions de $x^2 - sx + p = 0$." }, { "type": "rule", "text": "S’ils sont entiers, on les trouve souvent de tête : on cherche deux nombres dont le produit est $p$, puis on contrôle la somme." }], "examples": [["$x^2 - 7x + 12$", "somme 7, produit 12 : les racines sont 3 et 4"], ["$3x^2 + 2x - 5$", "1 est racine, le produit vaut $-5/3$ : l’autre est $-5/3$"], ["somme 10 et produit 21", "$x^2 - 10x + 21 = 0$ : les nombres sont 3 et 7"]], "trap": "La somme est $-b/a$, avec un signe moins ; le produit est $c/a$, sans signe moins. Vérifiez d’abord que les racines existent." },
-      { "id": "factoriser", "chapter": "second-degre", "level": "methodes", "skills": ["sd-fac"], "preview": "$x^2 - 9 = (x - 3)(x + 3)$", "title": "Factoriser : choisir sa stratégie", "idea": "Le discriminant marche toujours, mais il est rarement le plus rapide. Cherchez d’abord une factorisation directe.", "blocks": [{ "type": "table", "rows": [["ce qu’on voit", "ce qu’on fait"], ["$c = 0$", "$x$ en facteur"], ["une différence de deux carrés", "$a^2 - b^2 = (a - b)(a + b)$"], ["un carré et un double produit", "$a^2 + 2ab + b^2 = (a + b)^2$"], ["$f(1) = 0$ ou $f(-1) = 0$", "racine évidente, puis le produit $c/a$"], ["$a = 1$ et des entiers", "somme et produit, de tête"], ["rien de tout cela", "le discriminant"]] }, { "type": "title", "text": "Racine évidente" }, { "type": "rule", "text": "1 est racine quand $a + b + c = 0$." }, { "type": "rule", "text": "$-1$ est racine quand $a - b + c = 0$." }, { "type": "rule", "text": "L’autre racine s’obtient avec le produit $c/a$." }], "examples": [["$4x^2 - 25 = (2x - 5)(2x + 5)$", "différence de deux carrés"], ["$x^2 + 10x + 25 = (x + 5)^2$", "identité remarquable"], ["$2x^2 - 7x + 5 = 2(x - 1)(x - 5/2)$", "1 est racine, le produit vaut $5/2$"], ["$x^2 - x - 6 = (x - 3)(x + 2)$", "somme 1, produit $-6$"]], "trap": "N’oubliez pas le coefficient $a$ : $2x^2 - 7x + 5$ n’est pas égal à $(x - 1)(x - 5/2)$, mais au double." },
-      { "id": "signe", "chapter": "second-degre", "level": "methodes", "skills": ["sd-sig"], "preview": "$f(x) ≤ 0$", "title": "Signe et inéquations", "idea": "Une fonction du second degré a le signe de $a$, sauf entre ses racines quand elle en a deux.", "blocks": [{ "type": "figure", "text": "curve: x^2 - 4 | x: -4..4 | y: -5..4 | points: (-2 ; 0) (2 ; 0) | numbers" }, { "type": "title", "text": "Tableau de signes, si f a deux racines" }, { "type": "table", "rows": [["$x$", "avant $x_1$", "$x_1$", "entre", "$x_2$", "après"], ["si $a > 0$", "+", "0", "−", "0", "+"], ["si $a < 0$", "−", "0", "+", "0", "−"]] }, { "type": "rule", "text": "Si $Δ = 0$ : $f(x)$ a le signe de $a$, et s’annule une seule fois." }, { "type": "rule", "text": "Si $Δ < 0$ : $f(x)$ a toujours le signe de $a$, sans jamais s’annuler." }, { "type": "title", "text": "Résoudre une inéquation" }, { "type": "rule", "text": "On met tout dans le même membre, pour comparer à 0." }, { "type": "rule", "text": "On cherche les racines, puis on applique la règle." }, { "type": "rule", "text": "Inégalité large ($≤$ ou $≥$) : on garde les racines, crochets fermés." }, { "type": "rule", "text": "Inégalité stricte ($<$ ou $>$) : on les retire, crochets ouverts." }], "examples": [["$x^2 - 4 < 0$", "entre les racines : $S = ]-2 ; 2[$"], ["$x^2 - 5x + 6 ≥ 0$", "à l’extérieur : $S = ]-∞ ; 2] ∪ [3 ; +∞[$"], ["$x^2 + 1 > 0$", "$Δ < 0$ et $a > 0$ : $S = ℝ$"]], "trap": "$x^2 < 9$ ne donne pas $x < 3$, mais $-3 < x < 3$. On ne prend pas la racine carrée des deux membres : on factorise." },
-      { "id": "variations", "chapter": "second-degre", "level": "methodes", "skills": ["sd-var", "sd-pro"], "preview": "$α = -b/(2a)$", "title": "Variations et optimisation", "idea": "Une fonction du second degré change de sens une seule fois, en $α = -b/(2a)$. Elle a un minimum si $a > 0$, un maximum si $a < 0$, égal à $β = f(α)$.", "blocks": [{ "type": "table", "rows": [["$x$", "de $-∞$ à $α$", "$α$", "de $α$ à $+∞$"], ["si $a > 0$", "$↘$ décroît", "$β$, minimum", "$↗$ croît"], ["si $a < 0$", "$↗$ croît", "$β$, maximum", "$↘$ décroît"]] }, { "type": "rule", "text": "$α$ est aussi le milieu des racines, quand il y en a deux." }, { "type": "rule", "text": "Deux nombres à la même distance de $α$ ont la même image." }, { "type": "title", "text": "Dresser un tableau de variations" }, { "type": "text", "text": "Exemple : $f(x) = x^2 - 4x + 1$ sur $[0 ; 5]$." }, { "type": "figure", "text": "table: 0 ; 2 ; 5 | 1 ↘ -3 ↗ 6" }, { "type": "rule", "text": "On calcule $α$ : ici, $α = 4/2 = 2$." }, { "type": "rule", "text": "Le signe de $a$ donne le sens des flèches." }, { "type": "rule", "text": "On calcule l’image de $α$ et celles des bornes : $f(0) = 1$, $f(2) = -3$ et $f(5) = 6$." }, { "type": "rule", "text": "Si $α$ n’est pas dans l’intervalle, il n’y a qu’une seule flèche." }, { "type": "title", "text": "Résoudre un problème d’optimisation" }, { "type": "rule", "text": "On choisit l’inconnue $x$, et on dit entre quelles valeurs elle varie." }, { "type": "rule", "text": "On exprime la quantité à optimiser en fonction de $x$." }, { "type": "rule", "text": "On calcule $α$, on vérifie qu’il est dans l’intervalle, puis on calcule $f(α)$." }, { "type": "rule", "text": "On répond à la question avec une phrase et l’unité." }], "examples": [["$f(x) = x^2 - 6x + 1$", "$α = 3$ et $f(3) = -8$ : minimum $-8$"], ["$g(x) = -2x^2 + 8x$", "$α = 2$ et $g(2) = 8$ : maximum 8"], ["un rectangle de périmètre 20", "$A(x) = x(10 - x)$, maximale pour $x = 5$ : c’est un carré, d’aire 25"]], "trap": "Le minimum est la valeur $β$, et il est *atteint en* $α$. Ne confondez pas les deux coordonnées du sommet." },
+      { "id": "somme", "chapter": "second-degre", "level": "methodes", "skills": ["sd-som"], "preview": "$x_1 + x_2 = -b/a$", "title": "Somme et produit des racines", "idea": "Si $ax^2 + bx + c$ a deux racines $x_1$ et $x_2$, alors leur somme est $-b/a$ et leur produit est $c/a$. On les connaît donc sans résoudre l’équation.", "blocks": [{ "type": "rule", "text": "Ces formules servent à vérifier des racines, ou à trouver la seconde quand on connaît la première." }, { "type": "rule", "text": "Si $a = 1$, la somme est $-b$ et le produit est $c$." }, { "type": "title", "text": "Démonstration rapide" }, { "type": "rule", "text": "$a(x - x_1)(x - x_2) = ax^2 - a(x_1 + x_2)x + ax_1 x_2$." }, { "type": "rule", "text": "On compare avec $ax^2 + bx + c$ : $b = -a(x_1 + x_2)$ et $c = ax_1 x_2$." }, { "type": "title", "text": "Trouver deux nombres" }, { "type": "rule", "text": "Deux nombres de somme $s$ et de produit $p$ sont les solutions de $x^2 - sx + p = 0$." }, { "type": "rule", "text": "S’ils sont entiers, on les trouve souvent de tête : on cherche deux nombres dont le produit est $p$, puis on contrôle la somme." }, { "type": "title", "text": "Calculer sans connaître les racines" }, { "type": "text", "text": "L’identité $(a + b)^2 = a^2 + 2ab + b^2$ donne $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$." }], "examples": [["$x^2 - 7x + 12$", "somme 7, produit 12 : les racines sont 3 et 4"], ["$3x^2 + 2x - 5$", "1 est racine, le produit vaut $-5/3$ : l’autre est $-5/3$"], ["$x^2 - 7x + 12$, somme des carrés", "$x_1^2 + x_2^2 = 7^2 - 2 × 12 = 25$"], ["somme 10 et produit 21", "$x^2 - 10x + 21 = 0$ : les nombres sont 3 et 7"]], "trap": "La somme est $-b/a$, avec un signe moins ; le produit est $c/a$, sans signe moins. Vérifiez d’abord que les racines existent." },
+      { "id": "factoriser", "chapter": "second-degre", "level": "methodes", "skills": ["sd-fac"], "preview": "$x^2 - 9 = (x - 3)(x + 3)$", "title": "Factoriser : choisir sa stratégie", "idea": "Le discriminant marche toujours, mais il est rarement le plus rapide. Cherchez d’abord une factorisation directe.", "blocks": [{ "type": "table", "rows": [["ce qu’on voit", "ce qu’on fait"], ["$c = 0$", "$x$ en facteur"], ["deux carrés séparés par un moins", "$a^2 - b^2 = (a - b)(a + b)$"], ["deux carrés et un double produit", "$a^2 + 2ab + b^2 = (a + b)^2$, ou $a^2 - 2ab + b^2 = (a - b)^2$"], ["$f(1) = 0$ ou $f(-1) = 0$", "racine évidente, puis le produit $c/a$"], ["$a = 1$ et des entiers", "somme et produit, de tête"], ["rien de tout cela", "le discriminant"]] }, { "type": "text", "text": "Les lignes 2 et 3 sont les *identités remarquables*." }, { "type": "title", "text": "Racine évidente" }, { "type": "rule", "text": "1 est racine quand $a + b + c = 0$." }, { "type": "rule", "text": "$-1$ est racine quand $a - b + c = 0$." }, { "type": "rule", "text": "L’autre racine s’obtient avec le produit $c/a$." }], "examples": [["$4x^2 - 25 = (2x - 5)(2x + 5)$", "identité remarquable, avec $a = 2x$ et $b = 5$"], ["$(x - 1)^2 - 9 = (x - 4)(x + 2)$", "la même, avec $a = x - 1$ et $b = 3$"], ["$x^2 + 10x + 25 = (x + 5)^2$", "identité remarquable, avec $a = x$ et $b = 5$"], ["$2x^2 - 7x + 5 = 2(x - 1)(x - 5/2)$", "1 est racine, le produit vaut $5/2$"], ["$x^2 - x - 6 = (x - 3)(x + 2)$", "somme 1, produit $-6$"]], "trap": "N’oubliez pas le coefficient $a$ : $2x^2 - 7x + 5$ n’est pas égal à $(x - 1)(x - 5/2)$, mais au double." },
+      { "id": "signe", "chapter": "second-degre", "level": "methodes", "skills": ["sd-sig"], "preview": "$f(x) ≤ 0$", "title": "Signe et inéquations", "idea": "Une fonction du second degré a le signe de $a$, sauf entre ses racines quand elle en a deux.", "blocks": [{ "type": "figure", "text": "curve: x^2 - 4 | x: -4..4 | y: -5..4 | points: (-2 ; 0) (2 ; 0) | numbers" }, { "type": "title", "text": "Tableau de signes, si f a deux racines" }, { "type": "table", "rows": [["$x$", "avant $x_1$", "$x_1$", "entre", "$x_2$", "après"], ["si $a > 0$", "+", "0", "−", "0", "+"], ["si $a < 0$", "−", "0", "+", "0", "−"]] }, { "type": "rule", "text": "Si $Δ = 0$ : $f(x)$ a le signe de $a$, et s’annule une seule fois." }, { "type": "rule", "text": "Si $Δ < 0$ : $f(x)$ a toujours le signe de $a$, sans jamais s’annuler." }, { "type": "title", "text": "Résoudre une inéquation" }, { "type": "rule", "text": "On met tout dans le même membre, pour comparer à 0." }, { "type": "rule", "text": "On cherche les racines, en factorisant ou avec $Δ$, puis on applique la règle." }, { "type": "rule", "text": "Inégalité large ($≤$ ou $≥$) : on garde les racines, crochets fermés." }, { "type": "rule", "text": "Inégalité stricte ($<$ ou $>$) : on les retire, crochets ouverts." }], "examples": [["$x^2 - 4 < 0$", "$(x - 2)(x + 2) < 0$, entre les racines : $S = ]-2 ; 2[$"], ["$x^2 - 5x + 6 ≥ 0$", "à l’extérieur : $S = ]-∞ ; 2] ∪ [3 ; +∞[$"], ["$x^2 + 1 > 0$", "$Δ < 0$ et $a > 0$ : $S = ℝ$"]], "trap": "$x^2 < 9$ ne donne pas $x < 3$, mais $-3 < x < 3$. On ne prend pas la racine carrée des deux membres : on factorise." },
+      { "id": "variations", "chapter": "second-degre", "level": "methodes", "skills": ["sd-var", "sd-pro"], "preview": "$α = -b/(2a)$", "title": "Variations et optimisation", "idea": "Une fonction du second degré change de sens une seule fois, en $α = -b/(2a)$. Elle a un minimum si $a > 0$, un maximum si $a < 0$, égal à $β = f(α)$.", "blocks": [{ "type": "table", "rows": [["$x$", "de $-∞$ à $α$", "$α$", "de $α$ à $+∞$"], ["si $a > 0$", "$↘$ décroît", "$β$, minimum", "$↗$ croît"], ["si $a < 0$", "$↗$ croît", "$β$, maximum", "$↘$ décroît"]] }, { "type": "rule", "text": "$α$ est aussi le milieu des racines, quand il y en a deux." }, { "type": "rule", "text": "Deux nombres à la même distance de $α$ ont la même image." }, { "type": "title", "text": "Dresser un tableau de variations" }, { "type": "text", "text": "Exemple : $f(x) = x^2 - 4x + 1$ sur $[0 ; 5]$." }, { "type": "figure", "text": "table: 0 ; 2 ; 5 | 1 ↘ -3 ↗ 6" }, { "type": "rule", "text": "On calcule $α$ : ici, $α = 4/2 = 2$." }, { "type": "rule", "text": "Le signe de $a$ donne le sens des flèches." }, { "type": "rule", "text": "On calcule l’image de $α$ et celles des bornes : $f(0) = 1$, $f(2) = -3$ et $f(5) = 6$." }, { "type": "rule", "text": "Si $α$ n’est pas dans l’intervalle, il n’y a qu’une seule flèche." }, { "type": "title", "text": "Compter les solutions de f(x) = k" }, { "type": "rule", "text": "On regarde combien de flèches passent par la valeur $k$." }, { "type": "rule", "text": "Si $a > 0$ : deux solutions si $k > β$, une si $k = β$, aucune si $k < β$." }, { "type": "title", "text": "Résoudre un problème d’optimisation" }, { "type": "rule", "text": "On choisit l’inconnue $x$, et on dit entre quelles valeurs elle varie." }, { "type": "rule", "text": "On exprime la quantité à optimiser en fonction de $x$." }, { "type": "rule", "text": "On calcule $α$, on vérifie qu’il est dans l’intervalle, puis on calcule $f(α)$." }, { "type": "rule", "text": "On répond à la question avec une phrase et l’unité." }], "examples": [["$f(x) = x^2 - 6x + 1$", "$α = 3$ et $f(3) = -8$ : minimum $-8$"], ["$g(x) = -2x^2 + 8x$", "$α = 2$ et $g(2) = 8$ : maximum 8"], ["un rectangle de périmètre 20", "$A(x) = x(10 - x)$, maximale pour $x = 5$ : c’est un carré, d’aire 25"]], "trap": "Le minimum est la valeur $β$, et il est *atteint en* $α$. Ne confondez pas les deux coordonnées du sommet." },
       { "id": "troisieme", "chapter": "second-degre", "level": "defis", "skills": [], "preview": "$x^3 - 1$", "title": "Pour aller plus loin : le troisième degré", "idea": "Si un polynôme $P$ du troisième degré a une racine $r$, alors $P(x) = (x - r)(ax^2 + bx + c)$. On se ramène ainsi au second degré. C’est un approfondissement, il n’est pas exigible.", "blocks": [{ "type": "title", "text": "Méthode" }, { "type": "rule", "text": "On cherche une racine simple : 1, $-1$, 2, $-2$…" }, { "type": "rule", "text": "On écrit $P(x) = (x - r)(ax^2 + bx + c)$." }, { "type": "rule", "text": "On développe, et on compare les coefficients pour trouver $a$, $b$ et $c$." }, { "type": "rule", "text": "On résout $ax^2 + bx + c = 0$ avec le discriminant." }, { "type": "title", "text": "Une factorisation à connaître" }, { "type": "rule", "text": "$x^3 - 1 = (x - 1)(x^2 + x + 1)$." }, { "type": "rule", "text": "Plus généralement, $x^n - 1$ se factorise par $x - 1$, et $x^n - a^n$ par $x - a$." }], "examples": [["$P(x) = x^3 - 6x^2 + 11x - 6$", "$P(1) = 1 - 6 + 11 - 6 = 0$ : 1 est racine"], ["$P(x) = (x - 1)(x^2 - 5x + 6)$", "on compare les coefficients"], ["$P(x) = (x - 1)(x - 2)(x - 3)$", "les racines de $x^2 - 5x + 6$ sont 2 et 3"]], "trap": "La racine $r$ reste une solution de $P(x) = 0$ : ne l’oubliez pas à la fin, à côté de celles du second degré." },
-      { "id": "taux", "chapter": "derivation", "level": "bases", "skills": ["de-tau"], "preview": "$(f(b) - f(a))/(b - a)$", "title": "Le taux de variation", "idea": "Le taux de variation de $f$ entre $a$ et $b$ est $(f(b) - f(a))/(b - a)$ : on divise la variation de $f(x)$ par celle de $x$. C’est la pente de la droite qui passe par les deux points de la courbe, appelée *sécante*.", "blocks": [{ "type": "figure", "text": "curve: 1/2x^2 - 2 & 1/2x + 1 | x: -4..4 | y: -3..5 | points: (-2 ; 0) (3 ; 2.5)" }, { "type": "table", "rows": [["Situation", "Ce que le taux représente"], ["une courbe", "la pente d’une sécante"], ["une distance selon le temps", "une vitesse moyenne"], ["un coût selon la quantité", "le coût moyen d’une unité de plus"]] }, { "type": "title", "text": "Avec h" }, { "type": "text", "text": "On note souvent $b = a + h$. Alors $b - a = h$, et le taux s’écrit $(f(a + h) - f(a))/h$." }, { "type": "rule", "text": "On calcule et on développe $f(a + h)$." }, { "type": "rule", "text": "On soustrait $f(a)$ : les termes sans $h$ s’éliminent." }, { "type": "rule", "text": "On met $h$ en facteur, puis on simplifie." }], "examples": [["$f(x) = x^2$ entre 1 et 3", "$(9 - 1)/(3 - 1) = 4$"], ["$f(x) = x^2$ entre 3 et $3 + h$", "$(9 + 6h + h^2 - 9)/h = 6 + h$"], ["150 km en 2 h", "vitesse moyenne : $150/2 = 75$ km/h"]], "trap": "On soustrait dans le même ordre en haut et en bas : $f(b) - f(a)$ sur $b - a$. Sinon, le signe est faux." },
+      { "id": "taux", "chapter": "derivation", "level": "bases", "skills": ["de-tau"], "preview": "$(f(b) - f(a))/(b - a)$", "title": "Le taux de variation", "idea": "Le taux de variation de $f$ entre $a$ et $b$ est $(f(b) - f(a))/(b - a)$ : on divise la variation de $f(x)$ par celle de $x$. C’est la pente de la droite qui passe par les deux points de la courbe, appelée *sécante*.", "blocks": [{ "type": "figure", "text": "curve: 1/2x^2 - 2 & 1/2x + 1 | x: -4..4 | y: -3..5 | points: (-2 ; 0) (3 ; 2.5)" }, { "type": "table", "rows": [["Situation", "Ce que le taux représente"], ["une courbe", "la pente d’une sécante"], ["une distance selon le temps", "une vitesse moyenne"], ["un coût selon la quantité", "le coût moyen d’une unité de plus"]] }, { "type": "title", "text": "Avec h" }, { "type": "text", "text": "On note souvent $b = a + h$. Alors $b - a = h$, et le taux s’écrit $(f(a + h) - f(a))/h$." }, { "type": "rule", "text": "On calcule et on développe $f(a + h)$." }, { "type": "rule", "text": "On soustrait $f(a)$ : les termes sans $h$ s’éliminent." }, { "type": "rule", "text": "On met $h$ en facteur, puis on simplifie." }, { "type": "title", "text": "Le calcul, selon la fonction" }, { "type": "table", "rows": [["Fonction", "Technique"], ["$x^2$", "l’identité $(a + h)^2 = a^2 + 2ah + h^2$"], ["$1/x$", "on réduit au même dénominateur"], ["$√x$", "on multiplie en haut et en bas par $√(a + h) + √a$"]] }, { "type": "text", "text": "Pour $√x$, l’identité $(a - b)(a + b) = a^2 - b^2$ fait disparaître les racines du haut : il reste $h$." }], "examples": [["$f(x) = x^2$ entre 1 et 3", "$(9 - 1)/(3 - 1) = 4$"], ["$f(x) = x^2$ entre 3 et $3 + h$", "$(9 + 6h + h^2 - 9)/h = 6 + h$"], ["$f(x) = √x$ entre 4 et $4 + h$", "$(√(4 + h) - 2)/h = 1/(√(4 + h) + 2)$"], ["150 km en 2 h", "vitesse moyenne : $150/2 = 75$ km/h"]], "trap": "On soustrait dans le même ordre en haut et en bas : $f(b) - f(a)$ sur $b - a$. Sinon, le signe est faux." },
       { "id": "nombre-derive", "chapter": "derivation", "level": "bases", "skills": ["de-nom", "de-log"], "preview": "$f'(a)$", "title": "Le nombre dérivé", "idea": "Quand $h$ se rapproche de 0, le taux de variation $(f(a + h) - f(a))/h$ se rapproche souvent d’un nombre. Ce nombre est le *nombre dérivé* de $f$ en $a$, noté $f'(a)$. On dit que $f$ est dérivable en $a$.", "blocks": [{ "type": "table", "rows": [["$h$", "1", "0,1", "0,01", "0,001"], ["taux de $x^2$ entre 3 et $3 + h$", "7", "6,1", "6,01", "6,001"]] }, { "type": "text", "text": "Le taux se rapproche de 6 : pour $f(x) = x^2$, on a $f'(3) = 6$." }, { "type": "rule", "text": "Pour une courbe, $f'(a)$ est la pente de la tangente." }, { "type": "rule", "text": "Pour une distance, $f'(a)$ est la vitesse à un instant précis." }, { "type": "rule", "text": "Pour un coût, $f'(a)$ est le coût marginal." }, { "type": "title", "text": "Calculer un nombre dérivé" }, { "type": "rule", "text": "On calcule le taux de variation entre $a$ et $a + h$." }, { "type": "rule", "text": "On simplifie par $h$." }, { "type": "rule", "text": "On regarde vers quel nombre il tend quand $h$ tend vers 0." }], "examples": [["taux égal à $6 + h$", "il tend vers 6 : $f'(3) = 6$"], ["taux égal à $-4 + 3h$", "il tend vers $-4$"], ["taux égal à $-1/(2(2 + h))$", "il tend vers $-1/4$"]], "trap": "On ne remplace pas $h$ par 0 trop tôt : on obtiendrait $0/0$. On simplifie d’abord par $h$. Et $f'(a)$ n’est pas l’image $f(a)$." },
-      { "id": "lire-derivee", "chapter": "derivation", "level": "bases", "skills": ["de-lec", "de-cou"], "preview": "curve: 1/2x^2 - 1 & x - 1.5 | x: -3..3 | y: -3..3 | points: (1 ; -0.5)", "title": "Lire un nombre dérivé sur une courbe", "idea": "Le nombre dérivé $f'(a)$ est la pente de la tangente au point d’abscisse $a$. Pour le lire, on avance de 1 sur la tangente et on regarde de combien elle monte ou descend.", "blocks": [{ "type": "figure", "text": "curve: 1/2(x - 1)^2 + 2(x - 1) + 1 & 2x - 1 | x: -4..4 | y: -4..4 | points: (1 ; 1) | numbers" }, { "type": "text", "text": "Ici, la tangente passe par $(1 ; 1)$ et $(2 ; 3)$ : elle monte de 2 quand on avance de 1. Donc $f'(1) = 2$, alors que $f(1) = 1$." }, { "type": "table", "rows": [["La tangente", "Le nombre dérivé"], ["monte", "$f'(a) > 0$"], ["descend", "$f'(a) < 0$"], ["est horizontale", "$f'(a) = 0$"]] }, { "type": "title", "text": "Tracer une tangente" }, { "type": "rule", "text": "On place le point $(a ; f(a))$." }, { "type": "rule", "text": "On avance de 1, et on monte de $f'(a)$, ou on descend s’il est négatif." }, { "type": "rule", "text": "On trace la droite qui passe par ces deux points." }], "examples": [["elle monte de 3 quand on avance de 2", "$f'(a) = 3/2$"], ["elle descend de 1 quand on avance de 1", "$f'(a) = -1$"], ["au sommet d’une parabole", "$f'(a) = 0$"]], "trap": "On lit la pente sur la *tangente*, pas sur la courbe. Et on regarde les graduations : un carreau ne vaut pas toujours 1." },
+      { "id": "lire-derivee", "chapter": "derivation", "level": "bases", "skills": ["de-lec", "de-cou"], "preview": "curve: 1/2x^2 - 1 & x - 1.5 | x: -3..3 | y: -3..3 | points: (1 ; -0.5)", "title": "Lire un nombre dérivé sur une courbe", "idea": "Le nombre dérivé $f'(a)$ est la pente de la tangente au point d’abscisse $a$. Pour le lire, on avance de 1 sur la tangente et on regarde de combien elle monte ou descend.", "blocks": [{ "type": "figure", "text": "curve: 1/2(x - 1)^2 + 2(x - 1) + 1 & 2x - 1 | x: -4..4 | y: -4..4 | points: (1 ; 1) | numbers" }, { "type": "text", "text": "Ici, la tangente passe par $(1 ; 1)$ et $(2 ; 3)$ : elle monte de 2 quand on avance de 1. Donc $f'(1) = 2$, alors que $f(1) = 1$." }, { "type": "table", "rows": [["La tangente", "Le nombre dérivé"], ["monte", "$f'(a) > 0$"], ["descend", "$f'(a) < 0$"], ["est horizontale", "$f'(a) = 0$"]] }, { "type": "title", "text": "Tracer une tangente" }, { "type": "rule", "text": "On place le point $(a ; f(a))$." }, { "type": "rule", "text": "On avance de 1, et on monte de $f'(a)$, ou on descend s’il est négatif." }, { "type": "rule", "text": "On trace la droite qui passe par ces deux points." }, { "type": "title", "text": "Lire son équation" }, { "type": "rule", "text": "On lit la pente $m$, puis l’ordonnée $p$ du point où la droite coupe l’axe vertical : $y = mx + p$." }], "examples": [["elle monte de 3 quand on avance de 2", "$f'(a) = 3/2$"], ["elle descend de 1 quand on avance de 1", "$f'(a) = -1$"], ["au sommet d’une parabole", "$f'(a) = 0$"]], "trap": "On lit la pente sur la *tangente*, pas sur la courbe. Et on regarde les graduations : un carreau ne vaut pas toujours 1." },
       { "id": "tangente", "chapter": "derivation", "level": "bases", "skills": ["de-tan"], "preview": "$y = f(a) + f'(a)(x - a)$", "title": "L’équation de la tangente", "idea": "La tangente à la courbe de $f$ au point d’abscisse $a$ a pour équation $y = f(a) + f'(a)(x - a)$. Elle passe par le point $(a ; f(a))$, et sa pente est $f'(a)$.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On calcule l’image $f(a)$." }, { "type": "rule", "text": "On dérive, puis on calcule $f'(a)$." }, { "type": "rule", "text": "On remplace dans la formule, on développe et on réduit." }, { "type": "text", "text": "Exemple avec $f(x) = x^2$ et $a = 3$ : $f(3) = 9$ et $f'(3) = 6$. Donc $y = 9 + 6(x - 3) = 6x - 9$." }, { "type": "figure", "text": "curve: x^2 & 2x - 1 | x: -3..3 | y: -2..5 | points: (1 ; 1)" }, { "type": "rule", "text": "Tangente horizontale : on résout $f'(x) = 0$." }, { "type": "rule", "text": "Tangente parallèle à une droite de pente $m$ : on résout $f'(x) = m$." }], "examples": [["$f(1) = 2$ et $f'(1) = -3$", "$y = 2 - 3(x - 1) = -3x + 5$"], ["$f(x) = x^3$ en 1", "$y = 1 + 3(x - 1) = 3x - 2$"], ["tangente $y = 4x - 1$ en 2", "$f'(2) = 4$ et $f(2) = 7$"]], "trap": "Le nombre $f(a)$ n’est pas l’ordonnée à l’origine : il faut développer $f'(a)(x - a)$ avant de lire l’équation réduite." },
       { "id": "derivees", "chapter": "derivation", "level": "bases", "skills": ["de-fon", "de-dem"], "preview": "$(x^n)' = nx^(n-1)$", "title": "Les dérivées à connaître", "idea": "La fonction qui donne $f'(x)$ pour chaque $x$ s’appelle la *dérivée* de $f$, et se note $f'$. On l’apprend pour quelques fonctions, puis on n’a plus besoin du taux de variation.", "blocks": [{ "type": "table", "rows": [["Fonction", "Dérivée", "Valable pour"], ["$k$, constante", "0", "$ℝ$"], ["$mx + p$", "$m$", "$ℝ$"], ["$x^2$", "$2x$", "$ℝ$"], ["$x^3$", "$3x^2$", "$ℝ$"], ["$x^n$", "$nx^(n-1)$", "$ℝ$ si $n ≥ 1$"], ["$1/x$", "$-1/x^2$", "$x ≠ 0$"], ["$1/x^n$", "$-n/x^(n+1)$", "$x ≠ 0$"], ["$√x$", "$1/(2√x)$", "$x > 0$"]] }, { "type": "rule", "text": "Pour $x^n$, l’exposant descend devant, puis il perd 1." }, { "type": "rule", "text": "La règle marche aussi pour un exposant négatif : $1/x^2 = x^(-2)$ a pour dérivée $-2x^(-3)$." }], "examples": [["$f(x) = x^5$", "$f'(x) = 5x^4$"], ["$f(x) = 1/x^3$", "$f'(x) = -3/x^4$"], ["$f(x) = √x$ en 9", "$f'(9) = 1/(2 × 3) = 1/6$"]], "trap": "La dérivée de $1/x$ a un signe moins. Et $√x$ est définie en 0, mais n’y est pas dérivable." },
       { "id": "operations", "chapter": "derivation", "level": "bases", "skills": ["de-som"], "preview": "$(u + v)' = u' + v'$", "title": "Dériver une somme", "idea": "On dérive une somme terme par terme, et une constante qui multiplie reste devant : $(u + v)' = u' + v'$ et $(ku)' = ku'$.", "blocks": [{ "type": "table", "rows": [["Fonction", "Dérivée"], ["$5x^2$", "$5 × 2x = 10x$"], ["$-2x^3$", "$-2 × 3x^2 = -6x^2$"], ["$4/x$", "$4 × (-1/x^2) = -4/x^2$"], ["$x^2/3$", "$(2x)/3$"]] }, { "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On repère chaque terme et sa constante." }, { "type": "rule", "text": "On dérive chaque terme avec le tableau des dérivées." }, { "type": "rule", "text": "La dérivée d’une constante seule est 0 : elle disparaît." }], "examples": [["$f(x) = 3x^2 - 5x + 7$", "$f'(x) = 6x - 5$"], ["$f(x) = 2x^3 + x^2 - 4$", "$f'(x) = 6x^2 + 2x$"], ["$f(x) = x^2 + 1/x$", "$f'(x) = 2x - 1/x^2$"]], "trap": "Une constante *seule* disparaît, mais une constante qui *multiplie* reste. Deux fonctions qui diffèrent d’une constante ont la même dérivée." },
-      { "id": "produit-derivee", "chapter": "derivation", "level": "methodes", "skills": ["de-pro"], "preview": "$(uv)' = u'v + uv'$", "title": "Dériver un produit", "idea": "La dérivée d’un produit est $(uv)' = u'v + uv'$ : chaque facteur est dérivé à son tour, pendant que l’autre ne change pas.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On nomme $u$ et $v$." }, { "type": "rule", "text": "On écrit $u'$ et $v'$ à côté." }, { "type": "rule", "text": "On remplace dans la formule, puis on réduit." }, { "type": "text", "text": "Exemple avec $f(x) = x^2(3x + 1)$ : $u(x) = x^2$ et $v(x) = 3x + 1$, donc $u'(x) = 2x$ et $v'(x) = 3$." }, { "type": "text", "text": "On obtient $f'(x) = 2x(3x + 1) + 3x^2 = 9x^2 + 2x$." }, { "type": "rule", "text": "Pour deux polynômes, on peut aussi développer d’abord, puis dériver." }, { "type": "rule", "text": "Avec $√x$, la formule est nécessaire." }], "examples": [["$f(x) = x√x$", "$f'(x) = √x + x/(2√x) = 3/2√x$"], ["$f(x) = (2x + 1)(x - 3)$", "$f'(x) = 2(x - 3) + (2x + 1) = 4x - 5$"], ["$f(x) = x × x$", "$f'(x) = x + x = 2x$"]], "trap": "La dérivée d’un produit n’est *pas* $u'v'$. On le voit avec $x × x$ : on trouverait 1, alors que la dérivée de $x^2$ est $2x$." },
-      { "id": "quotient-derivee", "chapter": "derivation", "level": "methodes", "skills": ["de-quo"], "preview": "$(u/v)' = (u'v - uv')/v^2$", "title": "Dériver un inverse ou un quotient", "idea": "Là où $v(x)$ n’est pas nul, $(1/v)' = -v'/v^2$ et $(u/v)' = (u'v - uv')/v^2$. Le dénominateur est toujours le carré de $v$.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On nomme $u$ et $v$, puis on écrit $u'$ et $v'$." }, { "type": "rule", "text": "On remplace dans la formule, avec des parenthèses." }, { "type": "rule", "text": "On réduit le numérateur, et on garde $v^2$ sans le développer." }, { "type": "text", "text": "Exemple avec $f(x) = (2x + 1)/(x - 3)$ : $u'(x) = 2$ et $v'(x) = 1$." }, { "type": "text", "text": "On obtient $f'(x) = (2(x - 3) - (2x + 1))/(x - 3)^2 = -7/(x - 3)^2$." }], "examples": [["$f(x) = 1/(x^2 + 1)$", "$f'(x) = -(2x)/(x^2 + 1)^2$"], ["$f(x) = x/(x + 1)$", "$f'(x) = 1/(x + 1)^2$"], ["$f(x) = 3/x$", "$f'(x) = -3/x^2$, sans la formule du quotient"]], "trap": "En haut, l’ordre compte : on commence par $u'v$, puis on soustrait $uv'$. Pensez aux parenthèses autour de $uv'$." },
+      { "id": "produit-derivee", "chapter": "derivation", "level": "methodes", "skills": ["de-pro"], "preview": "$(uv)' = u'v + uv'$", "title": "Dériver un produit", "idea": "La dérivée d’un produit est $(uv)' = u'v + uv'$ : chaque facteur est dérivé à son tour, pendant que l’autre ne change pas.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On nomme $u$ et $v$." }, { "type": "rule", "text": "On écrit $u'$ et $v'$ à côté." }, { "type": "rule", "text": "On remplace dans la formule, puis on réduit." }, { "type": "text", "text": "Exemple avec $f(x) = x^2(3x + 1)$ : $u(x) = x^2$ et $v(x) = 3x + 1$, donc $u'(x) = 2x$ et $v'(x) = 3$." }, { "type": "text", "text": "On obtient $f'(x) = 2x(3x + 1) + 3x^2 = 9x^2 + 2x$." }, { "type": "rule", "text": "Pour deux polynômes, on peut aussi développer d’abord, puis dériver." }, { "type": "rule", "text": "Avec $√x$, la formule est nécessaire. Pour réduire, on utilise $x/√x = √x$, ou le dénominateur commun $2√x$." }], "examples": [["$f(x) = x√x$", "$f'(x) = √x + x/(2√x) = 3/2√x$"], ["$f(x) = (2x + 1)(x - 3)$", "$f'(x) = 2(x - 3) + (2x + 1) = 4x - 5$"], ["$f(x) = x × x$", "$f'(x) = x + x = 2x$"]], "trap": "La dérivée d’un produit n’est *pas* $u'v'$. On le voit avec $x × x$ : on trouverait 1, alors que la dérivée de $x^2$ est $2x$." },
+      { "id": "quotient-derivee", "chapter": "derivation", "level": "methodes", "skills": ["de-quo"], "preview": "$(u/v)' = (u'v - uv')/v^2$", "title": "Dériver un inverse ou un quotient", "idea": "Là où $v(x)$ n’est pas nul, $(1/v)' = -v'/v^2$ et $(u/v)' = (u'v - uv')/v^2$. Le dénominateur est toujours le carré de $v$.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On nomme $u$ et $v$, puis on écrit $u'$ et $v'$." }, { "type": "rule", "text": "On remplace dans la formule, avec des parenthèses." }, { "type": "rule", "text": "On réduit le numérateur, et on garde $v^2$ sans le développer." }, { "type": "text", "text": "Exemple avec $f(x) = (2x + 1)/(x - 3)$ : $u'(x) = 2$ et $v'(x) = 1$." }, { "type": "text", "text": "On obtient $f'(x) = (2(x - 3) - (2x + 1))/(x - 3)^2 = -7/(x - 3)^2$." }, { "type": "rule", "text": "Si le numérateur est une constante $k$, on dérive $k × 1/v$ : on obtient $-kv'/v^2$." }], "examples": [["$f(x) = 1/(x^2 + 1)$", "$f'(x) = -(2x)/(x^2 + 1)^2$"], ["$f(x) = x/(x + 1)$", "$f'(x) = 1/(x + 1)^2$"], ["$f(x) = 3/x$", "$f'(x) = -3/x^2$, sans la formule du quotient"]], "trap": "En haut, l’ordre compte : on commence par $u'v$, puis on soustrait $uv'$. Pensez aux parenthèses autour de $uv'$." },
       { "id": "approximation", "chapter": "derivation", "level": "methodes", "skills": ["de-app"], "preview": "$f(a + h) ≈ f(a) + f'(a)h$", "title": "L’approximation affine", "idea": "Près du point de contact, la courbe et sa tangente sont presque confondues. Pour $h$ proche de 0, on a donc $f(a + h) ≈ f(a) + f'(a)h$.", "blocks": [{ "type": "figure", "text": "curve: x^2 & 2x - 1 | x: -1..4 | y: -2..5 | points: (1 ; 1)" }, { "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On choisit $a$, proche de la valeur voulue, dont on connaît l’image." }, { "type": "rule", "text": "On calcule $f(a)$ et $f'(a)$." }, { "type": "rule", "text": "On remplace $h$ par l’écart, avec son signe." }, { "type": "text", "text": "Exemple avec $√26$ : $a = 25$, $h = 1$ et $f'(25) = 1/10$. Donc $√26 ≈ 5 + 0,1 = 5,1$. La valeur exacte est proche de 5,099." }], "examples": [["$1,02^2$", "$1 + 2 × 0,02 = 1,04$ ; la valeur exacte est 1,0404"], ["$√17$", "$4 + 1/8 × 1 = 4,125$"], ["$1/(1,01)$", "$1 - 0,01 = 0,99$"]], "trap": "L’approximation n’est bonne que pour $h$ proche de 0. Pour $x^2$, l’écart est $h^2$ : 0,01 pour $h = 0,1$, mais 4 pour $h = 2$." },
       { "id": "non-derivable", "chapter": "derivation", "level": "defis", "skills": ["de-dem"], "preview": "curve: abs(x) - 1 | x: -3..3 | y: -2..3", "title": "Pour aller plus loin : quand la dérivée n’existe pas", "idea": "Une fonction peut être définie en $a$ sans y être dérivable. C’est le cas si le taux de variation ne tend pas vers un seul nombre quand $h$ tend vers 0.", "blocks": [{ "type": "title", "text": "Un angle : la valeur absolue" }, { "type": "figure", "text": "curve: abs(x) | x: -3..3 | y: -1..3" }, { "type": "rule", "text": "Le taux de variation de $f(x) = |x|$ entre 0 et $h$ vaut 1 si $h > 0$." }, { "type": "rule", "text": "Il vaut $-1$ si $h < 0$." }, { "type": "rule", "text": "Il n’a pas de limite : $f$ n’est pas dérivable en 0. Ailleurs, elle l’est." }, { "type": "title", "text": "Une tangente verticale : la racine carrée" }, { "type": "figure", "text": "curve: √x | x: -1..5 | y: -1..3" }, { "type": "rule", "text": "Le taux de variation de $f(x) = √x$ entre 0 et $h$ est $1/√h$." }, { "type": "rule", "text": "Il devient aussi grand que l’on veut : $f$ n’est pas dérivable en 0." }], "examples": [["valeur absolue de $x - 2$", "un angle en 2 : non dérivable en 2"], ["$3√x$", "dérivable sur $]0 ; +∞[$"], ["$x^3$", "dérivable sur $ℝ$"]], "trap": "« Définie en $a$ » ne veut pas dire « dérivable en $a$ ». En revanche, pour calculer $f'(a)$, il faut que $f(a)$ existe." },
-      { "id": "sens-derivee", "chapter": "variations", "level": "bases", "skills": ["va-sig"], "preview": "table: 0 ; 2 ; 5 | - + | ↘ 1 ↗", "title": "Signe de la dérivée et sens de variation", "idea": "La dérivée donne la pente des tangentes. Là où $f'(x)$ est positif, la courbe monte ; là où il est négatif, elle descend.", "blocks": [{ "type": "table", "rows": [["Signe de $f'(x)$ sur un intervalle", "Sens de variation de $f$"], ["$f'(x) > 0$", "strictement croissante"], ["$f'(x) < 0$", "strictement décroissante"], ["$f'(x) = 0$ partout", "constante"]] }, { "type": "rule", "text": "Si $f'(x)$ s’annule seulement en quelques points, sans changer de signe, $f$ garde le même sens." }, { "type": "rule", "text": "Le signe de $f(x)$, lui, n’a rien à voir." }, { "type": "title", "text": "Trouver le signe de la dérivée" }, { "type": "rule", "text": "Premier degré : on résout $f'(x) > 0$." }, { "type": "rule", "text": "Second degré : on cherche les racines, puis le signe de $a$." }, { "type": "rule", "text": "Quotient : on réduit au même dénominateur. Souvent, le dénominateur est un carré, et seul le numérateur compte." }], "examples": [["$f'(x) = 2x - 6$", "négatif avant 3, positif après"], ["$f'(x) = 3x^2 + 1$", "toujours positif : $f$ est croissante sur $ℝ$"], ["$f'(x) = 3(x - 1)(x - 4)$", "négatif entre 1 et 4"]], "trap": "Le signe de $f'(x)$ donne le sens de variation sur un *intervalle*. Pour $-1/x$, la dérivée est positive partout, mais la fonction n’est pas croissante de part et d’autre de 0." },
-      { "id": "etudier", "chapter": "variations", "level": "bases", "skills": ["va-tab"], "preview": "table: -∞ ; 1 ; 3 ; +∞ | + - + | ↗ 4 ↘ 0 ↗", "title": "Étudier une fonction", "idea": "Pour étudier les variations d’une fonction, on dérive, on cherche le signe de la dérivée, puis on dresse un tableau : une ligne pour $x$, une pour $f'(x)$, une pour $f(x)$.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On calcule $f'(x)$." }, { "type": "rule", "text": "On cherche où $f'(x)$ s’annule, puis son signe." }, { "type": "rule", "text": "On en déduit les flèches : $↗$ sous un plus, $↘$ sous un moins." }, { "type": "rule", "text": "On calcule les images aux bornes et là où $f'(x)$ s’annule." }, { "type": "text", "text": "Exemple : $f(x) = x^3 - 6x^2 + 9x$ sur $[0 ; 5]$." }, { "type": "text", "text": "On trouve $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$, négatif entre 1 et 3." }, { "type": "figure", "text": "table: 0 ; 1 ; 3 ; 5 | + - + | 0 ↗ 4 ↘ 0 ↗ 20" }, { "type": "title", "text": "Une valeur interdite" }, { "type": "text", "text": "Si la fonction n’est pas définie en une valeur, on trace un trait double. Pour $f(x) = x + 4/x$ sur $]0 ; +∞[$ :" }, { "type": "figure", "text": "table: 0 ; 2 ; +∞ | - + | ↘ 4 ↗" }], "examples": [["$x^2 - 6x$", "$f'(x) = 2x - 6$ : décroissante avant 3, croissante après"], ["$x^3 - 3x$", "$f'(x) = 3(x - 1)(x + 1)$ : deux changements de sens"], ["$x^3 + x$", "$f'(x) = 3x^2 + 1$ : toujours croissante"]], "trap": "Dans le tableau, on met les images sur la ligne de $f(x)$, pas les valeurs de $f'(x)$. Et on n’oublie pas les bornes." },
+      { "id": "sens-derivee", "chapter": "variations", "level": "bases", "skills": ["va-sig"], "preview": "table: 0 ; 2 ; 5 | - + | ↘ 1 ↗", "title": "Signe de la dérivée et sens de variation", "idea": "La dérivée donne la pente des tangentes. Là où $f'(x)$ est positif, la courbe monte ; là où il est négatif, elle descend.", "blocks": [{ "type": "table", "rows": [["Signe de $f'(x)$ sur un intervalle", "Sens de variation de $f$"], ["$f'(x) > 0$", "strictement croissante"], ["$f'(x) < 0$", "strictement décroissante"], ["$f'(x) = 0$ partout", "constante"]] }, { "type": "rule", "text": "Si $f'(x)$ s’annule seulement en quelques points, sans changer de signe, $f$ garde le même sens." }, { "type": "rule", "text": "Le signe de $f(x)$, lui, n’a rien à voir." }, { "type": "title", "text": "Trouver le signe de la dérivée" }, { "type": "rule", "text": "Premier degré : on résout $f'(x) > 0$. Si l’on divise par un nombre négatif, l’inégalité change de sens." }, { "type": "rule", "text": "Second degré : on cherche les racines, puis le signe de $a$." }, { "type": "rule", "text": "Une identité remarquable évite le discriminant : $3x^2 - 12 = 3(x^2 - 4) = 3(x - 2)(x + 2)$." }, { "type": "rule", "text": "Un carré est positif ou nul : $3(x - 1)^2$ s’annule en 1, sans changer de signe." }, { "type": "rule", "text": "Quotient : on réduit au même dénominateur. Souvent, le dénominateur est un carré, et seul le numérateur compte." }], "examples": [["$f'(x) = 2x - 6$", "négatif avant 3, positif après"], ["$f'(x) = 3x^2 + 1$", "toujours positif : $f$ est croissante sur $ℝ$"], ["$f'(x) = 3(x - 1)(x - 4)$", "négatif entre 1 et 4"], ["$f'(x) = 1 - 9/x^2$, pour $x > 0$", "$(x^2 - 9)/x^2 = ((x - 3)(x + 3))/x^2$ : négatif avant 3, positif après"]], "trap": "Le signe de $f'(x)$ donne le sens de variation sur un *intervalle*. Pour $-1/x$, la dérivée est positive partout, mais la fonction n’est pas croissante de part et d’autre de 0." },
+      { "id": "etudier", "chapter": "variations", "level": "bases", "skills": ["va-tab"], "preview": "table: -∞ ; 1 ; 3 ; +∞ | + - + | ↗ 4 ↘ 0 ↗", "title": "Étudier une fonction", "idea": "Pour étudier les variations d’une fonction, on dérive, on cherche le signe de la dérivée, puis on dresse un tableau : une ligne pour $x$, une pour $f'(x)$, une pour $f(x)$.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On calcule $f'(x)$." }, { "type": "rule", "text": "On cherche où $f'(x)$ s’annule, puis son signe : on factorise, avec $a^2 - b^2 = (a - b)(a + b)$ si c’est possible, sinon on calcule $Δ$." }, { "type": "rule", "text": "On en déduit les flèches : $↗$ sous un plus, $↘$ sous un moins." }, { "type": "rule", "text": "On calcule les images aux bornes et là où $f'(x)$ s’annule." }, { "type": "text", "text": "Exemple : $f(x) = x^3 - 6x^2 + 9x$ sur $[0 ; 5]$." }, { "type": "text", "text": "On trouve $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$, négatif entre 1 et 3." }, { "type": "figure", "text": "table: 0 ; 1 ; 3 ; 5 | + - + | 0 ↗ 4 ↘ 0 ↗ 20" }, { "type": "title", "text": "Une valeur interdite" }, { "type": "text", "text": "Si la fonction n’est pas définie en une valeur, on trace un trait double. Pour $f(x) = x + 4/x$ sur $]0 ; +∞[$ :" }, { "type": "figure", "text": "table: 0 ; 2 ; +∞ | - + | ↘ 4 ↗" }, { "type": "text", "text": "On calcule $f'(x) = 1 - 4/x^2 = (x^2 - 4)/x^2$, puis $x^2 - 4 = (x - 2)(x + 2)$ : le signe change en 2." }], "examples": [["$x^2 - 6x$", "$f'(x) = 2x - 6$ : décroissante avant 3, croissante après"], ["$x^3 - 3x$", "$f'(x) = 3x^2 - 3 = 3(x^2 - 1) = 3(x - 1)(x + 1)$ : deux changements de sens"], ["$x^3 + x$", "$f'(x) = 3x^2 + 1$ : toujours croissante"]], "trap": "Dans le tableau, on met les images sur la ligne de $f(x)$, pas les valeurs de $f'(x)$. Et on n’oublie pas les bornes." },
       { "id": "extremums", "chapter": "variations", "level": "bases", "skills": ["va-ext", "va-log"], "preview": "$f'(a) = 0$", "title": "Minimum et maximum", "idea": "Si $f$ est dérivable et a un extremum local en $a$, à l’intérieur de l’intervalle, alors $f'(a) = 0$ : la tangente est horizontale. La réciproque est fausse : il faut en plus que $f'(x)$ change de signe en $a$.", "blocks": [{ "type": "table", "rows": [["$f'(x)$ en $a$", "Ce que l’on en déduit"], ["passe du négatif au positif", "minimum local"], ["passe du positif au négatif", "maximum local"], ["s’annule sans changer de signe", "pas d’extremum"]] }, { "type": "figure", "text": "curve: x^3 | x: -3..3 | y: -3..3 | points: (0 ; 0)" }, { "type": "text", "text": "Pour $f(x) = x^3$, $f'(0) = 0$, mais $f$ est croissante : 0 n’est pas un extremum." }, { "type": "title", "text": "Sur un intervalle fermé" }, { "type": "rule", "text": "On dresse le tableau de variations." }, { "type": "rule", "text": "On compare les extremums locaux et les images aux bornes." }, { "type": "rule", "text": "Le plus grand de ces nombres est le maximum, le plus petit est le minimum." }], "examples": [["$x^2 - 4x$", "$f'(2) = 0$, minimum $f(2) = -4$"], ["$x^3 - 3x$", "maximum local 2 en $-1$, minimum local $-2$ en 1"], ["$2x$ sur $[0 ; 3]$", "maximum 6, atteint à la borne"]], "trap": "Le minimum est une valeur de $f(x)$. Il est *atteint en* une valeur de $x$ : ne confondez pas les deux." },
       { "id": "lire-variations", "chapter": "variations", "level": "bases", "skills": ["va-lec"], "preview": "curve: 1/3x^3 - x | x: -3..3 | y: -3..3", "title": "Lire les variations sur une courbe", "idea": "On suit la courbe de gauche à droite. Là où elle monte, $f$ est croissante et $f'(x)$ est positif. Là où elle descend, $f$ est décroissante et $f'(x)$ est négatif.", "blocks": [{ "type": "figure", "text": "curve: x^3 - 3x | x: -4..4 | y: -4..4 | points: (-1 ; 2) (1 ; -2) | numbers" }, { "type": "figure", "text": "table: -∞ ; -1 ; 1 ; +∞ | + - + | ↗ 2 ↘ -2 ↗" }, { "type": "rule", "text": "Les intervalles se lisent sur l’axe des abscisses." }, { "type": "rule", "text": "Les minimums et les maximums se lisent sur l’axe des ordonnées." }, { "type": "rule", "text": "$f'(x) = 0$ là où la tangente est horizontale : en haut des bosses, au fond des creux." }, { "type": "title", "text": "Résoudre f(x) = m" }, { "type": "rule", "text": "On trace la droite horizontale $y = m$." }, { "type": "rule", "text": "On compte les points communs avec la courbe." }], "examples": [["$f'(x) < 0$", "$]-1 ; 1[$ : la courbe descend"], ["$f(x) = 0$", "trois solutions"], ["$f(x) = 3$", "une seule solution, au-dessus de la bosse"]], "trap": "« $f$ est décroissante sur $[-1 ; 1]$ » parle de valeurs de $x$. Ne donnez pas l’intervalle des hauteurs, $[-2 ; 2]$." },
-      { "id": "parite", "chapter": "variations", "level": "bases", "skills": ["va-par"], "preview": "$f(-x) = f(x)$", "title": "Fonctions paires, fonctions impaires", "idea": "Une fonction est *paire* si $f(-x) = f(x)$ pour tout $x$, et *impaire* si $f(-x) = -f(x)$ pour tout $x$. Son ensemble de définition doit être symétrique par rapport à 0.", "blocks": [{ "type": "table", "rows": [["", "Paire", "Impaire"], ["égalité", "$f(-x) = f(x)$", "$f(-x) = -f(x)$"], ["symétrie de la courbe", "axe vertical", "origine du repère"], ["exemples", "$x^2$, $x^4 + 1$", "$x^3$, $1/x$"], ["sens de variation, de l’autre côté de 0", "il change", "il reste le même"]] }, { "type": "title", "text": "Une fonction paire" }, { "type": "figure", "text": "curve: 1/2x^2 - 2 | x: -4..4 | y: -3..4 | points: (-3 ; 2.5) (3 ; 2.5)" }, { "type": "title", "text": "Une fonction impaire" }, { "type": "figure", "text": "curve: 1/4x^3 - x | x: -4..4 | y: -4..4 | points: (-3 ; -3.75) (3 ; 3.75)" }, { "type": "rule", "text": "On peut étudier la fonction pour $x ≥ 0$ seulement, puis compléter par symétrie." }, { "type": "rule", "text": "Pour une fonction impaire définie en 0, $f(0) = 0$." }], "examples": [["$3x^2 - 5$", "paire : seulement des puissances paires"], ["$x^3 - 4x$", "impaire : seulement des puissances impaires"], ["$x^2 + x$", "ni paire ni impaire"]], "trap": "« Ni paire ni impaire » est le cas le plus courant : ces deux mots ne sont pas contraires. Et un exemple ne suffit pas à prouver qu’une fonction est paire." },
+      { "id": "parite", "chapter": "variations", "level": "bases", "skills": ["va-par"], "preview": "$f(-x) = f(x)$", "title": "Fonctions paires, fonctions impaires", "idea": "Une fonction est *paire* si $f(-x) = f(x)$ pour tout $x$, et *impaire* si $f(-x) = -f(x)$ pour tout $x$. Son ensemble de définition doit être symétrique par rapport à 0.", "blocks": [{ "type": "table", "rows": [["", "Paire", "Impaire"], ["égalité", "$f(-x) = f(x)$", "$f(-x) = -f(x)$"], ["symétrie de la courbe", "axe vertical", "origine du repère"], ["exemples", "$x^2$, $x^4 + 1$", "$x^3$, $1/x$"], ["sens de variation, de l’autre côté de 0", "il change", "il reste le même"]] }, { "type": "title", "text": "Étudier la parité" }, { "type": "rule", "text": "On remplace $x$ par $-x$, avec des parenthèses : $(-x)^2 = x^2$ et $(-x)^3 = -x^3$." }, { "type": "rule", "text": "On compare le résultat avec $f(x)$, puis avec $-f(x)$." }, { "type": "text", "text": "Exemple avec $f(x) = x^3 - 4x$ : $f(-x) = -x^3 + 4x = -f(x)$. La fonction est impaire." }, { "type": "title", "text": "Une fonction paire" }, { "type": "figure", "text": "curve: 1/2x^2 - 2 | x: -4..4 | y: -3..4 | points: (-3 ; 2.5) (3 ; 2.5)" }, { "type": "title", "text": "Une fonction impaire" }, { "type": "figure", "text": "curve: 1/4x^3 - x | x: -4..4 | y: -4..4 | points: (-3 ; -3.75) (3 ; 3.75)" }, { "type": "rule", "text": "On peut étudier la fonction pour $x ≥ 0$ seulement, puis compléter par symétrie." }, { "type": "rule", "text": "Pour une fonction impaire définie en 0, $f(0) = 0$." }], "examples": [["$3x^2 - 5$", "paire : seulement des puissances paires"], ["$x^3 - 4x$", "impaire : seulement des puissances impaires"], ["$x^2 + x$", "ni paire ni impaire"]], "trap": "« Ni paire ni impaire » est le cas le plus courant : ces deux mots ne sont pas contraires. Et un exemple ne suffit pas à prouver qu’une fonction est paire." },
       { "id": "courbe-derivee", "chapter": "variations", "level": "methodes", "skills": ["va-gra"], "preview": "curve: 1/2x^2 - 1 & x | x: -3..3 | y: -3..3", "title": "Passer de la courbe de f à celle de f′", "idea": "Les *variations* de $f$ se lisent sur le *signe* de $f'$. Quand on regarde la courbe de $f'$, on cherche donc si elle est au-dessus ou en dessous de l’axe des abscisses.", "blocks": [{ "type": "table", "rows": [["Courbe de $f$", "Courbe de $f'$"], ["monte", "au-dessus de l’axe"], ["descend", "en dessous de l’axe"], ["a une tangente horizontale", "rencontre l’axe"], ["a un maximum local", "traverse l’axe vers le bas"], ["a un minimum local", "traverse l’axe vers le haut"]] }, { "type": "text", "text": "Ici, $f(x) = 1/2x^2 - 2$ et $f'(x) = x$ : la parabole descend tant que la droite est en dessous de l’axe." }, { "type": "figure", "text": "curve: 1/2x^2 - 2 & x | x: -4..4 | y: -4..4" }, { "type": "rule", "text": "Si $f$ est du second degré, la courbe de $f'$ est une droite." }, { "type": "rule", "text": "Si $f$ est du troisième degré, c’est une parabole." }], "examples": [["$f'$ est positive avant 2, négative après", "$f$ a un maximum local en 2"], ["la courbe de $f'$ passe par $(1 ; 3)$", "la tangente à la courbe de $f$ en 1 a pour pente 3"], ["la courbe de $f'$ touche l’axe sans le traverser", "$f$ ne change pas de sens"]], "trap": "Si la courbe de $f'$ *descend*, cela ne veut pas dire que $f$ décroît. Seule compte sa position par rapport à l’axe." },
-      { "id": "inegalites", "chapter": "variations", "level": "methodes", "skills": ["va-ine"], "preview": "$x + 1/x ≥ 2$", "title": "Établir une inégalité avec les variations", "idea": "Si $m$ est le minimum de $f$ sur un intervalle, alors $f(x) ≥ m$ pour tout $x$ de cet intervalle. Un tableau de variations suffit donc à prouver une inégalité.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On ramène tout dans un même membre, pour comparer à un nombre." }, { "type": "rule", "text": "On étudie la fonction obtenue." }, { "type": "rule", "text": "On lit son minimum ou son maximum." }, { "type": "text", "text": "Exemple : montrer que $x^3 - 3x + 2 ≥ 0$ pour $x ≥ 0$. On pose $f(x) = x^3 - 3x + 2$, et $f'(x) = 3(x - 1)(x + 1)$." }, { "type": "figure", "text": "table: 0 ; 1 ; +∞ | - + | 2 ↘ 0 ↗" }, { "type": "text", "text": "Le minimum est 0 : l’inégalité est prouvée." }, { "type": "rule", "text": "Une fonction strictement croissante garde l’ordre : si $x < y$, alors $f(x) < f(y)$." }, { "type": "rule", "text": "Une fonction strictement décroissante change l’ordre." }], "examples": [["$x + 9/x$ pour $x > 0$", "minimum 6, en 3 : $x + 9/x ≥ 6$"], ["$f$ croissante, $f(2) = 0$", "$f(x) ≥ 0$ pour $x ≥ 2$"], ["$f$ décroissante sur $[1 ; 4]$", "$f(4) ≤ f(x) ≤ f(1)$"]], "trap": "Vérifier l’inégalité pour quelques valeurs de $x$ ne la prouve pas. Et le minimum doit être celui de tout l’intervalle, bornes comprises." },
-      { "id": "position", "chapter": "variations", "level": "methodes", "skills": ["va-pos"], "preview": "$f(x) - g(x) > 0$", "title": "Comparer deux courbes", "idea": "Pour savoir quelle courbe est au-dessus de l’autre, on étudie le signe de la différence $f(x) - g(x)$.", "blocks": [{ "type": "table", "rows": [["Signe de $f(x) - g(x)$", "Position"], ["positif", "la courbe de $f$ est au-dessus"], ["négatif", "la courbe de $f$ est en dessous"], ["nul", "les deux courbes se rencontrent"]] }, { "type": "text", "text": "Exemple avec $f(x) = x^2 - 2$ et $g(x) = x$ : $f(x) - g(x) = x^2 - x - 2 = (x + 1)(x - 2)$." }, { "type": "figure", "text": "curve: x^2 - 2 & x | x: -4..4 | y: -3..5 | points: (-1 ; -1) (2 ; 2)" }, { "type": "text", "text": "La parabole est en dessous de la droite entre $-1$ et 2, au-dessus ailleurs." }, { "type": "title", "text": "Une courbe et sa tangente" }, { "type": "rule", "text": "On écrit l’équation de la tangente." }, { "type": "rule", "text": "On étudie la différence. Elle contient toujours un facteur $(x - a)^2$, qui est positif ou nul." }], "examples": [["$x^2$ et sa tangente en 1", "$x^2 - (2x - 1) = (x - 1)^2 ≥ 0$ : au-dessus"], ["$x^3$ et $x^2$", "$x^2(x - 1)$ : au-dessus pour $x > 1$"], ["$1/x$ et $x$, pour $x > 0$", "$(1 - x^2)/x$ : au-dessus avant 1"]], "trap": "On n’écrit pas $x^3 > x^2$ « donc $x > 1$ » en divisant sans réfléchir : on factorise la différence, puis on étudie son signe." },
+      { "id": "inegalites", "chapter": "variations", "level": "methodes", "skills": ["va-ine"], "preview": "$x + 1/x ≥ 2$", "title": "Établir une inégalité avec les variations", "idea": "Si $m$ est le minimum de $f$ sur un intervalle, alors $f(x) ≥ m$ pour tout $x$ de cet intervalle. Un tableau de variations suffit donc à prouver une inégalité.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On ramène tout dans un même membre, pour comparer à un nombre." }, { "type": "rule", "text": "On étudie la fonction obtenue." }, { "type": "rule", "text": "On lit son minimum ou son maximum." }, { "type": "text", "text": "Exemple : montrer que $x^3 - 3x + 2 ≥ 0$ pour $x ≥ 0$. On pose $f(x) = x^3 - 3x + 2$, et $f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$, avec l’identité $a^2 - b^2$." }, { "type": "figure", "text": "table: 0 ; 1 ; +∞ | - + | 2 ↘ 0 ↗" }, { "type": "text", "text": "Le minimum est 0 : l’inégalité est prouvée." }, { "type": "rule", "text": "Une fonction strictement croissante garde l’ordre : si $x < y$, alors $f(x) < f(y)$." }, { "type": "rule", "text": "Une fonction strictement décroissante change l’ordre." }], "examples": [["$x + 9/x$ pour $x > 0$", "minimum 6, en 3 : $x + 9/x ≥ 6$"], ["$f$ croissante, $f(2) = 0$", "$f(x) ≥ 0$ pour $x ≥ 2$"], ["$f$ décroissante sur $[1 ; 4]$", "$f(4) ≤ f(x) ≤ f(1)$"]], "trap": "Vérifier l’inégalité pour quelques valeurs de $x$ ne la prouve pas. Et le minimum doit être celui de tout l’intervalle, bornes comprises." },
+      { "id": "position", "chapter": "variations", "level": "methodes", "skills": ["va-pos"], "preview": "$f(x) - g(x) > 0$", "title": "Comparer deux courbes", "idea": "Pour savoir quelle courbe est au-dessus de l’autre, on étudie le signe de la différence $f(x) - g(x)$.", "blocks": [{ "type": "table", "rows": [["Signe de $f(x) - g(x)$", "Position"], ["positif", "la courbe de $f$ est au-dessus"], ["négatif", "la courbe de $f$ est en dessous"], ["nul", "les deux courbes se rencontrent"]] }, { "type": "text", "text": "Exemple avec $f(x) = x^2 - 2$ et $g(x) = x$ : $f(x) - g(x) = x^2 - x - 2 = (x + 1)(x - 2)$." }, { "type": "figure", "text": "curve: x^2 - 2 & x | x: -4..4 | y: -3..5 | points: (-1 ; -1) (2 ; 2)" }, { "type": "text", "text": "La parabole est en dessous de la droite entre $-1$ et 2, au-dessus ailleurs." }, { "type": "title", "text": "Trouver le signe de la différence" }, { "type": "rule", "text": "On factorise : facteur commun, identité remarquable, ou racines avec $Δ$." }, { "type": "rule", "text": "Avec une fraction, on réduit d’abord au même dénominateur." }, { "type": "title", "text": "Une courbe et sa tangente" }, { "type": "rule", "text": "On écrit l’équation de la tangente." }, { "type": "rule", "text": "On étudie la différence. Elle contient toujours un facteur $(x - a)^2$, qui est positif ou nul." }], "examples": [["$x^2$ et sa tangente en 1", "$x^2 - 2x + 1 = (x - 1)^2 ≥ 0$, avec $a^2 - 2ab + b^2$ : au-dessus"], ["$x^3$ et $x^2$", "$x^2(x - 1)$ : au-dessus pour $x > 1$"], ["$1/x$ et $x$, pour $x > 0$", "$(1 - x^2)/x = ((1 - x)(1 + x))/x$ : au-dessus avant 1"]], "trap": "On n’écrit pas $x^3 > x^2$ « donc $x > 1$ » en divisant sans réfléchir : on factorise la différence, puis on étudie son signe." },
       { "id": "optimiser", "chapter": "variations", "level": "methodes", "skills": ["va-prb"], "preview": "table: 0 ; 2 ; 6 | + - | 0 ↗ 32 ↘ 0", "title": "Résoudre un problème d’optimisation", "idea": "Chercher le plus grand volume, le plus petit coût ou la plus courte distance, c’est chercher un maximum ou un minimum. On traduit la situation par une fonction, puis on l’étudie.", "blocks": [{ "type": "title", "text": "La méthode" }, { "type": "rule", "text": "On choisit l’inconnue $x$, et on dit entre quelles valeurs elle varie." }, { "type": "rule", "text": "On exprime la quantité à optimiser en fonction de $x$ seulement." }, { "type": "rule", "text": "On dérive, et on dresse le tableau de variations." }, { "type": "rule", "text": "On lit l’extremum, puis on répond par une phrase, avec l’unité." }, { "type": "title", "text": "S’il y a deux inconnues" }, { "type": "text", "text": "On utilise la condition de l’énoncé pour en éliminer une. Pour un rectangle d’aire 36, l’autre côté mesure $36/x$. Le périmètre devient $P(x) = 2x + 72/x$." }, { "type": "figure", "text": "table: 0 ; 6 ; +∞ | - + | ↘ 24 ↗" }], "examples": [["rectangle d’aire 36", "périmètre minimal 24, pour un carré de côté 6"], ["boîte dans une plaque de côté 12", "$V(x) = x(12 - 2x)^2$, maximal pour $x = 2$"], ["coût moyen $x + 5 + 100/x$", "minimal pour $x = 10$"]], "trap": "La question peut porter sur $x$ ou sur $f(x)$. Relisez-la avant de répondre, et vérifiez que $x$ est dans le bon intervalle." },
       { "id": "newton", "chapter": "variations", "level": "defis", "skills": [], "preview": "$x - f(x)/f'(x)$", "title": "Pour aller plus loin : la méthode de Newton", "idea": "Pour approcher une solution de $f(x) = 0$, on part d’un nombre $a$ proche d’elle, et on suit la tangente jusqu’à l’axe des abscisses. On trouve $a - f(a)/f'(a)$, en général bien plus proche de la solution. Puis on recommence.", "blocks": [{ "type": "figure", "text": "curve: 1/2x^2 - 2 & 3x - 6.5 | x: -1..5 | y: -3..5 | points: (3 ; 2.5) (2.1667 ; 0)" }, { "type": "title", "text": "Pourquoi cela marche" }, { "type": "rule", "text": "La tangente en $a$ a pour équation $y = f(a) + f'(a)(x - a)$." }, { "type": "rule", "text": "Elle coupe l’axe quand $f(a) + f'(a)(x - a) = 0$." }, { "type": "rule", "text": "On isole $x$ : $x = a - f(a)/f'(a)$." }, { "type": "title", "text": "Approcher la racine de 2" }, { "type": "text", "text": "Avec $f(x) = x^2 - 2$, on part de 1 :" }, { "type": "table", "rows": [["Étape", "Valeur"], ["départ", "1"], ["1", "$1 + 1/2 = 1,5$"], ["2", "environ 1,4167"], ["3", "environ 1,414216"]] }, { "type": "text", "text": "La valeur exacte commence par 1,414213 : trois étapes suffisent." }], "examples": [["$√5$ en partant de 2", "$2 - (4 - 5)/4 = 2,25$"], ["$√10$ en partant de 3", "$3 + 1/6$, environ 3,167"], ["$x^3 = 2$ en partant de 1", "$1 + 1/3$, environ 1,333"]], "trap": "La méthode échoue si $f'(a) = 0$ : la tangente est horizontale et ne coupe pas l’axe. Il faut aussi partir assez près de la solution." },
       { "id": "evenements", "chapter": "probabilites", "level": "bases", "skills": ["pb-eve"], "preview": "$P(~A) = 1 - P(A)$", "title": "Événements : contraire, « et », « ou »", "idea": "L’événement contraire $~A$ se réalise quand $A$ ne se réalise pas. $A ∩ B$ veut dire « $A$ *et* $B$ » ; $A ∪ B$ veut dire « $A$ *ou* $B$, ou les deux ».", "blocks": [{ "type": "table", "rows": [["Événement", "Se lit", "Probabilité"], ["$~A$", "« $A$ barre », ou « non $A$ »", "$1 - P(A)$"], ["$A ∩ B$", "« $A$ inter $B$ »", "dépend du lien entre $A$ et $B$"], ["$A ∪ B$", "« $A$ union $B$ »", "$P(A) + P(B) - P(A ∩ B)$"]] }, { "type": "rule", "text": "Une probabilité est toujours entre 0 et 1." }, { "type": "rule", "text": "Quand toutes les issues ont la même probabilité, on divise le nombre de cas favorables par le nombre de cas possibles." }, { "type": "rule", "text": "Deux événements sont *incompatibles* s’ils ne peuvent pas se réaliser ensemble : $P(A ∩ B) = 0$." }, { "type": "rule", "text": "« Ni $A$ ni $B$ » est le contraire de « $A$ ou $B$ » : $P(~A ∩ ~B) = 1 - P(A ∪ B)$." }, { "type": "rule", "text": "Le contraire de « au moins un » est « aucun »." }, { "type": "rule", "text": "Pour écrire $~A$ dans vos réponses, tapez « non A » ou touchez la touche $~A$. Pour $A ∪ B$, tapez un U majuscule ; pour $A ∩ B$, tapez « A inter B »." }], "examples": [["$P(A) = 0,35$", "$P(~A) = 1 - 0,35 = 0,65$"], ["$P(A) = 0,5$, $P(B) = 0,4$, $P(A ∩ B) = 0,2$", "$P(A ∪ B) = 0,5 + 0,4 - 0,2 = 0,7$"], ["« ni $A$ ni $B$ », avec $P(A ∪ B) = 0,7$", "$P(~A ∩ ~B) = 1 - 0,7 = 0,3$"]], "trap": "On n’additionne $P(A)$ et $P(B)$ que si les événements sont incompatibles. Sinon, l’intersection est comptée deux fois." },
@@ -5584,8 +5520,7 @@ ${note}`;
     formatDuration: () => formatDuration,
     formatLongDate: () => formatLongDate,
     formatShortDate: () => formatShortDate,
-    getDayKey: () => getDayKey,
-    getGreeting: () => getGreeting
+    getDayKey: () => getDayKey
   });
   function getDayKey(date = /* @__PURE__ */ new Date()) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -5604,15 +5539,9 @@ ${note}`;
     const remainder = String(Math.floor(seconds % 60)).padStart(2, "0");
     return `${Math.floor(seconds / 60)}:${remainder}`;
   }
-  function getGreeting(date = /* @__PURE__ */ new Date()) {
-    const hour = date.getHours();
-    return hour >= 5 && hour < 18 ? "Bonjour !" : "Bonsoir !";
-  }
 
   // src/learning/journal.js
   var NO_ANSWERS = [0, 0];
-  var ACTIVE_DAY_ANSWERS = 5;
-  var DAY_INITIALS = ["L", "M", "M", "J", "V", "S", "D"];
   function logAnswer(isCorrect) {
     const today = getDayKey();
     store.update("journal", (journal) => {
@@ -5655,17 +5584,6 @@ ${note}`;
       week.push({ name: date.toLocaleDateString("fr-FR", { weekday: "short" }), answered });
     }
     return week;
-  }
-  function getCurrentWeek() {
-    const journal = store.get("journal");
-    const today = /* @__PURE__ */ new Date();
-    const todayIndex = (today.getDay() + 6) % 7;
-    return DAY_INITIALS.map((initial, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - todayIndex + index);
-      const [answered] = journal[getDayKey(date)] || NO_ANSWERS;
-      return { initial, isActive: answered >= ACTIVE_DAY_ANSWERS, isToday: index === todayIndex };
-    });
   }
 
   // src/learning/progress.js
@@ -7877,195 +7795,6 @@ ${note}`;
         </svg>`;
   }
 
-  // src/learning/daily-composer.js
-  var daily_composer_exports = {};
-  __export(daily_composer_exports, {
-    STEP_MINUTES: () => STEP_MINUTES,
-    STEP_MODES: () => STEP_MODES,
-    composeSession: () => composeSession,
-    countMinutes: () => countMinutes
-  });
-
-  // src/learning/daily-settings.js
-  var daily_settings_exports = {};
-  __export(daily_settings_exports, {
-    CHAPTER_CHOICES: () => CHAPTER_CHOICES,
-    PROBLEM_CHOICES: () => PROBLEM_CHOICES,
-    SESSION_SIZES: () => SESSION_SIZES,
-    WEEKLY_GOALS: () => WEEKLY_GOALS,
-    changeDailySettings: () => changeDailySettings,
-    getDailyLevel: () => getDailyLevel,
-    getDailySettings: () => getDailySettings
-  });
-
-  // src/learning/test-results.js
-  var test_results_exports = {};
-  __export(test_results_exports, {
-    computeTestRates: () => computeTestRates,
-    countHits: () => countHits,
-    estimateFromTest: () => estimateFromTest,
-    getMark: () => getMark,
-    getShortName: () => getShortName,
-    getTestName: () => getTestName,
-    getVerdict: () => getVerdict,
-    isExam: () => isExam,
-    isPassed: () => isPassed
-  });
-
-  // src/learning/exam-parts.js
-  var EXAM_PARTS = {
-    flash: {
-      name: "Questions flash",
-      exerciseCount: 10,
-      minutes: 12,
-      points: 6,
-      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
-    },
-    problemes: {
-      name: "Problèmes",
-      exerciseCount: 2,
-      minutes: 35,
-      points: 14,
-      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
-    }
-  };
-  function getExamDuration() {
-    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
-  }
-
-  // src/learning/test-results.js
-  function isExam(test) {
-    return Boolean(test.parts);
-  }
-  function countHits(test) {
-    return [...test.results].filter((result) => result === "1").length;
-  }
-  function getMark(test) {
-    if (!isExam(test)) {
-      return Math.round(countHits(test) / test.results.length * 20);
-    }
-    const mark = Object.entries(test.parts).reduce(
-      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
-      0
-    );
-    return Math.round(mark);
-  }
-  function isPassed(test) {
-    if (isExam(test)) {
-      return getMark(test) >= EXAM_PASS_MARK;
-    }
-    return countHits(test) / test.results.length >= PASS_RATE;
-  }
-  function getVerdict(test) {
-    if (test.level === ALL_LEVELS) {
-      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
-    }
-    return isPassed(test) ? "Réussi" : "Non réussi";
-  }
-  function getShortName(test) {
-    if (isExam(test)) {
-      return "Devoir";
-    }
-    return test.level === ALL_LEVELS ? "Général" : LEVEL_NAMES[test.level];
-  }
-  function getTestName(level) {
-    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_NAMES[level]}`;
-  }
-  function addToCount(counts, key, isCorrect) {
-    const [correct, total] = counts[key] || [0, 0];
-    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
-  }
-  function computeTestRates(test) {
-    const byGroup = {};
-    const byLevel = {};
-    test.exerciseIds.forEach((reference, index) => {
-      const exercise = getExercise(getExerciseId(reference));
-      if (exercise) {
-        const isCorrect = test.results[index] === "1";
-        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
-        addToCount(byLevel, exercise.level, isCorrect);
-      }
-    });
-    return { byGroup, byLevel };
-  }
-  function estimateFromTest(test) {
-    const { byLevel } = computeTestRates(test);
-    let estimate = null;
-    for (const level of LEVELS) {
-      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
-        break;
-      }
-      estimate = level;
-    }
-    return estimate;
-  }
-
-  // src/learning/daily-settings.js
-  var SESSION_SIZES = {
-    courte: { reviews: 5, minutes: 6 },
-    normale: { reviews: 8, minutes: 13 },
-    longue: { reviews: 14, minutes: 22 }
-  };
-  var PROBLEM_CHOICES = ["avec", "sans"];
-  var WEEKLY_GOALS = ["3", "5", "7"];
-  var DEFAULT_SETTINGS = {
-    chapter: ALL_CHAPTERS,
-    level: "",
-    size: "normale",
-    problems: "avec",
-    goal: "5"
-  };
-  var CHAPTER_CHOICES = [ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)];
-  var SEEN_RATE = 0.8;
-  function getDailySettings() {
-    const settings = { ...DEFAULT_SETTINGS, ...store.get("dailySettings") };
-    if (!CHAPTER_CHOICES.includes(settings.chapter)) {
-      settings.chapter = ALL_CHAPTERS;
-    }
-    if (!LEVELS.includes(settings.level)) {
-      settings.level = "";
-    }
-    if (!(settings.size in SESSION_SIZES)) {
-      settings.size = DEFAULT_SETTINGS.size;
-    }
-    if (!WEEKLY_GOALS.includes(settings.goal)) {
-      settings.goal = DEFAULT_SETTINGS.goal;
-    }
-    return settings;
-  }
-  function changeDailySettings(changes) {
-    store.set("dailySettings", { ...getDailySettings(), ...changes });
-  }
-  function getProvenLevel(test) {
-    if (isExam(test)) {
-      return null;
-    }
-    if (test.level === ALL_LEVELS) {
-      return test.estimate;
-    }
-    return isPassed(test) ? test.level : null;
-  }
-  function isLevelExplored(level) {
-    const { chapter } = getDailySettings();
-    const exercises = EXERCISES.filter(
-      (exercise) => exercise.level === level && isInChapter(exercise, chapter)
-    );
-    return exercises.filter(hasBeenSeen).length >= exercises.length * SEEN_RATE;
-  }
-  function getDailyLevel() {
-    const { level } = getDailySettings();
-    if (level) {
-      return level;
-    }
-    const lastIndex = LEVELS.length - 1;
-    const provenIndexes = store.get("tests").map((test) => LEVELS.indexOf(getProvenLevel(test)) + 1);
-    let index = Math.min(Math.max(0, ...provenIndexes), lastIndex);
-    while (index < lastIndex && isLevelExplored(LEVELS[index])) {
-      index++;
-    }
-    return LEVELS[index];
-  }
-
   // src/learning/path-plans.js
   var STEP_LENGTHS = { apply: 5, train: 5, solve: 2 };
   var { RECOGNISE, FILL, WRITE, SPOT, SITUATION } = FORMULA_FORMS;
@@ -8146,131 +7875,6 @@ ${note}`;
     return [...unseen, ...failed, ...known].slice(0, STEP_LENGTHS[key]).map(createReference);
   }
 
-  // src/learning/daily-composer.js
-  var STEP_MODES = {
-    REVIEW: "review",
-    SHEET: "sheet",
-    FORMULA: "formula",
-    PRACTICE: "practice",
-    CURVE: "curve",
-    REASONING: "reasoning",
-    PROOF: "proof",
-    PROBLEM: "problem",
-    RETRY: "retry"
-  };
-  var STEP_MINUTES = {
-    [STEP_MODES.REVIEW]: 0.8,
-    [STEP_MODES.SHEET]: 2,
-    [STEP_MODES.FORMULA]: 0.4,
-    [STEP_MODES.PRACTICE]: 1,
-    [STEP_MODES.CURVE]: 0.8,
-    [STEP_MODES.REASONING]: 0.6,
-    [STEP_MODES.PROOF]: 3,
-    [STEP_MODES.PROBLEM]: 7,
-    [STEP_MODES.RETRY]: 1
-  };
-  var LATE_SESSIONS = 2;
-  var VERY_LATE_SESSIONS = 4;
-  var MIN_EXTRA = 2;
-  var MAX_EXTRA = 8;
-  function listReviews() {
-    return [...EXERCISES, ...FORMULAS].filter(isDue).sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
-  }
-  function balanceSize(size, waitingCount) {
-    if (waitingCount <= size.reviews * LATE_SESSIONS) {
-      return size;
-    }
-    const isVeryLate = waitingCount > size.reviews * VERY_LATE_SESSIONS;
-    const moved = isVeryLate ? size.minutes : size.minutes / 2;
-    const { [STEP_MODES.REVIEW]: reviewMinutes } = STEP_MINUTES;
-    return {
-      reviews: size.reviews + Math.floor(moved / reviewMinutes),
-      minutes: size.minutes - moved
-    };
-  }
-  function getMode(reference) {
-    const { type } = getExercise(reference);
-    const modes = {
-      formula: STEP_MODES.FORMULA,
-      proof: STEP_MODES.PROOF,
-      problem: STEP_MODES.PROBLEM
-    };
-    return modes[type] || STEP_MODES.PRACTICE;
-  }
-  function countMinutes(steps) {
-    return steps.reduce((total, { mode }) => total + STEP_MINUTES[mode], 0);
-  }
-  function expandStep(sheetId, step) {
-    const place = { sheetId, stepKey: step.key };
-    return step.key === LESSON_STEPS.READ ? [{ mode: STEP_MODES.SHEET, ...place }] : planStep(step).map((exerciseId) => ({
-      mode: getMode(exerciseId),
-      exerciseId,
-      ...place
-    }));
-  }
-  function composeLessons(budget) {
-    const { chapter, problems } = getDailySettings();
-    const isWanted = ({ key }) => problems === "avec" || key !== LESSON_STEPS.SOLVE;
-    const pending = SHEETS.filter((sheet) => isInChapter(sheet, chapter)).flatMap(
-      ({ id }) => getLessonSteps(id).filter((step) => isWanted(step) && isStepPending(id, step)).map((step) => ({ id, step }))
-    );
-    const chosen = [];
-    for (const { id, step } of pending) {
-      const added = expandStep(id, step);
-      const parts = step.key === LESSON_STEPS.SOLVE ? added.map((item) => [item]) : [added];
-      for (const part of parts) {
-        if (chosen.length && countMinutes(chosen) + countMinutes(part) / 2 > budget) {
-          return chosen;
-        }
-        chosen.push(...part);
-      }
-    }
-    return chosen;
-  }
-  function composeExtra(budget) {
-    const { chapter, problems } = getDailySettings();
-    const getRank = (exercise) => hasBeenSeen(exercise) ? 1 + getEntry(exercise).box : 0;
-    const ranked = shuffle(EXERCISES.filter((exercise) => isInChapter(exercise, chapter))).sort(
-      (first, second) => getRank(first) - getRank(second)
-    );
-    const longCount = problems === "avec" && budget > MIN_EXTRA ? 1 : 0;
-    const shortCount = Math.max(MIN_EXTRA, Math.min(MAX_EXTRA, budget));
-    const chosen = [
-      ...ranked.filter((exercise) => !isLong(exercise)).slice(0, shortCount),
-      ...ranked.filter(isLong).slice(0, longCount)
-    ];
-    return chosen.map((exercise) => {
-      const exerciseId = referToReview(exercise);
-      return { mode: getMode(exerciseId), exerciseId, sheetId: exercise.sheet };
-    });
-  }
-  function composeSession() {
-    const allReviews = listReviews();
-    const size = balanceSize(SESSION_SIZES[getDailySettings().size], allReviews.length);
-    const lessons = composeLessons(size.minutes);
-    const work = lessons.length ? lessons : composeExtra(size.minutes);
-    const usedIds = new Set(work.map(({ exerciseId = "" }) => getExerciseId(exerciseId)));
-    const reviews = allReviews.filter(({ id }) => !usedIds.has(id)).slice(0, size.reviews);
-    return {
-      day: getDayKey(),
-      level: getDailyLevel(),
-      sheetId: getSheet(work[0].sheetId).id,
-      steps: [
-        ...shuffle(reviews).map((exercise) => ({
-          mode: STEP_MODES.REVIEW,
-          exerciseId: referToReview(exercise)
-        })),
-        ...work
-      ],
-      position: 0,
-      correct: 0,
-      answered: 0,
-      mistakes: [],
-      waitingReviews: allReviews.length - reviews.length,
-      isDone: false
-    };
-  }
-
   // src/learning/mastery.js
   function getRemaining() {
     const { kind, path, position } = store.get("series");
@@ -8283,22 +7887,7 @@ ${note}`;
         }
       };
     }
-    const { steps, position: rank } = store.get("daily") || {};
-    if (kind !== SERIES_KINDS.DAILY || steps[rank].mode !== STEP_MODES.FORMULA) {
-      return null;
-    }
-    const modes = [STEP_MODES.FORMULA, STEP_MODES.RETRY];
-    const length = steps.slice(rank).findIndex(({ mode }) => !modes.includes(mode));
-    const end = length < 0 ? steps.length : rank + length;
-    return {
-      references: steps.slice(rank, end).map(({ exerciseId }) => exerciseId),
-      replace: (references) => {
-        const formulas = references.map((exerciseId) => ({ ...steps[rank], exerciseId }));
-        const newSteps = [...steps.slice(0, rank), ...formulas, ...steps.slice(end)];
-        store.patch("daily", { steps: newSteps });
-        store.patch("series", { total: newSteps.length });
-      }
-    };
+    return null;
   }
   function listLessonFormulas() {
     const { exercise } = store.get("series");
@@ -8634,158 +8223,6 @@ ${note}`;
   defineComponent("m-exercise-formula", FormulaExercise);
   defineComponent("m-exercise-check", CheckExercise);
 
-  // src/learning/daily-session.js
-  var daily_session_exports = {};
-  __export(daily_session_exports, {
-    finishLesson: () => finishLesson,
-    getRemainingMinutes: () => getRemainingMinutes,
-    getTodaySession: () => getTodaySession,
-    planTodaySession: () => planTodaySession,
-    startDailySession: () => startDailySession,
-    startExtraSession: () => startExtraSession
-  });
-  var STEP_LABELS = {
-    [STEP_MODES.REVIEW]: "révisions",
-    [STEP_MODES.SHEET]: "cours",
-    [STEP_MODES.FORMULA]: "formules",
-    [STEP_MODES.PRACTICE]: "exercices",
-    [STEP_MODES.CURVE]: "courbes",
-    [STEP_MODES.REASONING]: "raisonnement",
-    [STEP_MODES.PROOF]: "démonstration",
-    [STEP_MODES.PROBLEM]: "problème",
-    [STEP_MODES.RETRY]: "encore une fois"
-  };
-  function isKnownStep(step) {
-    if (step.mode === STEP_MODES.SHEET) {
-      return getSheet(step.sheetId) !== void 0;
-    }
-    return step.mode in STEP_LABELS && getExercise(step.exerciseId) !== void 0;
-  }
-  function getTodaySession() {
-    const session = store.get("daily");
-    const isValid = session && session.day === getDayKey() && getSheet(session.sheetId) && Array.isArray(session.steps) && session.steps.length > 0 && session.steps.every(isKnownStep);
-    return isValid ? session : null;
-  }
-  function planTodaySession() {
-    const session = getTodaySession();
-    if (session && (session.position > 0 || session.isDone)) {
-      return session;
-    }
-    store.set("daily", composeSession());
-    return store.get("daily");
-  }
-  function getRemainingMinutes() {
-    const { steps, position } = store.get("daily");
-    return Math.max(1, Math.round(countMinutes(steps.slice(position))));
-  }
-  function startDailySession() {
-    const { position, steps } = store.get("daily");
-    const settings = { kind: SERIES_KINDS.DAILY, position, total: steps.length };
-    if (position > 0) {
-      settings.startingLevel = store.get("series").startingLevel;
-    }
-    beginSeries(settings);
-  }
-  function startExtraSession() {
-    store.set("daily", composeSession());
-    startDailySession();
-  }
-  function createStepExercise(step) {
-    if (step.mode !== STEP_MODES.SHEET) {
-      return getExercise(step.exerciseId);
-    }
-    const { level, skills } = getSheet(step.sheetId);
-    return { id: "", type: "lesson", skill: skills[0], level, sheet: step.sheetId };
-  }
-  function showNext() {
-    const { position, steps } = store.get("daily");
-    if (position >= steps.length) {
-      finishSession();
-      return;
-    }
-    showExercise(createStepExercise(steps[position]), { position, total: steps.length });
-  }
-  function finishSession() {
-    const { startingLevel } = store.get("series");
-    store.patch("daily", { isDone: true });
-    clearSeries();
-    navigate("dailyResult", { startingLevel });
-  }
-  function onAnswer(answer, exercise) {
-    const session = store.get("daily");
-    const step = session.steps[session.position];
-    const isRetry = step.mode === STEP_MODES.RETRY;
-    const position = session.position + 1;
-    const changes = { position };
-    if (!isRetry) {
-      changes.answered = session.answered + 1;
-      changes.correct = session.correct + (answer.isCorrect ? 1 : 0);
-    }
-    if (!isRetry && !answer.isCorrect) {
-      changes.mistakes = [...session.mistakes, step.exerciseId];
-      changes.steps = session.steps.slice();
-      for (const { distance, reference } of planRetries(exercise)) {
-        const retry = { mode: STEP_MODES.RETRY, exerciseId: reference };
-        changes.steps.splice(position + distance, 0, retry);
-      }
-    }
-    store.patch("daily", changes);
-    return { position, total: store.get("daily").steps.length };
-  }
-  function finishLesson() {
-    const { position, steps } = store.get("daily");
-    store.patch("readSheets", { [steps[position].sheetId]: 1 });
-    store.patch("daily", { position: position + 1 });
-    showNextQuestion();
-  }
-  function getLabel() {
-    const { steps, position } = store.get("daily");
-    const isCorrected = store.get("series").phase === "corrected";
-    const index = Math.min(position - (isCorrected ? 1 : 0), steps.length - 1);
-    const step = steps[index];
-    return `Ma séance · ${step ? STEP_LABELS[step.mode] : ""}`;
-  }
-  function isInLesson() {
-    const { steps, position } = store.get("daily");
-    return ![STEP_MODES.REVIEW, STEP_MODES.RETRY].includes(steps[position].mode);
-  }
-  function isLearningFormula() {
-    const { steps, position } = store.get("daily");
-    return steps[position].mode !== STEP_MODES.REVIEW;
-  }
-  registerSeriesKind(SERIES_KINDS.DAILY, {
-    showNext,
-    onAnswer,
-    getLabel,
-    isLearningFormula,
-    getStartingBox: () => isInLesson() ? 0 : 1
-  });
-
-  // src/exercises/lesson.js
-  var LessonPresentation = class extends Component {
-    /**
-     * Affiche la fiche.
-     *
-     * @return {string} HTML.
-     */
-    render() {
-      const { sheet } = store.get("series").exercise;
-      return `
-            ${renderHeading(`${renderFamilyIcon("cours")}Le cours, avant les exercices`)}
-            <m-sheet-body sheet="${sheet}"></m-sheet-body>
-            ${renderButton("C’est lu, je m’entraîne", "finish")}`;
-    }
-    /**
-     * Passe aux exercices de la fiche.
-     *
-     * @return {void}
-     */
-    finish() {
-      finishLesson();
-    }
-  };
-  defineComponent("m-exercise-lesson", LessonPresentation);
-
   // src/exercises/problem.js
   var MAX_MISTAKES = 1;
   var ProblemExercise = class extends ExerciseComponent {
@@ -9036,24 +8473,8 @@ ${note}`;
 
   // src/screens/registry.js
   var SCREENS = {
-    home: {
-      tag: "m-home-screen",
-      tab: "home",
-      /**
-       * Salue selon l'heure.
-       *
-       * @return {string} Titre.
-       */
-      get title() {
-        return getGreeting();
-      }
-    },
-    session: { tag: "m-session-screen", title: "Ma séance du jour", tab: "home" },
-    dailyResult: {
-      tag: "m-daily-result-screen",
-      title: "Ma séance du jour",
-      tab: "home"
-    },
+    home: { tag: "m-home-screen", title: "Mes chapitres", tab: "home" },
+    reviewResult: { tag: "m-review-result-screen", title: "Révisions", tab: "home" },
     welcome: { tag: "m-welcome-screen", title: "Premiers pas", tab: "home" },
     training: { tag: "m-training-screen", title: "", tab: "home" },
     choose: {
@@ -9062,10 +8483,10 @@ ${note}`;
       tab: "choose"
     },
     dataCheck: { tag: "m-data-check-screen", title: "Contrôle", tab: "choose" },
-    path: { tag: "m-path-screen", title: "Mon parcours", tab: "path" },
-    summary: { tag: "m-summary-screen", title: "À retenir", tab: "path", family: "cours" },
-    sheets: { tag: "m-sheets-screen", title: "Le cours", tab: "path", family: "cours" },
-    sheet: { tag: "m-sheet-screen", title: "Le cours", tab: "path", family: "cours" },
+    path: { tag: "m-path-screen", title: "Mon parcours", tab: "home" },
+    summary: { tag: "m-summary-screen", title: "À retenir", tab: "home", family: "cours" },
+    sheets: { tag: "m-sheets-screen", title: "Le cours", tab: "home", family: "cours" },
+    sheet: { tag: "m-sheet-screen", title: "Le cours", tab: "home", family: "cours" },
     tests: { tag: "m-tests-screen", title: "S’entraîner", tab: "choose" },
     testResult: { tag: "m-test-result-screen", title: "Tests et devoirs", tab: "choose" },
     examIntro: { tag: "m-exam-intro-screen", title: "Tests et devoirs", tab: "choose" },
@@ -9078,25 +8499,19 @@ ${note}`;
     const { screen } = store.get("route");
     const { exercise } = store.get("series");
     if (screen === "training" && exercise) {
-      return ["lesson", "formula"].includes(exercise.type) ? "cours" : getFamily(exercise.skill);
+      return exercise.type === "formula" ? "cours" : getFamily(exercise.skill);
     }
     return SCREENS[screen] && SCREENS[screen].family || NEUTRAL_FAMILY;
   }
 
   // src/layout/navigation.js
-  var SERIES_TABS = { [SERIES_KINDS.DAILY]: "home", [SERIES_KINDS.PATH]: "path" };
+  var SERIES_TABS = { [SERIES_KINDS.DAILY]: "home", [SERIES_KINDS.PATH]: "home" };
   var TABS = [
     {
       name: "home",
-      label: "Aujourd’hui",
-      icon: "M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5.5h4V20",
+      label: "Chapitres",
+      icon: "M4.500 6h.01M4.500 12h.01M4.500 18h.01M9.500 6H20M9.500 12H20M9.500 18H20",
       open: () => navigate("home")
-    },
-    {
-      name: "path",
-      label: "Parcours",
-      icon: "M6 20a2 2 0 1 0-.01 0M18 8a2 2 0 1 0-.01 0M8 18h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6",
-      open: openPathTab
     },
     {
       name: "choose",
@@ -9484,6 +8899,139 @@ ${note}`;
     return [...recentKeys, exercise.id].slice(-MEMORY_SIZE);
   }
 
+  // src/learning/suggested-level.js
+  var suggested_level_exports = {};
+  __export(suggested_level_exports, {
+    getSuggestedLevel: () => getSuggestedLevel
+  });
+
+  // src/learning/test-results.js
+  var test_results_exports = {};
+  __export(test_results_exports, {
+    computeTestRates: () => computeTestRates,
+    countHits: () => countHits,
+    estimateFromTest: () => estimateFromTest,
+    getMark: () => getMark,
+    getShortName: () => getShortName,
+    getTestName: () => getTestName,
+    getVerdict: () => getVerdict,
+    isExam: () => isExam,
+    isPassed: () => isPassed
+  });
+
+  // src/learning/exam-parts.js
+  var EXAM_PARTS = {
+    flash: {
+      name: "Questions flash",
+      exerciseCount: 10,
+      minutes: 12,
+      points: 6,
+      instructions: "10 questions à choix, sans calculatrice. Une seule réponse est juste."
+    },
+    problemes: {
+      name: "Problèmes",
+      exerciseCount: 2,
+      minutes: 35,
+      points: 14,
+      instructions: "2 problèmes de plusieurs questions, avec un brouillon. Vous pouvez passer de l’un à l’autre."
+    }
+  };
+  function getExamDuration() {
+    return Object.values(EXAM_PARTS).reduce((total, { minutes }) => total + minutes, 0);
+  }
+
+  // src/learning/test-results.js
+  function isExam(test) {
+    return Boolean(test.parts);
+  }
+  function countHits(test) {
+    return [...test.results].filter((result) => result === "1").length;
+  }
+  function getMark(test) {
+    if (!isExam(test)) {
+      return Math.round(countHits(test) / test.results.length * 20);
+    }
+    const mark = Object.entries(test.parts).reduce(
+      (total, [partId, [points, maximum]]) => total + points / maximum * EXAM_PARTS[partId].points,
+      0
+    );
+    return Math.round(mark);
+  }
+  function isPassed(test) {
+    if (isExam(test)) {
+      return getMark(test) >= EXAM_PASS_MARK;
+    }
+    return countHits(test) / test.results.length >= PASS_RATE;
+  }
+  function getVerdict(test) {
+    if (test.level === ALL_LEVELS) {
+      return LEVEL_NAMES[test.estimate] || "Bases à revoir";
+    }
+    return isPassed(test) ? "Réussi" : "Non réussi";
+  }
+  function getShortName(test) {
+    if (isExam(test)) {
+      return "Devoir";
+    }
+    return test.level === ALL_LEVELS ? "Général" : LEVEL_NAMES[test.level];
+  }
+  function getTestName(level) {
+    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_NAMES[level]}`;
+  }
+  function addToCount(counts, key, isCorrect) {
+    const [correct, total] = counts[key] || [0, 0];
+    counts[key] = [correct + (isCorrect ? 1 : 0), total + 1];
+  }
+  function computeTestRates(test) {
+    const byGroup = {};
+    const byLevel = {};
+    test.exerciseIds.forEach((reference, index) => {
+      const exercise = getExercise(getExerciseId(reference));
+      if (exercise) {
+        const isCorrect = test.results[index] === "1";
+        addToCount(byGroup, getGroupIndex(exercise.skill), isCorrect);
+        addToCount(byLevel, exercise.level, isCorrect);
+      }
+    });
+    return { byGroup, byLevel };
+  }
+  function estimateFromTest(test) {
+    const { byLevel } = computeTestRates(test);
+    let estimate = null;
+    for (const level of LEVELS) {
+      if (!byLevel[level] || byLevel[level][0] / byLevel[level][1] < PASS_RATE) {
+        break;
+      }
+      estimate = level;
+    }
+    return estimate;
+  }
+
+  // src/learning/suggested-level.js
+  var SEEN_RATE = 0.8;
+  function getProvenLevel(test) {
+    if (isExam(test)) {
+      return null;
+    }
+    if (test.level === ALL_LEVELS) {
+      return test.estimate;
+    }
+    return isPassed(test) ? test.level : null;
+  }
+  function isLevelExplored(level) {
+    const exercises = EXERCISES.filter((exercise) => exercise.level === level);
+    return exercises.filter(hasBeenSeen).length >= exercises.length * SEEN_RATE;
+  }
+  function getSuggestedLevel() {
+    const lastIndex = LEVELS.length - 1;
+    const provenIndexes = store.get("tests").map((test) => LEVELS.indexOf(getProvenLevel(test)) + 1);
+    let index = Math.min(Math.max(0, ...provenIndexes), lastIndex);
+    while (index < lastIndex && isLevelExplored(LEVELS[index])) {
+      index++;
+    }
+    return LEVELS[index];
+  }
+
   // src/learning/free-series.js
   var DEFAULT_LENGTH = 10;
   var LONG_LENGTH = 2;
@@ -9525,7 +9073,7 @@ ${note}`;
     startSeries(SERIES_KINDS.PRACTICE, { practiceExercises: exercises, practiceLabel: label });
   }
   function startActivity(family, label, isWanted = () => true) {
-    const level = getDailyLevel();
+    const level = getSuggestedLevel();
     const skills = listFamilySkills(family);
     const exercises = EXERCISES.filter(
       (exercise) => skills.includes(exercise.skill) && isWanted(exercise)
@@ -9544,7 +9092,7 @@ ${note}`;
     const { kind, practiceExercises, practiceLabel } = store.get("series");
     startSeries(kind, { practiceExercises, practiceLabel });
   }
-  function showNext2() {
+  function showNext() {
     const series = store.get("series");
     const pool = getPool();
     let total = series.total === null ? computeLength(pool) : series.total;
@@ -9567,11 +9115,11 @@ ${note}`;
     return isSheet ? `Fiche · ${practiceLabel}` : practiceLabel;
   }
   registerSeriesKind(SERIES_KINDS.FREE, {
-    showNext: showNext2,
+    showNext,
     getLabel: () => describeFilters(getFilters())
   });
-  registerSeriesKind(SERIES_KINDS.REVIEW, { showNext: showNext2, getLabel: () => "À revoir" });
-  registerSeriesKind(SERIES_KINDS.PRACTICE, { showNext: showNext2, getLabel: getPracticeLabel });
+  registerSeriesKind(SERIES_KINDS.REVIEW, { showNext, getLabel: () => "À revoir" });
+  registerSeriesKind(SERIES_KINDS.PRACTICE, { showNext, getLabel: getPracticeLabel });
 
   // src/screens/choose/choose.js
   var ChooseScreen = class extends Component {
@@ -10501,7 +10049,7 @@ ${note}`;
   function isFaultless({ firstTries }) {
     return Object.values(firstTries).every(Boolean);
   }
-  function showNext3() {
+  function showNext2() {
     const { path, position } = store.get("series");
     if (position < path.queue.length) {
       showExercise(getExercise(path.queue[position]), { total: path.queue.length });
@@ -10530,7 +10078,7 @@ ${note}`;
       }
     }
   }
-  function onAnswer2({ isCorrect }, exercise) {
+  function onAnswer({ isCorrect }, exercise) {
     const { path, position } = store.get("series");
     const newPath = {
       ...path,
@@ -10548,7 +10096,7 @@ ${note}`;
     }
     return { path: newPath, total: newPath.queue.length };
   }
-  function getLabel2() {
+  function getLabel() {
     const { mode, sheetId, stepKey, chapter } = store.get("series").path;
     if (mode === PATH_MODES.CHECK) {
       return `Bilan de départ · ${getChapter(chapter).name}`;
@@ -10588,9 +10136,9 @@ ${note}`;
     return gap ? { key: gap, reason: gap } : { key: stepKey, reason: "method" };
   }
   registerSeriesKind(SERIES_KINDS.PATH, {
-    showNext: showNext3,
-    onAnswer: onAnswer2,
-    getLabel: getLabel2,
+    showNext: showNext2,
+    onAnswer,
+    getLabel,
     isLearningFormula: () => true,
     getStartingBox: () => 0
     // la leçon est encore fraîche : réussir aussitôt prouve moins
@@ -11030,21 +10578,11 @@ ${note}`;
 
   // src/screens/help/welcome.js
   var STEP_COUNT = 4;
-  var CHAPTER_PICKS = [
-    ...READY_CHAPTERS.map(({ id, name }) => ({ value: id, label: name })),
-    { value: ALL_CHAPTERS, label: "Je commence par le début" }
-  ];
-  var DURATIONS = {
-    courte: "10 min environ",
-    normale: "20 min environ",
-    longue: "35 min environ"
-  };
   function isNewcomer() {
     const hasWorked = Object.keys(store.get("progress")).length > 0 || Object.keys(store.get("journal")).length > 0 || store.get("tests").length > 0;
     return !store.get("hasSeenWelcome") && !hasWorked;
   }
   var WelcomeScreen = class extends Component {
-    static slices = ["dailySettings"];
     /**
      * Retient l'étape demandée.
      *
@@ -11060,8 +10598,8 @@ ${note}`;
      */
     render() {
       const steps = [
-        "renderChapterStep",
-        "renderDurationStep",
+        "renderHelloStep",
+        "renderLearningStep",
         "renderWritingStep",
         "renderMapStep"
       ];
@@ -11095,18 +10633,15 @@ ${note}`;
       return this.step === STEP_COUNT - 1;
     }
     /**
-     * Présente l'application et demande le chapitre travaillé en classe.
+     * Présente l'application.
      *
      * @return {string} HTML.
      */
-    renderChapterStep() {
-      const { chapter } = getDailySettings();
+    renderHelloStep() {
       return `
             <div class="hello"><m-logo></m-logo><h2>Bonjour, je suis ${APP_INFO.name} !</h2></div>
-            <p>Je vous aide à réussir les maths de première, un peu chaque jour.</p>
-            <h3>Quel chapitre travaillez-vous en classe ?</h3>
-            ${this.renderPicks("chooseChapter", CHAPTER_PICKS, chapter)}
-            <p class="small mut">Vous pourrez en changer à tout moment.</p>
+            <p>Je vous aide à réussir les maths de première, chapitre par chapitre.</p>
+            <p>Choisissez celui que vous travaillez en classe, et changez-en quand vous voulez.</p>
             ${canInstallApp() ? this.renderInstallTip() : ""}`;
     }
     /**
@@ -11123,22 +10658,16 @@ ${note}`;
             </div>`;
     }
     /**
-     * Explique la séance et demande sa durée.
+     * Explique les étapes d'une leçon et les révisions.
      *
      * @return {string} HTML.
      */
-    renderDurationStep() {
-      const choices = Object.entries(DURATIONS).map(([value, duration]) => ({
-        value,
-        label: `${capitalize(value)} <small>${duration}</small>`
-      }));
+    renderLearningStep() {
       return `
-            <h2>Une séance par jour</h2>
-            <p>Je la prépare pour vous : des révisions, puis la suite de votre parcours. Chaque leçon se fait dans l’ordre :</p>
+            <h2>Une leçon, cinq étapes</h2>
             <ol class="order"><li><b>Lire</b> la leçon</li><li>Retrouver les <b>formules</b> de mémoire</li><li><b>Appliquer</b>, une idée à la fois</li><li><b>S’exercer</b> en choisissant la méthode</li><li>Résoudre des <b>problèmes</b></li></ol>
             <p>Vous savez déjà ? Un mini-test de trois questions permet de sauter des étapes.</p>
-            <h3>Combien de temps par jour ?</h3>
-            ${this.renderPicks("chooseSize", choices, getDailySettings().size)}`;
+            <p>Pour ne pas oublier, ce que vous apprenez revient les jours suivants, sur la ligne « À revoir aujourd’hui ».</p>`;
     }
     /**
      * Propose d'essayer l'écriture des formules.
@@ -11161,27 +10690,11 @@ ${note}`;
       return `
             <h2>Où trouver quoi</h2>
             <dl class="where">
-                <dt>Aujourd’hui</dt><dd>votre séance, prête à commencer</dd>
-                <dt>Parcours</dt><dd>chaque leçon et ses étapes : ce qui est acquis, fragile ou à faire</dd>
+                <dt>Chapitres</dt><dd>vos révisions du jour, et le parcours de chaque chapitre, leçon par leçon</dd>
                 <dt>S’entraîner</dt><dd>des séries à votre choix, des tests et des devoirs blancs</dd>
                 <dt>Progrès</dt><dd>vos résultats et vos sauvegardes</dd>
             </dl>
             <p class="small mut">Votre progression reste sur cet appareil, sans compte à créer.</p>`;
-    }
-    /**
-     * Affiche des réponses au choix.
-     *
-     * @param {string} action Méthode à appeler.
-     * @param {Array<{value: string, label: string}>} choices Réponses.
-     * @param {string} current Réponse choisie.
-     * @return {string} HTML.
-     */
-    renderPicks(action, choices, current) {
-      const chips = joinHtml(
-        choices,
-        ({ value, label }) => renderChip({ label, action, value, isPressed: value === current })
-      );
-      return `<div class="picks">${chips}</div>`;
     }
     /**
      * Affiche les boutons de l'étape.
@@ -11203,28 +10716,6 @@ ${note}`;
       const firstLink = this.step ? '<button class="known" data-action="goBack">‹ Retour</button>' : '<button class="known" data-action="restoreBackup">J’ai déjà une sauvegarde à restaurer</button>';
       const skipLink = this.isLastStep() ? "" : '<button class="known" data-action="finish">Passer</button>';
       return `<div class="links">${firstLink}${skipLink}</div>`;
-    }
-    /**
-     * Retient le chapitre choisi.
-     *
-     * @param {HTMLElement} button Réponse touchée.
-     * @return {void}
-     */
-    chooseChapter(button) {
-      const { value } = button.dataset;
-      changeDailySettings({ chapter: value });
-      this.find(`[data-value="${value}"]`).focus();
-    }
-    /**
-     * Retient la durée choisie.
-     *
-     * @param {HTMLElement} button Réponse touchée.
-     * @return {void}
-     */
-    chooseSize(button) {
-      const { value } = button.dataset;
-      changeDailySettings({ size: value });
-      this.find(`[data-value="${value}"]`).focus();
     }
     /**
      * Passe à l'étape suivante.
@@ -11263,289 +10754,97 @@ ${note}`;
   };
   defineComponent("m-welcome-screen", WelcomeScreen);
 
-  // src/screens/home/daily-plan.js
-  var STEP_FAMILIES = {
-    [LESSON_STEPS.READ]: "cours",
-    [LESSON_STEPS.FORMULAS]: "cours",
-    [LESSON_STEPS.APPLY]: "calculer",
-    [LESSON_STEPS.TRAIN]: "calculer",
-    [LESSON_STEPS.SOLVE]: "chercher"
-  };
-  var DailyPlan = class extends Component {
-    /**
-     * Affiche le programme, une ligne pour les révisions et par étape de leçon.
-     *
-     * @return {string} HTML.
-     */
-    render() {
-      const { position } = store.get("daily");
-      const isStarted = position > 0;
-      const streak = getStreak();
-      return `
-            ${streak ? `<p class="kind">${streak} ${pluralize(streak, "jour")} de suite</p>` : ""}
-            <div class="plan">${this.renderRows()}</div>
-            <p class="small mut">${this.describeProgress()}</p>
-            ${renderButton(`${isStarted ? "Reprendre" : "Commencer"} · environ ${getRemainingMinutes()} min`, "start")}
-            ${renderButton("Série libre", "startFree", "alt")}
-            ${isStarted ? "" : "<m-daily-settings></m-daily-settings>"}`;
-    }
-    /**
-     * Regroupe les étapes qui se suivent : révisions, ou même étape d'une même leçon.
-     *
-     * @return {Array<{stepKey: string, sheetId: string, count: number}>} Groupes, dans l'ordre.
-     */
-    groupSteps() {
-      const groups = [];
-      const steps = store.get("daily").steps.filter(({ mode }) => mode !== STEP_MODES.RETRY);
-      for (const { stepKey = "", sheetId = "" } of steps) {
-        const last = groups[groups.length - 1];
-        if (last && last.stepKey === stepKey && (!stepKey || last.sheetId === sheetId)) {
-          last.count++;
-        } else {
-          groups.push({ stepKey, sheetId, count: 1 });
-        }
-      }
-      return groups;
-    }
-    /**
-     * Affiche toutes les lignes du programme.
-     *
-     * @return {string} HTML.
-     */
-    renderRows() {
-      const { waitingReviews } = store.get("daily");
-      const waiting = `${waitingReviews} ${pluralize(waitingReviews, "autre")} en attente`;
-      const hasReviews = store.get("daily").steps[0].mode === STEP_MODES.REVIEW;
-      return joinHtml(this.groupSteps(), ({ stepKey, sheetId, count }, index) => {
-        const isReview = !stepKey && hasReviews && index === 0;
-        const other = isReview ? pluralize(count, "révision") : "Pour entretenir";
-        const label = stepKey ? STEP_TEXTS[stepKey].name : other;
-        const reviewNote = waitingReviews > 0 ? waiting : "";
-        const note = stepKey ? getSheet(sheetId).title : reviewNote;
-        const family = STEP_FAMILIES[stepKey] || NEUTRAL_FAMILY;
-        return `
-                <div class="f-${family}">
-                    <b>${count}</b>
-                    <span>${label}${note ? `<br><small>${note}</small>` : ""}</span>
-                    ${renderFamilyIcon(family)}
-                </div>`;
-      });
-    }
-    /**
-     * Dit où en est la séance, ou comment elle se déroule.
-     *
-     * @return {string} HTML.
-     */
-    describeProgress() {
-      const { steps, position } = store.get("daily");
-      if (position > 0) {
-        return `Vous en êtes à la question ${position + 1} sur ${steps.length}.`;
-      }
-      return "Ce que vous réussissez valide les étapes de votre parcours. Une question ratée revient un peu plus loin.";
-    }
-    /**
-     * Démarre ou reprend la séance.
-     *
-     * @return {void}
-     */
-    start() {
-      startDailySession();
-    }
-    /**
-     * Démarre une série libre.
-     *
-     * @return {void}
-     */
-    startFree() {
-      startFreeSeries();
-    }
-  };
-  defineComponent("m-daily-plan", DailyPlan);
-
-  // src/exercises/registry.js
-  var registry_exports = {};
-  __export(registry_exports, {
-    getExerciseComponent: () => getExerciseComponent,
-    renderExerciseSummary: () => renderExerciseSummary,
-    renderMistakes: () => renderMistakes
-  });
-  var EXERCISE_COMPONENTS = {
-    check: CheckExercise,
-    formula: FormulaExercise,
-    lesson: LessonPresentation,
-    problem: ProblemExercise,
-    proof: ProofExercise,
-    question: QuestionExercise
-  };
-  function getExerciseComponent(exercise) {
-    return EXERCISE_COMPONENTS[exercise.type];
-  }
-  function renderMistakes(exercises) {
-    const summaries = joinHtml(
-      exercises,
-      (exercise) => `<div class="cor">${renderExerciseSummary(exercise)}</div>`
+  // src/components/chapter-bar.js
+  function renderChapterBar(sheets, currentId = "") {
+    const segments = joinHtml(
+      sheets,
+      ({ id }) => `<i class="st-${getLessonStatus(id)} ${id === currentId ? "here" : ""}"></i>`
     );
-    return summaries ? `<div class="fb"><strong>À retenir</strong>${summaries}</div>` : "";
-  }
-  function renderExerciseSummary(exercise) {
-    return getExerciseComponent(exercise).renderSummary(exercise);
+    return `<span class="pbar" aria-hidden="true">${segments}</span>`;
   }
 
-  // src/screens/home/daily-result.js
-  var SUCCESS_MARK = 14;
-  var DailyResultScreen = class extends Component {
+  // src/content/chapter-icons.js
+  var CHAPTER_ICONS = {
+    suites: "M4 4v16h16M8.500 16h.01M12.500 12.500h.01M16.500 8h.01",
+    "second-degre": "M5 4c3 16 11 16 14 0M3 20.500h18",
+    derivation: "M3 20C8 4 16 4 21 20M3.400 16L13 3.400",
+    variations: "M3 18L10 6M5.500 6.500L10 6l.8 4.500M14 6l7 12M16.500 17.500L21 18l.8-4.500",
+    exponentielle: "M3 17c9 0 13-3 15-14M3 20.500h18",
+    trigonometrie: "M12 3a9 9 0 1 0 .01 0M12 12l6.300-6.300M12 12h9",
+    "produit-scalaire": "M4 19L10 5M6.500 7.500L10 5l1 4M4 19h16M17 16.500l3 2.500l-3 2.500",
+    "geometrie-reperee": "M4 3v17h17M4 9h10v11M14 9h.01",
+    probabilites: "M3 12l7-6M3 12l7 6M10 6l10-3M10 6l10 4M10 18l10-4M10 18l10 3",
+    "variables-aleatoires": "M3 20.500h18M6 20v-5M10 20V9M14 20V5M18 20v-8"
+  };
+  function renderChapterIcon(id) {
+    return `
+        <span class="chicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="${CHAPTER_ICONS[id]}"/>
+            </svg>
+        </span>`;
+  }
+
+  // src/screens/home/chapter-list.js
+  var ChapterList = class extends Component {
     /**
-     * Affiche la note, les erreurs et l'avancement de la leçon.
+     * Affiche les chapitres écrits, puis ceux qui viendront.
      *
      * @return {string} HTML.
      */
     render() {
-      const { correct, answered, sheetId } = store.get("daily");
-      const streak = getStreak();
-      const mark = answered ? Math.round(correct / answered * 20) : 20;
+      const coming = CHAPTERS.filter(({ isReady }) => !isReady);
+      const comingRows = joinHtml(
+        coming,
+        ({ id, name }) => `<li>${renderChapterIcon(id)}<span>${name}</span></li>`
+      );
       return `
-            ${renderHeading("Séance terminée")}
-            ${mark >= SUCCESS_MARK ? '<div class="cheer"><m-logo></m-logo><p>Bravo !</p></div>' : ""}
-            <m-score-ring mark="${mark}"></m-score-ring>
-            <p class="mid">
-                <b>${correct} sur ${answered}</b> du premier coup${streak > 1 ? ` · ${streak} jours de suite` : ""}
-            </p>
-            ${this.renderNewLevel()}
-            ${this.renderMistakes()}
-            <h2>${getSheet(sheetId).title}</h2>
-            <p class="mid">${renderLessonDots(sheetId)}</p>
-            ${renderButton("Voir mon parcours", "showPath")}
-            ${renderButton("Faire une autre séance", "startExtra", "alt")}`;
+            <div class="chlist">${joinHtml(READY_CHAPTERS, (chapter) => this.renderChapter(chapter))}</div>
+            ${coming.length ? `<h2>À venir</h2><ul class="chcoming">${comingRows}</ul>` : ""}`;
     }
     /**
-     * Annonce un niveau gagné pendant la séance.
+     * Affiche un chapitre : titre, rang de la leçon en cours, barre et nom de cette leçon.
      *
-     * @return {string} HTML, vide si le niveau n'a pas changé.
-     */
-    renderNewLevel() {
-      const { startingLevel } = store.get("route").options;
-      const level = estimateLevel();
-      if (!startingLevel || !isHigherLevel(level, startingLevel)) {
-        return "";
-      }
-      return `<p class="mid"><b>Nouveau niveau estimé : ${LEVEL_NAMES[level]}</b></p>`;
-    }
-    /**
-     * Rappelle les réponses à retenir.
-     *
+     * @param {{id: string, name: string}} chapter Chapitre.
      * @return {string} HTML.
      */
-    renderMistakes() {
-      const exercises = store.get("daily").mistakes.map(getExercise).filter(Boolean);
-      if (!exercises.length) {
-        return "";
-      }
-      const renderMistake = (exercise) => `<div class="cor">${renderExerciseSummary(exercise)}</div>`;
-      return `<h2>À retenir</h2>${joinHtml(exercises, renderMistake)}`;
+    renderChapter({ id, name }) {
+      const sheets = listChapterSheets(id);
+      const lesson = findNextLesson(id);
+      const rank = lesson ? sheets.indexOf(lesson) + 1 : sheets.length;
+      const count = lesson ? `<span class="chcount" aria-label="Leçon ${rank} sur ${sheets.length}">${rank} / ${sheets.length}</span>` : '<span class="chcount" aria-label="Terminé">✓</span>';
+      return `
+            <button class="chrow" data-action="openChapter" data-chapter="${id}">
+                ${renderChapterIcon(id)}
+                <span class="chmain">
+                    <span class="chtitle"><b>${name}</b>${count}</span>
+                    ${renderChapterBar(sheets, lesson ? lesson.id : "")}
+                    <small>${lesson ? lesson.title : "Toutes les leçons sont faites"}</small>
+                </span>
+            </button>`;
     }
     /**
-     * Ouvre le parcours.
+     * Ouvre le parcours d'un chapitre.
      *
+     * @param {HTMLElement} button Ligne touchée.
      * @return {void}
      */
-    showPath() {
+    openChapter(button) {
+      store.set("pathChapter", button.dataset.chapter);
       navigate("path");
     }
-    /**
-     * Démarre une séance supplémentaire.
-     *
-     * @return {void}
-     */
-    startExtra() {
-      startExtraSession();
-    }
   };
-  defineComponent("m-daily-result-screen", DailyResultScreen);
+  defineComponent("m-chapter-list", ChapterList);
 
-  // src/screens/home/daily-settings.js
-  var DailySettings = class extends Component {
-    /**
-     * Affiche les réglages dans un volet.
-     *
-     * @return {string} HTML.
-     */
-    render() {
-      const { chapter, size, problems, goal } = getDailySettings();
-      const isOpen = store.get("openPanels").dailySettings;
-      return `
-            <details ${isOpen ? "open" : ""}>
-                <summary>Régler ma séance</summary>
-                <h3>Chapitre</h3>
-                ${this.renderChoices("chapter", CHAPTER_CHOICES, chapter)}
-                <h3>Durée</h3>
-                ${this.renderChoices("size", Object.keys(SESSION_SIZES), size)}
-                <h3>Des problèmes</h3>
-                ${this.renderChoices("problems", PROBLEM_CHOICES, problems)}
-                <h3>Jours par semaine</h3>
-                ${this.renderChoices("goal", WEEKLY_GOALS, goal)}
-            </details>`;
-    }
-    /**
-     * Retient si le volet est ouvert, car changer un réglage redessine l'écran.
-     *
-     * @return {void}
-     */
-    afterRender() {
-      const panel = this.find("details");
-      panel.addEventListener("toggle", () => {
-        store.patch("openPanels", { dailySettings: panel.open });
-      });
-    }
-    /**
-     * Affiche les valeurs possibles d'un réglage.
-     *
-     * @param {string} setting Nom du réglage.
-     * @param {string[]} values Valeurs possibles.
-     * @param {string} current Valeur actuelle.
-     * @return {string} HTML.
-     */
-    renderChoices(setting, values, current) {
-      const chips = joinHtml(
-        values,
-        (value) => renderChip({
-          label: this.getLabel(setting, value),
-          action: "change",
-          value,
-          isPressed: value === current,
-          attributes: `data-setting="${setting}"`
-        })
-      );
-      return `<div class="chips">${chips}</div>`;
-    }
-    /**
-     * Nomme une valeur.
-     *
-     * @param {string} setting Nom du réglage.
-     * @param {string} value Valeur.
-     * @return {string} Nom.
-     */
-    getLabel(setting, value) {
-      const chapter = setting === "chapter" && getChapter(value);
-      return chapter ? chapter.name : capitalize(value);
-    }
-    /**
-     * Change un réglage, puis rend le clavier au même bouton.
-     *
-     * @param {HTMLElement} button Puce touchée.
-     * @return {void}
-     */
-    change(button) {
-      const { setting, value } = button.dataset;
-      changeDailySettings({ [setting]: value });
-      const newButton = document.querySelector(
-        `m-daily-settings [data-setting="${setting}"][data-value="${value}"]`
-      );
-      if (newButton) {
-        newButton.focus({ preventScroll: true });
-      }
-    }
-  };
-  defineComponent("m-daily-settings", DailySettings);
+  // src/components/row.js
+  function renderRow(action, title, details, family = NEUTRAL_FAMILY) {
+    return `
+        <button class="hrow f-${family}" data-action="${action}">
+            ${renderFamilyIcon(family)}
+            <span><b>${title}</b><br><small>${details}</small></span>
+        </button>`;
+  }
 
   // src/learning/backup.js
   var backup_exports = {};
@@ -11663,6 +10962,111 @@ ${note}`;
     return Date.now() - reference > REMINDER_DELAY;
   }
 
+  // src/learning/reviews.js
+  var reviews_exports = {};
+  __export(reviews_exports, {
+    REVIEW_COUNT: () => REVIEW_COUNT,
+    STEP_MODES: () => STEP_MODES,
+    getReviewSummary: () => getReviewSummary,
+    listReviews: () => listReviews,
+    startReviews: () => startReviews
+  });
+  var STEP_MODES = { REVIEW: "review", RETRY: "retry" };
+  var REVIEW_COUNT = 10;
+  var MAX_REVIEW_COUNT = 20;
+  var CATCH_UP_RATE = 1 / 3;
+  var QUESTION_MINUTES = 0.8;
+  function listReviews() {
+    const today = getDayKey();
+    return [...EXERCISES, ...FORMULAS].filter((exercise) => isDue(exercise)).filter((exercise) => getDayKey(new Date(getEntry(exercise).seenAt)) !== today).sort((first, second) => getEntry(first).dueAt - getEntry(second).dueAt);
+  }
+  function chooseCount(dueCount) {
+    const wanted = Math.max(REVIEW_COUNT, Math.round(dueCount * CATCH_UP_RATE));
+    return Math.min(dueCount, wanted, MAX_REVIEW_COUNT);
+  }
+  function getRunningReviews() {
+    const session = store.get("daily");
+    const isKnown = ({ mode, exerciseId }) => Object.values(STEP_MODES).includes(mode) && getExercise(exerciseId) !== void 0;
+    const isRunning = session && session.day === getDayKey() && !session.isDone && session.position > 0 && Array.isArray(session.steps) && session.steps.every(isKnown);
+    return isRunning ? session : null;
+  }
+  function getReviewSummary() {
+    const running = getRunningReviews();
+    const count = running ? running.steps.length - running.position : chooseCount(listReviews().length);
+    return {
+      count,
+      minutes: Math.max(1, Math.round(count * QUESTION_MINUTES)),
+      isStarted: running !== null
+    };
+  }
+  function startReviews() {
+    const running = getRunningReviews();
+    if (!running) {
+      const reviews = listReviews();
+      const exercises = shuffle(reviews.slice(0, chooseCount(reviews.length)));
+      store.set("daily", {
+        day: getDayKey(),
+        steps: exercises.map((exercise) => ({
+          mode: STEP_MODES.REVIEW,
+          exerciseId: referToReview(exercise)
+        })),
+        position: 0,
+        correct: 0,
+        answered: 0,
+        mistakes: [],
+        isDone: false
+      });
+    }
+    const { position, steps } = store.get("daily");
+    const settings = { kind: SERIES_KINDS.DAILY, position, total: steps.length };
+    if (running) {
+      settings.startingLevel = store.get("series").startingLevel;
+    }
+    beginSeries(settings);
+  }
+  function showNext3() {
+    const { position, steps } = store.get("daily");
+    if (position < steps.length) {
+      showExercise(getExercise(steps[position].exerciseId), { position, total: steps.length });
+      return;
+    }
+    const { startingLevel } = store.get("series");
+    store.patch("daily", { isDone: true });
+    clearSeries();
+    navigate("reviewResult", { startingLevel });
+  }
+  function onAnswer2(answer, exercise) {
+    const session = store.get("daily");
+    const step = session.steps[session.position];
+    const isRetry = step.mode === STEP_MODES.RETRY;
+    const position = session.position + 1;
+    const changes = { position };
+    if (!isRetry) {
+      changes.answered = session.answered + 1;
+      changes.correct = session.correct + (answer.isCorrect ? 1 : 0);
+    }
+    if (!isRetry && !answer.isCorrect) {
+      changes.mistakes = [...session.mistakes, step.exerciseId];
+      changes.steps = session.steps.slice();
+      for (const { distance, reference } of planRetries(exercise)) {
+        const retry = { mode: STEP_MODES.RETRY, exerciseId: reference };
+        changes.steps.splice(position + distance, 0, retry);
+      }
+    }
+    store.patch("daily", changes);
+    return { position, total: store.get("daily").steps.length };
+  }
+  function isLearningFormula() {
+    const { steps, position } = store.get("daily");
+    return steps[position].mode === STEP_MODES.RETRY;
+  }
+  registerSeriesKind(SERIES_KINDS.DAILY, {
+    showNext: showNext3,
+    onAnswer: onAnswer2,
+    getLabel: () => "Révisions",
+    isLearningFormula
+  });
+
   // src/learning/test-series.js
   var test_series_exports = {};
   __export(test_series_exports, {
@@ -11732,66 +11136,10 @@ ${note}`;
     getLabel: () => getTestName(store.get("runningTest").level)
   });
 
-  // src/learning/weak-point.js
-  var MIN_ANSWERS = 8;
-  function collectResults() {
-    const results = SKILL_GROUPS.map(() => ({ answered: 0, mistakes: [] }));
-    for (const [id, entry] of Object.entries(store.get("progress"))) {
-      const exercise = getExercise(id);
-      if (!exercise || !exercise.skill) {
-        continue;
-      }
-      const result = results[getGroupIndex(exercise.skill)];
-      result.answered++;
-      if (!entry.cold) {
-        result.mistakes.push(exercise);
-      }
-    }
-    return results;
-  }
-  function findMostUsefulSheet(mistakes) {
-    const counts = /* @__PURE__ */ new Map();
-    for (const sheet of mistakes.map(findSheetForExercise).filter(Boolean)) {
-      counts.set(sheet, (counts.get(sheet) || 0) + 1);
-    }
-    const [best] = [...counts].sort(([, first], [, second]) => second - first);
-    return best ? best[0] : null;
-  }
-  function findWeakPoint() {
-    const candidates = collectResults().map(({ answered, mistakes: mistakes2 }, index) => ({
-      group: SKILL_GROUPS[index],
-      mistakes: mistakes2,
-      answered,
-      mistakeRate: mistakes2.length / answered
-    })).filter(({ answered, mistakeRate }) => {
-      return answered >= MIN_ANSWERS && mistakeRate > 1 - PASS_RATE;
-    }).sort((first, second) => second.mistakeRate - first.mistakeRate);
-    if (!candidates.length) {
-      return null;
-    }
-    const [{ group, mistakes }] = candidates;
-    return { group, mistakes, sheet: findMostUsefulSheet(mistakes) };
-  }
-
   // src/screens/home/home-advice.js
-  function renderRow(action, title, details, family = NEUTRAL_FAMILY) {
-    return `
-        <button class="hrow f-${family}" data-action="${action}">
-            ${renderFamilyIcon(family)}
-            <span><b>${title}</b><br><small>${details}</small></span>
-        </button>`;
-  }
   var HomeAdvice = class extends Component {
     /**
-     * Cherche le point faible une seule fois par visite.
-     *
-     * @return {void}
-     */
-    onMount() {
-      this.weakPoint = findWeakPoint();
-    }
-    /**
-     * Affiche deux lignes au plus, pour que l'accueil tienne sur un écran.
+     * Affiche les lignes utiles, souvent une seule ou aucune.
      *
      * @return {string} HTML.
      */
@@ -11801,7 +11149,21 @@ ${note}`;
         "Faire une sauvegarde",
         "Vos progrès ne sont que sur cet appareil"
       ) : "";
-      return [this.renderResume(), backup, this.renderWeakPoint()].filter(Boolean).slice(0, 2).join("");
+      return `${this.renderReviews()}${this.renderResume()}${backup}`;
+    }
+    /**
+     * Annonce les révisions du jour, ou celles à finir.
+     *
+     * @return {string} HTML, vide s'il n'y a rien à revoir.
+     */
+    renderReviews() {
+      const { count, minutes, isStarted } = getReviewSummary();
+      if (!count) {
+        return "";
+      }
+      const title = isStarted ? "Finir les révisions" : "À revoir aujourd’hui";
+      const details = `${count} ${pluralize(count, "question")} · ${minutes} min`;
+      return renderRow("startReviews", title, details);
     }
     /**
      * Propose de reprendre un devoir, un test ou une série.
@@ -11830,42 +11192,6 @@ ${note}`;
       return "";
     }
     /**
-     * Montre le point faible, ou propose le bilan de départ d'un chapitre à commencer.
-     *
-     * @return {string} HTML.
-     */
-    renderWeakPoint() {
-      if (this.weakPoint) {
-        const { group, sheet } = this.weakPoint;
-        const advice = sheet ? `Fiche : ${sheet.title}` : "Refaire les exercices ratés";
-        return renderRow(
-          "workOnWeakPoint",
-          `À renforcer : ${group.name}`,
-          advice,
-          group.family
-        );
-      }
-      const lesson = findNextLesson(getDailySettings().chapter);
-      return lesson && !getCheckResults(lesson.chapter) ? renderRow(
-        "startCheck",
-        "Suis-je prêt pour ce chapitre ?",
-        `${listChecks(lesson.chapter).length} questions sur ce qu’il faut déjà savoir`
-      ) : "";
-    }
-    /**
-     * Ouvre la fiche conseillée, ou repose les exercices ratés.
-     *
-     * @return {void}
-     */
-    workOnWeakPoint() {
-      const { group, sheet, mistakes } = this.weakPoint;
-      if (sheet) {
-        navigate("sheet", { id: sheet.id });
-      } else {
-        startPractice(mistakes, getGroupTitle(group));
-      }
-    }
-    /**
      * Ouvre l'écran de sauvegarde.
      *
      * @return {void}
@@ -11874,15 +11200,15 @@ ${note}`;
       navigate("backup");
     }
     /**
-     * Démarre le bilan de départ du chapitre en cours.
+     * Démarre ou reprend les révisions.
      *
      * @return {void}
      */
-    startCheck() {
-      startCheck(findNextLesson(getDailySettings().chapter).chapter);
+    startReviews() {
+      startReviews();
     }
     /**
-     * Revient à le devoir commencé.
+     * Revient au devoir commencé.
      *
      * @return {void}
      */
@@ -11908,59 +11234,8 @@ ${note}`;
   };
   defineComponent("m-home-advice", HomeAdvice);
 
-  // src/screens/home/home-stats.js
-  var HomeStats = class extends Component {
-    /**
-     * Affiche la semaine. Tout le bloc ouvre l'écran « Progrès ».
-     *
-     * @return {string} HTML.
-     */
-    render() {
-      return `<button class="hstats" data-action="showProgress">${this.renderWeek()}</button>`;
-    }
-    /**
-     * Affiche les jours de la semaine et l'objectif.
-     *
-     * @return {string} HTML.
-     */
-    renderWeek() {
-      const week = getCurrentWeek();
-      const goal = Number(getDailySettings().goal);
-      const count = week.filter(({ isActive }) => isActive).length;
-      const summary = count >= goal ? `Objectif atteint : ${count} sur ${goal}` : `Semaine : ${count} sur ${goal}`;
-      const streak = getStreak();
-      const streakText = streak > 1 ? ` · ${streak} jours de suite` : "";
-      const days = joinHtml(week, ({ initial, isActive, isToday }) => {
-        const status = `${isActive ? "on" : ""} ${isToday ? "now" : ""}`;
-        return `<i class="${status}">${initial}</i>`;
-      });
-      return `
-            <span class="hweek">
-                <span>${summary}${streakText}</span>
-                <span class="hdays" aria-hidden="true">${days}</span>
-            </span>`;
-    }
-    /**
-     * Ouvre l'écran des progrès.
-     *
-     * @return {void}
-     */
-    showProgress() {
-      navigate("progress");
-    }
-  };
-  defineComponent("m-home-stats", HomeStats);
-
   // src/screens/home/home.js
   var HomeScreen = class extends Component {
-    /**
-     * Prépare la séance du jour.
-     *
-     * @return {void}
-     */
-    onMount() {
-      planTodaySession();
-    }
     /**
      * Affiche la page.
      *
@@ -11968,174 +11243,110 @@ ${note}`;
      */
     render() {
       return `
-            ${store.get("daily").isDone ? this.renderDone() : this.renderSession()}
-            <m-home-path></m-home-path>
             <m-home-advice></m-home-advice>
-            <m-home-stats></m-home-stats>`;
-    }
-    /**
-     * Affiche la séance à commencer ou à reprendre.
-     *
-     * @return {string} HTML.
-     */
-    renderSession() {
-      const { steps, position, sheetId } = store.get("daily");
-      const isStarted = position > 0;
-      const summary = isStarted ? `Question ${position + 1} sur ${steps.length}` : this.describeSession(steps, sheetId);
-      const label = `${isStarted ? "Reprendre" : "Commencer"} · environ ${getRemainingMinutes()} min`;
-      return `
-            <section class="hday">
-                <h2>Ma séance du jour</h2>
-                <p>${summary}</p>
-                ${renderButton(label, "start")}
-                <button class="hlink" data-action="showSession">Programme et réglages</button>
-            </section>`;
-    }
-    /**
-     * Annonce les révisions, puis la prochaine étape du parcours.
-     *
-     * @param {Object[]} steps Étapes de la séance.
-     * @param {string} sheetId Leçon travaillée.
-     * @return {string} HTML.
-     */
-    describeSession(steps, sheetId) {
-      const reviewCount = steps.filter(({ mode }) => mode === STEP_MODES.REVIEW).length;
-      const { stepKey } = steps[reviewCount] || {};
-      const step = stepKey ? `${STEP_TEXTS[stepKey].name} · ` : "";
-      const reviews = `${reviewCount} ${pluralize(reviewCount, "révision")}, puis<br>`;
-      return `${reviewCount ? reviews : ""}<b>${step}${getSheet(sheetId).title}</b>`;
-    }
-    /**
-     * Félicite après une séance terminée.
-     *
-     * @return {string} HTML.
-     */
-    renderDone() {
-      return `
-            <section class="hday">
-                <h2>Séance terminée, bravo !</h2>
-                <p>La prochaine vous attend demain.</p>
-                ${renderButton("Faire une autre séance", "startExtra")}
-                <button class="hlink" data-action="showResult">Revoir le bilan</button>
-            </section>`;
-    }
-    /**
-     * Démarre ou reprend la séance.
-     *
-     * @return {void}
-     */
-    start() {
-      startDailySession();
-    }
-    /**
-     * Démarre une séance supplémentaire.
-     *
-     * @return {void}
-     */
-    startExtra() {
-      startExtraSession();
-    }
-    /**
-     * Ouvre le programme détaillé de la séance.
-     *
-     * @return {void}
-     */
-    showSession() {
-      navigate("session");
-    }
-    /**
-     * Rouvre le bilan de la séance terminée.
-     *
-     * @return {void}
-     */
-    showResult() {
-      navigate("dailyResult");
+            <m-chapter-list></m-chapter-list>`;
     }
   };
   defineComponent("m-home-screen", HomeScreen);
 
-  // src/screens/home/session.js
-  var SessionScreen = class extends Component {
-    static slices = ["dailySettings"];
+  // src/exercises/registry.js
+  var registry_exports = {};
+  __export(registry_exports, {
+    getExerciseComponent: () => getExerciseComponent,
+    renderExerciseSummary: () => renderExerciseSummary,
+    renderMistakes: () => renderMistakes
+  });
+  var EXERCISE_COMPONENTS = {
+    check: CheckExercise,
+    formula: FormulaExercise,
+    problem: ProblemExercise,
+    proof: ProofExercise,
+    question: QuestionExercise
+  };
+  function getExerciseComponent(exercise) {
+    return EXERCISE_COMPONENTS[exercise.type];
+  }
+  function renderMistakes(exercises) {
+    const summaries = joinHtml(
+      exercises,
+      (exercise) => `<div class="cor">${renderExerciseSummary(exercise)}</div>`
+    );
+    return summaries ? `<div class="fb"><strong>À retenir</strong>${summaries}</div>` : "";
+  }
+  function renderExerciseSummary(exercise) {
+    return getExerciseComponent(exercise).renderSummary(exercise);
+  }
+
+  // src/screens/home/review-result.js
+  var SUCCESS_MARK = 14;
+  var ReviewResultScreen = class extends Component {
     /**
-     * Prépare la séance du jour.
-     *
-     * @return {void}
-     */
-    onMount() {
-      planTodaySession();
-    }
-    /**
-     * Recompose la séance quand un réglage change.
-     *
-     * @return {void}
-     */
-    onStoreChange() {
-      planTodaySession();
-      this.refresh();
-    }
-    /**
-     * Affiche le programme.
+     * Affiche la note, les erreurs et ce qui reste à revoir.
      *
      * @return {string} HTML.
      */
     render() {
+      const { correct, answered } = store.get("daily");
+      const streak = getStreak();
+      const mark = answered ? Math.round(correct / answered * 20) : 20;
+      const { count } = getReviewSummary();
+      const homeButton = renderButton("Voir les chapitres", "showHome", count ? "alt" : "");
       return `
-            <button class="back" data-action="showHome">‹ Aujourd’hui</button>
-            <m-daily-plan></m-daily-plan>`;
+            ${renderHeading("Révisions terminées")}
+            ${mark >= SUCCESS_MARK ? '<div class="cheer"><m-logo></m-logo><p>Bravo !</p></div>' : ""}
+            <m-score-ring mark="${mark}"></m-score-ring>
+            <p class="mid">
+                <b>${correct} sur ${answered}</b> du premier coup${streak > 1 ? ` · ${streak} jours de suite` : ""}
+            </p>
+            ${this.renderNewLevel()}
+            ${this.renderMistakes()}
+            ${count ? renderButton(`Continuer : ${count} à revoir`, "startAgain") : '<p class="mid">Tout est revu pour aujourd’hui.</p>'}
+            ${homeButton}`;
     }
     /**
-     * Revient à l'accueil.
+     * Annonce un niveau gagné pendant les révisions.
+     *
+     * @return {string} HTML, vide si le niveau n'a pas changé.
+     */
+    renderNewLevel() {
+      const { startingLevel } = store.get("route").options;
+      const level = estimateLevel();
+      if (!startingLevel || !isHigherLevel(level, startingLevel)) {
+        return "";
+      }
+      return `<p class="mid"><b>Nouveau niveau estimé : ${LEVEL_NAMES[level]}</b></p>`;
+    }
+    /**
+     * Rappelle les réponses à retenir.
+     *
+     * @return {string} HTML.
+     */
+    renderMistakes() {
+      const exercises = store.get("daily").mistakes.map(getExercise).filter(Boolean);
+      if (!exercises.length) {
+        return "";
+      }
+      const renderMistake = (exercise) => `<div class="cor">${renderExerciseSummary(exercise)}</div>`;
+      return `<h2>À retenir</h2>${joinHtml(exercises, renderMistake)}`;
+    }
+    /**
+     * Revient aux chapitres.
      *
      * @return {void}
      */
     showHome() {
       navigate("home");
     }
-  };
-  defineComponent("m-session-screen", SessionScreen);
-
-  // src/components/chapter-bar.js
-  function renderChapterBar(sheets, currentId = "") {
-    const segments = joinHtml(
-      sheets,
-      ({ id }) => `<i class="st-${getLessonStatus(id)} ${id === currentId ? "here" : ""}"></i>`
-    );
-    return `<span class="pbar" aria-hidden="true">${segments}</span>`;
-  }
-
-  // src/screens/home/home-path.js
-  var HomePath = class extends Component {
     /**
-     * Affiche le chapitre en cours, ou rien si tout est acquis.
-     *
-     * @return {string} HTML.
-     */
-    render() {
-      const lesson = findNextLesson(getDailySettings().chapter);
-      if (!lesson) {
-        return "";
-      }
-      const sheets = listChapterSheets(lesson.chapter);
-      return `
-            <button class="hrow hpath" data-action="showPath">
-                <span>
-                    <b>${getChapter(lesson.chapter).name}</b><small>Leçon ${sheets.indexOf(lesson) + 1} sur ${sheets.length}</small>
-                    ${renderChapterBar(sheets, lesson.id)}
-                </span>
-            </button>`;
-    }
-    /**
-     * Ouvre le parcours sur ce chapitre.
+     * Démarre une autre série de révisions.
      *
      * @return {void}
      */
-    showPath() {
-      store.set("pathChapter", findNextLesson(getDailySettings().chapter).chapter);
-      navigate("path");
+    startAgain() {
+      startReviews();
     }
   };
-  defineComponent("m-home-path", HomePath);
+  defineComponent("m-review-result-screen", ReviewResultScreen);
 
   // src/screens/choose/practice-tabs.js
   var PAGES = [
@@ -12633,9 +11844,8 @@ ${note}`;
                 <m-path-lesson class="tnode" sheet="${sheet.id}" rank="${index + 1}"
                     ${sheet === current ? "current" : ""}></m-path-lesson>`
       );
-      const coming = CHAPTERS.filter(({ isReady }) => !isReady).map(({ name }) => name);
       return `
-            <div class="chips above">${this.renderChapters(chapter)}</div>
+            <button class="back" data-action="showChapters">‹ Chapitres</button>
             <m-path-here chapter="${chapter}"></m-path-here>
             <div class="trail">
                 <m-path-check class="tnode" chapter="${chapter}"></m-path-check>
@@ -12648,35 +11858,17 @@ ${note}`;
             </div>
             ${this.renderLegend()}
             ${renderButton("À retenir : toutes les formules", "openSummary", "alt")}
-            ${renderButton("Chercher dans toutes les fiches", "openSheets", "alt")}
-            ${coming.length ? `<h2>À venir</h2><p class="small mut">${coming.join(" · ")}</p>` : ""}`;
+            ${renderButton("Chercher dans toutes les fiches", "openSheets", "alt")}`;
     }
     /**
-     * Donne le chapitre à montrer : le dernier choisi, sinon celui de la leçon à travailler.
+     * Donne le chapitre à montrer : le dernier ouvert, sinon le premier à finir.
      *
      * @return {string} Chapitre.
      */
     getChapterId() {
-      const next = findNextLesson(getDailySettings().chapter);
+      const next = findNextLesson();
       const [first] = READY_CHAPTERS;
       return store.get("pathChapter") || (next ? next.chapter : first.id);
-    }
-    /**
-     * Affiche le choix du chapitre.
-     *
-     * @param {string} current Chapitre montré.
-     * @return {string} HTML.
-     */
-    renderChapters(current) {
-      return joinHtml(
-        READY_CHAPTERS,
-        ({ id, name }) => renderChip({
-          label: name,
-          action: "chooseChapter",
-          value: id,
-          isPressed: id === current
-        })
-      );
     }
     /**
      * Explique les marques du chemin.
@@ -12691,15 +11883,12 @@ ${note}`;
       return `<p class="plegend">${legend}</p>`;
     }
     /**
-     * Montre un autre chapitre.
+     * Revient à la liste des chapitres.
      *
-     * @param {HTMLElement} button Puce touchée.
      * @return {void}
      */
-    chooseChapter(button) {
-      const { value } = button.dataset;
-      store.set("pathChapter", value);
-      this.find(`[data-action="chooseChapter"][data-value="${value}"]`).focus();
+    showChapters() {
+      navigate("home");
     }
     /**
      * Présente le devoir blanc du chapitre.
@@ -12907,6 +12096,7 @@ ${note}`;
     render() {
       return `
             ${this.renderActivity()}
+            <m-weak-point></m-weak-point>
             ${this.renderLevels()}
             <h2>Exercices acquis par compétence</h2>
             <p class="small mut">Touchez une ligne pour travailler cette compétence.</p>
@@ -13102,6 +12292,86 @@ ${note}`;
     }
   };
   defineComponent("m-restore-form", RestoreForm);
+
+  // src/learning/weak-point.js
+  var MIN_ANSWERS = 8;
+  function collectResults() {
+    const results = SKILL_GROUPS.map(() => ({ answered: 0, mistakes: [] }));
+    for (const [id, entry] of Object.entries(store.get("progress"))) {
+      const exercise = getExercise(id);
+      if (!exercise || !exercise.skill) {
+        continue;
+      }
+      const result = results[getGroupIndex(exercise.skill)];
+      result.answered++;
+      if (!entry.cold) {
+        result.mistakes.push(exercise);
+      }
+    }
+    return results;
+  }
+  function findMostUsefulSheet(mistakes) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const sheet of mistakes.map(findSheetForExercise).filter(Boolean)) {
+      counts.set(sheet, (counts.get(sheet) || 0) + 1);
+    }
+    const [best] = [...counts].sort(([, first], [, second]) => second - first);
+    return best ? best[0] : null;
+  }
+  function findWeakPoint() {
+    const candidates = collectResults().map(({ answered, mistakes: mistakes2 }, index) => ({
+      group: SKILL_GROUPS[index],
+      mistakes: mistakes2,
+      answered,
+      mistakeRate: mistakes2.length / answered
+    })).filter(({ answered, mistakeRate }) => {
+      return answered >= MIN_ANSWERS && mistakeRate > 1 - PASS_RATE;
+    }).sort((first, second) => second.mistakeRate - first.mistakeRate);
+    if (!candidates.length) {
+      return null;
+    }
+    const [{ group, mistakes }] = candidates;
+    return { group, mistakes, sheet: findMostUsefulSheet(mistakes) };
+  }
+
+  // src/screens/progress/weak-point.js
+  var WeakPoint = class extends Component {
+    /**
+     * Cherche le point faible une seule fois par visite.
+     *
+     * @return {void}
+     */
+    onMount() {
+      this.weakPoint = findWeakPoint();
+    }
+    /**
+     * Affiche le conseil.
+     *
+     * @return {string} HTML, vide sans point faible.
+     */
+    render() {
+      if (!this.weakPoint) {
+        return "";
+      }
+      const { group, sheet } = this.weakPoint;
+      const advice = sheet ? `Fiche : ${sheet.title}` : "Refaire les exercices ratés";
+      return renderRow("workOn", `À renforcer : ${group.name}`, advice, group.family);
+    }
+    /**
+     * Ouvre la fiche conseillée, ou repose les exercices ratés.
+     *
+     * @return {void}
+     */
+    workOn() {
+      const { group, sheet, mistakes } = this.weakPoint;
+      if (sheet) {
+        navigate("sheet", { id: sheet.id });
+      } else {
+        startPractice(mistakes, getGroupTitle(group));
+      }
+    }
+  };
+  defineComponent("m-weak-point", WeakPoint);
 
   // src/screens/tests/result-component.js
   var ResultComponent = class extends Component {
@@ -13459,12 +12729,12 @@ ${note}`;
             </div>`;
     }
     /**
-     * Donne le chapitre des tests : le dernier touché, sinon celui de la séance.
+     * Donne le chapitre des tests : le dernier touché, sinon tous.
      *
      * @return {string} Chapitre, ou ALL_CHAPTERS.
      */
     getChapterChoice() {
-      return store.get("testChapter") || getDailySettings().chapter;
+      return store.get("testChapter") || ALL_CHAPTERS;
     }
     /**
      * Affiche le choix du chapitre.
@@ -13473,7 +12743,7 @@ ${note}`;
      */
     renderChapters() {
       const current = this.getChapterChoice();
-      const chips = joinHtml(CHAPTER_CHOICES, (id) => {
+      const chips = joinHtml([ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)], (id) => {
         const chapter = getChapter(id);
         return renderChip({
           label: chapter ? chapter.name : "Tous les chapitres",
@@ -13801,9 +13071,6 @@ ${note}`;
       ...backup_exports,
       ...chapters_exports,
       ...constants_exports,
-      ...daily_composer_exports,
-      ...daily_session_exports,
-      ...daily_settings_exports,
       ...dates_exports,
       ...exam_exports,
       ...exercises_exports,
@@ -13815,11 +13082,13 @@ ${note}`;
       ...progress_exports,
       ...questions_exports,
       ...registry_exports,
+      ...reviews_exports,
       ...router_exports,
       ...series_exports,
       ...sheets_exports,
       ...skills_exports,
       ...state_exports,
+      ...suggested_level_exports,
       ...test_builder_exports,
       ...test_results_exports,
       ...test_series_exports
@@ -14268,31 +13537,7 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Parties du devoir blanc.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Note et détail d’un test.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Réglages et niveau de la séance du jour.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
  * @file Exercices posés par le parcours : dans quel ordre, et sous quelle forme.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Composition de la séance du jour.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -14317,18 +13562,6 @@ ${note}`;
  */
 /**
  * @file Questions du parcours : formule à savoir par cœur, question du bilan de départ.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Déroulement de la séance du jour.
- * @author Michaël Douchin
- * @date 2026-12-30
- * @license GPL-3.0-or-later
- */
-/**
- * @file Présentation d’une fiche de cours dans la séance du jour.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -14427,6 +13660,24 @@ ${note}`;
  * @file Choix de la question suivante.
  * @author Michaël Douchin
  * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Parties du devoir blanc.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Note et détail d’un test.
+ * @author Michaël Douchin
+ * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Niveau proposé pour les activités et les tests.
+ * @author Michaël Douchin
+ * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
@@ -14550,27 +13801,27 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
- * @file Programme de la séance du jour.
- * @author Michaël Douchin
- * @date 2026-12-28
- * @license GPL-3.0-or-later
- */
-/**
- * @file Correspondance entre exercices et composants.
+ * @file Barre d'un chapitre : un segment par leçon, et la leçon en cours mise en avant.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
- * @file Bilan de la séance du jour.
+ * @file Icône de chaque chapitre.
  * @author Michaël Douchin
- * @date 2026-12-28
+ * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
- * @file Réglages de la séance : chapitre, niveau, durée, exercice long, objectif.
+ * @file Liste des chapitres, avec l'avancement de chacun.
  * @author Michaël Douchin
- * @date 2026-12-28
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Ligne à toucher, avec une icône, un titre et une précision.
+ * @author Michaël Douchin
+ * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
@@ -14580,49 +13831,37 @@ ${note}`;
  * @license GPL-3.0-or-later
  */
 /**
+ * @file Révisions du jour : ce qui a été appris revient de plus en plus rarement.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
  * @file Déroulement d’un test de niveau.
  * @author Michaël Douchin
  * @date 2026-12-28
  * @license GPL-3.0-or-later
  */
 /**
- * @file Groupe de compétences le moins réussi, et la fiche qui aide le plus.
+ * @file Lignes de l'accueil : à revoir, à reprendre, à sauvegarder.
  * @author Michaël Douchin
  * @date 2026-12-29
  * @license GPL-3.0-or-later
  */
 /**
- * @file Lignes de conseil de l’accueil : à reprendre, à sauvegarder, à travailler.
- * @author Michaël Douchin
- * @date 2026-12-29
- * @license GPL-3.0-or-later
- */
-/**
- * @file Semaine de travail et objectif, sur l’accueil.
- * @author Michaël Douchin
- * @date 2026-12-29
- * @license GPL-3.0-or-later
- */
-/**
- * @file Accueil : la séance du jour, la progression, un conseil et des raccourcis.
- * @author Michaël Douchin
- * @date 2026-12-29
- * @license GPL-3.0-or-later
- */
-/**
- * @file Programme et réglages de la séance du jour.
- * @author Michaël Douchin
- * @date 2026-12-29
- * @license GPL-3.0-or-later
- */
-/**
- * @file Barre d'un chapitre : un segment par leçon, et la leçon en cours mise en avant.
+ * @file Accueil : ce qui est à revoir ou à reprendre, puis les chapitres.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
- * @file Accueil : le chapitre en cours, une couleur par leçon.
+ * @file Correspondance entre exercices et composants.
+ * @author Michaël Douchin
+ * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Bilan d'une série de révisions.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -14691,6 +13930,18 @@ ${note}`;
  * @file Champ où coller une sauvegarde.
  * @author Michaël Douchin
  * @date 2026-12-28
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Groupe de compétences le moins réussi, et la fiche qui aide le plus.
+ * @author Michaël Douchin
+ * @date 2026-12-29
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Point faible, sur l'écran « Progrès ».
+ * @author Michaël Douchin
+ * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 /**
