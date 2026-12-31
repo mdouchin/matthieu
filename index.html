@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.11.3 – © 2026 Michaël Douchin
+Matthieu 0.12.0 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -2804,6 +2804,8 @@ textarea {
     // volets dépliés à garder ouverts quand un écran est redessiné
     testChapter: "",
     // chapitre des tests de niveau ; vide pour tous
+    isWritingText: false,
+    // vrai pendant qu'on écrit une phrase au clavier du téléphone
     toast: null
   });
 
@@ -3038,7 +3040,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.11.3",
+    "version": "0.12.0",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -6192,7 +6194,7 @@ ${note}`;
 
   // src/core/keyboard-choice.js
   function usesAppKeyboard() {
-    return hasTouchScreen() && !store.get("usesPhoneKeyboard");
+    return hasTouchScreen() && !store.get("usesPhoneKeyboard") && !store.get("isWritingText");
   }
   function getInputMode() {
     return usesAppKeyboard() ? 'inputmode="none"' : "";
@@ -6203,8 +6205,93 @@ ${note}`;
       classList.toggle("app-keyboard", usesAppKeyboard());
       classList.toggle("phone-keyboard", hasTouchScreen() && !usesAppKeyboard());
     };
-    store.subscribe(["usesPhoneKeyboard"], update);
+    store.subscribe(["usesPhoneKeyboard", "isWritingText"], update);
     update();
+  }
+
+  // src/math/prose.js
+  var PIECE_PATTERN = new RegExp("P(?:_~?[A-Z]|[A-Z])?\\([^()]*\\)|\\d+(?:[.,]\\d+)?|\\p{L}+(?:['’]\\p{L}+)?|\\s+|.", "gu");
+  var WORD_PATTERN = new RegExp("^\\p{L}+(?:['’]\\p{L}+)?$", "u");
+  var ELISION_PATTERN = new RegExp("^(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)['’]\\p{L}{2,}$", "iu");
+  var SHORT_WORDS = new Set(
+    "à au ce ça de du en il je la le ma me ne ni on or où sa se si sa ta te tu un va vu".split(" ")
+  );
+  var SIGN_WORDS = /^(?:sqrt|racine|inter|non|abs|max|min|cos|sin|tan|exp|ln)$/i;
+  var SIGN_WORD_END = /^\s*[(\d]|^\s+[A-Z]\b|^$/;
+  var INFINITY_WORDS = /^inf(?:ini)?$/i;
+  var LINK_WORDS = /^(?:ou|et)$/;
+  var OPERATOR_START = /^\d|^\s*(?:[-+−×/^²³=<>≤≥≠≈),;(_'’]|$)/;
+  var PUNCTUATION = /^[.,:!?«»…]$/;
+  var CONNECTORS = /^(?:donc|alors|ainsi|soit|or|car|puis|enfin|d['’]où|et|on a|on obtient|[\s,:])+$/iu;
+  var NEGATION = /\b(?:pas|sauf|jamais|impossible)\b/i;
+  var NO_SOLUTION = /\baucune?\b|\bpas (?:de|d['’]autre) (?:solution|racine)|\bvide\b/i;
+  var UNIT_PATTERN = new RegExp("(?<value>[\\d)²³])\\s*(?:€|\\s(?:(?:[kcdm]?m|k?g|c?L|s|h|min)(?:[²³]|\\^[23]|\\/[sh])?|(?:euros?|(?:centi|déci|kilo)?mètres?|secondes?|heures?|minutes?|jours?)(?:\\s(?:carrés?|cubes?|par \\p{L}+))?))$", "u");
+  function isWord(piece, before, after) {
+    if (!WORD_PATTERN.test(piece)) {
+      return false;
+    }
+    if (ELISION_PATTERN.test(piece)) {
+      return true;
+    }
+    const isGlued = /[\d)_]$/.test(before);
+    const isSign = INFINITY_WORDS.test(piece) || SIGN_WORDS.test(piece) && SIGN_WORD_END.test(after);
+    const isProduct = /['’]/.test(piece) || piece === piece.toUpperCase();
+    if (isGlued || isSign || isProduct || LINK_WORDS.test(piece)) {
+      return piece === "À";
+    }
+    return piece.length > 2 || SHORT_WORDS.has(piece.toLowerCase());
+  }
+  function listPieces(line) {
+    return [...line.matchAll(PIECE_PATTERN)].map(({ 0: text, index }) => {
+      const after = line.slice(index + text.length);
+      return { text, after, isText: isWord(text, line.slice(0, index), after) };
+    });
+  }
+  function isProse(line) {
+    return listPieces(line).some(({ isText }) => isText);
+  }
+  function isTextInProse({ text, after }, isAfterText) {
+    if (LINK_WORDS.test(text)) {
+      const next = listPieces(after).find((piece) => piece.text.trim());
+      return isAfterText !== false || !next || next.isText;
+    }
+    if (/^[ày]$|^a$/.test(text)) {
+      return text === "à" || isAfterText === true && !OPERATOR_START.test(after);
+    }
+    return PUNCTUATION.test(text);
+  }
+  function splitProse(line) {
+    const segments = [];
+    for (const piece of listPieces(line)) {
+      const last = segments[segments.length - 1];
+      const isSpace = !piece.text.trim();
+      const isText = isSpace ? !last || last.isText : piece.isText || isTextInProse(piece, last ? last.isText : null);
+      if (last && last.isText === isText) {
+        last.text += piece.text;
+      } else {
+        segments.push({ isText, text: piece.text });
+      }
+    }
+    return segments;
+  }
+  function getLinkedFormula(line) {
+    const [link, formula, ...others] = splitProse(line.replace(/[\s.]+$/, ""));
+    const isLinked = formula && !others.length && link.isText && CONNECTORS.test(link.text);
+    return isLinked ? formula.text.trim() : "";
+  }
+  function removeUnit(text) {
+    return text.trim().replace(UNIT_PATTERN, "$<value>");
+  }
+  function findConclusion(line, kind) {
+    const sentence = line.replace(/[\s.!]+$/, "");
+    const text = kind === "number" ? removeUnit(sentence) : sentence;
+    const segments = splitProse(text);
+    const last = segments[segments.length - 1];
+    const previous = segments[segments.length - 2];
+    if (!last.isText && !NEGATION.test(previous ? previous.text : "")) {
+      return last.text.trim();
+    }
+    return ["set", "interval"].includes(kind) && NO_SOLUTION.test(line) ? "∅" : "";
   }
 
   // src/math/work.js
@@ -6284,8 +6371,9 @@ ${note}`;
     const values = {};
     let previousMember = "";
     return lines.map((line) => {
-      const text = normalizeLine(line).trim();
-      if (UNCHECKED_PATTERN.test(text)) {
+      const formula = isProse(line) ? getLinkedFormula(line) : line;
+      const text = normalizeLine(formula).trim();
+      if (!text || UNCHECKED_PATTERN.test(text)) {
         previousMember = "";
         return null;
       }
@@ -6308,6 +6396,9 @@ ${note}`;
     return normalizeFormula(text).replace(/\s/g, "").replace(/P(~?[A-Z])\(/g, "P_$1(");
   }
   function findStepName(line, question, kind = "") {
+    if (isProse(line)) {
+      return findStepName(findConclusion(line, kind), question, kind);
+    }
     const [, letter] = line.match(/^\s*([a-wzα-ω])\s*=/) || [];
     if (letter && WHOLE_KINDS.includes(kind)) {
       return letter;
@@ -6319,10 +6410,11 @@ ${note}`;
   function extractAnswer(kind, line) {
     const parts = line.split(/;|\bou\b|\bet\b/).map((part) => part.trim());
     const isAnswer = ["set", "interval"].includes(kind) ? parts.every((part) => !part.includes("=") || RESULT_PATTERN.test(normalizeLine(part))) : true;
-    return isAnswer ? parts.map((part) => part.slice(part.lastIndexOf("=") + 1).trim()).join(" ; ") : "";
+    return isAnswer ? parts.map((part) => part.slice(part.lastIndexOf("=") + 1).trim()).map((part) => kind === "number" ? removeUnit(part) : part).join(" ; ") : "";
   }
   function getWorkAnswer(kind, lines, current) {
-    const written = [...lines, current].map((line) => line.trim()).filter(Boolean);
+    const isPhrase = (line) => kind !== "formula" && isProse(line);
+    const written = [...lines, current].map((line) => line.trim()).filter(Boolean).map((line) => isPhrase(line) ? findConclusion(line, kind) : line);
     if (!written.length) {
       return "";
     }
@@ -6351,11 +6443,11 @@ ${note}`;
     number: "C’est bien égal, mais terminez le calcul : on demande le résultat.",
     line: "C’est bien égal, mais on demande l’équation réduite, comme y = 2x − 3."
   };
-  var NO_ANSWER_MESSAGE = "Terminez par une ligne qui donne la réponse, par exemple x = 3.";
-  var WORK_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.";
+  var NO_ANSWER_MESSAGE = "Terminez par une ligne qui donne la réponse, par exemple « donc x = 3 ».";
+  var WORK_ADVICE = "Une ligne par étape, avec Entrée. Vous pouvez aussi écrire des phrases. La dernière ligne donne votre réponse.";
   var SET_ADVICE = "Une ligne par étape, avec Entrée. Pour deux solutions : x = 1 ou x = 2. Pour aucune : ∅.";
   var SINGLE_MESSAGE = "Vous donnez une seule solution. S’il y en a une autre, ajoutez-la sur la même ligne : x = 1 ou x = 2. Sinon, validez de nouveau.";
-  var DRAFT_ADVICE = "Écrivez votre calcul ligne à ligne, avec Entrée ou ↵.";
+  var DRAFT_ADVICE = "Une ligne par étape, avec Entrée. Vous pouvez aussi écrire des phrases.";
 
   // src/components/keyboard-keys.js
   var ACTION_KEYS = {
@@ -6367,6 +6459,7 @@ ${note}`;
       name: "Clavier du téléphone",
       path: "M2 6h20v12H2zM6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10"
     },
+    abc: { action: "writeText", name: "Écrire des mots", label: "abc" },
     "↵": {
       action: "goNext",
       name: "Entrée : ligne suivante",
@@ -6420,7 +6513,7 @@ ${note}`;
         ["7", "8", "9", "/", "Δ", "⌫"],
         ["4", "5", "6", "×", first, "◀"],
         ["1", "2", "3", "−", second, "▶"],
-        ["0", ",", "=", "+", "⌨", separator]
+        ["0", ",", "=", "+", kind === "formula" ? "⌨" : "abc", separator]
       ]
     };
   }
@@ -6453,7 +6546,7 @@ ${note}`;
     return `<button class="known" data-action="${action}" data-before-answer>${label}</button>`;
   }
   function renderKeyboardLink() {
-    return `<div class="phone-only">${renderDiscreetLink("Clavier de l’application", "useAppKeyboard")}</div>`;
+    return `<div class="phone-only">${renderDiscreetLink("Clavier de maths", "useAppKeyboard")}</div>`;
   }
   function renderChip({ label, action, value, isPressed, className = "", attributes = "" }) {
     return `<button class="fc ${className}" data-action="${action}" data-value="${value}"
@@ -6466,6 +6559,16 @@ ${note}`;
     false: "<small>à revoir</small>"
   };
   function renderPreview(text) {
+    if (!isProse(text)) {
+      return renderFormulas(text);
+    }
+    return joinHtml(splitProse(text), (segment) => {
+      const html = segment.isText ? "" : renderFormulas(segment.text);
+      const [end] = segment.text.match(/\s*$/);
+      return html ? html + end : escapeHtml(segment.text);
+    });
+  }
+  function renderFormulas(text) {
     const line = normalizeLine(text).replace(/[Uu](?=\s*[[\]])/g, "∪");
     const links = line.match(new RegExp(LINK_PATTERN, "g")) || [];
     try {
@@ -6523,6 +6626,7 @@ ${note}`;
      * @return {void}
      */
     onMount() {
+      store.set("isWritingText", false);
       this.addEventListener("keydown", (event) => {
         const isWriting = this.hasLines() && !this.state.isLocked && !event.isComposing;
         if (event.key === "Enter" && isWriting && event.target.matches(".inp")) {
@@ -6581,9 +6685,9 @@ ${note}`;
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
             <p class="preview" data-visible aria-live="polite">${renderPreview(answer)}</p>
+            ${renderKeyboardLink()}
             ${message ? `<p class="advice" data-visible role="status">${message}</p>` : ""}
             ${keyboard}
-            ${renderKeyboardLink()}
             ${onSubmit ? buttons : ""}
             </div>`;
     }
@@ -6618,6 +6722,7 @@ ${note}`;
         work.lines.push(text);
       }
       work.current = "";
+      store.set("isWritingText", false);
       this.state.answer = "";
       this.state.editedLine = -1;
     }
@@ -6658,6 +6763,7 @@ ${note}`;
      * @return {void}
      */
     useAppKeyboard() {
+      store.set("isWritingText", false);
       store.set("usesPhoneKeyboard", false);
       this.refresh();
       this.find("[data-keyboard]").focus();
@@ -6885,7 +6991,7 @@ ${note}`;
   var FIELD_TAGS = "m-formula-field, m-variation-table";
   function renderKey(key) {
     const special = ACTION_KEYS[key];
-    return special ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg></button>` : `<button type="button" data-action="write" data-key="${key}">${renderKeyLabel(key)}</button>`;
+    return special ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}">${special.path ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg>` : special.label}</button>` : `<button type="button" data-action="write" data-key="${key}">${renderKeyLabel(key)}</button>`;
   }
   function renderNextKey(key) {
     const { action, name, label, path } = ACTION_KEYS[key];
@@ -7165,8 +7271,26 @@ ${note}`;
      * @return {void}
      */
     openPhoneKeyboard() {
+      this.leaveTo("usesPhoneKeyboard");
+    }
+    /**
+     * Passe au clavier du téléphone pour écrire des mots. Le clavier de maths revient à la ligne
+     * suivante.
+     *
+     * @return {void}
+     */
+    writeText() {
+      this.leaveTo("isWritingText");
+    }
+    /**
+     * Ouvre le clavier du téléphone dans le même champ.
+     *
+     * @param {string} choice Tranche de l'état qui retient ce choix.
+     * @return {void}
+     */
+    leaveTo(choice) {
       const input = this.focusInput();
-      store.set("usesPhoneKeyboard", true);
+      store.set(choice, true);
       this.hide();
       if (input) {
         input.removeAttribute("inputmode");
@@ -7511,6 +7635,7 @@ ${note}`;
      * @return {void}
      */
     useAppKeyboard() {
+      store.set("isWritingText", false);
       store.set("usesPhoneKeyboard", false);
       this.refresh();
       this.find("[data-keyboard]").focus();
@@ -13513,6 +13638,12 @@ ${note}`;
  * @file Choix entre le clavier de l’application et celui du téléphone.
  * @author Michaël Douchin
  * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Phrases dans un calcul : séparer les mots des maths, et trouver la réponse à la fin.
+ * @author Michaël Douchin
+ * @date 2026-12-31
  * @license GPL-3.0-or-later
  */
 /**
