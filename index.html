@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Matthieu 0.13.1 – © 2026 Michaël Douchin
+Matthieu 0.14.0 – © 2026 Michaël Douchin
 Programme libre, sans aucune garantie. Code : GPL-3.0-or-later. Contenu : CC BY-SA 4.0.
 
 @author Michaël Douchin
@@ -233,6 +233,15 @@ m-step-list {
 }
 .is-answered [data-before-answer] {
   display: none;
+}
+.stars {
+  margin-left: 4px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.plevels .stars {
+  margin-left: 0;
+  color: var(--fg);
 }
 
 /* src/styles/layout.css */
@@ -2398,6 +2407,15 @@ textarea {
   color: var(--link);
   font-weight: 700;
 }
+.pstep .plevels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 4px;
+}
+.plevels span {
+  white-space: nowrap;
+}
 
 /* src/styles/index.css */
 /*
@@ -2557,7 +2575,9 @@ textarea {
     LEARNED_BOX: () => LEARNED_BOX,
     LEVELS: () => LEVELS,
     LEVEL_DESCRIPTIONS: () => LEVEL_DESCRIPTIONS,
+    LEVEL_LABELS: () => LEVEL_LABELS,
     LEVEL_NAMES: () => LEVEL_NAMES,
+    LEVEL_STARS: () => LEVEL_STARS,
     MINUTE: () => MINUTE,
     MIN_ANSWERS_FOR_LEVEL: () => MIN_ANSWERS_FOR_LEVEL,
     PASS_RATE: () => PASS_RATE,
@@ -2566,6 +2586,8 @@ textarea {
   });
   var LEVELS = ["bases", "methodes", "defis"];
   var LEVEL_NAMES = { bases: "Bases", methodes: "Méthodes", defis: "Défis" };
+  var LEVEL_STARS = { bases: "★", methodes: "★★", defis: "★★★" };
+  var LEVEL_LABELS = { bases: "★ Bases", methodes: "★★ Méthodes", defis: "★★★ Défis" };
   var LEVEL_DESCRIPTIONS = {
     bases: "Reconnaître les objets du cours et appliquer une formule directement.",
     methodes: "Choisir la bonne méthode et la mener jusqu’au bout, sans guide.",
@@ -3101,7 +3123,7 @@ textarea {
   var APP = {
     "nom": "Matthieu",
     "accroche": "Les maths de première, un peu chaque jour",
-    "version": "0.13.1",
+    "version": "0.14.0",
     "date": "2026-12-30",
     "auteur": "Michaël Douchin",
     "depot": "https://github.com/mdouchin/matthieu"
@@ -3142,6 +3164,8 @@ textarea {
       { "id": "su-ari-09", "type": "question", "skill": "su-ari", "level": "methodes", "sheet": "arithmetique", "draw": "a = 1..6", "questions": [{ "expect": "choice", "answer": "Non : $u_1 - u_0 = {a+1}$, mais $u_2 - u_1 = {a+3}$.", "wrong": ["Oui, de raison {a}, le nombre devant $n$.", "Oui, de raison {a+1}, car $u_1 - u_0 = {a+1}$.", "Non, car $u_0 = 0$."], "question": "Soit $u_n = n^2 + {a}n$. Cette suite est-elle arithmétique ?", "hint": "Calculez $u_0$, $u_1$ et $u_2$.", "solution": "$u_0 = 0$, $u_1 = {a+1}$ et $u_2 = 4 + {2*a} = {2*a+4}$.\nLes deux différences sont $u_1 - u_0 = {a+1}$ et $u_2 - u_1 = {2*a+4} - {a+1} = {a+3}$.\nElles ne sont pas égales : la suite n’est pas arithmétique." }], "chapter": "suites" },
       { "id": "su-ari-10", "type": "question", "skill": "su-ari", "level": "defis", "sheet": "arithmetique-terme", "draw": "p = 2..5 ; d = 3..7 ; r = -5..6 ; k = -9..9", "where": "abs(r) > 1 ; k ≠ 0 ; k + p*r ≠ 0", "let": "n = p + d ; b = k + p*r ; c = k + n*r", "questions": [{ "expect": "sequence", "answer": "{r}n + {k}", "wrong": ["{r}n + {b}", "{k}n + {r}", "{r}n + {c}"], "question": "Une suite arithmétique vérifie $u_{p} = {b}$ et $u_{n} = {c}$. Exprimez $u_n$ en fonction de $n$.", "hint": "Trouvez la raison, puis utilisez $u_n = u_p + (n - p)r$.", "solution": "On calcule la raison :\n$r = ({c} - ({b}))/({n} - {p}) = {c-b}/{d} = {r}$\nOn part de $u_{p}$ :\n$u_n = {b} + {r}(n - {p}) = {r}n + {k}$" }], "chapter": "suites" },
       { "id": "su-ari-11", "type": "question", "skill": "su-ari", "level": "defis", "sheet": "arithmetique-terme", "draw": "m = 4..20 ; r = 2..7", "questions": [{ "expect": "number", "answer": "{m - r}", "wrong": ["{m}", "{m + r}", "{3*m - r}"], "question": "Trois termes qui se suivent d’une suite arithmétique de raison {r} ont pour somme {3*m}. Quel est le premier des trois ?", "hint": "Notez $m$ le terme du milieu.", "solution": "On note $m$ le terme du milieu. Les trois termes sont $m - {r}$, $m$ et $m + {r}$.\nLeur somme est $3m$ :\n$3m = {3*m}$\n$m = {m}$\nLe premier terme est ${m} - {r} = {m - r}$." }], "chapter": "suites" },
+      { "id": "su-ari-12", "type": "question", "skill": "su-ari", "level": "defis", "sheet": "arithmetique", "draw": "x = 2..9 ; c = 1..5", "let": "a = x + c ; b = 2*c", "questions": [{ "expect": "number", "answer": "{x}", "wrong": ["{a - b}", "{x + c}", "{-x}"], "question": "Les nombres $x$, $2x + {a}$ et $5x + {b}$ sont, dans cet ordre, trois termes qui se suivent d’une suite arithmétique. Trouvez $x$.", "hint": "Écrivez que les deux différences sont égales.", "solution": "On passe de chaque nombre au suivant en ajoutant la même raison. Les deux différences sont donc égales :\n$2x + {a} - x = 5x + {b} - (2x + {a})$\n$x + {a} = 3x + {b-a}$\n$2x = {a} - ({b-a}) = {2*a-b}$\n$x = {2*a-b}/2 = {x}$" }], "chapter": "suites" },
+      { "id": "su-ari-13", "type": "question", "skill": "su-ari", "level": "defis", "sheet": "arithmetique", "draw": "k = 2..9 ; c = 2..6", "questions": [{ "expect": "number", "answer": "{k}", "wrong": ["{k+1}", "{1/k}", "{c}"], "question": "Soit $u_0 = 1/{c}$ et $u_(n+1) = u_n/(1 + {k}u_n)$. Tous les termes sont strictement positifs. On pose $v_n = 1/u_n$. La suite $v$ est arithmétique : quelle est sa raison ?", "hint": "Écrivez $v_(n+1) = 1/u_(n+1)$, puis inversez la fraction.", "solution": "On écrit $v_(n+1)$, puis on inverse la fraction :\n$v_(n+1) = 1/u_(n+1) = (1 + {k}u_n)/u_n$\nOn sépare en deux fractions :\n$v_(n+1) = 1/u_n + ({k}u_n)/u_n = v_n + {k}$\nOn ajoute {k} à chaque étape : la raison est {k}." }], "chapter": "suites" },
       { "id": "su-geo-01", "type": "question", "skill": "su-geo", "level": "bases", "sheet": "geometrique", "draw": "a = 2..12 ; q = 2 | 3 | 4 | 5 | -2 | -3 | 1/2 | 3/2", "where": "a*q = round(a*q)", "questions": [{ "expect": "number", "answer": "{q}", "wrong": ["{1/q}", "{a*q - a}", "{-q}"], "question": "Une suite géométrique commence par $u_0 = {a}$ et $u_1 = {a*q}$. Quelle est sa raison ?", "hint": "Par quel nombre multiplie-t-on $u_0$ pour obtenir $u_1$ ?", "solution": "On divise un terme par celui qui le précède :\n$q = u_1/u_0 = {a*q}/{a} = {q}$" }], "chapter": "suites" },
       { "id": "su-geo-02", "type": "question", "skill": "su-geo", "level": "bases", "sheet": "geometrique-terme", "draw": "a = 2..9 ; q = 2 | 3 | 4 | 5 | 6 | 7 | -2 | -3 | 1/2 | 1/3", "where": "a ≠ q", "questions": [{ "expect": "sequence", "answer": "{a} × ({q})^n", "wrong": ["({a*q})^n", "{a} + {q}n", "{a} × ({q})^(n-1)"], "question": "Soit $u$ la suite géométrique avec $u_0 = {a}$ et $q = {q}$. Exprimez $u_n$ en fonction de $n$.", "hint": "On multiplie $n$ fois par la raison.", "solution": "De $u_0$ à $u_n$, on multiplie $n$ fois par la raison :\n$u_n = u_0 × q^n$\n$u_n = {a} × ({q})^n$" }], "chapter": "suites" },
       { "id": "su-geo-03", "type": "question", "skill": "su-geo", "level": "bases", "sheet": "geometrique-terme", "draw": "a = 2..9 ; q = 2 | 3 | 10 | -2 ; n = 3..5", "questions": [{ "expect": "number", "answer": "{a*q^n}", "wrong": ["{a*q*n}", "{a*q^(n+1)}", "{a + q^n}"], "question": "Soit $u$ la suite géométrique avec $u_0 = {a}$ et $q = {q}$. Calculez $u_{n}$.", "hint": "$u_n = u_0 × q^n$. La puissance d’abord.", "solution": "On calcule la puissance, puis on multiplie :\n$u_{n} = {a} × ({q})^{n} = {a} × ({q^n}) = {a*q^n}$" }], "chapter": "suites" },
@@ -3153,6 +3177,7 @@ textarea {
       { "id": "su-geo-09", "type": "question", "skill": "su-geo", "level": "defis", "sheet": "geometrique", "draw": "a = 2..5 ; m = -6..6", "where": "m ≠ 0", "let": "b = m - a*m", "questions": [{ "expect": "sequence", "answer": "{a}v_n", "wrong": ["{a}v_n + {b}", "v_n + {a}", "{-m}v_n"], "question": "Soit $u_(n+1) = {a}u_n + {b}$. On pose $v_n = u_n + {-m}$. Exprimez $v_(n+1)$ en fonction de $v_n$.", "hint": "Écrivez $v_(n+1) = u_(n+1) + {-m}$, puis remplacez $u_(n+1)$.", "solution": "On écrit $v_(n+1)$ avec sa définition, puis on remplace $u_(n+1)$ :\n$v_(n+1) = u_(n+1) + {-m}$\n$v_(n+1) = {a}u_n + {b} + {-m} = {a}u_n + {b-m}$\nOn met {a} en facteur :\n$v_(n+1) = {a}(u_n + {-m}) = {a}v_n$\nLa suite $v$ est géométrique, de raison {a}." }], "chapter": "suites" },
       { "id": "su-geo-10", "type": "question", "skill": "su-geo", "level": "defis", "sheet": "geometrique-terme", "draw": "a = 2..5 ; m = -6..6 ; c = 2..8", "where": "m ≠ 0 ; c + m ≠ 0", "questions": [{ "expect": "sequence", "answer": "{c} × {a}^n + {m}", "wrong": ["{c} × {a}^n", "{c} × {a}^n + {-m}", "{c+m} × {a}^n"], "question": "Une suite $u$ a pour premier terme $u_0 = {c + m}$. On pose $v_n = u_n + {-m}$, et on sait que $v$ est géométrique, de raison {a}. Exprimez $u_n$ en fonction de $n$.", "hint": "Calculez $v_0$, puis écrivez $v_n$ en fonction de $n$.", "solution": "On calcule $v_0$ :\n$v_0 = u_0 + {-m} = {c+m} + {-m} = {c}$\nDonc $v_n = {c} × {a}^n$. On revient à $u_n$ :\n$u_n = v_n + {m} = {c} × {a}^n + {m}$" }], "chapter": "suites" },
       { "id": "su-geo-11", "type": "question", "skill": "su-geo", "level": "defis", "sheet": "geometrique-terme", "draw": "t = 10 | 20 | 30 | 40 | 50 | 60", "let": "q = 1 + t/100 ; s = q^2*100 - 100", "questions": [{ "expect": "number", "answer": "{t}", "wrong": ["{s/2}", "{q}", "{t + 5}"], "question": "Un prix a augmenté en tout de {s} % en deux ans. Quel est le taux annuel moyen, en pourcentage ?", "hint": "On cherche $q$ positif tel que $q^2 = {dec: q^2}$.", "solution": "En deux ans, on multiplie par $1 + {s}/100 = {dec: q^2}$.\nSi on multiplie par $q$ chaque année :\n$q^2 = {dec: q^2}$\n$q$ est positif, donc $q = √{dec: q^2} = {dec: q}$.\nMultiplier par {dec: q}, c’est augmenter de {t} %." }], "chapter": "suites" },
+      { "id": "su-geo-12", "type": "question", "skill": "su-geo", "level": "defis", "sheet": "geometrique", "draw": "x = 2..9 ; q = 2 | 3 | 4", "let": "a = x*(q-1) ; b = x*(q^2-1)", "questions": [{ "expect": "number", "answer": "{x}", "wrong": ["{q}", "{a}", "{-x}"], "question": "Les nombres $x$, $x + {a}$ et $x + {b}$ sont, dans cet ordre, trois termes non nuls qui se suivent d’une suite géométrique. Trouvez $x$.", "hint": "Les deux quotients sont égaux. Faites un produit en croix.", "solution": "On passe de chaque nombre au suivant en multipliant par la même raison. Les deux quotients sont donc égaux :\n$(x + {a})/x = (x + {b})/(x + {a})$\nOn fait un produit en croix :\n$(x + {a})^2 = x(x + {b})$\n$x^2 + {2*a}x + {a^2} = x^2 + {b}x$\nLes $x^2$ s’éliminent :\n${b-2*a}x = {a^2}$\n$x = {a^2}/{b-2*a} = {x}$" }], "chapter": "suites" },
       { "id": "su-sar-01", "type": "question", "skill": "su-sar", "level": "bases", "sheet": "somme-arithmetique", "draw": "n = 10..60", "questions": [{ "expect": "number", "answer": "{n*(n+1)/2}", "wrong": ["{n*(n-1)/2}", "{n*(n+1)}", "{n*n/2}"], "question": "Calculez $1 + 2 + ⋯ + {n}$.", "hint": "$1 + 2 + ⋯ + n = n(n + 1)/2$.", "solution": "On utilise la formule, avec $n = {n}$ :\n$({n} × ({n} + 1))/2 = ({n} × {n+1})/2 = {n*(n+1)/2}$" }], "chapter": "suites" },
       { "id": "su-sar-02", "type": "question", "skill": "su-sar", "level": "bases", "sheet": "somme-arithmetique", "draw": "a = 1..9 ; b = 20..60 ; n = 6..20", "questions": [{ "expect": "number", "answer": "{n*(a+b)/2}", "wrong": ["{n*(a+b)}", "{(n+1)*(a+b)/2}", "{n*(b-a)/2}"], "question": "On ajoute {n} termes qui se suivent d’une suite arithmétique. Le premier est {a}, le dernier est {b}. Calculez la somme.", "hint": "Le nombre de termes, multiplié par la moyenne du premier et du dernier.", "solution": "On multiplie le nombre de termes par la moyenne du premier et du dernier :\n${n} × ({a} + {b})/2 = {n} × {a+b}/2 = {n*(a+b)/2}$" }], "chapter": "suites" },
       { "id": "su-sar-03", "type": "question", "skill": "su-sar", "level": "bases", "sheet": "somme-arithmetique", "draw": "p = 0..9 ; d = 5..30", "questions": [{ "expect": "number", "answer": "{d+1}", "wrong": ["{d}", "{p+d}", "{d+2}"], "question": "Combien y a-t-il de termes dans la somme $u_{p} + u_{p+1} + ⋯ + u_{p+d}$ ?", "hint": "Comptez pour $u_2 + u_3 + u_4$ : il y en a 3, et $4 - 2 = 2$.", "solution": "On soustrait les rangs, puis on ajoute 1 pour compter le premier terme :\n${p+d} - {p} + 1 = {d+1}$" }], "chapter": "suites" },
@@ -3202,6 +3227,7 @@ textarea {
       { "id": "su-lec-06", "type": "question", "skill": "su-lec", "level": "methodes", "sheet": "sens-variation", "draw": "a = 1..3 ; b = 1..3 ; s = 1 | 2 | 3", "questions": [{ "figure": "{if: s = 1 | cloud: {a} ; {a+1} ; {a+2} ; {a+4} ; {a+5} | {if: s = 2 | cloud: {a+5} ; {a+4} ; {a+2} ; {a+1} ; {a} | cloud: {a} ; {a+4} ; {a+1} ; {a+3} ; {a+2}}} | y: 0..9", "expect": "choice", "answer": "{if: s = 1 | croissante | {if: s = 2 | décroissante | ni croissante, ni décroissante}}", "wrong": ["{if: s = 1 | décroissante | croissante}", "{if: s = 3 | décroissante | ni croissante, ni décroissante}"], "question": "D’après ce nuage, que semble être la suite ?", "solution": "On suit les points de gauche à droite.\n{if: s = 1 | Chaque point est plus haut que le précédent : la suite semble croissante. | {if: s = 2 | Chaque point est plus bas que le précédent : la suite semble décroissante. | Les points montent, puis descendent, puis remontent : elle n’est ni croissante, ni décroissante.}}" }], "chapter": "suites" },
       { "id": "su-lec-07", "type": "question", "skill": "su-lec", "level": "defis", "sheet": "nuage", "draw": "a = 1 | 2 ; b = -1 | 1", "where": "d < 12 ; c ≠ a", "let": "c = 2*a + b ; d = 2*c + b", "questions": [{ "figure": "cloud: {a} ; {c} ; {d} | y: 0..12", "expect": "choice", "answer": "$u_(n+1) = 2u_n + {b}$", "wrong": ["$u_(n+1) = 2u_n + {-b}$", "$u_(n+1) = u_n + {c-a}$", "$u_(n+1) = 3u_n$"], "question": "Quelle relation ce nuage peut-il représenter ?", "hint": "Lisez les trois termes, puis essayez chaque relation.", "solution": "On lit $u_0 = {a}$, $u_1 = {c}$ et $u_2 = {d}$. On essaie $u_(n+1) = 2u_n + {b}$ :\n$u_1 = 2 × {a} + ({b}) = {c}$\n$u_2 = 2 × {c} + ({b}) = {d}$\nCette relation donne les bons termes. Les autres se trompent sur $u_1$ ou sur $u_2$." }], "chapter": "suites" },
       { "id": "su-lec-08", "type": "question", "skill": "su-lec", "level": "defis", "sheet": "limite", "draw": "b = 1..5 ; s = 1 | -1 ; d = 2..4", "where": "b + s*d ≥ 0 ; b + s*d ≤ 8", "questions": [{ "figure": "cloud: {b + s*d} ; {b + s*d/2} ; {b + s*d/4} ; {b + s*d/8} ; {b + s*d/16} ; {b + s*d/32} ; {b + s*d/64} | y: 0..9", "expect": "number", "answer": "{b}", "wrong": ["{b + s*d}", "{b + 1}", "0"], "question": "D’après ce nuage, quelle semble être la limite de la suite ?", "hint": "De quelle hauteur les points se rapprochent-ils ?", "solution": "Les points se rapprochent de plus en plus de la hauteur {b}.\nLa limite semble être {b}." }], "chapter": "suites" },
+      { "id": "su-lec-09", "type": "question", "skill": "su-lec", "level": "defis", "sheet": "nuage", "draw": "a = 1 | 2 ; b = 1..3", "questions": [{ "figure": "cloud: {b} ; {b+a} ; {b+4*a} | y: 0..12", "expect": "choice", "answer": "$u_n = {b} + {a}n^2$", "wrong": ["$u_n = {b} + {a}n$", "$u_n = {b} + {2*a}n$", "$u_n = {b} + {3*a}n - {2*a}n^2$"], "question": "Quelle suite ce nuage peut-il représenter ?", "hint": "Une formule doit donner les trois points, et non un ou deux.", "solution": "On lit $u_0 = {b}$, $u_1 = {b+a}$ et $u_2 = {b+4*a}$.\nOn essaie $u_n = {b} + {a}n^2$ :\n$u_1 = {b} + {a} × 1^2 = {b+a}$\n$u_2 = {b} + {a} × 2^2 = {b+4*a}$\nLes trois points conviennent. Chacune des autres formules se trompe sur $u_1$ ou sur $u_2$." }], "chapter": "suites" },
       { "id": "su-alg-01", "type": "question", "skill": "su-alg", "level": "bases", "sheet": "algorithmes", "draw": "a = 1..20 ; r = 2..9 ; n = 4..9", "questions": [{ "figure": "code: u = {a} | for k in range({n}): | → u = u + {r} | print(u)", "expect": "number", "answer": "{a + n*r}", "wrong": ["{a + (n-1)*r}", "{a + r}", "{a + (n+1)*r}"], "question": "Quel nombre ce programme affiche-t-il ?", "hint": "Combien de tours la boucle fait-elle ?", "solution": "`range({n})` donne {n} tours. À chaque tour, on ajoute {r} :\n${a} + {n} × {r} = {a + n*r}$" }], "chapter": "suites" },
       { "id": "su-alg-02", "type": "question", "skill": "su-alg", "level": "bases", "sheet": "algorithmes", "draw": "a = 1..6 ; b = 1..5", "let": "c = 2*a + b ; d = 2*c + b ; k = 2*d + b", "questions": [{ "figure": "code: u = {a} | for k in range(3): | → u = 2*u + {b} | print(u)", "expect": "number", "answer": "{k}", "wrong": ["{d}", "{6*a + b}", "{2*k + b}"], "question": "Quel nombre ce programme affiche-t-il ?", "hint": "Notez la valeur de `u` après chaque tour.", "solution": "La boucle fait 3 tours. On note la valeur de `u` après chacun :\n$2 × {a} + {b} = {c}$\n$2 × {c} + {b} = {d}$\n$2 × {d} + {b} = {k}$" }], "chapter": "suites" },
       { "id": "su-alg-03", "type": "question", "skill": "su-alg", "level": "bases", "sheet": "algorithmes", "draw": "p = 1..4 ; n = 6..12", "questions": [{ "expect": "choice", "answer": "de {p} à {n-1}", "wrong": ["de {p} à {n}", "de 0 à {n-1}", "de {p+1} à {n}"], "question": "Quelles valeurs `k` prend-il dans `for k in range({p}, {n}):` ?", "hint": "Le dernier nombre n’est jamais atteint.", "solution": "`range({p}, {n})` commence à {p}, et s’arrête juste avant {n} : `k` va de {p} à {n-1}." }], "chapter": "suites" },
@@ -3229,6 +3255,7 @@ textarea {
       { "id": "sd-for-06", "type": "question", "skill": "sd-for", "level": "methodes", "sheet": "formes", "draw": "n = 1..3", "questions": [{ "expect": "choice", "answer": "{if: n = 1 | la forme factorisée | {if: n = 2 | la forme canonique | la forme développée}}", "wrong": ["{if: n = 1 | la forme canonique | {if: n = 2 | la forme développée | la forme factorisée}}", "{if: n = 1 | la forme développée | {if: n = 2 | la forme factorisée | la forme canonique}}", "aucune des trois"], "question": "On connaît les trois formes d’une même fonction $f$ du second degré. Laquelle donne tout de suite {if: n = 1 | les solutions de $f(x) = 0$ | {if: n = 2 | le minimum ou le maximum de $f$ | l’image de 0}} ?", "solution": "La forme factorisée $a(x - x_1)(x - x_2)$ montre les racines : ce sont les solutions de $f(x) = 0$.\nLa forme canonique $a(x - α)^2 + β$ montre le sommet, donc le minimum ou le maximum $β$.\nLa forme développée $ax^2 + bx + c$ montre l’image de 0, car $f(0) = c$.\nIci, c’est donc {if: n = 1 | la forme factorisée | {if: n = 2 | la forme canonique | la forme développée}}." }], "chapter": "second-degre" },
       { "id": "sd-for-07", "type": "question", "skill": "sd-for", "level": "methodes", "sheet": "formes", "draw": "p = -6..6 ; q = 2..7 ; c = 1..9", "where": "p ≠ 0 ; abs(p) ≠ q", "questions": [{ "expect": "number", "answer": "{p}", "wrong": ["{-p}", "0", "{q}"], "question": "Soit $f(x) = (m - {p})x^2 + {q}x + {c}$. Pour quelle valeur de $m$ cette fonction n’est-elle *pas* du second degré ?", "solution": "$f$ est du second degré si le coefficient de $x^2$ n’est pas nul.\nCe coefficient est $m - {p}$. On cherche quand il est nul :\n$m - {p} = 0$\n$m = {p}$\nPour $m = {p}$, il reste $f(x) = {q}x + {c}$ : $f$ est une fonction affine." }], "chapter": "second-degre" },
       { "id": "sd-for-08", "type": "question", "skill": "sd-for", "level": "defis", "sheet": "formes", "draw": "a = 1 | 2 | 3 | -1 | -2 ; r = -4..4 ; s = -4..4", "where": "r < s ; r * s ≠ 0 ; r + s ≠ 0 ; abs(r) ≠ 1 ; abs(s) ≠ 1", "let": "b = -a*(r+s) ; c = a*r*s", "questions": [{ "expect": "expanded", "answer": "{a}x^2 + {b}x + {c}", "wrong": ["{a}x^2 + {-b}x + {c}", "{b}x^2 + {a}x + {c}", "{a}x^2 + {b}x + {-c}"], "question": "Soit $f(x) = ax^2 + bx + c$ avec $f(0) = {c}$, $f(1) = {a+b+c}$ et $f(-1) = {a-b+c}$. Donnez la forme développée de $f(x)$.", "hint": "Écrivez les trois égalités avec $a$, $b$ et $c$, puis ajoutez les deux dernières.", "solution": "$f(0) = c$, donc $c = {c}$.\n$f(1) = a + b + c$, donc $a + b = {a+b+c} - ({c}) = {a+b}$.\n$f(-1) = a - b + c$, donc $a - b = {a-b+c} - ({c}) = {a-b}$.\nOn ajoute les deux dernières égalités :\n$2a = {a+b} + ({a-b}) = {2*a}$\nDonc $a = {a}$, puis $b = {a+b} - ({a}) = {b}$.\n$f(x) = {a}x^2 + {b}x + {c}$" }], "chapter": "second-degre" },
+      { "id": "sd-for-09", "type": "question", "skill": "sd-for", "level": "defis", "sheet": "formes", "draw": "a = 1 | 2 | 3 | -1 | -2 ; m = -4..4 ; k = -6..6", "where": "abs(m) > 1 ; k ≠ 0 ; a*m^2 + k ≠ 0", "let": "c = a*m^2 + k", "questions": [{ "expect": "expanded", "answer": "{a}x^2 + {-2*a*m}x + {c}", "wrong": ["{a}x^2 + {2*a*m}x + {c}", "{a}x^2 + {-2*a*m}x + {k}", "{-a}x^2 + {-2*a*m}x + {c}"], "question": "Une fonction $f$ du second degré a pour sommet le point $({m} ; {k})$, et $f(0) = {c}$. Donnez la forme développée de $f(x)$.", "hint": "Écrivez la forme canonique avec $a$ inconnu, puis utilisez $f(0)$.", "solution": "Le sommet donne $α = {m}$ et $β = {k}$ dans la forme canonique :\n$f(x) = a(x - ({m}))^2 + ({k})$\nOn cherche $a$ avec $f(0) = {c}$ :\n${m^2}a + ({k}) = {c}$\n${m^2}a = {c-k}$\n$a = {c-k}/{m^2} = {a}$\nOn développe :\n$f(x) = {a}(x - ({m}))^2 + ({k}) = {a}x^2 + {-2*a*m}x + {c}$" }], "chapter": "second-degre" },
       { "id": "sd-can-01", "type": "question", "skill": "sd-can", "level": "bases", "sheet": "canonique", "draw": "a = 1..4 ; m = -6..6 ; k = -8..8 ; t = -1 | 1", "where": "m ≠ 0 ; k ≠ 0 ; abs(m) ≠ abs(k)", "questions": [{ "expect": "number", "answer": "{m}", "wrong": ["{-m}", "{k}", "{-k}"], "question": "Soit $f(x) = {t*a}(x - {m})^2 + {k}$. Quelle est l’abscisse du sommet de sa parabole ?", "hint": "Comparez avec $a(x - α)^2 + β$. Attention au signe devant $α$.", "solution": "On compare avec la forme canonique $a(x - α)^2 + β$, dont le sommet est $(α ; β)$.\n$f(x) = {t*a}(x - {m})^2 + {k}$\nOn lit $x - α = x - {m}$, donc $α = {m}$.\nL’abscisse du sommet est ${m}$." }], "chapter": "second-degre" },
       { "id": "sd-can-02", "type": "question", "skill": "sd-can", "level": "bases", "sheet": "canonique", "draw": "m = -7..7", "where": "m ≠ 0 ; abs(m) ≠ 1 ; abs(m) ≠ 2 ; abs(m) ≠ 4", "questions": [{ "expect": "number", "answer": "{m^2}", "wrong": ["{2*m}", "{4*m^2}", "{abs(m)}"], "question": "Complétez : $x^2 + {2*m}x = (x + {m})^2 - …$", "hint": "Développez $(x + {m})^2$ : qu’y a-t-il en trop ?", "solution": "On développe le carré :\n$(x + {m})^2 = x^2 + {2*m}x + {m^2}$\nIl y a ${m^2}$ en trop par rapport à $x^2 + {2*m}x$. On le retire :\n$x^2 + {2*m}x = (x + {m})^2 - {m^2}$" }], "chapter": "second-degre" },
       { "id": "sd-can-03", "type": "question", "skill": "sd-can", "level": "methodes", "sheet": "canonique", "draw": "m = -6..6 ; k = -9..9", "where": "m ≠ 0 ; k ≠ 0 ; m^2 + k ≠ 0", "let": "b = -2*m ; c = m^2 + k", "questions": [{ "expect": "canonical", "answer": "(x - {m})^2 + {k}", "wrong": ["(x + {m})^2 + {k}", "(x - {m})^2 + {c}", "(x - {m})^2 + {-k}"], "question": "Mettez $f(x) = x^2 + {b}x + {c}$ sous forme canonique.", "hint": "$x^2 + {b}x$ est le début du développement de $(x - {m})^2$.", "solution": "La moitié de ${b}$ est ${-m}$. On écrit le début du carré :\n$x^2 + {b}x = (x - {m})^2 - {m^2}$\nOn remplace dans $f(x)$, puis on réduit :\n$f(x) = x^2 + {b}x + {c} = (x - {m})^2 - {m^2} + {c} = (x - {m})^2 + {k}$" }], "chapter": "second-degre" },
@@ -3375,6 +3402,8 @@ textarea {
       { "id": "de-fon-07", "type": "question", "skill": "de-fon", "level": "methodes", "sheet": "derivees", "draw": "r = 2..9", "let": "a = r^2", "questions": [{ "expect": "number", "answer": "{1/(2*r)}", "wrong": ["{r}", "{1/r}", "{r/2}"], "question": "Soit $f(x) = √x$. Calculez $f'({a})$.", "solution": "$f'(x) = 1/(2√x)$\nOn remplace $x$ par ${a}$ :\n$f'({a}) = 1/(2√{a}) = 1/(2 × {r}) = {1/(2*r)}$" }], "chapter": "derivation" },
       { "id": "de-fon-08", "type": "question", "skill": "de-fon", "level": "defis", "sheet": "non-derivable", "draw": "n = 1..3 ; k = 2..9", "questions": [{ "expect": "choice", "answer": "{if: n = 1 | $]0 ; +∞[$ | {if: n = 2 | $]-∞ ; 0[$ et $]0 ; +∞[$ | $ℝ$}}", "wrong": ["{if: n = 1 | $[0 ; +∞[$ | $[0 ; +∞[$}", "{if: n = 1 | $ℝ$ | $]0 ; +∞[$ seulement}", "{if: n = 3 | $]-∞ ; 0[$ et $]0 ; +∞[$ | {if: n = 1 | $]-∞ ; 0[$ | $ℝ$}}"], "question": "Sur quel ensemble la fonction $f(x) = {if: n = 1 | {k}√x | {if: n = 2 | {k}/x | {k}x^3}}$ est-elle dérivable ?", "solution": "{if: n = 1 | $√x$ est définie sur $[0 ; +∞[$. | {if: n = 2 | $1/x$ est définie pour $x ≠ 0$. | $x^3$ est définie sur $ℝ$.}}\n{if: n = 1 | En 0, son taux de variation $1/√h$ devient aussi grand que l’on veut : elle n’est pas dérivable en 0. | {if: n = 2 | Sa dérivée $-1/x^2$ existe pour tout $x ≠ 0$. | Sa dérivée $3x^2$ existe pour tout réel $x$.}}\n{if: n = 1 | Elle est donc dérivable sur $]0 ; +∞[$ : on retire 0. | {if: n = 2 | Elle est dérivable sur chacun des deux intervalles. | Elle est dérivable sur $ℝ$.}}\nMultiplier par ${k}$ n’y change rien." }], "chapter": "derivation" },
       { "id": "de-fon-09", "type": "question", "skill": "de-fon", "level": "defis", "sheet": "non-derivable", "draw": "a = -6..6", "where": "a ≠ 0", "questions": [{ "expect": "number", "answer": "{a}", "wrong": ["0", "{-a}", "1"], "question": "En quelle valeur de $x$ la fonction $f(x) = |x - {a}|$ n’est-elle pas dérivable ?", "hint": "Où la courbe fait-elle un angle ?", "solution": "Une valeur absolue change d’écriture là où son contenu s’annule :\n$x - {a} = 0$\n$x = {a}$\nAvant ${a}$, $f(x) = -x + {a}$ : la pente est $-1$.\nAprès ${a}$, $f(x) = x - {a}$ : la pente est 1.\nEn ${a}$, le taux de variation vaut $-1$ d’un côté et 1 de l’autre : il n’a pas de limite.\n$f$ n’est pas dérivable en ${a}$." }], "chapter": "derivation" },
+      { "id": "de-fon-10", "type": "question", "skill": "de-fon", "level": "defis", "sheet": "derivees", "draw": "k = 2..9", "questions": [{ "expect": "number", "answer": "{k^2}", "wrong": ["{k}", "{4*k^2}", "{2*k}"], "question": "Soit $f(x) = √x$. Pour quel nombre $a > 0$ a-t-on $f'(a) = 1/{2*k}$ ?", "hint": "Écrivez $f'(a)$, puis cherchez $√a$.", "solution": "La dérivée de $√x$ est $f'(x) = 1/(2√x)$. On cherche $a$ tel que :\n$1/(2√a) = 1/{2*k}$\nLes deux fractions ont le même numérateur, donc le même dénominateur :\n$2√a = {2*k}$\n$√a = {k}$\n$a = {k}^2 = {k^2}$" }], "chapter": "derivation" },
+      { "id": "de-fon-11", "type": "question", "skill": "de-fon", "level": "defis", "sheet": "derivees", "draw": "n = 2 | 3 | 4 ; k = 2 | 3 | 5", "where": "k^(n+1) < 700", "questions": [{ "expect": "number", "answer": "{k}", "wrong": ["{k^(n+1)}", "{1/k}", "{k*n}"], "question": "Soit $f(x) = 1/x^{n}$. Pour quel nombre $a > 0$ a-t-on $f'(a) = -{n}/{k^(n+1)}$ ?", "hint": "Écrivez $f'(a)$, puis comparez les dénominateurs.", "solution": "La dérivée de $1/x^n$ est $-n/x^(n+1)$, avec ici $n = {n}$ :\n$f'(a) = -{n}/a^{n+1}$\nOn compare avec $-{n}/{k^(n+1)}$. Les dénominateurs sont égaux :\n$a^{n+1} = {k^(n+1)}$\nComme ${k}^{n+1} = {k^(n+1)}$ et $a > 0$, on a $a = {k}$." }], "chapter": "derivation" },
       { "id": "de-som-01", "type": "question", "skill": "de-som", "level": "bases", "sheet": "operations", "draw": "a = 2..6 ; t = -1 | 1 ; b = -7..7 ; c = -9..9", "where": "b ≠ 0 ; c ≠ 0", "let": "k = t*a", "questions": [{ "expect": "function", "answer": "{2*k}x + {b}", "wrong": ["{2*k}x + {b + c}", "{k}x + {b}", "{2*k}x^2 + {b}"], "question": "Soit $f(x) = {k}x^2 + {b}x + {c}$. Donnez $f'(x)$.", "hint": "Dérivez terme par terme.", "solution": "On dérive chaque terme :\n${k}x^2$ a pour dérivée ${k} × 2x$, donc ${2*k}x$.\n${b}x$ a pour dérivée ${b}$.\n${c}$ est une constante : sa dérivée est 0.\n$f'(x) = {2*k}x + {b}$" }], "chapter": "derivation" },
       { "id": "de-som-02", "type": "question", "skill": "de-som", "level": "bases", "sheet": "operations", "draw": "a = -4..4 ; b = -5..5 ; c = -7..7 ; d = -9..9", "where": "a ≠ 0 ; b ≠ 0 ; c ≠ 0 ; d ≠ 0", "questions": [{ "expect": "function", "answer": "{3*a}x^2 + {2*b}x + {c}", "wrong": ["{3*a}x^2 + {2*b}x + {c + d}", "{a}x^2 + {b}x + {c}", "{3*a}x^3 + {2*b}x^2 + {c}x"], "question": "Soit $f(x) = {a}x^3 + {b}x^2 + {c}x + {d}$. Donnez $f'(x)$.", "hint": "Les dérivées de $x^3$ et de $x^2$ sont $3x^2$ et $2x$.", "solution": "On dérive terme par terme :\n$f'(x) = {a} × 3x^2 + ({b}) × 2x + ({c}) = {3*a}x^2 + {2*b}x + {c}$" }], "chapter": "derivation" },
       { "id": "de-som-03", "type": "question", "skill": "de-som", "level": "methodes", "sheet": "operations", "draw": "a = 1..5 ; b = -7..7", "where": "b ≠ 0", "questions": [{ "expect": "function", "answer": "{3*a}x^2 + ({-b})/x^2", "wrong": ["{3*a}x^2 + ({b})/x^2", "{3*a}x^2 + ({-b})/x", "{3*a}x^2 + {b}"], "question": "Soit $f(x) = {a}x^3 + {b}/x$. Donnez $f'(x)$ pour $x ≠ 0$.", "hint": "La dérivée de $1/x$ est $-1/x^2$.", "solution": "${a}x^3$ a pour dérivée ${3*a}x^2$.\n${b}/x$ est égal à ${b} × (1/x)$. Sa dérivée est ${b} × (-1/x^2)$, donc ${-b}/x^2$.\n$f'(x) = {3*a}x^2 + ({-b})/x^2$" }], "chapter": "derivation" },
@@ -3505,6 +3534,7 @@ textarea {
       { "id": "pb-eve-05", "type": "question", "skill": "pb-eve", "level": "methodes", "sheet": "evenements", "draw": "n = 32 | 52 ; k = 1 | 2", "let": "s = n/4 ; f = 4*k ; m = s + f - k", "questions": [{ "expect": "number", "answer": "{m/n}", "wrong": ["{(m + k)/n}", "{k/n}", "{s/n}"], "question": "On tire une carte au hasard dans un jeu de {n} cartes. $A$ : « c’est un cœur » ; $B$ : « c’est {if: k = 1 | un roi | un roi ou une dame} ». Calculez $P(A ∪ B)$.", "hint": "Calculez $P(A)$, $P(B)$ et $P(A ∩ B)$. Quelles cartes sont à la fois dans $A$ et dans $B$ ?", "solution": "Il y a {n} cartes. On calcule d’abord chaque probabilité séparément.\nIl y a {s} cœurs : $P(A) = {s}/{n}$.\n{if: k = 1 | Il y a 4 rois : $P(B) = 4/{n}$. | Il y a 4 rois et 4 dames. Une carte ne peut pas être les deux à la fois, donc on additionne : $P(B) = 4/{n} + 4/{n} = 8/{n}$.}\n{if: k = 1 | Une carte est à la fois un cœur et un roi, le roi de cœur : $P(A ∩ B) = 1/{n}$. | Deux cartes sont à la fois dans $A$ et dans $B$, le roi de cœur et la dame de cœur : $P(A ∩ B) = 2/{n}$.}\n{if: k = 1 | Cette carte est comptée | Ces deux cartes sont comptées} deux fois, dans $P(A)$ et dans $P(B)$. On {if: k = 1 | la | les} retire une fois :\n$P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = {s}/{n} + {f}/{n} - {k}/{n} = {m}/{n}{if: gcd(m;n) > 1 | = {m/n} | }$" }], "chapter": "probabilites" },
       { "id": "pb-eve-06", "type": "question", "skill": "pb-eve", "level": "methodes", "sheet": "evenements", "draw": "n = 2..5", "questions": [{ "expect": "choice", "answer": "n’obtenir aucun pile", "wrong": ["obtenir exactement un pile", "obtenir au plus un pile", "obtenir au moins une face"], "question": "On lance {n} pièces. Quel est le contraire de « obtenir au moins un pile » ?", "solution": "« Au moins un » veut dire : un, ou plus.\nLe contraire est donc zéro : aucun pile, soit {n} faces." }], "chapter": "probabilites" },
       { "id": "pb-eve-07", "type": "question", "skill": "pb-eve", "level": "defis", "sheet": "evenements", "draw": "a = 25..60 ; b = 20..50 ; c = 5..18", "where": "a + b - c ≤ 90 ; a ≠ b", "let": "u = a + b - c", "questions": [{ "expect": "number", "answer": "{dec: 1 - u/100}", "wrong": ["{dec: 1 - c/100}", "{dec: u/100}", "{dec: abs(1 - (a+b)/100)}"], "question": "$P(A) = {dec: a/100}$, $P(B) = {dec: b/100}$ et $P(A ∩ B) = {dec: c/100}$. Quelle est la probabilité que ni $A$ ni $B$ ne se réalise ?", "hint": "« Ni $A$ ni $B$ » est le contraire de « $A$ ou $B$ ».", "solution": "$P(A ∪ B) = {dec: a/100} + {dec: b/100} - {dec: c/100} = {dec: u/100}$\nOn passe au contraire :\n$P(~A ∩ ~B) = 1 - P(A ∪ B) = 1 - {dec: u/100} = {dec: 1 - u/100}$" }], "chapter": "probabilites" },
+      { "id": "pb-eve-08", "type": "question", "skill": "pb-eve", "level": "defis", "sheet": "evenements", "draw": "p = 5..25 ; k = 2 | 3 | 4", "where": "(k+1)*p ≤ 90", "let": "u = (k+1)*p", "questions": [{ "expect": "number", "answer": "{dec: p/100}", "wrong": ["{dec: u/100}", "{dec: k*p/100}", "{dec: (100-u)/100/(k+1)}"], "question": "$A$ et $B$ sont incompatibles. $B$ est {k} fois plus probable que $A$. La probabilité que ni $A$ ni $B$ ne se réalise est {dec: 1 - u/100}. Calculez $P(A)$.", "hint": "Calculez d’abord $P(A ∪ B)$, puis écrivez-la avec $P(A)$ seulement.", "solution": "« $A$ ou $B$ » est le contraire de « ni $A$ ni $B$ » :\n$P(A ∪ B) = 1 - {dec: 1 - u/100} = {dec: u/100}$\n$A$ et $B$ sont incompatibles, donc on additionne. Et $P(B) = {k} × P(A)$ :\n$P(A ∪ B) = P(A) + {k} × P(A) = {k+1} × P(A)$\n$P(A) = {dec: u/100}/{k+1} = {dec: p/100}$" }], "chapter": "probabilites" },
       { "id": "pb-con-01", "type": "question", "skill": "pb-con", "level": "bases", "sheet": "conditionnelle", "draw": "a = 2..8 ; k = 1..9", "where": "a ≠ k", "questions": [{ "expect": "number", "answer": "{dec: k/10}", "wrong": ["{dec: a*a*k/1000}", "{dec: (a - a*k/10)/10}", "{dec: (10 - k)/10}"], "question": "$P(A) = {dec: a/10}$ et $P(A ∩ B) = {dec: a*k/100}$. Calculez $P_A(B)$.", "solution": "On cherche la probabilité de $B$ sachant que $A$ est réalisé. On divise l’intersection par la probabilité de ce que l’on sait, $P(A)$ :\n$P_A(B) = P(A ∩ B)/P(A) = {dec: a*k/100}/{dec: a/10} = {dec: k/10}$" }], "chapter": "probabilites" },
       { "id": "pb-con-02", "type": "question", "skill": "pb-con", "level": "bases", "sheet": "conditionnelle", "draw": "p = 30 | 40 | 60 | 70 | 80", "questions": [{ "expect": "choice", "answer": "$P_F(S)$", "wrong": ["$P(F ∩ S)$", "$P_S(F)$", "$P(S)$"], "question": "On choisit un élève au hasard. $F$ : « c’est une fille » ; $S$ : « il suit la spécialité maths ». On lit : « Parmi les filles, {p} % suivent la spécialité maths. » Que vaut {dec: p/100} ?", "hint": "Dans quel groupe ce pourcentage est-il calculé ?", "solution": "« Parmi les filles » : on sait déjà que l’élève est une fille.\nC’est la probabilité de $S$ sachant $F$ : $P_F(S) = {dec: p/100}$." }], "chapter": "probabilites" },
       { "id": "pb-con-03", "type": "question", "skill": "pb-con", "level": "bases", "sheet": "conditionnelle", "draw": "p = 15 | 20 | 25 | 35", "questions": [{ "expect": "choice", "answer": "$P(F ∩ S)$", "wrong": ["$P_F(S)$", "$P_S(F)$", "$P(F)$"], "question": "On choisit un élève au hasard. $F$ : « c’est une fille » ; $S$ : « il suit la spécialité maths ». On lit : « {p} % des élèves sont des filles qui suivent la spécialité maths. » Que vaut {dec: p/100} ?", "hint": "Ce pourcentage est calculé parmi tous les élèves.", "solution": "Le pourcentage porte sur tous les élèves, pas seulement sur les filles.\nL’élève est une fille *et* suit la spécialité : $P(F ∩ S) = {dec: p/100}$." }], "chapter": "probabilites" },
@@ -3513,6 +3543,7 @@ textarea {
       { "id": "pb-con-06", "type": "question", "skill": "pb-con", "level": "methodes", "sheet": "conditionnelle", "draw": "k = 3..6", "let": "c = round((7 - k)/2)", "questions": [{ "expect": "number", "answer": "{c/3}", "wrong": ["{c/6}", "1/2", "5/6"], "question": "On lance un dé équilibré. $A$ : « le résultat est pair » ; $B$ : « le résultat est supérieur ou égal à {k} ». Calculez $P_A(B)$.", "hint": "Parmi 2, 4 et 6, combien conviennent ?", "solution": "On sait que le résultat est pair : il ne reste que trois cas possibles, 2, 4 et 6.\n{if: k ≤ 4 | Parmi eux, 4 et 6 sont supérieurs ou égaux à {k} : cela fait 2 cas. | Parmi eux, seul 6 est supérieur ou égal à {k} : cela fait 1 cas.}\nCes trois cas ont la même probabilité. On divise les cas favorables par les cas possibles :\n$P_A(B) = {c}/3$" }], "chapter": "probabilites" },
       { "id": "pb-con-07", "type": "question", "skill": "pb-con", "level": "methodes", "sheet": "conditionnelle", "draw": "a = 2..8 ; k = 1..9", "where": "k ≠ 5 ; a ≠ 10 - k", "questions": [{ "expect": "number", "answer": "{dec: (10 - k)/10}", "wrong": ["{dec: k/10}", "{dec: 1 - a*k/100}", "{dec: (10 - a)/10}"], "question": "$P(A) = {dec: a/10}$ et $P(A ∩ B) = {dec: a*k/100}$. Calculez $P_A(~B)$.", "hint": "Calculez d’abord $P_A(B)$.", "solution": "$P_A(B) = P(A ∩ B)/P(A) = {dec: a*k/100}/{dec: a/10} = {dec: k/10}$\nSachant $A$, soit $B$ se réalise, soit son contraire :\n$P_A(~B) = 1 - P_A(B) = 1 - {dec: k/10} = {dec: (10 - k)/10}$" }], "chapter": "probabilites" },
       { "id": "pb-con-08", "type": "question", "skill": "pb-con", "level": "defis", "sheet": "conditionnelle", "questions": [{ "expect": "number", "answer": "1/3", "wrong": ["1/2", "1/4", "2/3"], "question": "Une famille a deux enfants. On suppose que chaque enfant est une fille ou un garçon avec la même probabilité, indépendamment de l’autre. On sait que l’un des deux au moins est une fille. Quelle est la probabilité que les deux soient des filles ?", "hint": "Écrivez les quatre cas possibles : FF, FG, GF, GG.", "solution": "Les quatre cas FF, FG, GF et GG ont la même probabilité.\nSachant qu’il y a au moins une fille, il reste trois cas : FF, FG et GF.\nUn seul convient : la probabilité est $1/3$.\nLa réponse $1/2$ serait juste si l’on savait que *l’aîné* est une fille." }], "chapter": "probabilites" },
+      { "id": "pb-con-09", "type": "question", "skill": "pb-con", "level": "defis", "sheet": "conditionnelle", "draw": "a = 20 | 40 | 50 | 60 ; k = 1..7 ; d = 10..30", "where": "a + d ≤ 95 ; a ≠ d + a*k/10 ; k*10 ≠ d + a*k/10", "let": "c = a*k/10 ; b = c + d ; u = a + d", "questions": [{ "expect": "number", "answer": "{dec: k/10}", "wrong": ["{dec: c/100}", "{c/b}", "{dec: b/100}"], "question": "$P(A) = {dec: a/100}$, $P(B) = {dec: b/100}$ et $P(A ∪ B) = {dec: u/100}$. Calculez $P_A(B)$.", "hint": "Il manque $P(A ∩ B)$. Quelle formule relie l’union et l’intersection ?", "solution": "On cherche d’abord l’intersection :\n$P(A ∩ B) = P(A) + P(B) - P(A ∪ B)$\n$P(A ∩ B) = {dec: a/100} + {dec: b/100} - {dec: u/100} = {dec: c/100}$\nOn divise par $P(A)$ :\n$P_A(B) = {dec: c/100}/{dec: a/100} = {dec: k/10}$" }], "chapter": "probabilites" },
       { "id": "pb-tab-01", "type": "question", "skill": "pb-tab", "level": "bases", "sheet": "tableau-croise", "draw": "a = 10..45 ; b = 8..35 ; c = 10..45 ; d = 8..35", "where": "n ≤ 140 ; a ≠ c ; b ≠ c ; a ≠ b ; a ≠ d", "let": "n = a + b + c + d", "questions": [{ "figure": "grid: ; Demi-pens. ; Externes ; Total | Filles ; {a} ; {b} ; {a+b} | Garçons ; {c} ; {d} ; {c+d} | Total ; {a+c} ; {b+d} ; {n}", "expect": "number", "answer": "{(a+b)/n}", "wrong": ["{(c+d)/n}", "{a/n}", "{a/(a+b)}"], "question": "On choisit un élève au hasard. Quelle est la probabilité que ce soit une fille ?", "solution": "Il y a {a+b} filles sur {n} élèves : la probabilité est ${a+b}/{n}{if: gcd(a+b;n) > 1 | = {(a+b)/n} | }$." }], "chapter": "probabilites" },
       { "id": "pb-tab-02", "type": "question", "skill": "pb-tab", "level": "bases", "sheet": "tableau-croise", "draw": "a = 10..45 ; b = 8..35 ; c = 10..45 ; d = 8..35", "where": "n ≤ 140 ; a ≠ c ; b ≠ c ; a ≠ b ; a ≠ d", "let": "n = a + b + c + d", "questions": [{ "figure": "grid: ; Demi-pens. ; Externes ; Total | Filles ; {a} ; {b} ; {a+b} | Garçons ; {c} ; {d} ; {c+d} | Total ; {a+c} ; {b+d} ; {n}", "expect": "number", "answer": "{a/n}", "wrong": ["{a/(a+b)}", "{a/(a+c)}", "{(a+b)/n}"], "question": "On choisit un élève au hasard. Quelle est la probabilité que ce soit une fille demi-pensionnaire ?", "hint": "L’élève est choisi parmi tous.", "solution": "{a} élèves sont à la fois des filles et demi-pensionnaires, sur {n} élèves au total.\nLa probabilité est ${a}/{n}{if: gcd(a;n) > 1 | = {a/n} | }$. C’est une intersection." }], "chapter": "probabilites" },
       { "id": "pb-tab-03", "type": "question", "skill": "pb-tab", "level": "bases", "sheet": "tableau-croise", "draw": "a = 10..45 ; b = 8..35 ; c = 10..45 ; d = 8..35", "where": "n ≤ 140 ; a ≠ c ; b ≠ c ; a ≠ b ; a ≠ d", "let": "n = a + b + c + d", "questions": [{ "figure": "grid: ; Demi-pens. ; Externes ; Total | Filles ; {a} ; {b} ; {a+b} | Garçons ; {c} ; {d} ; {c+d} | Total ; {a+c} ; {b+d} ; {n}", "expect": "number", "answer": "{a/(a+b)}", "wrong": ["{a/n}", "{a/(a+c)}", "{b/(a+b)}"], "question": "On choisit une *fille* au hasard. Quelle est la probabilité qu’elle soit demi-pensionnaire ?", "hint": "Regardez seulement la ligne « Filles ».", "solution": "On choisit parmi les {a+b} filles. {a} sont demi-pensionnaires.\nLa probabilité est ${a}/{a+b}{if: gcd(a;a+b) > 1 | = {a/(a+b)} | }$.\nC’est une probabilité conditionnelle : on divise par le total de la ligne." }], "chapter": "probabilites" },
@@ -3522,6 +3553,7 @@ textarea {
       { "id": "pb-tab-07", "type": "question", "skill": "pb-tab", "level": "methodes", "sheet": "tableau-croise", "draw": "a = 10..45 ; b = 8..35 ; c = 10..45 ; d = 8..35", "where": "n ≤ 140 ; a ≠ c ; b ≠ c ; a ≠ b ; a ≠ d", "let": "n = a + b + c + d", "questions": [{ "figure": "grid: ; Demi-pens. ; Externes ; Total | Filles ; {a} ; {b} ; {a+b} | Garçons ; {c} ; {d} ; {c+d} | Total ; {a+c} ; {b+d} ; {n}", "expect": "number", "answer": "{(a+b+c)/n}", "wrong": ["{(2*a+b+c)/n}", "{a/n}", "{(b+c)/n}"], "question": "On choisit un élève au hasard. $F$ : « c’est une fille » ; $D$ : « il est demi-pensionnaire ». Calculez $P(F ∪ D)$.", "hint": "Quels élèves ne sont ni l’un ni l’autre ?", "solution": "Le contraire de $F ∪ D$ est « c’est un garçon externe » : {d} élèves.\n$P(F ∪ D) = 1 - {d}/{n} = {a+b+c}/{n}{if: gcd(a+b+c;n) > 1 | = {(a+b+c)/n} | }$" }], "chapter": "probabilites" },
       { "id": "pb-tab-08", "type": "question", "skill": "pb-tab", "level": "defis", "sheet": "tableau-croise", "draw": "n = 200 | 400 | 500 ; p = 40 | 45 | 55 | 60 ; q = 20 | 30 | 40 | 60 ; e = 11..40", "let": "f = n*p/100 ; g = f*q/100 ; t = g + e", "questions": [{ "expect": "number", "answer": "{e}", "wrong": ["{t}", "{n - f}", "{g}"], "question": "Un lycée compte {n} élèves en première, dont {p} % de filles. {q} % des filles font du sport au lycée. En tout, {t} élèves de première font du sport au lycée. Combien de garçons en font ?", "hint": "Construisez le tableau, en commençant par le nombre de filles.", "solution": "Nombre de filles : ${p}/100 × {n} = {f}$.\nFilles qui font du sport : ${q}/100 × {f} = {g}$.\nGarçons qui en font : ${t} - {g} = {e}$." }], "chapter": "probabilites" },
       { "id": "pb-tab-09", "type": "question", "skill": "pb-tab", "level": "defis", "sheet": "independance", "draw": "n = 100 | 200 ; r = 2 | 3 | 4 | 6 | 7 ; k = 2 | 3 | 6 | 8", "where": "r ≠ k", "let": "a = n*r/10 ; b = n*k/10 ; c = a*b/n", "questions": [{ "figure": "grid: ; $B$ ; $~B$ ; Total | $A$ ; ? ; ; {a} | $~A$ ; ; ; {n-a} | Total ; {b} ; {n-b} ; {n}", "expect": "number", "answer": "{c}", "wrong": ["{min(a;b)}", "{a/2}", "{b/2}"], "question": "On choisit une personne au hasard parmi ces {n}. Quel effectif faut-il à la place du point d’interrogation pour que $A$ et $B$ soient indépendants ?", "hint": "Il faut $P(A ∩ B) = P(A) × P(B)$.", "solution": "$P(A) × P(B) = {a}/{n} × {b}/{n} = {dec: r/10} × {dec: k/10} = {dec: r*k/100}$\nL’effectif cherché est ${dec: r*k/100} × {n} = {c}$.\nVérification dans la ligne $A$ : ${c}/{a} = {dec: k/10}$, comme dans tout le tableau." }], "chapter": "probabilites" },
+      { "id": "pb-tab-10", "type": "question", "skill": "pb-tab", "level": "defis", "sheet": "tableau-croise", "draw": "n = 200 | 400 | 500 ; p = 40 | 45 | 55 | 60 ; q = 20 | 25 | 40 | 50 ; r = 10 | 20 | 30 | 60", "where": "g = round(g) ; h = round(h) ; q ≠ r ; g ≠ h ; g/(g+h) ≠ q/100", "let": "f = n*p/100 ; m = n - f ; g = f*q/100 ; h = m*r/100 ; s = g + h", "questions": [{ "expect": "number", "answer": "{g/(g+h)}", "wrong": ["{q/100}", "{g/n}", "{h/(g+h)}"], "question": "Un lycée compte {n} élèves, dont {f} filles. {q} % des filles et {r} % des garçons sont internes. On choisit un *interne* au hasard. Quelle est la probabilité que ce soit une fille ?", "hint": "Remplissez un tableau avec les effectifs, puis divisez par le nombre d’internes.", "solution": "Filles internes : ${q}/100 × {f} = {g}$.\nIl y a ${n} - {f} = {m}$ garçons. Garçons internes : ${r}/100 × {m} = {h}$.\nOn met ces effectifs dans un tableau :\ngrid: ; Internes ; Externes ; Total | Filles ; {g} ; {f-g} ; {f} | Garçons ; {h} ; {m-h} ; {m} | Total ; {g+h} ; {n-g-h} ; {n}\nOn sait que l’élève est interne : on divise par le total des internes.\n${g}/{g+h}{if: gcd(g;s) > 1 | = {g/s} | }$" }], "chapter": "probabilites" },
       { "id": "pb-arb-01", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A ? [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: 1-p/10}", "wrong": ["{dec: p/10}", "{dec: 1-r/10}", "{dec: r/10}"], "question": "Quelle probabilité faut-il écrire à la place du point d’interrogation ?", "solution": "La somme des probabilités des branches qui partent d’un même point vaut 1.\n$P(~A) = 1 - {dec: p/10} = {dec: 1-p/10}$" }], "chapter": "probabilites" },
       { "id": "pb-arb-12", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 20 | 30 | 40 | 60 | 70 ; q = 70 | 80 | 90 ; r = 10 | 20 | 30", "where": "p ≠ r ; p ≠ q ; q + r ≠ 100 ; p + q ≠ 100 ; p + r ≠ 100", "questions": [{ "expect": "choice", "answer": "tree: I {dec: p/100} [C {dec: q/100} ; ~C {dec: 1-q/100}] ; ~I {dec: 1-p/100} [C {dec: r/100} ; ~C {dec: 1-r/100}]", "wrong": ["tree: I {dec: p/100} [C {dec: r/100} ; ~C {dec: 1-r/100}] ; ~I {dec: 1-p/100} [C {dec: q/100} ; ~C {dec: 1-q/100}]", "tree: C {dec: p/100} [I {dec: q/100} ; ~I {dec: 1-q/100}] ; ~C {dec: 1-p/100} [I {dec: r/100} ; ~I {dec: 1-r/100}]"], "question": "Au lycée, {p} % des élèves sont internes. {q} % des internes déjeunent à la cantine, et {r} % des autres élèves. $I$ : « l’élève est interne » ; $C$ : « il déjeune à la cantine ». Quel arbre convient ?", "hint": "Commencez par ce que l’on connaît pour tous les élèves.", "solution": "On connaît la proportion d’internes parmi *tous* les élèves : c’est le premier niveau, avec $P(I) = {dec: p/100}$ et $P(~I) = 1 - {dec: p/100} = {dec: 1-p/100}$.\n« {q} % des internes » : on sait que l’élève est interne, donc $P_I(C) = {dec: q/100}$. Cette branche part de $I$.\n« {r} % des autres élèves » : $P_~I(C) = {dec: r/100}$. Cette branche part de $~I$.\nOn complète avec des sommes égales à 1." }], "chapter": "probabilites" },
       { "id": "pb-arb-13", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9 ; t = 0 | 1 | 2 ; e = -1 | 1", "where": "p ≠ 5 ; q ≠ r ; 10 - p + e > 0 ; 10 - p + e < 10 ; 10 - q + e > 0 ; 10 - q + e < 10 ; 10 - r + e > 0 ; 10 - r + e < 10", "let": "a = 10 - p + e*max(0;1-t) ; b = 10 - q + e*(1 - abs(t-1)) ; c = 10 - r + e*max(0;t-1)", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: b/10}] ; ~A {dec: a/10} [B {dec: r/10} ; ~B {dec: c/10}]", "expect": "choice", "answer": "{if: t = 0 | dans les deux branches du départ | {if: t = 1 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}}", "wrong": ["{if: t = 0 | dans les deux branches qui partent de $A$ | dans les deux branches du départ}", "{if: t = 2 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}"], "question": "Un élève s’est trompé dans cet arbre. Où est l’erreur ?", "hint": "Vérifiez la somme des branches qui partent de chaque point.", "solution": "On additionne les branches qui partent de chaque point :\nDépart : ${dec: p/10} + {dec: a/10}$, soit {dec: (p+a)/10}.\nDepuis $A$ : ${dec: q/10} + {dec: b/10}$, soit {dec: (q+b)/10}.\nDepuis $~A$ : ${dec: r/10} + {dec: c/10}$, soit {dec: (r+c)/10}.\nChaque somme doit valoir 1. L’erreur est {if: t = 0 | dans les deux branches du départ | {if: t = 1 | dans les deux branches qui partent de $A$ | dans les deux branches qui partent de $~A$}}." }], "chapter": "probabilites" },
@@ -3535,6 +3567,9 @@ textarea {
       { "id": "pb-arb-09", "type": "question", "skill": "pb-arb", "level": "bases", "sheet": "intersection", "draw": "r = 3..7 ; b = 2..5", "let": "n = r + b", "questions": [{ "expect": "number", "answer": "{r*(r-1)/(n*(n-1))}", "wrong": ["{r*r/(n*n)}", "{(r-1)/(n-1)}", "{r/n}"], "question": "Une urne contient {r} boules rouges et {b} bleues. On tire deux boules, l’une après l’autre, sans remise. Quelle est la probabilité d’obtenir deux boules rouges ?", "hint": "Au deuxième tirage, il manque une boule rouge.", "solution": "Premier tirage : la probabilité d’une rouge est ${r}/{n}$.\nSecond tirage, sachant que la première est rouge : ${r-1}/{n-1}$.\n${r}/{n} × {r-1}/{n-1} = {r*(r-1)}/{n*(n-1)} = {r*(r-1)/(n*(n-1))}$" }], "chapter": "probabilites" },
       { "id": "pb-arb-10", "type": "question", "skill": "pb-arb", "level": "methodes", "sheet": "arbre", "questions": [{ "expect": "choice", "answer": "$P_A(B) + P_A(~B)$", "wrong": ["$P_A(B) + P_~A(B)$", "$P(A) + P_A(B)$", "$P(A ∩ B) + P(~A ∩ B)$"], "question": "$A$ et $B$ sont deux événements quelconques, de probabilités ni nulles ni égales à 1. Quelle somme est toujours égale à 1 ?", "hint": "Sur un arbre, quelles branches partent du même point ?", "solution": "Les branches vers $B$ et vers $~B$ qui partent de $A$ ont pour somme 1.\n$P_A(B)$ et $P_~A(B)$ sont sur des branches différentes, sans lien entre elles." }], "chapter": "probabilites" },
       { "id": "pb-arb-11", "type": "question", "skill": "pb-arb", "level": "methodes", "sheet": "intersection", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "expect": "number", "answer": "{dec: p*(10-q)/100}", "wrong": ["{dec: p*q/100}", "{dec: 1-p*q/100}", "{dec: 1-q/10}"], "question": "$P(A) = {dec: p/10}$, $P_A(B) = {dec: q/10}$. Calculez $P(A ∩ ~B)$.", "hint": "Calculez d’abord $P_A(~B)$.", "solution": "$P_A(~B) = 1 - {dec: q/10} = {dec: 1-q/10}$\n$P(A ∩ ~B) = P(A) × P_A(~B) = {dec: p/10} × {dec: 1-q/10} = {dec: p*(10-q)/100}$" }], "chapter": "probabilites" },
+      { "id": "pb-arb-14", "type": "question", "skill": "pb-arb", "level": "defis", "sheet": "arbre", "draw": "m = 2..5 ; k = 2..6", "where": "m ≠ k ; 1 + m + k ≠ 2*k", "let": "s = 1 + m + k", "questions": [{ "expect": "number", "answer": "{k/s}", "wrong": ["{1/s}", "{m/s}", "{k/(m+k)}"], "question": "D’un même point d’un arbre partent trois branches, vers $A$, $B$ et $C$. $B$ est {m} fois plus probable que $A$, et $C$ est {k} fois plus probable que $A$. Quelle probabilité écrit-on sur la branche de $C$ ?", "hint": "Notez $x$ la probabilité de $A$. Que vaut la somme des trois branches ?", "solution": "On note $x$ la probabilité de $A$. Celle de $B$ est ${m}x$, celle de $C$ est ${k}x$.\nLa somme des branches qui partent d’un même point vaut 1 :\n$x + {m}x + {k}x = 1$\n${s}x = 1$\n$x = 1/{s}$\nSur la branche de $C$, on écrit ${k}x = {k} × 1/{s} = {k/s}$." }], "chapter": "probabilites" },
+      { "id": "pb-arb-15", "type": "question", "skill": "pb-arb", "level": "defis", "sheet": "arbre", "draw": "n = 200 | 300 | 400 ; i = 40 | 50 | 60 | 80 ; c = 20 | 25 | 30 | 35 | 40 | 45 ; d = 50 | 60 | 80 | 90 | 100 | 120 | 140 | 150", "where": "c < i ; d < n - i ; d/(n-i) ≠ c/i", "let": "t = c + d", "questions": [{ "expect": "number", "answer": "{d/(n-i)}", "wrong": ["{t/n}", "{d/n}", "{c/i}"], "question": "Un lycée a {n} élèves, dont {i} internes. {t} élèves déjeunent à la cantine, et parmi eux, {c} sont internes. $I$ : « l’élève est interne » ; $C$ : « il déjeune à la cantine ». On construit un arbre qui commence par $I$ et $~I$. Quelle probabilité écrit-on sur la branche de $~I$ vers $C$ ?", "hint": "Cette branche porte $P_~I(C)$. Combien d’élèves ne sont pas internes ? Combien d’entre eux déjeunent à la cantine ?", "solution": "Cette branche porte $P_~I(C)$ : on ne regarde que les élèves qui ne sont pas internes.\nIls sont ${n} - {i} = {n-i}$.\nParmi eux, ${t} - {c} = {d}$ déjeunent à la cantine.\n$P_~I(C) = {d}/{n-i}{if: gcd(d;n-i) > 1 | = {d/(n-i)} | }$" }], "chapter": "probabilites" },
+      { "id": "pb-arb-16", "type": "question", "skill": "pb-arb", "level": "defis", "sheet": "intersection", "draw": "r = 2..6 ; b = 2..6", "where": "r ≠ b", "let": "n = r + b", "questions": [{ "expect": "number", "answer": "{1 - b*(b-1)/(n*(n-1))}", "wrong": ["{1 - b*b/(n*n)}", "{b*(b-1)/(n*(n-1))}", "{r*(r-1)/(n*(n-1))}"], "question": "Une urne contient {r} boules rouges et {b} bleues. On tire deux boules, l’une après l’autre, sans remise. Quelle est la probabilité d’obtenir au moins une rouge ?", "hint": "Le contraire de « au moins une rouge » est « deux bleues ».", "solution": "Le contraire de « au moins une rouge » est « deux bleues ». On suit ce chemin de l’arbre :\n${b}/{n} × {b-1}/{n-1} = {b*(b-1)/(n*(n-1))}$\nOn passe au contraire :\n$1 - {b*(b-1)/(n*(n-1))} = {1 - b*(b-1)/(n*(n-1))}$" }], "chapter": "probabilites" },
       { "id": "pb-tot-01", "type": "question", "skill": "pb-tot", "level": "bases", "sheet": "totales", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "let": "t = (p*q + (10-p)*r)/100", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: t}", "wrong": ["{dec: p*q/100}", "{dec: (q+r)/10}", "{dec: (q+r)/20}"], "question": "Calculez $P(B)$.", "hint": "Deux chemins mènent à $B$.", "solution": "On additionne les deux chemins qui mènent à $B$ :\n$P(B) = P(A ∩ B) + P(~A ∩ B)$\n$P(A ∩ B) = {dec: p/10} × {dec: q/10} = {dec: p*q/100}$\n$P(~A ∩ B) = {dec: 1-p/10} × {dec: r/10} = {dec: (10-p)*r/100}$\n$P(B) = {dec: p*q/100} + {dec: (10-p)*r/100} = {dec: t}$" }], "chapter": "probabilites" },
       { "id": "pb-tot-02", "type": "question", "skill": "pb-tot", "level": "bases", "sheet": "totales", "questions": [{ "expect": "choice", "answer": "$P(B) = P(A ∩ B) + P(~A ∩ B)$", "wrong": ["$P(B) = P_A(B) + P_~A(B)$", "$P(B) = P(A) × P_A(B)$", "$P(B) = P(A ∩ B) + P(A ∩ ~B)$"], "question": "$A$ et $B$ sont deux événements. Quelle égalité donne toujours $P(B)$ ?", "solution": "Quand $B$ se réalise, c’est soit avec $A$, soit avec $~A$.\nOn additionne donc $P(A ∩ B)$ et $P(~A ∩ B)$ : ce sont les probabilités totales." }], "chapter": "probabilites" },
       { "id": "pb-tot-03", "type": "question", "skill": "pb-tot", "level": "bases", "sheet": "totales", "draw": "a = 5..45 ; b = 5..45", "where": "a ≠ b", "questions": [{ "expect": "number", "answer": "{dec: (a+b)/100}", "wrong": ["{dec: a*b/10000}", "{dec: abs(a-b)/100}", "{dec: 1-(a+b)/100}"], "question": "$P(A ∩ B) = {dec: a/100}$ et $P(~A ∩ B) = {dec: b/100}$. Calculez $P(B)$.", "solution": "$B$ se réalise soit avec $A$, soit avec $~A$ :\n$P(B) = P(A ∩ B) + P(~A ∩ B) = {dec: a/100} + {dec: b/100} = {dec: (a+b)/100}$" }], "chapter": "probabilites" },
@@ -3573,6 +3608,7 @@ textarea {
       { "id": "pb-rep-12", "type": "question", "skill": "pb-rep", "level": "defis", "sheet": "bernoulli", "draw": "p = 1..9", "where": "p ≠ 5", "let": "q = 10 - p ; k = p*p*p ; m = 3*p*p*q", "questions": [{ "expect": "number", "answer": "{dec: (k+m)/1000}", "wrong": ["{dec: m/1000}", "{dec: k/1000}", "{dec: 1-(k+m)/1000}"], "question": "On répète 3 fois, de façon indépendante, une épreuve dont la probabilité de succès est {dec: p/10}. Quelle est la probabilité d’obtenir au moins deux succès ?", "hint": "Au moins deux, c’est deux ou trois.", "solution": "Trois succès : $({dec: p/10})^3 = {dec: k/1000}$.\nExactement deux succès, trois chemins : $3 × ({dec: p/10})^2 × {dec: q/10} = {dec: m/1000}$.\nOn additionne : ${dec: k/1000} + {dec: m/1000} = {dec: (k+m)/1000}$." }], "chapter": "probabilites" },
       { "id": "pb-rep-13", "type": "question", "skill": "pb-rep", "level": "bases", "sheet": "bernoulli", "draw": "p = 1..9", "where": "p ≠ 5", "let": "q = 10 - p", "questions": [{ "expect": "number", "answer": "{dec: p*q*q/1000}", "wrong": ["{dec: 3*p*q*q/1000}", "{dec: p*p*q/1000}", "{dec: p*q/100}"], "question": "On répète 3 fois, de façon indépendante, une épreuve dont la probabilité de succès est {dec: p/10}. Quelle est la probabilité d’obtenir, *dans cet ordre*, un succès puis deux échecs ?", "solution": "Un seul chemin convient : S, E, E. La probabilité d’un échec est {dec: q/10}.\n${dec: p/10} × {dec: q/10} × {dec: q/10} = {dec: p*q*q/1000}$" }], "chapter": "probabilites" },
       { "id": "pb-rep-14", "type": "question", "skill": "pb-rep", "level": "bases", "sheet": "epreuves", "questions": [{ "expect": "choice", "answer": "on tire une carte, on la remet, on mélange, puis on en tire une autre", "wrong": ["on tire une carte, puis une autre, sans remettre la première", "on choisit deux délégués, l’un après l’autre, dans une classe", "on tire deux boules en même temps dans une urne"], "question": "Dans quelle situation les deux épreuves sont-elles indépendantes ?", "solution": "Quand la carte est remise, le second tirage se fait dans les mêmes conditions que le premier.\nDans les autres cas, le premier choix change ce qui reste pour le second." }], "chapter": "probabilites" },
+      { "id": "pb-rep-15", "type": "question", "skill": "pb-rep", "level": "defis", "sheet": "epreuves", "draw": "p = 1..9", "where": "p ≠ 5", "let": "q = 10 - p", "questions": [{ "expect": "number", "answer": "{dec: p/10}", "wrong": ["{dec: q/10}", "{dec: 1 - q*q/100}", "{dec: q*q/200}"], "question": "Un archer touche la cible avec la même probabilité à chaque tir, et ses tirs sont indépendants. La probabilité qu’il rate deux tirs de suite est {dec: q*q/100}. Quelle est la probabilité qu’il touche la cible à un tir ?", "hint": "Notez $x$ la probabilité de rater un tir. Que vaut $x^2$ ?", "solution": "On note $x$ la probabilité de rater un tir. Les tirs sont indépendants, donc on multiplie :\n$x^2 = {dec: q*q/100}$\nUne probabilité est positive, donc $x = √{dec: q*q/100} = {dec: q/10}$.\nToucher est le contraire de rater :\n$1 - {dec: q/10} = {dec: p/10}$" }], "chapter": "probabilites" },
       { "id": "pb-lec-01", "type": "question", "skill": "pb-lec", "level": "bases", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: q/10}", "wrong": ["{dec: p/10}", "{dec: r/10}", "{dec: p*q/100}"], "question": "Lisez $P_A(B)$ sur l’arbre.", "solution": "On part de $A$, puis on suit la branche vers $B$ : on lit {dec: q/10}." }], "chapter": "probabilites" },
       { "id": "pb-lec-02", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "arbre", "draw": "p = 2..8 ; q = 1..9 ; r = 1..9", "where": "q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10", "questions": [{ "figure": "tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]", "expect": "number", "answer": "{dec: 1-r/10}", "wrong": ["{dec: 1-q/10}", "{dec: 1-p/10}", "{dec: r/10}"], "question": "Lisez $P_~A(~B)$ sur l’arbre.", "solution": "On part de $~A$, puis on suit la branche vers $~B$ : on lit {dec: 1-r/10}." }], "chapter": "probabilites" },
       { "id": "pb-lec-03", "type": "question", "skill": "pb-lec", "level": "methodes", "sheet": "intersection", "draw": "t = 0 | 1 | 2", "questions": [{ "figure": "tree: A{if: t = 0 | * | } [B ; ~B{if: t = 0 | * | }] ; ~A{if: t > 0 | * | } [B{if: t = 1 | * | } ; ~B{if: t = 2 | * | }]", "expect": "choice", "answer": "{if: t = 0 | $A ∩ ~B$ | {if: t = 1 | $~A ∩ B$ | $~A ∩ ~B$}}", "wrong": ["{if: t = 0 | $A ∪ ~B$ | {if: t = 1 | $~A ∪ B$ | $~A ∪ ~B$}}", "$A ∩ B$", "{if: t = 1 | $B$ | $~B$}"], "question": "Quel événement correspond au chemin en gras ?", "solution": "Un chemin réunit les événements qu’il traverse : ils se réalisent tous.\nC’est donc l’intersection {if: t = 0 | $A ∩ ~B$ | {if: t = 1 | $~A ∩ B$ | $~A ∩ ~B$}}." }], "chapter": "probabilites" },
@@ -5121,7 +5157,7 @@ ${note}`;
   }
   var MARKED_PARTS = /(\$[^$]+\$|`[^`]+`)/;
   function renderWords(part) {
-    return part.startsWith("`") ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : part.replace(/\*([^*]+)\*/g, "<b>$1</b>");
+    return part.startsWith("`") ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : part.replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/(\d) ([%€])/g, "$1 $2");
   }
   function replaceFormulas(text, convert) {
     return text.replace(/\$([^$]+)\$/g, (match, formula) => convert(formula));
@@ -6093,10 +6129,12 @@ ${note}`;
   var path_exports = {};
   __export(path_exports, {
     LESSON_STEPS: () => LESSON_STEPS,
+    OLD_APPLY_STEP: () => OLD_APPLY_STEP,
     STATUS: () => STATUS,
     STATUS_MARKS: () => STATUS_MARKS,
     STATUS_NAMES: () => STATUS_NAMES,
     STEP_TEXTS: () => STEP_TEXTS,
+    countLevelSuccesses: () => countLevelSuccesses,
     countSuccesses: () => countSuccesses,
     findNextLesson: () => findNextLesson,
     getCheckResults: () => getCheckResults,
@@ -6156,16 +6194,15 @@ ${note}`;
   var LESSON_STEPS = {
     READ: "read",
     FORMULAS: "formulas",
-    APPLY: "apply",
     TRAIN: "train",
     SOLVE: "solve"
   };
+  var OLD_APPLY_STEP = "apply";
   var STEP_TEXTS = {
     read: { name: "Lire", task: "La leçon et ses exemples" },
     formulas: { name: "Formules", task: "À retrouver par cœur, sans la fiche" },
-    apply: { name: "Appliquer", task: "Une seule idée à la fois" },
-    train: { name: "S’exercer", task: "Choisir soi-même la bonne méthode" },
-    solve: { name: "Problèmes", task: "Combiner plusieurs idées" }
+    train: { name: "S’exercer", task: "Du plus simple au plus dur" },
+    solve: { name: "Problèmes", task: "Des situations guidées, et des démonstrations" }
   };
   var STATUS = { TODO: "todo", STARTED: "started", FRAGILE: "fragile", DONE: "done" };
   var STATUS_NAMES = {
@@ -6175,35 +6212,52 @@ ${note}`;
     done: "acquis"
   };
   var STATUS_MARKS = { done: "✓", fragile: "!" };
-  var GOALS = { apply: 4, train: 4, solve: 2 };
-  var MIN_APPLY = 3;
+  var SOLVE_GOAL = 2;
+  var TRAIN_QUOTAS = { bases: 2, methodes: 2, defis: 1 };
+  var MIN_TRAIN_GOAL = 3;
   function splitExercises(sheet) {
-    const [bases, methods, challenges] = LEVELS.map(
-      (level) => getSheetExercises(sheet).filter((item) => item.level === level && !isLong(item))
-    );
-    const long = getSheetExercises(sheet).filter(isLong);
-    const missing = Math.max(0, MIN_APPLY - bases.length);
-    const apply = [...bases, ...methods.slice(0, missing)];
-    const train = methods.slice(missing);
-    if (!apply.length) {
-      apply.push(...challenges.splice(0, MIN_APPLY));
-    }
-    const problems = long.filter(({ type }) => type === "problem");
-    const proofs = long.filter(({ type }) => type === "proof");
+    const exercises = getSheetExercises(sheet);
+    const long = exercises.filter(isLong);
     return {
       formulas: FORMULAS.filter((formula) => formula.sheet === sheet.id),
-      apply,
-      train,
-      solve: [...problems, ...proofs, ...challenges]
+      train: LEVELS.flatMap(
+        (level) => exercises.filter((item) => item.level === level && !isLong(item))
+      ),
+      solve: ["problem", "proof"].flatMap((type) => long.filter((item) => item.type === type))
     };
   }
+  function computeQuotas(exercises) {
+    const available = countByLevel(exercises);
+    const quotas = {};
+    for (const level of LEVELS) {
+      quotas[level] = Math.min(TRAIN_QUOTAS[level], available[level]);
+    }
+    let missing = MIN_TRAIN_GOAL - sumLevels(quotas);
+    for (const level of LEVELS) {
+      const added = Math.max(0, Math.min(missing, available[level] - quotas[level]));
+      quotas[level] += added;
+      missing -= added;
+    }
+    return quotas;
+  }
+  function countByLevel(exercises) {
+    return Object.fromEntries(
+      LEVELS.map((level) => [level, exercises.filter((item) => item.level === level).length])
+    );
+  }
+  function sumLevels(counts) {
+    return LEVELS.reduce((total, level) => total + counts[level], 0);
+  }
+  function createStep(key, exercises) {
+    if (key === LESSON_STEPS.TRAIN) {
+      const quotas = computeQuotas(exercises);
+      return { key, exercises, goal: sumLevels(quotas), quotas };
+    }
+    const maximum = key === LESSON_STEPS.SOLVE ? SOLVE_GOAL : Infinity;
+    return { key, exercises, goal: Math.min(maximum, exercises.length) };
+  }
   function createSteps(sheet) {
-    const groups = splitExercises(sheet);
-    const steps = Object.entries(groups).filter(([, exercises]) => exercises.length > 0).map(([key, exercises]) => ({
-      key,
-      exercises,
-      goal: Math.min(GOALS[key] || Infinity, exercises.length)
-    }));
+    const steps = Object.entries(splitExercises(sheet)).filter(([, exercises]) => exercises.length > 0).map(([key, exercises]) => createStep(key, exercises));
     return [{ key: LESSON_STEPS.READ, exercises: [], goal: 1 }, ...steps];
   }
   var STEPS_BY_SHEET = new Map(SHEETS.map((sheet) => [sheet.id, createSteps(sheet)]));
@@ -6222,13 +6276,24 @@ ${note}`;
     return entry !== void 0 && entry.box === 0;
   }
   function wasValidated(sheetId, key) {
-    return (store.get("path")[sheetId] || []).includes(key);
+    const known = store.get("path")[sheetId] || [];
+    const isOldLessonDone = known.includes(OLD_APPLY_STEP) && known.includes(LESSON_STEPS.SOLVE);
+    return known.includes(key) || key === LESSON_STEPS.TRAIN && isOldLessonDone;
   }
-  function countSuccesses(sheetId, { key, exercises, goal }) {
-    if (key === LESSON_STEPS.READ) {
+  function countLevelSuccesses({ exercises, quotas }) {
+    const counts = countByLevel(exercises.filter(isSucceeded));
+    return Object.fromEntries(
+      LEVELS.map((level) => [level, Math.min(quotas[level], counts[level])])
+    );
+  }
+  function countSuccesses(sheetId, step) {
+    if (step.key === LESSON_STEPS.READ) {
       return store.get("readSheets")[sheetId] ? 1 : 0;
     }
-    return Math.min(goal, exercises.filter(isSucceeded).length);
+    if (step.quotas) {
+      return sumLevels(countLevelSuccesses(step));
+    }
+    return Math.min(step.goal, step.exercises.filter(isSucceeded).length);
   }
   function getStepStatus(sheetId, step) {
     const count = countSuccesses(sheetId, step);
@@ -7351,7 +7416,7 @@ ${note}`;
      */
     render() {
       const level = this.getAttribute("level");
-      return `<span class="lvb">${LEVEL_NAMES[level]}</span>`;
+      return `<span class="lvb">${LEVEL_LABELS[level]}</span>`;
     }
   };
   defineComponent("m-level-badge", LevelBadge);
@@ -7368,7 +7433,7 @@ ${note}`;
       const chips = joinHtml(["", ...levels], (level) => {
         const count = counts ? ` <small>${counts[level]}</small>` : "";
         return renderChip({
-          label: `${LEVEL_NAMES[level] || "Tous"}${count}`,
+          label: `${LEVEL_LABELS[level] || "Tous"}${count}`,
           action: "select",
           value: level,
           isPressed: level === selectedLevel
@@ -8212,7 +8277,7 @@ ${note}`;
                             <circle cx="15.7" cy="15.7" r="1.7"/>
                         </g>
                     </svg>
-                    <span>Une fiche au hasard${level ? ` · ${LEVEL_NAMES[level]}` : ""}</span>
+                    <span>Une fiche au hasard${level ? ` · ${LEVEL_LABELS[level]}` : ""}</span>
                 </button>
             </div>`;
     }
@@ -8543,7 +8608,8 @@ ${note}`;
   }
 
   // src/learning/path-plans.js
-  var STEP_LENGTHS = { apply: 5, train: 5, solve: 2 };
+  var LEVEL_LENGTH = 2;
+  var SOLVE_LENGTH = 2;
   var { RECOGNISE, FILL, WRITE, SPOT, SITUATION } = FORMULA_FORMS;
   var RETRY_DISTANCE = 3;
   function referToFormula(formula, form) {
@@ -8611,15 +8677,31 @@ ${note}`;
     const reference = isGap ? referToFormula(exercise, RECOGNISE) : referToGap(exercise);
     return [{ distance: 1, reference }];
   }
-  function planStep({ key, exercises }) {
-    if (key === LESSON_STEPS.FORMULAS) {
-      return planFormulas(exercises);
-    }
-    const unseen = exercises.filter((exercise) => !hasBeenSeen(exercise));
+  function sortByNeed(exercises) {
     const seen = exercises.filter(hasBeenSeen);
-    const failed = seen.filter((exercise) => !isSucceeded(exercise));
-    const known = shuffle(seen.filter(isSucceeded));
-    return [...unseen, ...failed, ...known].slice(0, STEP_LENGTHS[key]).map(createReference);
+    return [
+      ...exercises.filter((exercise) => !hasBeenSeen(exercise)),
+      ...seen.filter((exercise) => !isSucceeded(exercise)),
+      ...shuffle(seen.filter(isSucceeded))
+    ];
+  }
+  function planTraining(step) {
+    const { exercises, quotas } = step;
+    const counts = countLevelSuccesses(step);
+    const missing = LEVELS.filter((level) => counts[level] < quotas[level]);
+    return (missing.length ? missing : LEVELS).flatMap(
+      (level) => sortByNeed(exercises.filter((exercise) => exercise.level === level)).slice(
+        0,
+        Math.max(LEVEL_LENGTH, quotas[level])
+      )
+    );
+  }
+  function planStep(step) {
+    if (step.key === LESSON_STEPS.FORMULAS) {
+      return planFormulas(step.exercises);
+    }
+    const chosen = step.key === LESSON_STEPS.TRAIN ? planTraining(step) : sortByNeed(step.exercises).slice(0, SOLVE_LENGTH);
+    return chosen.map(createReference);
   }
 
   // src/learning/mastery.js
@@ -8669,6 +8751,12 @@ ${note}`;
     showExercise(getExercise(written[0]));
   }
 
+  // src/components/stars.js
+  function renderStars(level) {
+    const rank = LEVELS.indexOf(level) + 1;
+    return `<span class="stars" role="img" aria-label="niveau ${rank} sur ${LEVELS.length}">${LEVEL_STARS[level]}</span>`;
+  }
+
   // src/exercises/exercise-component.js
   var TYPING_HINT = "Entrée pour la ligne suivante ; sur une ligne vide, Entrée pour valider.";
   var TYPING_HINTS = { table: "", formula: "Entrée pour valider." };
@@ -8696,7 +8784,7 @@ ${note}`;
       store.set("hint", "");
     }
     /**
-     * Affiche la compétence et le niveau, puis un titre.
+     * Affiche la compétence et les étoiles, puis un titre.
      *
      * @param {string} [title] Titre, en HTML.
      * @return {string} HTML.
@@ -8704,7 +8792,7 @@ ${note}`;
     renderHeading(title = "") {
       const { skill, level } = this.exercise;
       const icon = renderFamilyIcon(getFamily(skill));
-      return renderHeading(`${icon}${SKILL_NAMES[skill]} · ${LEVEL_NAMES[level]}`, title);
+      return renderHeading(`${icon}${SKILL_NAMES[skill]} ${renderStars(level)}`, title);
     }
     /**
      * Affiche une question : énoncé, figure, réponse à taper ou à choisir, coup de pouce.
@@ -9551,7 +9639,7 @@ ${note}`;
   });
   var FILTER_VALUES = {
     chapter: Object.fromEntries(READY_CHAPTERS.map(({ id, name }) => [id, name])),
-    level: LEVEL_NAMES,
+    level: LEVEL_LABELS,
     skill: SKILL_NAMES
   };
   var FILTER_KEYS = Object.keys(FILTER_VALUES);
@@ -9748,10 +9836,10 @@ ${note}`;
     if (isExam(test)) {
       return "Devoir";
     }
-    return test.level === ALL_LEVELS ? "Général" : LEVEL_NAMES[test.level];
+    return test.level === ALL_LEVELS ? "Général" : LEVEL_LABELS[test.level];
   }
   function getTestName(level) {
-    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_NAMES[level]}`;
+    return level === ALL_LEVELS ? "Test général" : `Test ${LEVEL_LABELS[level]}`;
   }
   function addToCount(counts, key, isCorrect) {
     const [correct, total] = counts[key] || [0, 0];
@@ -10889,9 +10977,13 @@ ${note}`;
     const step = getLessonStep(sheetId, key);
     return Boolean(step) && step.exercises.some(({ id }) => firstTries[id] === false);
   }
+  function hasFailedBasics({ sheetId, firstTries }) {
+    const { exercises } = getLessonStep(sheetId, LESSON_STEPS.TRAIN);
+    return exercises.some(({ id, level }) => level === LEVELS[0] && firstTries[id] === false);
+  }
   function diagnose(path) {
     const { mode, sheetId, stepKey } = path;
-    const { READ, FORMULAS: FORMULAS2, APPLY, TRAIN, SOLVE } = LESSON_STEPS;
+    const { READ, FORMULAS: FORMULAS2, TRAIN, SOLVE } = LESSON_STEPS;
     if (mode === PATH_MODES.SKIP) {
       const failed = listSkippedSteps(sheetId, stepKey).find(({ key }) => hasFailedIn(path, key));
       return failed ? { key: failed.key, reason: "skip" } : null;
@@ -10905,12 +10997,13 @@ ${note}`;
     if (hasFailedIn(path, FORMULAS2)) {
       return { key: FORMULAS2, reason: "formulas" };
     }
-    if (stepKey === APPLY) {
+    if (stepKey === TRAIN && hasFailedBasics(path)) {
       return { key: READ, reason: "read" };
     }
-    const earlier = stepKey === SOLVE ? [APPLY, TRAIN] : [APPLY];
-    const gap = earlier.find((key) => isMissing(sheetId, key));
-    return gap ? { key: gap, reason: gap } : { key: stepKey, reason: "method" };
+    if (stepKey === SOLVE && isMissing(sheetId, TRAIN)) {
+      return { key: TRAIN, reason: "train" };
+    }
+    return { key: stepKey, reason: "method" };
   }
 
   // src/learning/path-series.js
@@ -10932,12 +11025,16 @@ ${note}`;
     const step = getLessonStep(sheetId, stepKey);
     beginPath(planStep(step), { mode: PATH_MODES.STEP, sheetId, stepKey });
   }
-  function startSkipTest(sheetId, stepKey) {
-    const pools = listSkippedSteps(sheetId, stepKey).map(
-      ({ key, exercises }) => shuffle(exercises).map(
-        (exercise) => key === LESSON_STEPS.FORMULAS ? referToFormula(exercise, FORMULA_FORMS.WRITE) : createReference(exercise)
-      )
+  function createSkipPools({ key, exercises }) {
+    if (key === LESSON_STEPS.FORMULAS) {
+      return [shuffle(exercises).map((item) => referToFormula(item, FORMULA_FORMS.WRITE))];
+    }
+    return LEVELS.map(
+      (level) => shuffle(exercises.filter((item) => item.level === level)).map(createReference)
     );
+  }
+  function startSkipTest(sheetId, stepKey) {
+    const pools = listSkippedSteps(sheetId, stepKey).flatMap(createSkipPools);
     const queue = [];
     while (queue.length < SKIP_LENGTH && pools.some((pool) => pool.length)) {
       const pool = pools.shift();
@@ -11583,8 +11680,8 @@ ${note}`;
      */
     renderLearningStep() {
       return `
-            <h2>Une leçon, cinq étapes</h2>
-            <ol class="order"><li><b>Lire</b> la leçon</li><li>Retrouver les <b>formules</b> de mémoire</li><li><b>Appliquer</b>, une idée à la fois</li><li><b>S’exercer</b> en choisissant la méthode</li><li>Résoudre des <b>problèmes</b></li></ol>
+            <h2>Une leçon, quatre étapes</h2>
+            <ol class="order"><li><b>Lire</b> la leçon</li><li>Apprendre les <b>formules</b> par cœur</li><li><b>S’exercer</b>, de ★ à ★★★</li><li>Résoudre des <b>problèmes</b></li></ol>
             <p>Vous savez déjà ? Un mini-test de trois questions permet de sauter des étapes.</p>
             <p>Pour ne pas oublier, ce que vous apprenez revient les jours suivants, sur la ligne « À revoir aujourd’hui ».</p>`;
     }
@@ -11805,7 +11902,7 @@ ${note}`;
     return journal;
   }
   function parsePath(saved) {
-    const keys = Object.values(LESSON_STEPS);
+    const keys = [...Object.values(LESSON_STEPS), OLD_APPLY_STEP];
     const lessons = Object.entries(saved || {}).filter(
       ([id, steps]) => getSheet(id) && Array.isArray(steps)
     );
@@ -12373,11 +12470,29 @@ ${note}`;
                 <button class="pstep ${isCurrent ? "now" : ""} is-${status}" data-action="openStep" data-step="${step.key}"
                     ${isCurrent ? 'aria-current="step"' : ""} aria-label="${name}, ${STATUS_NAMES[status]}">
                     <i class="pmark tiny st-${status}">${STATUS_MARKS[status] || ""}</i>
-                    <span><b>${name}</b>${isCurrent ? `<small>${task}</small>` : ""}</span>
+                    <span><b>${name}</b>${isCurrent ? `<small>${task}</small>${this.renderLevels(step)}` : ""}</span>
                     <span class="pcount">${count}</span>
                 </button>
                 ${this.state.askedKey === step.key ? this.renderSkipPanel(sheetId, step.key) : ""}`;
       });
+    }
+    /**
+     * Détaille « S'exercer » : ce qui est réussi à chaque niveau.
+     *
+     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @return {string} HTML, vide pour une autre étape.
+     */
+    renderLevels(step) {
+      if (!step.quotas) {
+        return "";
+      }
+      const counts = countLevelSuccesses(step);
+      const levels = LEVELS.filter((level) => step.quotas[level] > 0);
+      const items = joinHtml(
+        levels,
+        (level) => `<span>${renderStars(level)} ${counts[level]}/${step.quotas[level]}</span>`
+      );
+      return `<small class="plevels">${items}</small>`;
     }
     /**
      * Affiche les réussites d'une étape, et l'invitation à continuer celle du moment.
@@ -12389,7 +12504,8 @@ ${note}`;
      */
     renderCount(sheetId, step, isCurrent) {
       const count = countSuccesses(sheetId, step);
-      const score = step.key === LESSON_STEPS.READ ? "" : `${count}/${step.goal}`;
+      const isDetailed = isCurrent && step.quotas;
+      const score = step.key === LESSON_STEPS.READ || isDetailed ? "" : `${count}/${step.goal}`;
       const label = count ? "Continuer" : "Commencer";
       return isCurrent ? `${score} <b>${label}</b>` : score;
     }
@@ -12460,8 +12576,7 @@ ${note}`;
   var REASONS = {
     skip: "C’est ce qui vous manque pour la suite. Commencez par là : le reste sera plus facile.",
     formulas: "Une partie de vos erreurs vient des formules : vous ne les avez pas encore toutes en tête.",
-    read: "C’est l’application qui bloque, plus que la formule. Relisez l’exemple de la leçon, ligne par ligne, puis recommencez.",
-    apply: "Ces questions combinent plusieurs idées. Assurez d’abord les plus simples, une par une.",
+    read: "Les exercices ★ bloquent encore, plus que la formule. Relisez l’exemple de la leçon, ligne par ligne, puis recommencez.",
     train: "Un problème demande de choisir la méthode tout seul. Entraînez-vous d’abord à la choisir.",
     method: "Les étapes d’avant sont acquises : c’est le choix de la méthode qui manque. Relisez les corrections, puis refaites une série."
   };
@@ -12558,9 +12673,26 @@ ${note}`;
     describeRemaining() {
       const { sheetId, stepKey } = this.path;
       const step = getLessonStep(sheetId, stepKey);
+      if (step.quotas) {
+        return `Encore ${this.listMissingStars(step)} à réussir pour valider l’étape.`;
+      }
       const count = step.goal - countSuccesses(sheetId, step);
       const what = stepKey === LESSON_STEPS.FORMULAS ? "à écrire sans erreur" : "à réussir";
       return `Encore ${count} ${what} pour valider l’étape.`;
+    }
+    /**
+     * Énumère les exercices qui manquent dans « S'exercer ».
+     *
+     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @return {string} Par exemple « 1 exercice ★★ et 1 exercice ★★★ ».
+     */
+    listMissingStars(step) {
+      const counts = countLevelSuccesses(step);
+      const missing = LEVELS.map((level) => [step.quotas[level] - counts[level], level]);
+      const items = missing.filter(([count]) => count > 0).map(
+        ([count, level]) => `${count} ${pluralize(count, "exercice", "exercices")} ${LEVEL_STARS[level]}`
+      );
+      return items.join(", ").replace(/, ([^,]*)$/, " et $1");
     }
     /**
      * Trouve l'étape à proposer ensuite.
@@ -12948,7 +13080,7 @@ ${note}`;
         const note = answered ? `note="${formatPercent(correct, answered)} de réussite"` : "";
         return `
                 <div class="meter">
-                    <m-meter label="${LEVEL_NAMES[level]}" value="${acquired}" max="${total}" ${note}></m-meter>
+                    <m-meter label="${LEVEL_LABELS[level]}" value="${acquired}" max="${total}" ${note}></m-meter>
                 </div>`;
       });
       return `
@@ -13347,7 +13479,7 @@ ${note}`;
       const plural = hits > 1 ? "s" : "";
       const rule = isGeneral ? "Un niveau est retenu à partir de 70 % de réussite, si les précédents le sont aussi." : "Un test est réussi à partir de 70 % de bonnes réponses.";
       const levelMeters = this.renderMeters(byLevel, (level) => ({
-        name: LEVEL_NAMES[level],
+        name: LEVEL_LABELS[level],
         family: NEUTRAL_FAMILY
       }));
       const groupMeters = this.renderMeters(byGroup, (index) => ({
@@ -14429,6 +14561,12 @@ ${note}`;
  * @file « Je la connais » : écrire une formule tout de suite, sans l'entraînement qui précède.
  * @author Michaël Douchin
  * @date 2026-12-30
+ * @license GPL-3.0-or-later
+ */
+/**
+ * @file Étoiles d'un exercice : une, deux ou trois selon sa difficulté.
+ * @author Michaël Douchin
+ * @date 2026-12-31
  * @license GPL-3.0-or-later
  */
 /**
