@@ -5,13 +5,14 @@
  * @license GPL-3.0-or-later
  */
 
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { renderGivenAnswer } from '../../components/given-answer.js';
 import { renderHeading } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY } from '../../content/families.js';
 import { getGroupTitle, SKILL_GROUPS } from '../../content/skills.js';
 import { defineComponent } from '../../core/component.js';
-import { ALL_LEVELS, LEVEL_NAMES, PASS_RATE } from '../../core/constants.js';
+import { ALL_LEVELS, LEVEL_LABELS, LEVEL_NAMES, PASS_RATE } from '../../core/constants.js';
 import { formatLongDate } from '../../core/dates.js';
 import { joinHtml } from '../../core/text.js';
 import { renderExerciseSummary } from '../../exercises/registry.js';
@@ -67,7 +68,7 @@ class LevelTestResult extends ResultComponent {
             ? 'Un niveau est retenu à partir de 70 % de réussite, si les précédents le sont aussi.'
             : 'Un test est réussi à partir de 70 % de bonnes réponses.';
         const levelMeters = this.renderMeters(byLevel, (level) => ({
-            name: LEVEL_NAMES[level],
+            name: LEVEL_LABELS[level],
             family: NEUTRAL_FAMILY,
         }));
         const groupMeters = this.renderMeters(byGroup, (index) => ({
@@ -151,12 +152,13 @@ class LevelTestResult extends ResultComponent {
      */
     practiseWeaknesses() {
         const { level } = this.props.test;
-        startFilteredSeries({
+        const filters = {
             level: level === ALL_LEVELS ? [] : [level],
             skill: this.findWeakGroups().flatMap((index) =>
                 Object.keys(SKILL_GROUPS[index].skills),
             ),
-        });
+        };
+        startInstead(WORK_KINDS.SERIES, () => startFilteredSeries(filters));
     }
 }
 

@@ -21,6 +21,7 @@ const LABEL_GAP = 13;
 /** Hauteur à ajouter pour centrer un texte. */
 const TEXT_SHIFT = 5;
 
+/** Décalage d'une étiquette, selon les points cardinaux. */
 const DIRECTIONS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], c: [0, 0] };
 
 /**

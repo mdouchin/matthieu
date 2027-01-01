@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { AUTOMATISM_THEMES } from '../src/content/automatism-themes.js';
 import { CHAPTERS } from '../src/content/chapters.js';
 import { listFiles, readText } from './paths.js';
 
@@ -32,7 +33,7 @@ export function applyTypography(text) {
                 ? part
                 : part
                       .replace(/'/g, '’')
-                      .replace(/ ([:;?!»])/g, '\u00a0$1')
+                      .replace(/ ([:;?!»%])/g, '\u00a0$1')
                       .replace(/« /g, '«\u00a0'),
         )
         .join('');
@@ -98,7 +99,8 @@ function parseDocument(place, problems) {
  */
 export function readDocuments(folder, problems) {
     const { compare } = new Intl.Collator('en', { numeric: true });
-    const chapters = CHAPTERS.map(({ id }) => id);
+    const isTheme = folder === 'automatisms';
+    const chapters = (isTheme ? AUTOMATISM_THEMES : CHAPTERS).map(({ id }) => id);
     const folders = listFiles(`data/${folder}`, '').sort(
         (first, second) => chapters.indexOf(first) - chapters.indexOf(second),
     );

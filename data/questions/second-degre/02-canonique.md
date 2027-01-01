@@ -133,3 +133,36 @@ sheet: canonique
 - solution: $a = {a}$
 - solution: On remplace $a$ :
 - solution: $f(x) = {a}(x - {m})^2 + {k}$
+
+## sd-can-08
+
+- level: methodes
+- draw: m = 2..6 ; c = 1..9
+- where: c ≠ m^2
+- question: Un élève écrit $x^2 + {2*m}x + {c} = (x + {m})^2 + {c}$. Quelle est son erreur ?
+- expect: choice
+- answer: il a oublié de retirer ${m^2}$
+- wrong: il fallait écrire $x + {2*m}$ dans la parenthèse
+- wrong: il fallait écrire $x - {m}$ dans la parenthèse
+- wrong: aucune, sa forme canonique est juste
+- hint: Développez $(x + {m})^2$.
+- solution: On développe : $(x + {m})^2 = x^2 + {2*m}x + {m^2}$.
+- solution: Il y a ${m^2}$ de trop. On le retire :
+- solution: $x^2 + {2*m}x + {c} = (x + {m})^2 - {m^2} + {c} = (x + {m})^2 + {c - m^2}$
+
+## sd-can-09
+
+- level: defis
+- draw: m = 2..7 ; k = -9..9
+- where: k ≠ 0 ; m^2 + k ≠ 0 ; k ≠ m^2
+- question: Soit $f(x) = x^2 - {2*m}x + c$. Pour quelle valeur de $c$ le minimum de $f$ est-il égal à ${k}$ ?
+- expect: number
+- answer: {m^2 + k}
+- wrong: {k - m^2}
+- wrong: {k}
+- wrong: {m^2}
+- hint: Écrivez la forme canonique, avec la lettre $c$.
+- solution: On complète le carré :
+- solution: $f(x) = (x - {m})^2 - {m^2} + c$
+- solution: Le minimum est $c - {m^2}$. On veut qu’il soit égal à ${k}$ :
+- solution: $c = {k} + {m^2} = {m^2 + k}$

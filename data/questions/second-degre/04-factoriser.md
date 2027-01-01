@@ -146,3 +146,21 @@ sheet: factoriser
 - solution: $f(x) = x^2 - {2*m}x + {c} = (x - {m})^2 - {m^2} + {c} = (x - {m})^2 - {n}$
 - solution: Comme ${n} = (√{n})^2$, on reconnaît une différence de deux carrés :
 - solution: $f(x) = (x - {m})^2 - (√{n})^2 = (x - {m} - √{n})(x - {m} + √{n})$
+
+## sd-fac-09
+
+- level: defis
+- draw: r = -6..6 ; s = -6..6
+- where: r*s ≠ 0 ; r + s ≠ 0 ; r ≠ s
+- let: m = -(r+s) ; c = r*s
+- question: Pour quelle valeur de $m$ peut-on mettre $x - {r}$ en facteur dans $x^2 + mx + {c}$ ?
+- expect: number
+- answer: {m}
+- wrong: {-m}
+- wrong: {s}
+- wrong: {c}
+- hint: Alors ${r}$ est une racine : l’expression est nulle pour $x = {r}$.
+- solution: Si $x - {r}$ est un facteur, l’expression est nulle pour $x = {r}$ :
+- solution: $({r})^2 + ({r})m + ({c}) = 0$
+- solution: ${r}m = {-r^2 - c}$
+- solution: $m = {-r^2 - c}/({r}) = {m}$

@@ -200,3 +200,19 @@ sheet: identites
 - solution: $a^2 = (√{n})^2 = {n}$
 - solution: $2ab = 2 × √{n} × {k} = {2*k}√{n}$
 - solution: $(√{n} {if: t > 0 | + | -} {k})^2 = {n} + {2*t*k}√{n} + {k^2} = {n + k^2} + {2*t*k}√{n}$
+
+## sd-ide-14
+
+- level: defis
+- draw: k = 3..9
+- question: On sait que $x + 1/x = {k}$. Que vaut $x^2 + 1/x^2$ ?
+- expect: number
+- answer: {k^2 - 2}
+- wrong: {k^2}
+- wrong: {k^2 + 2}
+- wrong: {2*k}
+- hint: Développez $(x + 1/x)^2$. Que vaut le double produit ?
+- solution: On met l’égalité au carré. Dans $(a + b)^2$, on prend $a = x$ et $b = 1/x$ :
+- solution: $(x + 1/x)^2 = x^2 + 2 × x × 1/x + 1/x^2 = x^2 + 2 + 1/x^2$
+- solution: Ce carré est égal à ${k}^2 = {k^2}$. On retire 2 :
+- solution: $x^2 + 1/x^2 = {k^2} - 2 = {k^2 - 2}$

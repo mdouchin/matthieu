@@ -8,11 +8,55 @@
 import { getChapter } from './chapters.js';
 
 /**
+ * @typedef {Object} SkillGroup Compétences d'un chapitre pour une activité.
+ * @property {string} name Nom de l'activité.
+ * @property {string} family Famille, qui donne la couleur et l'icône (voir families.js).
+ * @property {string} chapter Chapitre.
+ * @property {Object<string, string>} skills Nom de chaque compétence.
+ */
+
+/**
  * Compétences travaillées, par chapitre et par activité. La clé d'une compétence figure dans les
  * données et dans les choix enregistrés : ne pas la changer. `family` donne la couleur et l'icône
  * de l'activité (families.js).
+ *
+ * @type {SkillGroup[]}
  */
 export const SKILL_GROUPS = [
+    {
+        name: 'Calculer',
+        family: 'calculer',
+        chapter: 'suites',
+        skills: {
+            'su-ter': 'Calculer des termes',
+            'su-mod': 'Modéliser une situation',
+            'su-ari': 'Suites arithmétiques',
+            'su-geo': 'Suites géométriques',
+            'su-sar': 'Somme arithmétique',
+            'su-sge': 'Somme géométrique',
+            'su-var': 'Sens de variation',
+            'su-lim': 'Limites',
+            'su-seu': 'Seuils',
+        },
+    },
+    {
+        name: 'Lire un graphique, un programme',
+        family: 'lire',
+        chapter: 'suites',
+        skills: { 'su-lec': 'Nuages de points', 'su-alg': 'Programmes en Python' },
+    },
+    {
+        name: 'Raisonner',
+        family: 'raisonner',
+        chapter: 'suites',
+        skills: { 'su-log': 'Vrai ou faux', 'su-dem': 'Démonstrations' },
+    },
+    {
+        name: 'Chercher',
+        family: 'chercher',
+        chapter: 'suites',
+        skills: { 'su-prb': 'Problèmes guidés' },
+    },
     {
         name: 'Calculer',
         family: 'calculer',

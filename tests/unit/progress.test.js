@@ -9,12 +9,9 @@ import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 import { EXERCISES, getExercise } from '../../src/content/exercises.js';
 import { DAY, MINUTE } from '../../src/core/constants.js';
-import { getGreeting } from '../../src/core/dates.js';
-import { store } from '../../src/core/state.js';
 import { eraseProgress } from '../../src/learning/backup.js';
-import { getCurrentWeek } from '../../src/learning/journal.js';
 import { estimateLevel } from '../../src/learning/level.js';
-import { getEntry, isDue, isRipe, recordAnswer } from '../../src/learning/progress.js';
+import { getEntry, isAcquired, isDue, isRipe, recordAnswer } from '../../src/learning/progress.js';
 import { findWeakPoint } from '../../src/learning/weak-point.js';
 
 const EXERCISE = getExercise('sd-equ-01');
@@ -59,6 +56,16 @@ test('une bonne réponse éloigne la révision, une erreur la rapproche', () => 
     assert.ok(isRipe(EXERCISE));
 });
 
+test('un exercice est acquis après deux bonnes réponses, et ne l’est plus après une erreur', () => {
+    recordAnswer(EXERCISE, true);
+    assert.ok(!isAcquired(EXERCISE));
+    mock.timers.tick(DAY);
+    recordAnswer(EXERCISE, true);
+    assert.ok(isAcquired(EXERCISE));
+    recordAnswer(EXERCISE, false);
+    assert.ok(!isAcquired(EXERCISE));
+});
+
 test('un rattrapage immédiat ne compte pas dans le niveau', () => {
     recordAnswer(EXERCISE, false);
     recordAnswer(EXERCISE, true);
@@ -96,22 +103,4 @@ test('point faible : groupe le moins réussi et fiche qui explique le plus d’e
     assert.equal(group.name, 'Lire une courbe');
     assert.equal(mistakes.length, 9);
     assert.equal(sheet.id, 'parabole');
-});
-
-test('semaine en cours : du lundi au dimanche, à partir de cinq réponses', () => {
-    mock.timers.setTime(new Date(2026, 0, 11, 9).getTime()); // un dimanche
-    store.set('journal', {
-        '2026-01-04': [50, 40],
-        '2026-01-05': [5, 5],
-        '2026-01-07': [4, 4],
-        '2026-01-11': [30, 20],
-    });
-    const week = getCurrentWeek();
-    assert.equal(week.map(({ isActive }) => Number(isActive)).join(''), '1000001');
-    assert.ok(week[6].isToday);
-});
-
-test('salut selon l’heure', () => {
-    const greetings = [3, 8, 17, 18].map((hour) => getGreeting(new Date(2026, 0, 5, hour)));
-    assert.deepEqual(greetings, ['Bonsoir !', 'Bonjour !', 'Bonjour !', 'Bonsoir !']);
 });

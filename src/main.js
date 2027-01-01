@@ -17,6 +17,7 @@ import { keepOffline } from './core/offline.js';
 import { navigate } from './core/router.js';
 import { store } from './core/state.js';
 import { followTheme } from './core/theme.js';
+import { followSeries } from './learning/saved-series.js';
 import { exposeForTests } from './debug.js';
 import { getPageFamily } from './screens/registry.js';
 import { isNewcomer } from './screens/help/welcome.js';
@@ -75,6 +76,7 @@ function startApplication() {
     });
     followTheme();
     followKeyboardChoice();
+    followSeries();
     enableKeyboardShortcuts();
     store.subscribe(['route', 'series'], applyPageColor);
     window.addEventListener('storage', followOtherTabs);
@@ -84,7 +86,9 @@ function startApplication() {
         <m-screen-outlet class="card"></m-screen-outlet>
         <m-hint></m-hint>
         <m-toast></m-toast>
-        <m-math-keyboard></m-math-keyboard>`;
+        <m-math-keyboard></m-math-keyboard>
+        <m-writing-demo></m-writing-demo>
+        <m-dialog></m-dialog>`;
     openFirstScreen();
     keepOffline();
     exposeForTests();

@@ -14,7 +14,7 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 
 ## Question
 
-- question: Quelles sont les racines de $h$ ?
+- question: Les deux pieds de l’arche sont au niveau de l’eau. Quelles sont les solutions de $h(x) = 0$ ?
 - expect: set
 - answer: 0 ; {L}
 - wrong: {-d} ; {d}
@@ -23,48 +23,55 @@ L’arche d’un pont a la forme d’une parabole. Elle mesure ${L}$ m de large 
 - solution: L’arche touche l’eau à ses deux pieds, là où $h(x) = 0$.
 - solution: Le pied gauche est à l’origine : $x = 0$.
 - solution: Le pied droit est à ${L}$ m : $x = {L}$.
-- solution: Les racines sont 0 et ${L}$.
+- solution: Les solutions sont 0 et ${L}$.
 
 ## Question
 
-- question: On écrit $h(x) = ax(x - {L})$. Que vaut $a$ ?
+- question: Le point le plus haut est au milieu des deux pieds. Quelle est son abscisse ?
+- expect: number
+- answer: {d}
+- wrong: {L}
+- wrong: {-d}
+- wrong: {d/2}
+- solution: C’est la moyenne des abscisses des deux pieds :
+- solution: $(0 + {L})/2 = {d}$
+
+## Question
+
+- question: On écrit $h(x) = ax(x - {L})$. Calculez $a$, en utilisant le point le plus haut de l’arche.
 - expect: number
 - answer: {a}
 - wrong: {-a}
 - wrong: {a/2}
 - wrong: {H}
-- hint: Utilisez le point le plus haut de l’arche.
-- solution: Le sommet est au milieu des deux pieds :
-- solution: $α = (0 + {L})/2 = {d}$
-- solution: Sa hauteur est de ${H}$ m, donc $h({d}) = {H}$ :
+- hint: Remplacez $x$ par l’abscisse de ce point, et $h(x)$ par ${H}$.
+- solution: Le point le plus haut a pour abscisse ${d}$ et pour hauteur ${H}$, donc $h({d}) = {H}$ :
 - solution: $a × {d} × ({d} - {L}) = {H}$
 - solution: $-{d^2}a = {H}$
 - solution: $a = {H}/(-{d^2}) = {a}$
 
 ## Question
 
-- question: Quelle est la hauteur de l’arche à ${w}$ m du pied gauche, en mètres ?
+- question: Un bateau rectangulaire de ${d}$ m de large passe au milieu de l’arche. À quelle distance du pied gauche est son bord gauche, en mètres ?
 - expect: number
-- answer: {v}
-- wrong: {H/2}
-- wrong: {H}
-- wrong: {v/2}
-- solution: On remplace $x$ par ${w}$ :
-- solution: $h({w}) = {a} × {w} × ({w} - {L}) = {a} × {w} × ({w-L}) = {v}$
-- solution: L’arche mesure ${v}$ m de haut à cet endroit.
+- answer: {w}
+- wrong: {d}
+- wrong: {3*w}
+- wrong: {w/2}
+- hint: Le milieu du bateau est au milieu de l’arche. Retirez la moitié de sa largeur.
+- solution: Le milieu du bateau est à ${d}$ m du pied gauche. On retire la moitié de sa largeur :
+- solution: ${d} - {d}/2 = {w}$
 
 ## Question
 
-- question: Un bateau rectangulaire de ${d}$ m de large passe au milieu de l’arche. Quelle hauteur ne doit-il pas dépasser, en mètres ?
+- question: Au-dessus du bateau, l’arche est la plus basse au niveau de ses deux bords. Quelle hauteur le bateau ne doit-il pas dépasser, en mètres ?
 - expect: number
 - answer: {v}
 - wrong: {H}
 - wrong: {H/2}
 - wrong: {v + 1}
-- hint: À quelle distance du pied gauche est le bord gauche du bateau ?
-- solution: Le bateau est centré sur $x = {d}$ et mesure ${d}$ m de large.
-- solution: Son bord gauche est à ${d} - {d}/2 = {w}$ mètres du pied gauche.
-- solution: Son bord droit est à ${d} + {d}/2 = {3*w}$ mètres.
-- solution: Sur cette largeur, l’arche est la plus basse aux deux bords :
-- solution: $h({w}) = h({3*w}) = {v}$
+- hint: Calculez la hauteur de l’arche au-dessus du bord gauche.
+- solution: Le bord gauche est à ${w}$ m du pied gauche. On remplace $x$ par ${w}$ :
+- solution: $h({w}) = {a} × {w} × ({w} - {L}) = {a} × {w} × ({w-L}) = {v}$
+- solution: L’arche est symétrique : la hauteur est la même au bord droit.
 - solution: Le bateau ne doit pas dépasser ${v}$ m.

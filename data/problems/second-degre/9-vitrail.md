@@ -11,47 +11,41 @@ figure: plan: {p} {q} | shape: 0,0 {p},0 {p},{q} 0,{q} | zone: {u},0 {p},{u} {p-
 
 # Le vitrail
 
-Un vitrail rectangulaire ABCD mesure ${p}$ dm sur ${q}$ dm. On y dessine un quadrilatère de verre coloré MNPQ, avec $AM = BN = CP = DQ = x$. On cherche l’aire minimale du verre coloré. Pour cela, on étudie d’abord la fonction $f$ définie sur $[0 ; {q}]$ par $f(x) = 2x^2 - {p+q}x + {p*q}$.
+Un vitrail rectangulaire ABCD mesure ${p}$ dm sur ${q}$ dm. On y dessine un quadrilatère de verre coloré MNPQ, avec $AM = BN = CP = DQ = x$. On cherche pour quelle valeur de $x$ l’aire du verre coloré est la plus petite.
 
 ## Question
 
-- question: *Étude de la fonction.* Dressez le tableau de variations de $f$ sur $[0 ; {q}]$.
-- expect: table
-- answer: table: 0 ; {m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
-- wrong: table: 0 ; {m} ; {q} | {k} ↗ {p*q} ↘ {q^2 - 2*m^2}
-- wrong: table: 0 ; {2*m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
-- wrong: table: 0 ; {q} | {p*q} ↘ {q^2}
-- hint: Le changement de sens a lieu en $α = -b/(2a)$. Calculez ensuite $f(0)$, $f(α)$ et $f({q})$.
-- solution: $a = 2$ est positif : $f$ est décroissante, puis croissante. Elle change de sens en $α$ :
-- solution: $α = -b/(2a) = {p+q}/(2 × 2) = {m}$
-- solution: ${m}$ est bien dans l’intervalle $[0 ; {q}]$. On calcule les trois images :
-- solution: $f(0) = {p*q}$
-- solution: $f({m}) = 2 × {m}^2 - {p+q} × {m} + {p*q} = {2*m^2} - {4*m^2} + {p*q} = {k}$
-- solution: $f({q}) = 2 × {q}^2 - {p+q} × {q} + {p*q} = {2*q^2} - {(p+q)*q} + {p*q} = {q^2}$
-- solution: table: 0 ; {m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
+- question: Le point Q est entre A et D, et $DQ = x$. Exprimez la longueur AQ en fonction de $x$, en dm.
+- expect: choice
+- answer: ${q} - x$
+- wrong: ${p} - x$
+- wrong: $x$
+- wrong: ${q} + x$
+- solution: AD mesure ${q}$ dm, et DQ mesure $x$ :
+- solution: $AQ = AD - DQ = {q} - x$
 
 ## Question
 
-- question: *Le vitrail.* Quelle est l’aire du triangle AMQ, en dm² ?
+- question: Le triangle AMQ est rectangle en A. Quelle est son aire, en dm² ?
 - expect: choice
 - answer: $(x({q} - x))/2$
 - wrong: $x({q} - x)$
 - wrong: $(x({p} - x))/2$
 - wrong: $x^2/2$
-- hint: Le triangle AMQ est rectangle en A. Combien mesure AQ ?
+- hint: C’est la moitié du produit des deux côtés de l’angle droit.
 - solution: Le triangle AMQ est rectangle en A, et $AM = x$.
-- solution: $AQ = AD - DQ = {q} - x$
+- solution: On a trouvé $AQ = {q} - x$.
 - solution: Son aire est la moitié du produit des deux côtés de l’angle droit : $(x({q} - x))/2$.
 
 ## Question
 
-- question: Donnez la forme développée de l’aire totale des quatre triangles blancs, en dm².
+- question: Le triangle CPN a la même aire que AMQ. De la même façon, BNM et DQP ont chacun pour aire $(x({p} - x))/2$. Donnez la forme développée de l’aire totale des quatre triangles blancs, en dm².
 - expect: expanded
 - answer: -2x^2 + {p+q}x
 - wrong: 2x^2 - {p+q}x
 - wrong: -x^2 + {p+q}x
 - wrong: -2x^2 + {p*q}x
-- hint: Les triangles AMQ et CPN ont la même aire. Les triangles BNM et DQP aussi.
+- hint: Ajoutez deux fois l’aire de AMQ et deux fois celle de BNM.
 - solution: AMQ et CPN ont chacun pour aire $(x({q} - x))/2$. Ensemble, ils font $x({q} - x)$.
 - solution: BNM et DQP ont chacun pour aire $(x({p} - x))/2$. Ensemble, ils font $x({p} - x)$.
 - solution: On ajoute, on développe, puis on réduit :
@@ -59,21 +53,46 @@ Un vitrail rectangulaire ABCD mesure ${p}$ dm sur ${q}$ dm. On y dessine un quad
 
 ## Question
 
-- question: Montrez que l’aire de MNPQ est égale à $f(x)$. Pour quelle valeur de $x$ est-elle minimale ?
-- expect: number
-- answer: {m}
-- wrong: {2*m}
-- wrong: {q}
-- wrong: {k}
-- hint: Retirez l’aire des triangles à celle du rectangle, puis lisez le tableau de variations.
+- question: On note $f(x)$ l’aire du verre coloré MNPQ. On l’obtient en retirant les quatre triangles à l’aire du rectangle. Donnez la forme développée de $f(x)$, en dm².
+- expect: expanded
+- answer: 2x^2 - {p+q}x + {p*q}
+- wrong: -2x^2 + {p+q}x + {p*q}
+- wrong: 2x^2 + {p+q}x + {p*q}
+- wrong: 2x^2 - {p+q}x
+- hint: Retirer une expression, c’est changer tous ses signes.
 - solution: L’aire du rectangle est ${p} × {q} = {p*q}$. On retire celle des triangles :
-- solution: ${p*q} - (-2x^2 + {p+q}x) = {p*q} + 2x^2 - {p+q}x = 2x^2 - {p+q}x + {p*q}$
-- solution: C’est bien $f(x)$. D’après le tableau de variations, $f$ est minimale en ${m}$.
-- solution: L’aire est minimale pour $x = {m}$ dm.
+- solution: $f(x) = {p*q} - (-2x^2 + {p+q}x) = 2x^2 - {p+q}x + {p*q}$
 
 ## Question
 
-- question: Quelle est cette aire minimale, en dm² ?
+- question: Calculez $α$, la valeur de $x$ où $f$ change de sens de variation.
+- expect: number
+- answer: {m}
+- wrong: {2*m}
+- wrong: {-m}
+- wrong: {m/2}
+- hint: $α = -b/(2a)$.
+- solution: $α = -b/(2a) = {p+q}/(2 × 2) = {m}$
+
+## Question
+
+- question: Dressez le tableau de variations de $f$ sur $[0 ; {q}]$.
+- expect: table
+- answer: table: 0 ; {m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
+- wrong: table: 0 ; {m} ; {q} | {k} ↗ {p*q} ↘ {q^2 - 2*m^2}
+- wrong: table: 0 ; {2*m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
+- wrong: table: 0 ; {q} | {p*q} ↘ {q^2}
+- hint: Le signe de $a$ donne le sens des flèches. Calculez $f(0)$, $f(α)$ et $f({q})$.
+- solution: $a = 2$ est positif : $f$ est décroissante, puis croissante.
+- solution: $α = {m}$ est bien dans l’intervalle $[0 ; {q}]$. On calcule les trois images :
+- solution: $f(0) = {p*q}$
+- solution: $f({m}) = 2 × {m}^2 - {p+q} × {m} + {p*q} = {2*m^2} - {4*m^2} + {p*q} = {k}$
+- solution: $f({q}) = 2 × {q}^2 - {p+q} × {q} + {p*q} = {2*q^2} - {(p+q)*q} + {p*q} = {q^2}$
+- solution: table: 0 ; {m} ; {q} | {p*q} ↘ {k} ↗ {q^2}
+
+## Question
+
+- question: Quelle est l’aire minimale du verre coloré, en dm² ?
 - expect: number
 - answer: {k}
 - wrong: {p*q}

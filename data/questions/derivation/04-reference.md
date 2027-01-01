@@ -142,3 +142,154 @@ sheet: derivees
 - solution: Après ${a}$, $f(x) = x - {a}$ : la pente est 1.
 - solution: En ${a}$, le taux de variation vaut $-1$ d’un côté et 1 de l’autre : il n’a pas de limite.
 - solution: $f$ n’est pas dérivable en ${a}$.
+
+## de-fon-10
+
+- level: defis
+- draw: k = 2..9
+- question: Soit $f(x) = √x$. Pour quel nombre $a > 0$ a-t-on $f'(a) = 1/{2*k}$ ?
+- expect: number
+- answer: {k^2}
+- wrong: {k}
+- wrong: {4*k^2}
+- wrong: {2*k}
+- hint: Écrivez $f'(a)$, puis cherchez $√a$.
+- solution: La dérivée de $√x$ est $f'(x) = 1/(2√x)$. On cherche $a$ tel que :
+- solution: $1/(2√a) = 1/{2*k}$
+- solution: Les deux fractions ont le même numérateur, donc le même dénominateur :
+- solution: $2√a = {2*k}$
+- solution: $√a = {k}$
+- solution: $a = {k}^2 = {k^2}$
+
+## de-fon-11
+
+- level: defis
+- draw: n = 2 | 3 | 4 ; k = 2 | 3 | 5
+- where: k^(n+1) < 700
+- question: Soit $f(x) = 1/x^{n}$. Pour quel nombre $a > 0$ a-t-on $f'(a) = -{n}/{k^(n+1)}$ ?
+- expect: number
+- answer: {k}
+- wrong: {k^(n+1)}
+- wrong: {1/k}
+- wrong: {k*n}
+- hint: Écrivez $f'(a)$, puis comparez les dénominateurs.
+- solution: La dérivée de $1/x^n$ est $-n/x^(n+1)$, avec ici $n = {n}$ :
+- solution: $f'(a) = -{n}/a^{n+1}$
+- solution: On compare avec $-{n}/{k^(n+1)}$. Les dénominateurs sont égaux :
+- solution: $a^{n+1} = {k^(n+1)}$
+- solution: Comme ${k}^{n+1} = {k^(n+1)}$ et $a > 0$, on a $a = {k}$.
+
+## de-fon-12
+
+- level: defis
+- draw: n = 2..7
+- question: Soit $f(x) = x^{n}$ et $g(x) = x^{n+1}$. Pour quel nombre $a > 0$ a-t-on $f'(a) = g'(a)$ ?
+- expect: number
+- answer: {n/(n+1)}
+- wrong: 1
+- wrong: {(n+1)/n}
+- wrong: {1/n}
+- hint: Dérivez les deux fonctions, puis simplifiez l’équation par une puissance de $a$.
+- solution: On dérive les deux fonctions :
+- solution: $f'(a) = {n}a^{n-1}$ et $g'(a) = {n+1}a^{n}$
+- solution: On cherche $a$ tel que :
+- solution: ${n}a^{n-1} = {n+1}a^{n}$
+- solution: Comme $a$ n’est pas nul, on divise par $a^{n-1}$ :
+- solution: ${n} = {n+1}a$
+- solution: $a = {n}/{n+1}$
+
+## de-fon-13
+
+- level: bases
+- sheet: non-derivable
+- draw: t = 1 | -1 ; k = 1 | 2
+- question: Quelle courbe est celle d’une fonction qui n’est *pas* dérivable en 0 ?
+- expect: choice
+- answer: curve: {t*k}abs(x) | x: -3..3 | y: -3..3
+- wrong: curve: {t/k}x^2 | x: -3..3 | y: -3..3
+- wrong: curve: {t/4}x^3 | x: -3..3 | y: -3..3
+- wrong: curve: {t*k/2}x | x: -3..3 | y: -3..3
+- hint: Cherchez un angle.
+- solution: La courbe a un angle en 0 : la pente n’est pas la même des deux côtés.
+- solution: Les autres courbes n’ont pas d’angle. Elles ont une tangente en 0, avec une pente.
+
+## de-fon-14
+
+- level: bases
+- sheet: non-derivable
+- draw: k = 2..9 ; t = 1 | -1
+- question: Soit $f(x) = |x|$. Calculez le taux de variation de $f$ entre 0 et ${t*k}$.
+- expect: number
+- answer: {t}
+- wrong: {-t}
+- wrong: 0
+- wrong: {t*k}
+- hint: La valeur absolue de ${t*k}$ est {k}.
+- solution: On calcule les deux images : $f(0) = 0$ et $f({t*k}) = {k}$.
+- solution: $(f({t*k}) - f(0))/({t*k} - 0) = {k}/({t*k}) = {t}$
+
+## de-fon-15
+
+- level: bases
+- sheet: non-derivable
+- draw: a = 2..7 ; b = 1..9
+- question: Laquelle de ces fonctions est dérivable sur $ℝ$ tout entier ?
+- expect: choice
+- answer: ${a}x^2 + {b}$
+- wrong: ${a}√x$
+- wrong: $|x - {b}|$
+- wrong: ${a}/x$
+- hint: Écartez celles qui ne sont pas définies partout, et celle qui a un angle.
+- solution: ${a}√x$ n’est pas définie si $x$ est négatif, et ${a}/x$ n’est pas définie en 0.
+- solution: $|x - {b}|$ a un angle en {b}.
+- solution: ${a}x^2 + {b}$ est dérivable en tout réel : sa dérivée est ${2*a}x$.
+
+## de-fon-16
+
+- level: methodes
+- sheet: non-derivable
+- draw: a = -4..5 ; d = 1..4 ; t = 1 | -1
+- where: a ≠ 0
+- let: c = a + t*d
+- question: Soit $f(x) = |x - {a}|$. Que vaut $f'({c})$ ?
+- expect: number
+- answer: {t}
+- wrong: {-t}
+- wrong: {t*d}
+- wrong: 0
+- hint: En ${c}$, est-on à gauche ou à droite de l’angle ?
+- solution: L’angle est en ${a}$. Le nombre ${c}$ est {if: t > 0 | à droite | à gauche}.
+- solution: {if: t > 0 | À droite, $x - {a}$ est positif, donc $f(x) = x - {a}$. | À gauche, $x - {a}$ est négatif, donc $f(x) = -(x - {a}) = -x + {a}$.}
+- solution: C’est une droite de pente ${t}$ : $f'({c}) = {t}$.
+
+## de-fon-17
+
+- level: methodes
+- sheet: non-derivable
+- draw: k = 2..9 ; t = 1 | -1
+- question: Soit $f(x) = {k}|x|$. Que vaut le taux de variation de $f$ entre 0 et $h$, quand $h {if: t > 0 | > | <} 0$ ?
+- expect: number
+- answer: {t*k}
+- wrong: {-t*k}
+- wrong: 0
+- wrong: {t}
+- hint: Si $h$ est négatif, $|h| = -h$.
+- solution: Comme $f(0) = 0$, le taux est $f(h)/h$.
+- solution: {if: t > 0 | Si $h > 0$, la valeur absolue de $h$ est $h$ : le taux vaut {k}. | Si $h < 0$, la valeur absolue de $h$ est $-h$ : le taux vaut ${-k}$.}
+- solution: De l’autre côté de 0, il vaut ${-t*k}$ : $f$ n’est donc pas dérivable en 0.
+
+## de-fon-18
+
+- level: methodes
+- sheet: non-derivable
+- draw: k = 2..9
+- question: Soit $f(x) = {k}√x$. Pourquoi $f$ n’est-elle pas dérivable en 0 ?
+- expect: choice
+- answer: le taux de variation ${k}/√h$ devient aussi grand que l’on veut quand $h$ tend vers 0
+- wrong: le taux de variation ${k}√h$ tend vers 0 quand $h$ tend vers 0
+- wrong: le taux de variation change de signe quand $h$ passe d’un côté de 0 à l’autre
+- wrong: la fonction n’est pas définie en 0, donc le taux de variation n’existe pas
+- hint: Calculez le taux entre 0 et $h$, puis simplifiez avec $h = √h × √h$.
+- solution: On calcule le taux entre 0 et $h$, avec $h > 0$ :
+- solution: $(f(h) - f(0))/h = ({k}√h)/h = {k}/√h$
+- solution: Quand $h$ tend vers 0, $√h$ aussi : le taux devient aussi grand que l’on veut. La tangente est verticale.

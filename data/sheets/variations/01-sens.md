@@ -20,8 +20,10 @@ La dérivée donne la pente des tangentes. Là où $f'(x)$ est positif, la courb
 
 ## Trouver le signe de la dérivée
 
-- Premier degré : on résout $f'(x) > 0$.
+- Premier degré : on résout $f'(x) > 0$. Si l’on divise par un nombre négatif, l’inégalité change de sens.
 - Second degré : on cherche les racines, puis le signe de $a$.
+- Une identité remarquable évite le discriminant : $3x^2 - 12 = 3(x^2 - 4) = 3(x - 2)(x + 2)$.
+- Un carré est positif ou nul : $3(x - 1)^2$ s’annule en 1, sans changer de signe.
 - Quotient : on réduit au même dénominateur. Souvent, le dénominateur est un carré, et seul le numérateur compte.
 
 ## Examples
@@ -31,6 +33,7 @@ La dérivée donne la pente des tangentes. Là où $f'(x)$ est positif, la courb
 | $f'(x) = 2x - 6$ | négatif avant 3, positif après |
 | $f'(x) = 3x^2 + 1$ | toujours positif : $f$ est croissante sur $ℝ$ |
 | $f'(x) = 3(x - 1)(x - 4)$ | négatif entre 1 et 4 |
+| $f'(x) = 1 - 9/x^2$, pour $x > 0$ | $(x^2 - 9)/x^2 = ((x - 3)(x + 3))/x^2$ : négatif avant 3, positif après |
 
 ## Trap
 

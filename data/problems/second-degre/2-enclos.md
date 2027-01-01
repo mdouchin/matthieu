@@ -36,7 +36,7 @@ Avec ${L}$ mètres de grillage, on construit un enclos rectangulaire contre un m
 
 ## Question
 
-- question: Pour quelle valeur de $x$ l’aire est-elle maximale ?
+- question: L’aire est maximale au sommet de la courbe, en $α$. Calculez cette valeur de $x$.
 - expect: number
 - answer: {q}
 - wrong: {2*q}

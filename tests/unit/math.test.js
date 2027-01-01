@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRandom } from '../../src/core/random.js';
+import { isRightAnswer } from '../../src/learning/scoring.js';
 import { checkAnswer } from '../../src/math/answer.js';
 import { renderFormula, renderText, writeFormula } from '../../src/math/display.js';
 import { evaluateText, isTrue } from '../../src/math/evaluate.js';
@@ -109,6 +110,9 @@ test('réponse : nombre', () => {
         wrong: ['2', '-1/2'],
         unreadable: ['1/', 'abc', '1//2'],
     });
+    assertAnswers('number', '864', { correct: ['864'], otherForm: ['24 × 36', '(30-6)(30+6)'] });
+    assertAnswers('number', '7 + 2√6', { correct: ['2√6+7'], otherForm: ['(√6+1)²'] });
+    assertAnswers('number', '2 + 2√3', { correct: ['2(1+√3)', '(4+4√3)/2'] });
     assertAnswers('number', '1/3', { approximate: ['0,33'], wrong: ['0,3'] });
     assertAnswers('number', '√2', { correct: ['sqrt(2)', '√2'], approximate: ['1,41'] });
 });
@@ -142,11 +146,21 @@ test('réponse : la forme demandée est contrôlée, sans compter d’erreur', (
         correct: ['6-5x+x²', 'x*x-5x+6'],
         otherForm: ['(x-2)(x-3)', 'x²-2x-3x+6'],
     });
+    assertAnswers('expanded', 'x^2 + 6x + 9', {
+        correct: ['x²+6x+9', '9+6x+x²', 'x²+x*6+9'],
+        otherForm: ['(x+3)²', '(x+3)^2', '(-x-3)²', 'x²+2*x*3+9', 'x²+6x+3²', 'x(x+6)+9'],
+    });
+    assertAnswers('expanded', '-3/2x^2 + √2x', { correct: ['-(3/2)x²+√2x', '-3x²/2+x√2'] });
     assertAnswers('canonical', '2(x - 1)^2 + 6', {
         correct: ['2(x-1)²+6', '6+2(x-1)^2'],
         otherForm: ['2x²-4x+8', '2((x-1)²+3)'],
         wrong: ['2(x+1)²+6'],
     });
+});
+
+test('devoir : un calcul non terminé est accepté, une forme non développée ne l’est pas', () => {
+    assert.ok(isRightAnswer({ expect: 'number', options: ['0,15'] }, '0,3 × 0,5'));
+    assert.ok(!isRightAnswer({ expect: 'expanded', options: ['x^2 + 6x + 9'] }, '(x+3)^2'));
 });
 
 test('tirage : la même graine donne les mêmes nombres, et les conditions sont tenues', () => {

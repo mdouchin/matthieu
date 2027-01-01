@@ -142,3 +142,43 @@ sheet: formes
 - solution: $2a = {a+b} + ({a-b}) = {2*a}$
 - solution: Donc $a = {a}$, puis $b = {a+b} - ({a}) = {b}$.
 - solution: $f(x) = {a}x^2 + {b}x + {c}$
+
+## sd-for-09
+
+- level: defis
+- draw: a = 1 | 2 | 3 | -1 | -2 ; m = -4..4 ; k = -6..6
+- where: abs(m) > 1 ; k ≠ 0 ; a*m^2 + k ≠ 0
+- let: c = a*m^2 + k
+- question: Une fonction $f$ du second degré a pour sommet le point $({m} ; {k})$, et $f(0) = {c}$. Donnez la forme développée de $f(x)$.
+- expect: expanded
+- answer: {a}x^2 + {-2*a*m}x + {c}
+- wrong: {a}x^2 + {2*a*m}x + {c}
+- wrong: {a}x^2 + {-2*a*m}x + {k}
+- wrong: {-a}x^2 + {-2*a*m}x + {c}
+- hint: Écrivez la forme canonique avec $a$ inconnu, puis utilisez $f(0)$.
+- solution: Le sommet donne $α = {m}$ et $β = {k}$ dans la forme canonique :
+- solution: $f(x) = a(x - ({m}))^2 + ({k})$
+- solution: On cherche $a$ avec $f(0) = {c}$ :
+- solution: ${m^2}a + ({k}) = {c}$
+- solution: ${m^2}a = {c-k}$
+- solution: $a = {c-k}/{m^2} = {a}$
+- solution: On développe :
+- solution: $f(x) = {a}(x - ({m}))^2 + ({k}) = {a}x^2 + {-2*a*m}x + {c}$
+
+## sd-for-10
+
+- level: defis
+- draw: r = -4..4 ; a = 2..4 ; b = -6..6
+- where: abs(r) > 1 ; b ≠ 0 ; b - r*a ≠ 0 ; abs(b) ≠ a
+- let: m = b - r*a ; c = -r*b
+- question: Pour tout réel $x$, $(x - {r})(ax + b) = {a}x^2 + {m}x + {c}$. Que vaut $b$ ?
+- expect: number
+- answer: {b}
+- wrong: {c}
+- wrong: {-b}
+- wrong: {m}
+- hint: Développez le membre de gauche, puis comparez les termes sans $x$.
+- solution: On développe le membre de gauche. Son terme sans $x$ est le produit de ${-r}$ et de $b$.
+- solution: Les deux formes sont égales pour tout $x$, donc leurs termes sans $x$ sont égaux :
+- solution: ${-r}b = {c}$
+- solution: $b = {c}/({-r}) = {b}$

@@ -49,14 +49,3 @@ export function formatDuration(seconds) {
     const remainder = String(Math.floor(seconds % 60)).padStart(2, '0');
     return `${Math.floor(seconds / 60)}:${remainder}`;
 }
-
-/**
- * Donne le salut qui convient à l'heure.
- *
- * @param {Date} [date] Heure.
- * @return {string} Bonjour ou Bonsoir.
- */
-export function getGreeting(date = new Date()) {
-    const hour = date.getHours();
-    return hour >= 5 && hour < 18 ? 'Bonjour !' : 'Bonsoir !';
-}

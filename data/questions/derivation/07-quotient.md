@@ -120,3 +120,49 @@ sheet: quotient-derivee
 - hint: La dérivée de $1/x$ est $-1/x^2$.
 - solution: $f'(x) = -{k}/x^2$
 - solution: $f'({a}) = -{k}/{a}^2 = -{k}/{a^2} = {-k/a^2}$
+
+## de-quo-08
+
+- level: bases
+- draw: a = 1..5 ; v = 2..6 ; w = -7..7
+- where: abs(w) > 1 ; w ≠ v^2
+- question: On sait que $v({a}) = {v}$ et $v'({a}) = {w}$. Soit $f = 1/v$. Que vaut $f'({a})$ ?
+- expect: number
+- answer: {-w/v^2}
+- wrong: {w/v^2}
+- wrong: {1/w}
+- wrong: {-w/v}
+- hint: $(1/v)' = -v'/v^2$.
+- solution: On applique la formule $(1/v)' = -v'/v^2$ :
+- solution: $f'({a}) = -({w})/{v}^2 = {-w/v^2}$
+
+## de-quo-09
+
+- level: bases
+- draw: a = 2..7 ; b = 1..9 ; c = 2..7 ; d = 1..9
+- where: a ≠ c ; a*d ≠ b*c
+- question: Soit $f(x) = ({a}x + {b})/({c}x + {d})$. Quelle ligne applique la formule $(u/v)' = (u'v - uv')/v^2$ ?
+- expect: choice
+- answer: $({a}({c}x + {d}) - {c}({a}x + {b}))/({c}x + {d})^2$
+- wrong: $({a}({c}x + {d}) + {c}({a}x + {b}))/({c}x + {d})^2$
+- wrong: $({c}({a}x + {b}) - {a}({c}x + {d}))/({c}x + {d})^2$
+- wrong: $({a}({c}x + {d}) - {c}({a}x + {b}))/({c}x + {d})$
+- hint: Écrivez d’abord $u$, $v$, $u'$ et $v'$.
+- solution: On pose $u(x) = {a}x + {b}$ et $v(x) = {c}x + {d}$, donc $u'(x) = {a}$ et $v'(x) = {c}$.
+- solution: En haut, on commence par $u'v$, puis on soustrait $uv'$. En bas, on met $v$ au carré :
+- solution: $f'(x) = ({a}({c}x + {d}) - {c}({a}x + {b}))/({c}x + {d})^2$
+
+## de-quo-10
+
+- level: bases
+- draw: a = 1..9
+- question: Pour $f(x) = x^2/(x + {a})$, un élève écrit $f'(x) = (2x)/1 = 2x$. Quelle est son erreur ?
+- expect: choice
+- answer: il a divisé $u'$ par $v'$, au lieu d’appliquer la formule
+- wrong: il s’est trompé sur la dérivée de $x^2$
+- wrong: il s’est trompé sur la dérivée de $x + {a}$
+- wrong: aucune, sa dérivée est juste
+- hint: Quelle est la formule de $(u/v)'$ ?
+- solution: On a bien $u'(x) = 2x$ et $v'(x) = 1$. Mais la dérivée d’un quotient n’est pas le quotient des dérivées :
+- solution: $(u/v)' = (u'v - uv')/v^2$
+- solution: $f'(x) = (2x(x + {a}) - x^2)/(x + {a})^2$

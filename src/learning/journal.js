@@ -8,12 +8,8 @@
 import { getDayKey } from '../core/dates.js';
 import { store } from '../core/state.js';
 
+/** Journée sans réponse : [réponses, réponses justes]. */
 const NO_ANSWERS = [0, 0];
-
-/** Réponses à partir desquelles un jour compte dans l'objectif de la semaine. */
-const ACTIVE_DAY_ANSWERS = 5;
-
-const DAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /**
  * Compte une réponse dans le journal du jour.
@@ -87,22 +83,4 @@ export function getLastWeek() {
         week.push({ name: date.toLocaleDateString('fr-FR', { weekday: 'short' }), answered });
     }
     return week;
-}
-
-/**
- * Donne les jours de la semaine en cours, du lundi au dimanche.
- *
- * @return {Array<{initial: string, isActive: boolean, isToday: boolean}>} Un élément par jour ;
- *     un jour est actif avec assez de réponses.
- */
-export function getCurrentWeek() {
-    const journal = store.get('journal');
-    const today = new Date();
-    const todayIndex = (today.getDay() + 6) % 7;
-    return DAY_INITIALS.map((initial, index) => {
-        const date = new Date(today);
-        date.setDate(today.getDate() - todayIndex + index);
-        const [answered] = journal[getDayKey(date)] || NO_ANSWERS;
-        return { initial, isActive: answered >= ACTIVE_DAY_ANSWERS, isToday: index === todayIndex };
-    });
 }

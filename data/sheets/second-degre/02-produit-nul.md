@@ -22,6 +22,8 @@ Résolvons $9x^2 = 25$.
 
 $9x^2 - 25 = 0$
 
+On reconnaît l’identité remarquable $a^2 - b^2 = (a - b)(a + b)$, avec $a = 3x$ et $b = 5$ :
+
 $(3x - 5)(3x + 5) = 0$
 
 $3x - 5 = 0$ ou $3x + 5 = 0$
@@ -34,8 +36,14 @@ $x = 5/3$ ou $x = -5/3$
 |---|---|
 | $x$ dans tous les termes | $x^2 - 7x = x(x - 7)$ |
 | une même parenthèse | $(x - 1)(x + 2) + 3(x - 1) = (x - 1)(x + 5)$ |
-| une différence de deux carrés | $x^2 - 49 = (x - 7)(x + 7)$ |
-| un carré et un double produit | $x^2 - 6x + 9 = (x - 3)^2$ |
+| deux carrés séparés par un moins | $a^2 - b^2 = (a - b)(a + b)$ |
+| deux carrés et un double produit | $a^2 + 2ab + b^2 = (a + b)^2$, ou $a^2 - 2ab + b^2 = (a - b)^2$ |
+
+Les deux dernières lignes sont les *identités remarquables* :
+
+- $x^2 - 49 = (x - 7)(x + 7)$, avec $a = x$ et $b = 7$.
+- $x^2 - 6x + 9 = (x - 3)^2$, avec $a = x$ et $b = 3$.
+- $a$ et $b$ peuvent être des parenthèses : $(2x - 1)^2 - (x + 3)^2 = (x - 4)(3x + 2)$.
 
 ## Examples
 
@@ -43,6 +51,7 @@ $x = 5/3$ ou $x = -5/3$
 |---|---|
 | $(x - 2)(x + 7) = 0$ | $x = 2$ ou $x = -7$ |
 | $x^2 = 7x$ | $x(x - 7) = 0$, donc $x = 0$ ou $x = 7$ |
+| $x^3 = 4x$ | $x(x^2 - 4) = x(x - 2)(x + 2) = 0$ : 0, 2 et $-2$ |
 | $x^2 - 6x + 9 = 0$ | $(x - 3)^2 = 0$ : une seule solution, 3 |
 
 ## Trap

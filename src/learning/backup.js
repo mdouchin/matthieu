@@ -12,13 +12,14 @@ import { cleanTests } from '../core/test-history.js';
 import { getExercise } from '../content/exercises.js';
 import { getSheet } from '../content/sheets.js';
 import { getTotalCounts } from './journal.js';
-import { LESSON_STEPS } from './path.js';
+import { LESSON_STEPS, OLD_APPLY_STEP } from './path.js';
 import { clearSeries } from './series.js';
 
 /** Marque des sauvegardes. Ne pas la changer : elle permet de relire les anciennes. */
 const BACKUP_APP = 'matthieu';
 const BACKUP_VERSION = 1;
 
+/** Réponses à partir desquelles on conseille une sauvegarde. */
 const REMINDER_MIN_ANSWERS = 80;
 const REMINDER_DELAY = 14 * DAY;
 
@@ -46,6 +47,7 @@ export function createBackup() {
         test: cleanTests(store.get('tests')),
         path: store.get('path'),
         lus: Object.keys(store.get('readSheets')),
+        auto: store.get('automatismLog'),
     });
 }
 
@@ -100,7 +102,7 @@ function parseJournal(saved) {
  * @return {Object} Parcours valide.
  */
 function parsePath(saved) {
-    const keys = Object.values(LESSON_STEPS);
+    const keys = [...Object.values(LESSON_STEPS), OLD_APPLY_STEP];
     const lessons = Object.entries(saved || {}).filter(
         ([id, steps]) => getSheet(id) && Array.isArray(steps),
     );
@@ -110,11 +112,25 @@ function parsePath(saved) {
 }
 
 /**
+ * Relit les séances d'automatismes. Les plus anciennes sauvegardes n'en ont pas.
+ *
+ * @param {Object[]} saved Séances.
+ * @return {Object[]} Séances valides.
+ */
+function parseDrills(saved) {
+    const isValid = (drill) =>
+        drill &&
+        typeof drill.theme === 'string' &&
+        [drill.date, drill.correct, drill.count, drill.seconds].every(Number.isFinite);
+    return Array.isArray(saved) ? saved.filter(isValid) : [];
+}
+
+/**
  * Relit un texte de sauvegarde.
  *
  * @param {string} text Texte collé par l'utilisateur.
  * @return {{progress: Object, journal: Object, tests: Object[], path: Object,
- *     readSheets: Object}|null} Contenu, ou null si le
+ *     readSheets: Object, automatismLog: Object[]}|null} Contenu, ou null si le
  *     texte n'est pas une sauvegarde.
  */
 export function parseBackup(text) {
@@ -132,6 +148,7 @@ export function parseBackup(text) {
         journal: parseJournal(backup.log),
         tests: Array.isArray(backup.test) ? cleanTests(backup.test.filter(Boolean)) : [],
         path: parsePath(backup.path),
+        automatismLog: parseDrills(backup.auto),
         readSheets: Object.fromEntries(
             (Array.isArray(backup.lus) ? backup.lus : [])
                 .filter((id) => getSheet(String(id)))
@@ -144,17 +161,20 @@ export function parseBackup(text) {
  * Remplace toute la progression, et abandonne ce qui était commencé.
  *
  * @param {{progress: Object, journal: Object, tests: Object[], path: Object,
- *     readSheets: Object}} content Nouvelle progression.
+ *     readSheets: Object, automatismLog: Object[]}} content Nouvelle progression.
  * @return {void}
  */
-export function replaceProgress({ progress, journal, tests, path = {}, readSheets }) {
+export function replaceProgress(content) {
+    const { progress, journal, tests, path = {}, readSheets, automatismLog = [] } = content;
     store.set('runningTest', null);
     store.set('exam', null);
+    store.set('savedSeries', null);
     store.set('daily', null);
     store.set('progress', progress);
     store.set('journal', journal);
     store.set('tests', tests);
     store.set('path', path);
+    store.set('automatismLog', automatismLog);
     if (readSheets) {
         store.set('readSheets', readSheets);
     }

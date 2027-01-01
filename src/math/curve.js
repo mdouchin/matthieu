@@ -10,15 +10,18 @@ import { parseExpression } from './parser.js';
 import { formatNumber } from './numbers.js';
 
 /** Côté d'un carreau, en unités du dessin. */
-const CELL = 24;
+export const CELL = 24;
 
-const MARGIN = 10;
+/** Marge autour du quadrillage. */
+export const MARGIN = 10;
 
 /** Points calculés par carreau : assez pour une courbe lisse. */
 const STEPS_PER_CELL = 8;
 
+/** Fenêtre d'une courbe qui n'en donne pas. */
 const DEFAULT_WINDOW = { x: [-5, 5], y: [-5, 5] };
 
+/** Début de la description d'une courbe. */
 const FIGURE_PREFIX = 'curve:';
 
 /**
@@ -26,6 +29,7 @@ const FIGURE_PREFIX = 'curve:';
  * @property {string[]} curves Expressions en x.
  * @property {number[]} x Bornes horizontales, entières.
  * @property {number[]} y Bornes verticales, entières.
+ * @property {number[]} [on] Intervalle où la première courbe est tracée ; partout, sans lui.
  * @property {number[][]} points Points marqués : [abscisse, ordonnée].
  * @property {boolean} hasNumbers Vrai pour écrire toutes les graduations.
  */
@@ -34,7 +38,8 @@ const FIGURE_PREFIX = 'curve:';
  * Lit la description d'une figure, dont les valeurs sont déjà remplacées.
  *
  * @param {string} text Par exemple « curve: x^2 - 2 | x: -3..3 | y: -3..6 | points: (0 ; -2) ».
- *     Plusieurs courbes sont séparées par « & ».
+ *     Plusieurs courbes sont séparées par « & ». « on: -2..3 »
+ *     limite la première à un intervalle.
  * @return {Figure} Figure.
  */
 export function readCurves(text) {
@@ -47,7 +52,7 @@ export function readCurves(text) {
     };
     for (const option of options) {
         const [, name, value = ''] = option.trim().match(/^(\w+)(?:: (.+))?$/) || [];
-        if (name === 'x' || name === 'y') {
+        if (['x', 'y', 'on'].includes(name)) {
             figure[name] = value.split('..').map(Number);
         } else if (name === 'points') {
             figure.points = value
@@ -69,7 +74,7 @@ export function readCurves(text) {
  * @param {Figure} figure Figure.
  * @return {{toX: function(number): number, toY: function(number): number}} Conversions.
  */
-function createScale({ x: [left], y: [, top] }) {
+export function createScale({ x: [left], y: [, top] }) {
     return {
         toX: (value) => Number((MARGIN + (value - left) * CELL).toFixed(1)),
         toY: (value) => Number((MARGIN + (top - value) * CELL).toFixed(1)),
@@ -93,7 +98,7 @@ function listIntegers([start, end]) {
  * @param {Object} scale Conversions.
  * @return {string} SVG.
  */
-function renderGrid({ x, y }, { toX, toY }) {
+export function renderGrid({ x, y }, { toX, toY }) {
     const vertical = listIntegers(x).map((value) => `M${toX(value)} ${toY(y[0])}V${toY(y[1])}`);
     const horizontal = listIntegers(y).map((value) => `M${toX(x[0])} ${toY(value)}H${toX(x[1])}`);
     const axes = `M${toX(x[0])} ${toY(0)}H${toX(x[1])}M${toX(0)} ${toY(y[0])}V${toY(y[1])}`;
@@ -112,7 +117,7 @@ function renderGrid({ x, y }, { toX, toY }) {
  * @param {Object} scale Conversions.
  * @return {string} SVG.
  */
-function renderNumbers({ x, y, hasNumbers }, { toX, toY }) {
+export function renderNumbers({ x, y, hasNumbers }, { toX, toY }) {
     const isShown = (value, bounds) =>
         value !== 0 && value < bounds[1] && (hasNumbers || value === 1);
     const writeValue = (value) => formatNumber(value).replace('-', '−');
@@ -141,13 +146,14 @@ function renderNumbers({ x, y, hasNumbers }, { toX, toY }) {
  * @param {number} index Rang de la courbe, qui donne sa couleur.
  * @return {string} SVG.
  */
-function renderCurve(expression, { x, y }, { toX, toY }, index) {
+function renderCurve(expression, { x, y, on }, { toX, toY }, index) {
+    const [start, end] = index === 0 && on ? on : x;
     const node = parseExpression(expression);
-    const stepCount = (x[1] - x[0]) * STEPS_PER_CELL;
+    const stepCount = (end - start) * STEPS_PER_CELL;
     let path = '';
     let isDrawing = false;
     for (let step = 0; step <= stepCount; step++) {
-        const abscissa = x[0] + step / STEPS_PER_CELL;
+        const abscissa = start + step / STEPS_PER_CELL;
         const ordinate = evaluate(node, { x: abscissa });
         const isNear = ordinate > y[0] - 4 && ordinate < y[1] + 4;
         if (isNear) {

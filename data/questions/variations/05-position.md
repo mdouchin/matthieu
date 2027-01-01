@@ -124,3 +124,23 @@ sheet: position
 - solution: ${m} - x^2 > 0$
 - solution: $x^2 < {m}$
 - solution: Comme $x > 0$, on obtient $0 < x < {a}$ : $S = ]0 ; {a}[$.
+
+## va-pos-08
+
+- level: defis
+- draw: k = -6..6
+- where: abs(k) > 1
+- question: La droite d’équation $y = {2*k}x + p$ et la parabole d’équation $y = x^2$ n’ont qu’un seul point commun. Que vaut $p$ ?
+- expect: number
+- answer: {-k^2}
+- wrong: {k^2}
+- wrong: {k}
+- wrong: {-2*k^2}
+- hint: Étudiez la différence $x^2 - {2*k}x - p$. Quand s’annule-t-elle une seule fois ?
+- solution: Les points communs sont donnés par une différence nulle :
+- solution: $x^2 - ({2*k})x - p = 0$
+- solution: Il y a une seule solution quand le discriminant est nul :
+- solution: $Δ = ({2*k})^2 - 4 × 1 × (-p) = {4*k^2} + 4p$
+- solution: ${4*k^2} + 4p = 0$
+- solution: $p = {-k^2}$
+- solution: La droite est alors la tangente à la parabole au point d’abscisse ${k}$.

@@ -6,7 +6,7 @@
  */
 
 import { Component, defineComponent } from '../core/component.js';
-import { LEVEL_NAMES } from '../core/constants.js';
+import { LEVEL_LABELS } from '../core/constants.js';
 
 /** Pastille de niveau : <m-level-badge level="bases"></m-level-badge>. */
 class LevelBadge extends Component {
@@ -17,7 +17,7 @@ class LevelBadge extends Component {
      */
     render() {
         const level = this.getAttribute('level');
-        return `<span class="lvb">${LEVEL_NAMES[level]}</span>`;
+        return `<span class="lvb">${LEVEL_LABELS[level]}</span>`;
     }
 }
 

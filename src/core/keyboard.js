@@ -55,7 +55,8 @@ function chooseOption(event) {
  */
 export function enableKeyboardShortcuts() {
     document.addEventListener('keydown', (event) => {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
+        const isAsking = document.querySelector('[role=alertdialog]') !== null;
+        if (isAsking || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
             return;
         }
         if (event.key === 'Enter') {

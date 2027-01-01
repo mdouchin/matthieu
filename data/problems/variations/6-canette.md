@@ -13,13 +13,13 @@ Une canette est un cylindre de rayon $x$ et de hauteur $H$, en cm. Son volume es
 
 ## Question
 
-- question: Exprimez $H$ en fonction de $x$.
+- question: Le volume d’un cylindre est $πx^2 × H$. Exprimez $H$ en fonction de $x$.
 - expect: choice
 - answer: $H = {m}/x^2$
 - wrong: $H = {m}/x$
 - wrong: $H = {m} - x^2$
 - wrong: $H = {m}x^2$
-- hint: Le volume d’un cylindre est $πx^2 × H$.
+- hint: Résolvez $πx^2 × H = {m}π$.
 - solution: Le volume est $πx^2 × H = {m}π$.
 - solution: On divise par $πx^2$ : $H = {m}/x^2$.
 
@@ -48,7 +48,7 @@ Une canette est un cylindre de rayon $x$ et de hauteur $H$, en cm. Son volume es
 
 ## Question
 
-- question: Pour quel rayon $f(x)$ est-elle minimale, en cm ?
+- question: $f$ est minimale quand $f'(x) = 0$. Pour quel rayon est-ce le cas, en cm ?
 - expect: number
 - answer: {n}
 - wrong: {n^3}

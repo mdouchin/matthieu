@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { openStep, startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { renderLessonDots } from '../../components/lesson-dots.js';
 import { renderButton } from '../../components/markup.js';
 import { getSheet, SHEETS } from '../../content/sheets.js';
@@ -12,7 +13,6 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { startSheetPractice } from '../../learning/free-series.js';
-import { startStep } from '../../learning/path-series.js';
 import { listPendingSteps, STEP_TEXTS } from '../../learning/path.js';
 import { hasSeries, resumeSeries } from '../../learning/series.js';
 
@@ -61,7 +61,7 @@ class SheetScreen extends Component {
      * @return {void}
      */
     openNextStep() {
-        startStep(this.sheet.id, this.findNextStep().key);
+        openStep(this.sheet.id, this.findNextStep().key);
     }
 
     /**
@@ -108,7 +108,7 @@ class SheetScreen extends Component {
      * @return {void}
      */
     practise() {
-        startSheetPractice(this.sheet);
+        startInstead(WORK_KINDS.SERIES, () => startSheetPractice(this.sheet));
     }
 
     /**

@@ -1,21 +1,20 @@
 /**
- * @file Écran « Parcours » : les leçons d'un chapitre et leurs étapes.
+ * @file Écran « Parcours » : le chemin d'un chapitre, du bilan de départ au devoir blanc.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 
-import { renderButton, renderChip } from '../../components/markup.js';
-import { CHAPTERS, getChapter, READY_CHAPTERS } from '../../content/chapters.js';
-import { SHEETS } from '../../content/sheets.js';
+import { renderButton } from '../../components/markup.js';
+import { READY_CHAPTERS } from '../../content/chapters.js';
+import { listChapterSheets } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { joinHtml, pluralize } from '../../core/text.js';
-import { getDailySettings } from '../../learning/daily-settings.js';
-import { findNextLesson, getLessonStatus, STATUS, STATUS_NAMES } from '../../learning/path.js';
+import { joinHtml } from '../../core/text.js';
+import { findNextLesson, STATUS, STATUS_MARKS, STATUS_NAMES } from '../../learning/path.js';
 
-/** Carte d'un chapitre, leçon par leçon. */
+/** Chemin d'un chapitre, leçon par leçon. */
 class PathScreen extends Component {
     static slices = ['pathChapter'];
 
@@ -26,81 +25,62 @@ class PathScreen extends Component {
      */
     render() {
         const chapter = this.getChapterId();
-        const sheets = SHEETS.filter((sheet) => sheet.chapter === chapter);
-        const next = findNextLesson(chapter);
+        const current = findNextLesson(chapter);
         const lessons = joinHtml(
-            sheets,
-            (sheet) =>
-                `<m-path-lesson sheet="${sheet.id}" ${sheet === next ? 'open' : ''}></m-path-lesson>`,
+            listChapterSheets(chapter),
+            (sheet, index) => `
+                <m-path-lesson class="tnode" sheet="${sheet.id}" rank="${index + 1}"
+                    ${sheet === current ? 'current' : ''}></m-path-lesson>`,
         );
-        const coming = CHAPTERS.filter(({ isReady }) => !isReady).map(({ name }) => name);
         return `
-            <div class="chips above">${this.renderChapters(chapter)}</div>
-            ${this.renderSummary(sheets)}
-            <m-path-check chapter="${chapter}"></m-path-check>
+            <button class="back" data-action="showChapters">‹ Chapitres</button>
+            <m-path-here chapter="${chapter}"></m-path-here>
+            <div class="trail">
+                <m-path-check class="tnode" chapter="${chapter}"></m-path-check>
+                ${lessons}
+                <div class="tnode">
+                    <button class="plesson" data-action="openExam">
+                        <i class="pmark st-todo">⚑</i><span><b>Devoir blanc du chapitre</b></span>
+                    </button>
+                </div>
+            </div>
+            ${this.renderLegend()}
             ${renderButton('À retenir : toutes les formules', 'openSummary', 'alt')}
-            <div class="plessons">${lessons}</div>
-            ${renderButton('Devoir blanc du chapitre', 'openExam', 'alt')}
-            ${renderButton('Chercher dans toutes les fiches', 'openSheets', 'alt')}
-            ${coming.length ? `<h2>À venir</h2><p class="small mut">${coming.join(' · ')}</p>` : ''}`;
+            ${renderButton('Chercher dans toutes les fiches', 'openSheets', 'alt')}`;
     }
 
     /**
-     * Donne le chapitre à montrer : le dernier choisi, sinon celui de la leçon à travailler.
+     * Donne le chapitre à montrer : le dernier ouvert, sinon le premier à finir.
      *
      * @return {string} Chapitre.
      */
     getChapterId() {
-        const next = findNextLesson(getDailySettings().chapter);
+        const next = findNextLesson();
         const [first] = READY_CHAPTERS;
         return store.get('pathChapter') || (next ? next.chapter : first.id);
     }
 
     /**
-     * Affiche le choix du chapitre.
+     * Explique les marques du chemin.
      *
-     * @param {string} current Chapitre montré.
      * @return {string} HTML.
      */
-    renderChapters(current) {
-        return joinHtml(READY_CHAPTERS, ({ id, name }) =>
-            renderChip({
-                label: name,
-                action: 'chooseChapter',
-                value: id,
-                isPressed: id === current,
-            }),
-        );
-    }
-
-    /**
-     * Compte les leçons acquises, et explique les couleurs.
-     *
-     * @param {import('../../content/sheets.js').Sheet[]} sheets Leçons du chapitre.
-     * @return {string} HTML.
-     */
-    renderSummary(sheets) {
-        const count = sheets.filter(({ id }) => getLessonStatus(id) === STATUS.DONE).length;
+    renderLegend() {
         const legend = joinHtml(
             [STATUS.DONE, STATUS.STARTED, STATUS.FRAGILE, STATUS.TODO],
-            (status) => `<span><i class="st-${status}"></i>${STATUS_NAMES[status]}</span>`,
+            (status) =>
+                `<span><i class="pmark tiny st-${status}">${STATUS_MARKS[status] || ''}</i>${STATUS_NAMES[status]}</span>`,
         );
-        return `
-            <h2 class="top">${getChapter(sheets[0].chapter).name}</h2>
-            <p class="small mut">${count} ${pluralize(count, 'leçon acquise', 'leçons acquises')} sur ${sheets.length}</p>
-            <p class="plegend pdots">${legend}</p>`;
+        return `<p class="plegend">${legend}</p>`;
     }
 
     /**
-     * Montre un autre chapitre.
+     * Revient à la liste des chapitres.
      *
-     * @param {HTMLElement} button Puce touchée.
      * @return {void}
      */
-    chooseChapter(button) {
-        const { value } = button.dataset;
-        store.set('pathChapter', value);
-        this.find(`[data-action="chooseChapter"][data-value="${value}"]`).focus();
+    showChapters() {
+        navigate('home');
     }
 
     /**

@@ -6,17 +6,17 @@
  */
 
 import { joinHtml } from '../core/text.js';
+import { AutomatismExercise } from './automatism.js';
 import { CheckExercise, FormulaExercise } from './formula.js';
-import { LessonPresentation } from './lesson.js';
 import { ProblemExercise } from './problem.js';
 import { ProofExercise } from './proof.js';
 import { QuestionExercise } from './question.js';
 
 /** Composant de chaque sorte d'exercice. */
 const EXERCISE_COMPONENTS = {
+    automatism: AutomatismExercise,
     check: CheckExercise,
     formula: FormulaExercise,
-    lesson: LessonPresentation,
     problem: ProblemExercise,
     proof: ProofExercise,
     question: QuestionExercise,

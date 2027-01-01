@@ -20,17 +20,18 @@ Une maladie touche {m} % d’une population. Un test de dépistage est positif c
 - wrong: {dec: s/100}
 - wrong: {dec: h/10000}
 - wrong: {dec: k/1000}
+- solution: On multiplie le long du chemin $M$, puis $T$ :
 - solution: $P(M ∩ T) = P(M) × P_M(T) = {dec: m/100} × {dec: s/100} = {dec: k/10000}$
 
 ## Question
 
-- question: Calculez $P(T)$.
+- question: Un test positif vient d’un malade, ou d’une erreur. Calculez $P(T)$.
 - expect: number
 - answer: {dec: t/10000}
 - wrong: {dec: (s+f)/100}
 - wrong: {dec: h/10000}
 - wrong: {dec: k/10000}
-- hint: Un test positif vient d’un malade, ou d’une erreur.
+- hint: $P(T) = P(M ∩ T) + P(~M ∩ T)$
 - solution: $P(~M ∩ T) = {dec: 1-m/100} × {dec: f/100} = {dec: h/10000}$
 - solution: $P(T) = {dec: k/10000} + {dec: h/10000} = {dec: t/10000}$
 

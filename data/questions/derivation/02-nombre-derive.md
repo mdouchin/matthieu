@@ -120,3 +120,21 @@ sheet: nombre-derive
 - solution: ${k}/√(0,0001) = {k}/(0,01) = {100*k}$
 - solution: Quand $h$ tend vers 0, le taux devient aussi grand que l’on veut : il ne tend vers aucun nombre.
 - solution: $f$ n’est donc pas dérivable en 0.
+
+## de-nom-08
+
+- level: defis
+- draw: p = -6..8 ; b = -9..9
+- where: b ≠ 0 ; p ≠ 0 ; 2*p + b ≠ 0
+- let: v = 2*p + b
+- question: Soit $f(x) = x^2 + {b}x$. Son taux de variation entre $a$ et $a + h$ est $2a + {b} + h$. Pour quelle valeur de $a$ a-t-on $f'(a) = {v}$ ?
+- expect: number
+- answer: {p}
+- wrong: {v}
+- wrong: {2*p}
+- wrong: {-p}
+- hint: Vers quel nombre le taux tend-il quand $h$ tend vers 0 ?
+- solution: Quand $h$ tend vers 0, le taux tend vers $2a + {b}$ : c’est $f'(a)$. On résout :
+- solution: $2a + {b} = {v}$
+- solution: $2a = {2*p}$
+- solution: $a = {p}$

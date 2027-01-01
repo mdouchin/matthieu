@@ -5,7 +5,8 @@
  * @license GPL-3.0-or-later
  */
 
-import { parseRow, ungroup } from './parser.js';
+import { escapeHtml } from '../core/text.js';
+import { parseExpression, parseRow, ungroup } from './parser.js';
 import { tidy } from './tidy.js';
 
 const THIN_SPACE = '\u2009';
@@ -22,9 +23,14 @@ const TIGHT_SYMBOLS = ['[', ']', '\\{', '\\}', '|', '%'];
 /** Signes suivis d'un espace, mais collés à ce qui précède. */
 const SEPARATORS = [';', ':'];
 
-const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉';
+/** Noms qui sont des signes : un trou à remplir, et les termes que l'on n'écrit pas tous. */
+const LONE_SIGNS = { '…': '<span class="gap">…</span>', '⋯': '…' };
 
-const HTML_SIGNS = { '<': '&lt;', '>': '&gt;', '-': '−', '\\{': '{', '\\}': '}' };
+/** Signes que l'on sait écrire en indice. */
+const SUBSCRIPTS = { ...'₀₁₂₃₄₅₆₇₈₉', n: 'ₙ', '+': '₊', '-': '₋' };
+
+/** Signes qui changent dans la page. */
+const HTML_SIGNS = { '<': '&lt;', '>': '&gt;', '-': '−', '\\{': '{', '\\}': '}', '%': '\u00a0%' };
 
 /**
  * Écrit un signe.
@@ -48,7 +54,14 @@ function renderName(name) {
     }
     const [letter, index] = name.replace("'", '′').split('_');
     const letterHtml = /[a-zα-ω]/.test(letter) && letter !== 'π' ? `<i>${letter}</i>` : letter;
-    return index ? `${letterHtml}<sub>${renderName(index)}</sub>` : letterHtml;
+    if (!index) {
+        return letterHtml;
+    }
+    const isCalculation = index.startsWith('(');
+    const indexHtml = isCalculation
+        ? renderNode(tidy(parseExpression(index.slice(1, -1))))
+        : renderName(index);
+    return `${letterHtml}<sub>${indexHtml}</sub>`;
 }
 
 /**
@@ -65,7 +78,7 @@ function needsTimes({ isExplicit, node }) {
 /** HTML de chaque sorte d'élément. */
 const HTML_RENDERERS = {
     number: ({ value }) => value,
-    name: ({ name }) => (name === '…' ? '<span class="gap">…</span>' : renderName(name)),
+    name: ({ name }) => LONE_SIGNS[name] || renderName(name),
     sum: ({ terms }) =>
         terms
             .map(({ sign, node }, index) => {
@@ -93,8 +106,10 @@ const HTML_RENDERERS = {
     events: ({ operator, left, right }) =>
         `${renderNode(left)}\u00a0${operator}\u00a0${renderNode(right)}`,
     prime: ({ node }) => `${renderNode(node)}′`,
-    call: ({ name, args }) =>
-        `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`,
+    call: ({ name, args }) => {
+        const html = `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`;
+        return name.startsWith('P_') ? `<span class="expr">${html}</span>` : html;
+    },
 };
 
 /**
@@ -108,16 +123,16 @@ function renderNode(node) {
 }
 
 /**
- * Écrit un nom en texte simple : x₁, ou « non A » pour un événement contraire.
+ * Écrit un nom en texte simple : x₁, uₙ₊₁, ou « non A » pour un événement contraire.
  *
  * @param {string} name Nom.
  * @return {string} Texte.
  */
 function writeName(name) {
-    return name
-        .replace('~', 'non ')
-        .replace(/_(\d)/, (match, digit) => SUBSCRIPTS[digit])
-        .replace('_', '');
+    const [letter, index = ''] = name.replace('⋯', '…').replace('~', 'non ').split('_');
+    const signs = [...index.replace(/[()\s]/g, '')];
+    const isSmall = signs.every((sign) => sign in SUBSCRIPTS);
+    return letter + (isSmall ? signs.map((sign) => SUBSCRIPTS[sign]).join('') : index);
 }
 
 /** Texte de chaque sorte d'élément. */
@@ -239,6 +254,22 @@ export function writeFormula(text) {
     return assembleRow(text, writeNode, (sign) => sign.replace('\\', ''));
 }
 
+/** Formule entre deux signes $, ou code Python entre deux accents graves. */
+const MARKED_PARTS = /(\$[^$]+\$|`[^`]+`)/;
+
+/**
+ * Affiche un morceau de texte sans formule : du code, ou des mots avec du gras. Un nombre ne se
+ * sépare pas de son unité en fin de ligne.
+ *
+ * @param {string} part Morceau.
+ * @return {string} HTML.
+ */
+function renderWords(part) {
+    return part.startsWith('`')
+        ? `<code>${escapeHtml(part.slice(1, -1))}</code>`
+        : part.replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/(\d) ([%€])/g, '$1\u00a0$2');
+}
+
 /**
  * Remplace les formules d'un texte, écrites entre deux signes $.
  *
@@ -251,16 +282,14 @@ function replaceFormulas(text, convert) {
 }
 
 /**
- * Affiche un texte : les formules entre $, le gras entre astérisques.
+ * Affiche un texte : les formules entre $, le gras entre astérisques, le code entre accents graves.
  *
  * @param {string} text Texte.
  * @return {string} HTML.
  */
 export function renderText(text) {
-    const parts = text.split(/(\$[^$]+\$)/);
-    const withBold = parts.map((part) =>
-        part.startsWith('$') ? part : part.replace(/\*([^*]+)\*/g, '<b>$1</b>'),
-    );
+    const parts = text.split(MARKED_PARTS);
+    const withBold = parts.map((part) => (part.startsWith('$') ? part : renderWords(part)));
     return replaceFormulas(withBold.join(''), renderFormula).replace(
         /<\/span>(?=[.,)])/g,
         `</span>${WORD_JOINER}`,
@@ -274,5 +303,10 @@ export function renderText(text) {
  * @return {string} Texte simple.
  */
 export function writeText(text) {
-    return replaceFormulas(text.replace(/\*([^*$]+)\*/g, '$1'), writeFormula);
+    const parts = text
+        .split(MARKED_PARTS)
+        .map((part) =>
+            part.startsWith('`') ? part.slice(1, -1) : part.replace(/\*([^*$]+)\*/g, '$1'),
+        );
+    return replaceFormulas(parts.join(''), writeFormula);
 }

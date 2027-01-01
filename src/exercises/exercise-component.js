@@ -5,15 +5,16 @@
  * @license GPL-3.0-or-later
  */
 
+import { renderStars } from '../components/stars.js';
+import { chooseLetters } from '../content/letters.js';
 import { renderDiscreetLink, renderHeading } from '../components/markup.js';
 import { getFamily, renderFamilyIcon } from '../content/families.js';
 import { getFieldTag, isTypedQuestion, renderOption } from '../content/questions.js';
 import { SKILL_NAMES } from '../content/skills.js';
 import { Component } from '../core/component.js';
-import { LEVEL_NAMES } from '../core/constants.js';
 import { store } from '../core/state.js';
 import { getOptionOrder } from '../learning/scoring.js';
-import { answerQuestion } from '../learning/series.js';
+import { answerQuestion, isAutomatismSeries } from '../learning/series.js';
 import { renderText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 
@@ -24,6 +25,15 @@ const TYPING_HINT = 'Entrée pour la ligne suivante ; sur une ligne vide, Entré
 const TYPING_HINTS = { table: '', formula: 'Entrée pour valider.' };
 
 /**
+ * Donne le réglage qui dit si l'on tape ses réponses. Les automatismes ont le leur.
+ *
+ * @return {string} Tranche d'état.
+ */
+function getModeSlice() {
+    return isAutomatismSeries() ? 'isTypingAutomatisms' : 'isTypingMode';
+}
+
+/**
  * Dit si l'on tape la réponse. Sinon, on la choisit dans une liste ; une formule à savoir par
  * cœur, elle, se tape toujours.
  *
@@ -32,7 +42,7 @@ const TYPING_HINTS = { table: '', formula: 'Entrée pour valider.' };
  */
 function isTypingQuestion(question) {
     const canChoose = question.expect !== 'formula';
-    return isTypedQuestion(question) && (store.get('isTypingMode') || !canChoose);
+    return isTypedQuestion(question) && (store.get(getModeSlice()) || !canChoose);
 }
 
 /**
@@ -63,7 +73,7 @@ export class ExerciseComponent extends Component {
     }
 
     /**
-     * Affiche la compétence et le niveau, puis un titre.
+     * Affiche la compétence et les étoiles, puis un titre.
      *
      * @param {string} [title] Titre, en HTML.
      * @return {string} HTML.
@@ -71,7 +81,7 @@ export class ExerciseComponent extends Component {
     renderHeading(title = '') {
         const { skill, level } = this.exercise;
         const icon = renderFamilyIcon(getFamily(skill));
-        return renderHeading(`${icon}${SKILL_NAMES[skill]} · ${LEVEL_NAMES[level]}`, title);
+        return renderHeading(`${icon}${SKILL_NAMES[skill]} ${renderStars(level)}`, title);
     }
 
     /**
@@ -118,6 +128,26 @@ export class ExerciseComponent extends Component {
     }
 
     /**
+     * Dit si la réponse se choisit dans une liste.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {boolean} Faux s'il faut la taper.
+     */
+    isChoosing(question) {
+        return !isTypingQuestion(question);
+    }
+
+    /**
+     * Choisit les touches de lettres utiles à une question.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {string[]} Touches.
+     */
+    chooseLetters(question) {
+        return chooseLetters(question, this.exercise);
+    }
+
+    /**
      * Installe la réponse à taper ou à choisir.
      *
      * @param {import('../content/questions.js').Question} question Question.
@@ -126,32 +156,71 @@ export class ExerciseComponent extends Component {
      * @return {void}
      */
     setUpAnswer(question, onAnswer) {
-        const work = this.getWork(question);
-        const { chapter } = this.exercise;
+        const letters = question.letters || this.chooseLetters(question);
+        this.setUpDraft(question, letters);
+        if (this.find('[data-answer]')) {
+            this.setUpField(question, letters, onAnswer);
+        } else {
+            this.setUpChoices(question, onAnswer);
+        }
+    }
+
+    /**
+     * Installe le brouillon, s'il est affiché.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @param {string[]} letters Lettres utiles.
+     * @return {void}
+     */
+    setUpDraft(question, letters) {
         const draft = this.find('[data-draft]');
         if (draft) {
             const hasKind = isTypedQuestion(question) && question.expect !== 'table';
-            draft.setProps({ kind: hasKind ? question.expect : 'number', work, chapter });
+            const kind = hasKind ? question.expect : 'number';
+            draft.setProps({ kind, work: this.getWork(question), letters });
         }
-        const field = this.find('[data-answer]');
-        if (field) {
-            const isTable = question.expect === 'table';
-            store.set('hint', TYPING_HINTS[question.expect] ?? TYPING_HINT);
-            field.setProps({
-                kind: question.expect,
-                chapter,
-                letters: question.letters,
-                work,
-                value: work.table,
-                onInput: (text) => {
-                    work.table = isTable ? text : '';
-                },
-                expected: question.options[0],
-                onSubmit: (text, isCorrect) => onAnswer({ isCorrect, text, hasGivenUp: false }),
-                onGiveUp: () => onAnswer({ isCorrect: false, text: '', hasGivenUp: true }),
-            });
-            return;
-        }
+    }
+
+    /**
+     * Installe le champ où l'on tape la réponse.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @param {string[]} letters Lettres utiles.
+     * @param {function(Object): void} onAnswer Reçoit la réponse.
+     * @return {void}
+     */
+    setUpField(question, letters, onAnswer) {
+        const { expect, text: statement, options } = question;
+        const work = this.getWork(question);
+        const isSingleLine = isAutomatismSeries();
+        store.set(
+            'hint',
+            TYPING_HINTS[expect] ?? (isSingleLine ? 'Entrée pour valider.' : TYPING_HINT),
+        );
+        this.find('[data-answer]').setProps({
+            kind: expect,
+            isSingleLine,
+            letters,
+            question: statement,
+            work,
+            value: work.table,
+            onInput: (text) => {
+                work.table = expect === 'table' ? text : '';
+            },
+            expected: options[0],
+            onSubmit: (text, isCorrect) => onAnswer({ isCorrect, text, hasGivenUp: false }),
+            onGiveUp: () => onAnswer({ isCorrect: false, text: '', hasGivenUp: true }),
+        });
+    }
+
+    /**
+     * Installe les réponses à choisir.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @param {function(Object): void} onAnswer Reçoit la réponse.
+     * @return {void}
+     */
+    setUpChoices(question, onAnswer) {
         const { questionNumber } = store.get('series');
         const options = getOptionOrder(question, questionNumber).map((rank) => ({
             html: renderOption(question, question.options[rank]),
@@ -160,7 +229,7 @@ export class ExerciseComponent extends Component {
         }));
         this.find('m-choice-list').setProps({
             options,
-            layout: question.options[0].startsWith('curve:') ? 'pics' : '',
+            layout: question.options[0].match(/^(?:curve|bars):/) ? 'pics' : '',
             onChoose: ({ isCorrect, text }) => onAnswer({ isCorrect, text, hasGivenUp: false }),
         });
         store.set('hint', `Touches 1 à ${options.length} pour répondre, Entrée pour continuer.`);
@@ -205,7 +274,7 @@ export class ExerciseComponent extends Component {
      * @return {void}
      */
     switchMode() {
-        store.set('isTypingMode', !store.get('isTypingMode'));
+        store.set(getModeSlice(), !store.get(getModeSlice()));
         this.refresh();
     }
 

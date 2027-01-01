@@ -21,6 +21,11 @@ curve: x^2 - 2 & x | x: -4..4 | y: -3..5 | points: (-1 ; -1) (2 ; 2)
 
 La parabole est en dessous de la droite entre $-1$ et 2, au-dessus ailleurs.
 
+## Trouver le signe de la différence
+
+- On factorise : facteur commun, identité remarquable, ou racines avec $Δ$.
+- Avec une fraction, on réduit d’abord au même dénominateur.
+
 ## Une courbe et sa tangente
 
 - On écrit l’équation de la tangente.
@@ -30,9 +35,9 @@ La parabole est en dessous de la droite entre $-1$ et 2, au-dessus ailleurs.
 
 | Exemple | Explication |
 |---|---|
-| $x^2$ et sa tangente en 1 | $x^2 - (2x - 1) = (x - 1)^2 ≥ 0$ : au-dessus |
+| $x^2$ et sa tangente en 1 | $x^2 - 2x + 1 = (x - 1)^2 ≥ 0$, avec $a^2 - 2ab + b^2$ : au-dessus |
 | $x^3$ et $x^2$ | $x^2(x - 1)$ : au-dessus pour $x > 1$ |
-| $1/x$ et $x$, pour $x > 0$ | $(1 - x^2)/x$ : au-dessus avant 1 |
+| $1/x$ et $x$, pour $x > 0$ | $(1 - x^2)/x = ((1 - x)(1 + x))/x$ : au-dessus avant 1 |
 
 ## Trap
 

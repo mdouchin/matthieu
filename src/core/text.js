@@ -57,16 +57,6 @@ export function pluralize(count, singular, plural = `${singular}s`) {
 }
 
 /**
- * Met la première lettre en majuscule.
- *
- * @param {string} text Texte non vide.
- * @return {string} Texte avec une majuscule.
- */
-export function capitalize(text) {
-    return text[0].toUpperCase() + text.slice(1);
-}
-
-/**
  * Exprime un rapport en pourcentage.
  *
  * @param {number} part Partie.

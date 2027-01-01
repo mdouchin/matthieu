@@ -12,6 +12,10 @@ level: bases
 - answer: a(x - α)^2 + β
 - gap: a(x - …)^2 + β
 - fill: α
+- gap: a(x - α)^2 + …
+- fill: β
+- gap: …(x - α)^2 + β
+- fill: a
 - wrong: a(x + α)^2 + β
 - wrong: a(x - α) + β
 - wrong: (x - α)^2 + β
@@ -25,6 +29,8 @@ level: bases
 - answer: a(x - x_1)(x - x_2)
 - gap: a(x - x_1)(x - …)
 - fill: x_2
+- gap: …(x - x_1)(x - x_2)
+- fill: a
 - wrong: a(x + x_1)(x + x_2)
 - wrong: (x - x_1)(x - x_2)
 - wrong: a(x - x_1) + (x - x_2)
@@ -66,6 +72,8 @@ level: bases
 - answer: (x_1 + x_2)/2
 - gap: (x_1 + …)/2
 - fill: x_2
+- gap: (x_1 + x_2)/…
+- fill: 2
 - wrong: x_1 + x_2
 - wrong: (x_1 - x_2)/2
 - wrong: x_1x_2
@@ -79,6 +87,8 @@ level: bases
 - answer: -b/(2a)
 - gap: -b/…
 - fill: 2a
+- gap: …/(2a)
+- fill: -b
 - wrong: b/(2a)
 - wrong: -b/a
 - wrong: -2a/b
@@ -105,6 +115,8 @@ level: bases
 - answer: b^2 - 4ac
 - gap: b^2 - …
 - fill: 4ac
+- gap: … - 4ac
+- fill: b^2
 - wrong: b^2 + 4ac
 - wrong: b - 4ac
 - wrong: b^2 - 2ac
@@ -118,6 +130,10 @@ level: bases
 - answer: (-b - √Δ)/(2a)
 - gap: (-b - …)/(2a)
 - fill: √Δ
+- gap: (-b - √Δ)/…
+- fill: 2a
+- gap: (… - √Δ)/(2a)
+- fill: -b
 - wrong: (b - √Δ)/(2a)
 - wrong: (-b - Δ)/(2a)
 - wrong: (-b - √Δ)/a
@@ -131,6 +147,8 @@ level: bases
 - answer: -b/(2a)
 - gap: …/(2a)
 - fill: -b
+- gap: -b/…
+- fill: 2a
 - wrong: b/(2a)
 - wrong: -b/a
 - wrong: -c/a
@@ -153,6 +171,8 @@ level: bases
 - answer: -b/a
 - gap: -…/a
 - fill: b
+- gap: -b/…
+- fill: a
 - wrong: b/a
 - wrong: c/a
 - wrong: -b/(2a)
@@ -166,6 +186,8 @@ level: bases
 - answer: c/a
 - gap: …/a
 - fill: c
+- gap: c/…
+- fill: a
 - wrong: -c/a
 - wrong: -b/a
 - wrong: a/c
@@ -179,6 +201,10 @@ level: bases
 - answer: a^2 + 2ab + b^2
 - gap: a^2 + … + b^2
 - fill: 2ab
+- gap: a^2 + 2ab + …
+- fill: b^2
+- gap: … + 2ab + b^2
+- fill: a^2
 - wrong: a^2 + b^2
 - wrong: a^2 + ab + b^2
 - wrong: a^2 - 2ab + b^2
@@ -192,6 +218,10 @@ level: bases
 - answer: a^2 - 2ab + b^2
 - gap: a^2 - 2ab + …
 - fill: b^2
+- gap: a^2 - … + b^2
+- fill: 2ab
+- gap: a^2 - 2ab … b^2
+- fill: +
 - wrong: a^2 - b^2
 - wrong: a^2 - 2ab - b^2
 - wrong: a^2 + 2ab + b^2
@@ -205,6 +235,10 @@ level: bases
 - answer: (a - b)(a + b)
 - gap: (a - b)(…)
 - fill: a + b
+- gap: (…)(a + b)
+- fill: a - b
+- gap: (a … b)(a + b)
+- fill: −
 - wrong: (a - b)^2
 - wrong: (a + b)^2
 - wrong: (a - b)(a - b)
@@ -248,6 +282,8 @@ level: bases
 - answer: x(ax + b)
 - gap: x(…)
 - fill: ax + b
+- gap: …(ax + b)
+- fill: x
 - wrong: x(ax^2 + b)
 - wrong: ax(x + b)
 - wrong: x(a + b)

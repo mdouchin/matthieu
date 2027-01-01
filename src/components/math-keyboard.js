@@ -9,14 +9,18 @@ import { Component, defineComponent } from '../core/component.js';
 import { usesAppKeyboard } from '../core/keyboard-choice.js';
 import { store } from '../core/state.js';
 import { joinHtml } from '../core/text.js';
-import { ACTION_KEYS, getKeyRows, KEY_LABELS } from './keyboard-keys.js';
+import { ACTION_KEYS, getKeyRows, KEY_TEXTS, renderKeyLabel } from './keyboard-keys.js';
 
 /** Temps laissé pour toucher un lien avant que la page bouge, en millisecondes. */
 const CLOSING_DELAY = 200;
 
+/** Terme d'une suite écrit par une seule touche : u_n, u_(n+1). */
+const TERM_AT_END = /[a-zS]_(?:n|\([^()]*\))$/;
+
 /** Espace gardé entre le champ et le clavier. */
 const GAP = 8;
 
+/** Composants dont le clavier remplit les champs. */
 const FIELD_TAGS = 'm-formula-field, m-variation-table';
 
 /**
@@ -28,18 +32,30 @@ const FIELD_TAGS = 'm-formula-field, m-variation-table';
 function renderKey(key) {
     const special = ACTION_KEYS[key];
     return special
-        ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg></button>`
-        : `<button type="button" data-action="write" data-key="${key}">${KEY_LABELS[key] || key}</button>`;
+        ? `<button type="button" class="act" data-action="${special.action}" aria-label="${special.name}">${special.path ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${special.path}"/></svg>` : special.label}</button>`
+        : `<button type="button" data-action="write" data-key="${key}">${renderKeyLabel(key)}</button>`;
+}
+
+/**
+ * Affiche la touche qui passe à la suite : toujours en bas à droite, comme Entrée.
+ *
+ * @param {string} key Signe : ligne suivante ou case suivante.
+ * @return {string} HTML.
+ */
+function renderNextKey(key) {
+    const { action, name, label, path } = ACTION_KEYS[key];
+    return `<button type="button" class="enter" data-action="${action}" aria-label="${name}">${label} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
 }
 
 /**
  * Clavier de l'application : <m-math-keyboard></m-math-keyboard>.
  *
  * Il s'ouvre quand un champ marqué `data-keyboard` reçoit le curseur, et écrit dans ce champ. Le
- * composant du champ fournit submit(), giveUp() et goNext().
+ * composant du champ fournit submit(), giveUp(), goNext(), et getNextKey(), qui donne la touche de
+ * passage à la suite, ou rien.
  */
 class MathKeyboard extends Component {
-    state = { kind: '', chapter: '', canSubmit: false };
+    state = { kind: '', letters: '', canSubmit: false, nextKey: '' };
 
     /** Champ où l'on écrit. */
     input = null;
@@ -63,22 +79,22 @@ class MathKeyboard extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, chapter, letters, canSubmit } = this.state;
+        const { kind, letters, canSubmit, nextKey } = this.state;
         if (!kind) {
             return '';
         }
-        const { small, main } = getKeyRows(kind, chapter, letters ? letters.split(' ') : []);
+        const { small, main } = getKeyRows(kind, letters ? letters.split(' ') : []);
         const renderRow = (className) => (row) =>
             `<div class="${className}">${joinHtml(row, renderKey)}</div>`;
         const buttons = canSubmit
-            ? `<button type="button" class="ok" data-action="submit">Valider</button>
-               <button type="button" class="act" data-action="giveUp">Je ne sais pas</button>`
+            ? `<button type="button" class="act" data-action="giveUp">Je ne sais pas</button>
+               <button type="button" class="ok" data-action="submit">Valider</button>`
             : '<button type="button" class="act" data-action="close">Fermer le clavier</button>';
         return `
             <div class="kb" role="group" aria-label="Clavier de maths">
                 ${joinHtml(small, renderRow('kr small'))}
                 ${joinHtml(main, renderRow('kr'))}
-                <div class="kr end">${buttons}</div>
+                <div class="kr end">${buttons}${nextKey ? renderNextKey(nextKey) : ''}</div>
             </div>`;
     }
 
@@ -127,9 +143,10 @@ class MathKeyboard extends Component {
      * @return {void}
      */
     open() {
-        const { keyboard: kind, chapter, letters } = this.input.dataset;
-        const canSubmit = Boolean(this.getField().props.onSubmit);
-        const wanted = { kind, chapter, letters, canSubmit };
+        const { keyboard: kind, letters } = this.input.dataset;
+        const field = this.getField();
+        const canSubmit = Boolean(field.props.onSubmit);
+        const wanted = { kind, letters, canSubmit, nextKey: field.getNextKey() };
         if (Object.keys(wanted).some((name) => wanted[name] !== this.state[name])) {
             this.setState(wanted);
         }
@@ -163,7 +180,7 @@ class MathKeyboard extends Component {
         const { classList, style } = document.documentElement;
         style.setProperty('--kbh', `${height}px`);
         classList.add('keyboard-open');
-        const content = field.querySelector('[data-visible]') || this.input;
+        const content = [...field.querySelectorAll('[data-visible]')].pop() || this.input;
         const hiddenHeight = content.getBoundingClientRect().bottom + GAP - (innerHeight - height);
         if (hiddenHeight > 0) {
             scrollBy({ top: hiddenHeight, behavior: 'instant' });
@@ -223,12 +240,13 @@ class MathKeyboard extends Component {
     write({ dataset }) {
         const input = this.focusInput();
         if (input) {
-            this.replace(input.selectionStart, input.selectionEnd, dataset.key);
+            const text = KEY_TEXTS[dataset.key] || dataset.key;
+            this.replace(input.selectionStart, input.selectionEnd, text);
         }
     }
 
     /**
-     * Efface la sélection, ou le signe placé avant le curseur.
+     * Efface la sélection, ou ce qu'a écrit la touche précédente : un signe, ou « ou » entier.
      *
      * @return {void}
      */
@@ -238,7 +256,10 @@ class MathKeyboard extends Component {
             return;
         }
         const { selectionStart: start, selectionEnd: end } = input;
-        this.replace(start === end ? Math.max(0, start - 1) : start, end, '');
+        const before = input.value.slice(0, start);
+        const [term] = before.match(TERM_AT_END) || [];
+        const word = Object.values(KEY_TEXTS).find((text) => before.endsWith(text)) || term || ' ';
+        this.replace(start === end ? Math.max(0, start - word.length) : start, end, '');
     }
 
     /**
@@ -334,8 +355,28 @@ class MathKeyboard extends Component {
      * @return {void}
      */
     openPhoneKeyboard() {
+        this.leaveTo('usesPhoneKeyboard');
+    }
+
+    /**
+     * Passe au clavier du téléphone pour écrire des mots. Le clavier de maths revient à la ligne
+     * suivante.
+     *
+     * @return {void}
+     */
+    writeText() {
+        this.leaveTo('isWritingText');
+    }
+
+    /**
+     * Ouvre le clavier du téléphone dans le même champ.
+     *
+     * @param {string} choice Tranche de l'état qui retient ce choix.
+     * @return {void}
+     */
+    leaveTo(choice) {
         const input = this.focusInput();
-        store.set('usesPhoneKeyboard', true);
+        store.set(choice, true);
         this.hide();
         if (input) {
             input.removeAttribute('inputmode');

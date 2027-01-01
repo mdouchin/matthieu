@@ -8,8 +8,10 @@
 import { renderButton, renderHeading } from '../../components/markup.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { EXAM_PART_IDS } from '../../core/constants.js';
+import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { EXAM_PARTS } from '../../learning/exam-parts.js';
+import { leaveTo } from '../../learning/running-work.js';
 import { getCurrentPartId, startExamPart } from '../../learning/exam.js';
 
 /** Annonce d'une partie du devoir. Le chronomètre démarre au bouton. */
@@ -27,7 +29,8 @@ class ExamPartIntro extends Component {
             ${renderHeading(`Devoir blanc · ${position}`, name)}
             <p>${instructions}</p>
             <p><b>${minutes} minutes, ${points} points.</b> Le chronomètre démarre quand vous touchez le bouton.</p>
-            ${renderButton('Commencer', 'start')}`;
+            ${renderButton('Commencer', 'start')}
+            ${renderButton('Quitter le devoir', 'leave', 'alt')}`;
     }
 
     /**
@@ -37,6 +40,15 @@ class ExamPartIntro extends Component {
      */
     start() {
         startExamPart();
+    }
+
+    /**
+     * Quitte le devoir, pour plus tard ou pour de bon.
+     *
+     * @return {void}
+     */
+    leave() {
+        leaveTo(() => navigate('home'));
     }
 }
 

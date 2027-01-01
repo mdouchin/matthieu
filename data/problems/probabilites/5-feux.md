@@ -20,11 +20,13 @@ Sur son trajet, Inès rencontre deux feux, qui fonctionnent indépendamment. Le 
 - wrong: {dec: (p+q)/20}
 - wrong: {dec: c/100}
 - wrong: {dec: b/100}
-- solution: Les feux sont indépendants : ${dec: p/10} × {dec: q/10} = {dec: a/100}$.
+- solution: Il faut que le premier feu soit vert *et* que le second le soit aussi : c’est le chemin VV.
+- solution: Les feux sont indépendants, on multiplie :
+- solution: ${dec: p/10} × {dec: q/10} = {dec: a/100}$
 
 ## Question
 
-- question: Quelle est la probabilité qu’elle s’arrête à un feu au moins ?
+- question: En passant par l’événement contraire, calculez la probabilité qu’elle s’arrête à un feu au moins.
 - expect: number
 - answer: {dec: 1-a/100}
 - wrong: {dec: c/100}

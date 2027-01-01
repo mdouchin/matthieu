@@ -5,16 +5,19 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderButton, renderDiscreetLink } from '../../components/markup.js';
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
+import { renderDiscreetLink } from '../../components/markup.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { joinHtml } from '../../core/text.js';
+import { joinHtml, pluralize } from '../../core/text.js';
 import { startCheck } from '../../learning/path-series.js';
 import { getCheckResults, listChecks } from '../../learning/path.js';
 
-/** Bilan à faire, ou ce qu'il a montré : <m-path-check chapter="derivation"></m-path-check>. */
+/** Départ du chemin : <m-path-check chapter="derivation"></m-path-check>. */
 class PathCheck extends Component {
+    state = { isOpen: false };
+
     /**
-     * Affiche l'invitation ou les notions à revoir.
+     * Affiche le bilan à faire, ou ce qu'il a montré.
      *
      * @return {string} HTML.
      */
@@ -22,28 +25,60 @@ class PathCheck extends Component {
         const chapter = this.getAttribute('chapter');
         const results = getCheckResults(chapter);
         if (!results) {
-            const count = listChecks(chapter).length;
-            return `
-                <section class="note">
-                    <b>Avant de commencer</b>
-                    <p>${count} questions sur ce qu’il faut déjà savoir. Rien n’est noté.</p>
-                    ${renderButton('Faire le bilan de départ', 'start')}
-                </section>`;
+            const text = `${listChecks(chapter).length} questions, rien n’est noté`;
+            return this.renderTitle('start', 'todo', '?', text);
         }
-        if (!results.missing.length) {
-            return `<p class="small ok-line">✓ Bilan de départ : tout est su.</p>`;
+        const count = results.missing.length;
+        if (!count) {
+            return this.renderTitle('start', 'done', '✓', 'Tout est su');
         }
+        const text = `${count} ${pluralize(count, 'notion')} à revoir`;
+        const title = this.renderTitle('toggle', 'fragile', '!', text);
+        return this.state.isOpen
+            ? `<div class="pcard">${title}${this.renderMissing(results)}</div>`
+            : title;
+    }
+
+    /**
+     * Affiche la ligne du bilan.
+     *
+     * @param {string} action Méthode appelée au toucher.
+     * @param {string} status État (voir STATUS).
+     * @param {string} mark Signe de la pastille.
+     * @param {string} text Résumé.
+     * @return {string} HTML.
+     */
+    renderTitle(action, status, mark, text) {
+        const expanded = action === 'toggle' ? `aria-expanded="${this.state.isOpen}"` : '';
+        return `
+            <button class="plesson" data-action="${action}" ${expanded}>
+                <i class="pmark st-${status}">${mark}</i><span><b>Bilan de départ</b><small>${text}</small></span>
+            </button>`;
+    }
+
+    /**
+     * Liste les notions à revoir, avec leur fiche s'il y en a une.
+     *
+     * @param {{missing: Object[]}} results Résultats du bilan.
+     * @return {string} HTML.
+     */
+    renderMissing({ missing }) {
         const items = joinHtml(
-            results.missing,
+            missing,
             ({ about, sheet }) =>
                 `<li>${about}${sheet ? `<m-sheet-link sheet="${sheet}"></m-sheet-link>` : ''}</li>`,
         );
-        return `
-            <section class="note">
-                <b>À revoir avant ce chapitre</b>
-                <ul>${items}</ul>
-                ${renderDiscreetLink('Refaire le bilan', 'start')}
-            </section>`;
+        return `<div class="psteps"><ul>${items}</ul>${renderDiscreetLink('Refaire le bilan', 'start')}</div>`;
+    }
+
+    /**
+     * Montre ou cache les notions à revoir.
+     *
+     * @return {void}
+     */
+    toggle() {
+        this.setState({ isOpen: !this.state.isOpen });
+        this.find('.plesson').focus({ preventScroll: true });
     }
 
     /**
@@ -52,7 +87,7 @@ class PathCheck extends Component {
      * @return {void}
      */
     start() {
-        startCheck(this.getAttribute('chapter'));
+        startInstead(WORK_KINDS.SERIES, () => startCheck(this.getAttribute('chapter')));
     }
 }
 

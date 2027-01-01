@@ -28,6 +28,11 @@ table: 0 ; 2 ; 5 | 1 ↘ -3 ↗ 6
 - On calcule l’image de $α$ et celles des bornes : $f(0) = 1$, $f(2) = -3$ et $f(5) = 6$.
 - Si $α$ n’est pas dans l’intervalle, il n’y a qu’une seule flèche.
 
+## Compter les solutions de f(x) = k
+
+- On regarde combien de flèches passent par la valeur $k$.
+- Si $a > 0$ : deux solutions si $k > β$, une si $k = β$, aucune si $k < β$.
+
 ## Résoudre un problème d’optimisation
 
 - On choisit l’inconnue $x$, et on dit entre quelles valeurs elle varie.

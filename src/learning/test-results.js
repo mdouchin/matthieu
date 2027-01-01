@@ -5,7 +5,14 @@
  * @license GPL-3.0-or-later
  */
 
-import { ALL_LEVELS, EXAM_PASS_MARK, LEVEL_NAMES, LEVELS, PASS_RATE } from '../core/constants.js';
+import {
+    ALL_LEVELS,
+    EXAM_PASS_MARK,
+    LEVEL_LABELS,
+    LEVEL_NAMES,
+    LEVELS,
+    PASS_RATE,
+} from '../core/constants.js';
 import { getExercise, getExerciseId } from '../content/exercises.js';
 import { getGroupIndex } from '../content/skills.js';
 import { EXAM_PARTS } from './exam-parts.js';
@@ -84,7 +91,7 @@ export function getShortName(test) {
     if (isExam(test)) {
         return 'Devoir';
     }
-    return test.level === ALL_LEVELS ? 'Général' : LEVEL_NAMES[test.level];
+    return test.level === ALL_LEVELS ? 'Général' : LEVEL_LABELS[test.level];
 }
 
 /**
@@ -94,7 +101,7 @@ export function getShortName(test) {
  * @return {string} Nom complet.
  */
 export function getTestName(level) {
-    return level === ALL_LEVELS ? 'Test général' : `Test ${LEVEL_NAMES[level]}`;
+    return level === ALL_LEVELS ? 'Test général' : `Test ${LEVEL_LABELS[level]}`;
 }
 
 /**

@@ -5,17 +5,16 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderButton, renderChip } from '../../components/markup.js';
-import { getChapter, READY_CHAPTERS } from '../../content/chapters.js';
+import { ALL_CHAPTERS, getChapter, READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from '../../core/constants.js';
+import { ALL_LEVELS, LEVELS } from '../../core/constants.js';
 import { formatShortDate } from '../../core/dates.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
-import { CHAPTER_CHOICES, getDailySettings } from '../../learning/daily-settings.js';
 import { getRunningExam } from '../../learning/exam.js';
-import { EXAM_PARTS, getExamDuration } from '../../learning/exam-parts.js';
+import { getExamDuration } from '../../learning/exam-parts.js';
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { getTestLength } from '../../learning/test-builder.js';
 import {
     getMark,
@@ -25,7 +24,7 @@ import {
     isExam,
     isPassed,
 } from '../../learning/test-results.js';
-import { getRunningTest, resumeTest, startTest } from '../../learning/test-series.js';
+import { getRunningTest, startTest } from '../../learning/test-series.js';
 
 /**
  * Affiche la meilleure note d'une liste de tests.
@@ -64,18 +63,16 @@ class TestsScreen extends Component {
      * @return {string} HTML.
      */
     render() {
-        const runningTest = getRunningTest();
         return `
             <m-practice-tabs></m-practice-tabs>
-            ${runningTest ? this.renderRunningTest(runningTest) : ''}
-            <h2 class="${runningTest ? '' : 'top'}">Passer un test</h2>
+            <m-running-work kinds="exam test"></m-running-work>
+            <h2>Passer un test</h2>
             ${this.renderChapters()}
             <div class="quick">
                 ${joinHtml([ALL_LEVELS, ...LEVELS], (level) => this.renderTestButton(level))}
             </div>
             <p class="small mut">Les questions changent à chaque test. La correction s’affiche à la fin.</p>
             <h2>Passer un devoir blanc</h2>
-            ${this.renderRunningExam()}
             <div class="quick">
                 ${joinHtml(READY_CHAPTERS, (chapter) => this.renderExamButton(chapter))}
             </div>
@@ -85,47 +82,12 @@ class TestsScreen extends Component {
     }
 
     /**
-     * Propose de reprendre le test commencé.
-     *
-     * @param {Object} test Test en cours.
-     * @return {string} HTML.
-     */
-    renderRunningTest({ level, results, exerciseIds }) {
-        const progress = `${results.length} sur ${exerciseIds.length}`;
-        return `
-            <div class="fb first">
-                <strong>${getTestName(level)} en cours : ${progress}</strong>
-                ${renderButton('Reprendre', 'resumeTest')}
-                <p class="small mut">Commencer un autre test abandonne celui-ci.</p>
-            </div>`;
-    }
-
-    /**
-     * Propose de reprendre le devoir commencé.
-     *
-     * @return {string} HTML, vide s'il n'y en a pas.
-     */
-    renderRunningExam() {
-        const exam = getRunningExam();
-        if (!exam) {
-            return '';
-        }
-        const partName = EXAM_PARTS[EXAM_PART_IDS[exam.partIndex]].name.toLowerCase();
-        return `
-            <div class="fb first">
-                <strong>Devoir « ${getChapter(exam.chapter).name} » en cours : ${partName}</strong>
-                ${renderButton('Reprendre le devoir', 'resumeExam')}
-                <p class="small mut">Commencer un autre devoir abandonne celui-ci.</p>
-            </div>`;
-    }
-
-    /**
-     * Donne le chapitre des tests : le dernier touché, sinon celui de la séance.
+     * Donne le chapitre des tests : le dernier touché, sinon tous.
      *
      * @return {string} Chapitre, ou ALL_CHAPTERS.
      */
     getChapterChoice() {
-        return store.get('testChapter') || getDailySettings().chapter;
+        return store.get('testChapter') || ALL_CHAPTERS;
     }
 
     /**
@@ -135,28 +97,23 @@ class TestsScreen extends Component {
      */
     renderChapters() {
         const current = this.getChapterChoice();
-        const chips = joinHtml(CHAPTER_CHOICES, (id) => {
+        const options = joinHtml([ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)], (id) => {
             const chapter = getChapter(id);
-            return renderChip({
-                label: chapter ? chapter.name : 'Tous les chapitres',
-                action: 'chooseChapter',
-                value: id,
-                isPressed: id === current,
-            });
+            const name = chapter ? chapter.name : 'Tous les chapitres';
+            return `<option value="${id}" ${id === current ? 'selected' : ''}>${name}</option>`;
         });
-        return `<div class="chips above">${chips}</div>`;
+        return `<select class="above" aria-label="Chapitre du test" data-on-change="chooseChapter">${options}</select>`;
     }
 
     /**
      * Change le chapitre des tests.
      *
-     * @param {HTMLElement} button Puce touchée.
+     * @param {HTMLSelectElement} select Liste.
      * @return {void}
      */
-    chooseChapter(button) {
-        const { value } = button.dataset;
-        store.set('testChapter', value);
-        this.find(`[data-action="chooseChapter"][data-value="${value}"]`).focus();
+    chooseChapter(select) {
+        store.set('testChapter', select.value);
+        this.find('select').focus();
     }
 
     /**
@@ -244,16 +201,8 @@ class TestsScreen extends Component {
      * @return {void}
      */
     startTest(button) {
-        startTest(button.dataset.level, this.getChapterChoice());
-    }
-
-    /**
-     * Reprend le test commencé.
-     *
-     * @return {void}
-     */
-    resumeTest() {
-        resumeTest();
+        const { level } = button.dataset;
+        startInstead(WORK_KINDS.TEST, () => startTest(level, this.getChapterChoice()));
     }
 
     /**
@@ -264,15 +213,6 @@ class TestsScreen extends Component {
      */
     introduceExam(button) {
         navigate('examIntro', { chapter: button.dataset.chapter });
-    }
-
-    /**
-     * Reprend le devoir commencé.
-     *
-     * @return {void}
-     */
-    resumeExam() {
-        navigate('exam');
     }
 
     /**

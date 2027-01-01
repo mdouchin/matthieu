@@ -5,7 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import get_page_width, open_tab, press, read_card
+from browser import get_page_width, open_path, press, read_card
 
 
 def run(browser, check):
@@ -22,6 +22,8 @@ def run(browser, check):
     test_check(browser, check)
     test_summary(browser, check)
     test_events(browser, check)
+    test_step_line(browser, check)
+    test_claim(browser, check)
 
 
 def answer_all(page, is_correct):
@@ -43,19 +45,25 @@ def test_lesson(browser, check):
     @return: Rien.
     """
     page = browser.open(width=320)
-    open_tab(page, "path")
+    open_path(page)
     page.click("[data-step=read]")
     press(page, "Étape suivante : Formules")
     answer_all(page, True)
     has_passed = "étape acquise" in read_card(page)
     press(page, "Voir le parcours")
-    marks = page.locator("[sheet=identites] .pmark.st-done").count()
-    is_next = page.inner_text(".pstep.now b >> nth=0") == "Appliquer"
-    check("parcours : lire, formules, puis appliquer", has_passed and marks == 2 and is_next)
-    check("parcours entier à 320 px", get_page_width(page) <= 320)
+    marks = page.locator("[sheet=identites] .pstep .st-done").count()
+    is_next = page.inner_text(".pstep.now b >> nth=0").strip() == "S’exercer"
+    check("parcours : lire, formules, puis s'exercer", has_passed and marks == 2 and is_next)
+    is_located = page.inner_text(".here-main small") == "Vous en êtes là · Leçon 1 sur 13"
+    open_count = page.locator(".psteps").count()
+    check(
+        "chemin : leçon en cours nommée, seule dépliée, entier à 320 px",
+        is_located and open_count == 1 and get_page_width(page) <= 320,
+        [is_located, open_count],
+    )
     page.reload()
-    open_tab(page, "path")
-    check("parcours retenu", page.locator("[sheet=identites] .pmark.st-done").count() == 2)
+    open_path(page)
+    check("parcours retenu", page.locator("[sheet=identites] .pstep .st-done").count() == 2)
 
 
 def test_skip(browser, check):
@@ -66,14 +74,14 @@ def test_skip(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    open_tab(page, "path")
+    open_path(page)
     page.click("[data-step=solve]")
     is_stopped = "il reste" in read_card(page)
     press(page, "Passer le mini-test")
     page.evaluate("helpers.answer(false)")
     answer_all(page, True)
     is_refused = "À reprendre" in read_card(page)
-    open_tab(page, "path")
+    open_path(page)
     page.click("[data-step=solve]")
     press(page, "Passer le mini-test")
     answer_all(page, True)
@@ -95,7 +103,7 @@ def test_gap(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    page.evaluate("matthieu.startStep('delta', 'apply')")
+    page.evaluate("matthieu.startStep('delta', 'train')")
     answer_all(page, False)
     is_found = "À reprendre : Formules" in read_card(page)
     press(page, "Reprendre")
@@ -134,11 +142,13 @@ def test_check(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    press(page, "Suis-je prêt")
+    open_path(page)
+    page.click("m-path-check .plesson")
     page.evaluate("helpers.answer(false)")
     answer_all(page, True)
     has_result = "5 sur 6" in read_card(page)
-    open_tab(page, "path")
+    open_path(page)
+    page.click("m-path-check .plesson")
     is_listed = "Développer un produit" in page.inner_text("m-path-check")
     check("bilan de départ : résultat et notion à revoir", has_result and is_listed)
 
@@ -196,4 +206,52 @@ def test_events(browser, check):
         "probabilités : touches P( et P_A(, arbre dessiné, pourcentage accepté",
         is_formula_right and is_drawn and is_percent_right,
         [is_formula_right, is_drawn, is_percent_right],
+    )
+
+
+def test_step_line(browser, check):
+    """Valide une étape au lieu de la réponse : l'application prévient, puis accepte la suite.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.evaluate("helpers.showExercise('pb-eve-05#3')")
+    page.fill(".inp", "P(dame) = 4/52")
+    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")
+    is_warned = "Cette ligne donne P(dame)" in read_card(page)
+    is_open = page.evaluate("helpers.get('series').phase") == "question"
+    page.fill(".inp", page.evaluate("helpers.get('series').exercise.questions[0].options[0]"))
+    press(page, "Valider")
+    is_correct = page.evaluate("helpers.get('series').answer.isCorrect")
+    check(
+        "étape validée par erreur : prévenu, puis réponse juste",
+        is_warned and is_open and is_correct,
+        [is_warned, is_open, is_correct],
+    )
+
+
+def test_claim(browser, check):
+    """Déclare connaître les formules : on les écrit une fois.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    page.evaluate("matthieu.startStep('conditionnelle', 'formulas')")
+    width = get_page_width(page)
+    press(page, "Je connais toute la leçon")
+    total = page.evaluate("helpers.get('series').total")
+    answer_all(page, True)
+    has_passed = "étape acquise" in read_card(page)
+    page.evaluate("matthieu.startStep('identites', 'formulas')")
+    press(page, "Je la connais")
+    is_writing = page.evaluate("helpers.get('series').exercise.form") == 3
+    check(
+        "« je la connais » : une seule écriture",
+        width <= 320 and total == 2 and has_passed and is_writing,
+        [width, total, has_passed, is_writing],
     )

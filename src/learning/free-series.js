@@ -7,41 +7,33 @@
 
 import { SERIES_KINDS } from '../core/constants.js';
 import { store } from '../core/state.js';
-import { EXERCISES, FORMULAS, isLong } from '../content/exercises.js';
+import { EXERCISES, isLong } from '../content/exercises.js';
 import { createFilters, describeFilters, matchesFilters } from '../content/filters.js';
 import { getSheetExercises, SHEETS } from '../content/sheets.js';
 import { listFamilySkills } from '../content/skills.js';
-import { getDailyLevel } from './daily-settings.js';
 import { isWithinLevel } from './level.js';
-import { isDue } from './progress.js';
 import { pickExercise, rememberExercise } from './question-picker.js';
-import {
-    beginSeries,
-    hasSeries,
-    leaveQuestions,
-    registerSeriesKind,
-    showExercise,
-} from './series.js';
+import { beginSeries, leaveQuestions, registerSeriesKind, showExercise } from './series.js';
+import { getSuggestedLevel } from './suggested-level.js';
 
+/** Questions d'une série, et d'une série faite seulement d'exercices longs. */
 const DEFAULT_LENGTH = 10;
 const LONG_LENGTH = 2;
+
+/** Temps moyen d'un exercice court, et d'un problème ou d'une démonstration, en minutes. */
+const SHORT_MINUTES = 1.5;
+const LONG_MINUTES = 8;
+
+/** Un exercice revient au plus ce nombre de fois dans une séance, avec d'autres nombres. */
+const MAX_REPEATS = 2;
 
 /**
  * Donne le choix d'exercices enregistré.
  *
- * @return {Object} Critères complets et valides.
+ * @return {import('../content/filters.js').Filters} Critères complets et valides.
  */
 export function getFilters() {
     return createFilters(store.get('filters'));
-}
-
-/**
- * Liste ce qui est à revoir, formules comprises.
- *
- * @return {import('../content/exercises.js').Exercise[]} Exercices.
- */
-export function listDueExercises() {
-    return [...EXERCISES, ...FORMULAS].filter(isDue);
 }
 
 /**
@@ -53,9 +45,6 @@ export function getPool() {
     const { kind, practiceExercises } = store.get('series');
     if (kind === SERIES_KINDS.PRACTICE) {
         return practiceExercises;
-    }
-    if (kind === SERIES_KINDS.REVIEW) {
-        return listDueExercises();
     }
     const filters = getFilters();
     return EXERCISES.filter((exercise) => matchesFilters(exercise, filters));
@@ -70,6 +59,44 @@ export function getPool() {
 function computeLength(pool) {
     const length = pool.every(isLong) ? LONG_LENGTH : DEFAULT_LENGTH;
     return Math.min(length, pool.length);
+}
+
+/**
+ * Répartit une séance selon sa durée : des exercices courts, puis un long s'il est demandé. Une
+ * leçon qui n'a que des exercices longs en pose autant que le temps le permet.
+ *
+ * @param {import('../content/filters.js').Filters} filters Choix, avec sa durée.
+ * @return {{shortCount: number, longCount: number}} Nombre d'exercices de chaque sorte.
+ */
+export function planSession(filters) {
+    const pool = EXERCISES.filter((exercise) => matchesFilters(exercise, filters));
+    const longPool = pool.filter(isLong);
+    const shortTotal = pool.length - longPool.length;
+    const fitting = Math.max(1, Math.floor(filters.minutes / LONG_MINUTES));
+    const longCount = Math.min(longPool.length, shortTotal ? 1 : fitting);
+    const minutes = filters.minutes - longCount * LONG_MINUTES;
+    const wanted = Math.max(1, Math.round(minutes / SHORT_MINUTES));
+    return { shortCount: Math.min(shortTotal * MAX_REPEATS, wanted), longCount };
+}
+
+/**
+ * Prépare la question suivante : la longueur de la série, et les exercices où choisir.
+ *
+ * @param {{kind: string, position: number}} series Série en cours.
+ * @return {{total: number, pool: import('../content/exercises.js').Exercise[]}} Longueur et choix.
+ */
+function planQuestion({ kind, position }) {
+    const pool = getPool();
+    const filters = getFilters();
+    if (kind !== SERIES_KINDS.FREE || !filters.minutes) {
+        return { total: computeLength(pool), pool };
+    }
+    const { shortCount, longCount } = planSession(filters);
+    const isShortTurn = position < shortCount;
+    return {
+        total: shortCount + longCount,
+        pool: pool.filter((exercise) => isLong(exercise) !== isShortTurn),
+    };
 }
 
 /**
@@ -104,15 +131,6 @@ export function startFilteredSeries(filters) {
 }
 
 /**
- * Démarre une série avec les exercices à revoir.
- *
- * @return {void}
- */
-export function startReviewSeries() {
-    startSeries(SERIES_KINDS.REVIEW);
-}
-
-/**
  * Démarre une série sur des exercices précis.
  *
  * @param {import('../content/exercises.js').Exercise[]} exercises Exercices.
@@ -133,25 +151,13 @@ export function startPractice(exercises, label) {
  * @return {void}
  */
 export function startActivity(family, label, isWanted = () => true) {
-    const level = getDailyLevel();
+    const level = getSuggestedLevel();
     const skills = listFamilySkills(family);
     const exercises = EXERCISES.filter(
         (exercise) => skills.includes(exercise.skill) && isWanted(exercise),
     );
     const suitable = exercises.filter((exercise) => isWithinLevel(exercise, level));
     startPractice(suitable.length ? suitable : exercises, label);
-}
-
-/**
- * Dit si une série au choix attend d'être finie.
- *
- * @return {boolean} Vrai si l'on peut la reprendre.
- */
-export function hasFreeSeries() {
-    const { kind, position, total } = store.get('series');
-    return (
-        position < total && hasSeries() && ![SERIES_KINDS.DAILY, SERIES_KINDS.TEST].includes(kind)
-    );
 }
 
 /**
@@ -181,11 +187,8 @@ export function restartSeries() {
  */
 function showNext() {
     const series = store.get('series');
-    const pool = getPool();
-    let total = series.total === null ? computeLength(pool) : series.total;
-    if (!pool.length) {
-        total = series.position; // plus rien à revoir : la série s'arrête là
-    }
+    const { total: plannedTotal, pool } = planQuestion(series);
+    const total = series.total === null ? plannedTotal : series.total;
     if (!total) {
         leaveQuestions('empty', { total });
     } else if (series.position >= total) {
@@ -212,5 +215,4 @@ registerSeriesKind(SERIES_KINDS.FREE, {
     showNext,
     getLabel: () => describeFilters(getFilters()),
 });
-registerSeriesKind(SERIES_KINDS.REVIEW, { showNext, getLabel: () => 'À revoir' });
 registerSeriesKind(SERIES_KINDS.PRACTICE, { showNext, getLabel: getPracticeLabel });

@@ -18,8 +18,9 @@ L’événement contraire $~A$ se réalise quand $A$ ne se réalise pas. $A ∩ 
 - Une probabilité est toujours entre 0 et 1.
 - Quand toutes les issues ont la même probabilité, on divise le nombre de cas favorables par le nombre de cas possibles.
 - Deux événements sont *incompatibles* s’ils ne peuvent pas se réaliser ensemble : $P(A ∩ B) = 0$.
+- « Ni $A$ ni $B$ » est le contraire de « $A$ ou $B$ » : $P(~A ∩ ~B) = 1 - P(A ∪ B)$.
 - Le contraire de « au moins un » est « aucun ».
-- Pour écrire $~A$ dans vos réponses, tapez « non A » ou touchez la touche $~A$.
+- Pour écrire $~A$ dans vos réponses, tapez « non A » ou touchez la touche $~A$. Pour $A ∪ B$, tapez un U majuscule ; pour $A ∩ B$, tapez « A inter B ».
 
 ## Examples
 
@@ -27,7 +28,7 @@ L’événement contraire $~A$ se réalise quand $A$ ne se réalise pas. $A ∩ 
 |---|---|
 | $P(A) = 0,35$ | $P(~A) = 1 - 0,35 = 0,65$ |
 | $P(A) = 0,5$, $P(B) = 0,4$, $P(A ∩ B) = 0,2$ | $P(A ∪ B) = 0,5 + 0,4 - 0,2 = 0,7$ |
-| « ni $A$ ni $B$ » | c’est le contraire de $A ∪ B$ |
+| « ni $A$ ni $B$ », avec $P(A ∪ B) = 0,7$ | $P(~A ∩ ~B) = 1 - 0,7 = 0,3$ |
 
 ## Trap
 

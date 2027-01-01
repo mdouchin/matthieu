@@ -24,7 +24,7 @@ curve: x^2 - 4 | x: -4..4 | y: -5..4 | points: (-2 ; 0) (2 ; 0) | numbers
 ## Résoudre une inéquation
 
 - On met tout dans le même membre, pour comparer à 0.
-- On cherche les racines, puis on applique la règle.
+- On cherche les racines, en factorisant ou avec $Δ$, puis on applique la règle.
 - Inégalité large ($≤$ ou $≥$) : on garde les racines, crochets fermés.
 - Inégalité stricte ($<$ ou $>$) : on les retire, crochets ouverts.
 
@@ -32,7 +32,7 @@ curve: x^2 - 4 | x: -4..4 | y: -5..4 | points: (-2 ; 0) (2 ; 0) | numbers
 
 | Exemple | Explication |
 |---|---|
-| $x^2 - 4 < 0$ | entre les racines : $S = ]-2 ; 2[$ |
+| $x^2 - 4 < 0$ | $(x - 2)(x + 2) < 0$, entre les racines : $S = ]-2 ; 2[$ |
 | $x^2 - 5x + 6 ≥ 0$ | à l’extérieur : $S = ]-∞ ; 2] ∪ [3 ; +∞[$ |
 | $x^2 + 1 > 0$ | $Δ < 0$ et $a > 0$ : $S = ℝ$ |
 

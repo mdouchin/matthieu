@@ -11,6 +11,12 @@ export const LEVELS = ['bases', 'methodes', 'defis'];
 /** Nom affiché de chaque niveau. */
 export const LEVEL_NAMES = { bases: 'Bases', methodes: 'Méthodes', defis: 'Défis' };
 
+/** Étoiles de chaque niveau. */
+export const LEVEL_STARS = { bases: '★', methodes: '★★', defis: '★★★' };
+
+/** Étoiles et nom, là où l'on choisit un niveau. */
+export const LEVEL_LABELS = { bases: '★ Bases', methodes: '★★ Méthodes', defis: '★★★ Défis' };
+
 /** Ce que l'on sait faire à chaque niveau. */
 export const LEVEL_DESCRIPTIONS = {
     bases: 'Reconnaître les objets du cours et appliquer une formule directement.',
@@ -18,8 +24,9 @@ export const LEVEL_DESCRIPTIONS = {
     defis: 'Combiner plusieurs notions, chercher, raisonner et démontrer.',
 };
 
+/** Durées, en millisecondes. */
 export const MINUTE = 60 * 1000;
-export const HOUR = 60 * MINUTE;
+const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
 /** Attente avant la prochaine révision, en minutes, selon la boîte (méthode de Leitner). */
@@ -43,11 +50,11 @@ export const EXAM_PASS_MARK = 10;
 /** Nature des séries d'exercices. */
 export const SERIES_KINDS = {
     FREE: 'free',
-    REVIEW: 'review',
     TEST: 'test',
     DAILY: 'daily',
     PRACTICE: 'practice',
     PATH: 'path',
+    AUTOMATISM: 'automatism',
 };
 
 /** Parties du devoir blanc. Ces noms sont enregistrés avec les résultats : ne pas les changer. */

@@ -48,6 +48,7 @@ export function findSheetForExercise(exercise) {
     return getSheet(exercise.sheet);
 }
 
+/** Exercices de chaque fiche, calculés une seule fois. */
 const EXERCISES_BY_SHEET = new Map(SHEETS.map((sheet) => [sheet.id, []]));
 for (const exercise of EXERCISES) {
     const exercises = EXERCISES_BY_SHEET.get(exercise.sheet);
@@ -83,4 +84,14 @@ export function sheetContains(sheet, query) {
     }
     const content = removeAccents(writeText(texts.join('\n')).replace(/\u00a0/g, ' '));
     return content.includes(removeAccents(query));
+}
+
+/**
+ * Liste les fiches d'un chapitre, dans l'ordre du cours.
+ *
+ * @param {string} chapter Chapitre.
+ * @return {Sheet[]} Fiches.
+ */
+export function listChapterSheets(chapter) {
+    return SHEETS.filter((sheet) => sheet.chapter === chapter);
 }

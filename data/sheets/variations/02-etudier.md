@@ -12,7 +12,7 @@ Pour étudier les variations d’une fonction, on dérive, on cherche le signe d
 ## La méthode
 
 - On calcule $f'(x)$.
-- On cherche où $f'(x)$ s’annule, puis son signe.
+- On cherche où $f'(x)$ s’annule, puis son signe : on factorise, avec $a^2 - b^2 = (a - b)(a + b)$ si c’est possible, sinon on calcule $Δ$.
 - On en déduit les flèches : $↗$ sous un plus, $↘$ sous un moins.
 - On calcule les images aux bornes et là où $f'(x)$ s’annule.
 
@@ -28,12 +28,14 @@ Si la fonction n’est pas définie en une valeur, on trace un trait double. Pou
 
 table: 0 ; 2 ; +∞ | - + | ↘ 4 ↗
 
+On calcule $f'(x) = 1 - 4/x^2 = (x^2 - 4)/x^2$, puis $x^2 - 4 = (x - 2)(x + 2)$ : le signe change en 2.
+
 ## Examples
 
 | Exemple | Explication |
 |---|---|
 | $x^2 - 6x$ | $f'(x) = 2x - 6$ : décroissante avant 3, croissante après |
-| $x^3 - 3x$ | $f'(x) = 3(x - 1)(x + 1)$ : deux changements de sens |
+| $x^3 - 3x$ | $f'(x) = 3x^2 - 3 = 3(x^2 - 1) = 3(x - 1)(x + 1)$ : deux changements de sens |
 | $x^3 + x$ | $f'(x) = 3x^2 + 1$ : toujours croissante |
 
 ## Trap

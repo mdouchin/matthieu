@@ -21,6 +21,16 @@ export class ResultComponent extends Component {
     }
 
     /**
+     * Affiche le résultat d'un test. À redéfinir.
+     *
+     * @param {Object} _test Test terminé.
+     * @return {string} HTML.
+     */
+    renderResult(_test) {
+        return '';
+    }
+
+    /**
      * Affiche les boutons sous le résultat.
      *
      * @param {boolean} hasWeakness Vrai s'il y a des points à travailler.

@@ -16,6 +16,7 @@ sheet: conditionnelle
 - wrong: {dec: a*a*k/1000}
 - wrong: {dec: (a - a*k/10)/10}
 - wrong: {dec: (10 - k)/10}
+- solution: On cherche la probabilité de $B$ sachant que $A$ est réalisé. On divise l’intersection par la probabilité de ce que l’on sait, $P(A)$ :
 - solution: $P_A(B) = P(A ∩ B)/P(A) = {dec: a*k/100}/{dec: a/10} = {dec: k/10}$
 
 ## pb-con-02
@@ -88,8 +89,9 @@ sheet: conditionnelle
 - wrong: 1/2
 - wrong: 5/6
 - hint: Parmi 2, 4 et 6, combien conviennent ?
-- solution: On sait que le résultat est pair : il reste 2, 4 et 6.
-- solution: Parmi ces trois résultats, {c} {if: c > 1 | sont supérieurs ou égaux | est supérieur ou égal} à {k}.
+- solution: On sait que le résultat est pair : il ne reste que trois cas possibles, 2, 4 et 6.
+- solution: {if: k ≤ 4 | Parmi eux, 4 et 6 sont supérieurs ou égaux à {k} : cela fait 2 cas. | Parmi eux, seul 6 est supérieur ou égal à {k} : cela fait 1 cas.}
+- solution: Ces trois cas ont la même probabilité. On divise les cas favorables par les cas possibles :
 - solution: $P_A(B) = {c}/3$
 
 ## pb-con-07
@@ -122,3 +124,39 @@ sheet: conditionnelle
 - solution: Sachant qu’il y a au moins une fille, il reste trois cas : FF, FG et GF.
 - solution: Un seul convient : la probabilité est $1/3$.
 - solution: La réponse $1/2$ serait juste si l’on savait que *l’aîné* est une fille.
+
+## pb-con-09
+
+- level: defis
+- draw: a = 20 | 40 | 50 | 60 ; k = 1..7 ; d = 10..30
+- where: a + d ≤ 95 ; a ≠ d + a*k/10 ; k*10 ≠ d + a*k/10
+- let: c = a*k/10 ; b = c + d ; u = a + d
+- question: $P(A) = {dec: a/100}$, $P(B) = {dec: b/100}$ et $P(A ∪ B) = {dec: u/100}$. Calculez $P_A(B)$.
+- expect: number
+- answer: {dec: k/10}
+- wrong: {dec: c/100}
+- wrong: {c/b}
+- wrong: {dec: b/100}
+- hint: Il manque $P(A ∩ B)$. Quelle formule relie l’union et l’intersection ?
+- solution: On cherche d’abord l’intersection :
+- solution: $P(A ∩ B) = P(A) + P(B) - P(A ∪ B)$
+- solution: $P(A ∩ B) = {dec: a/100} + {dec: b/100} - {dec: u/100} = {dec: c/100}$
+- solution: On divise par $P(A)$ :
+- solution: $P_A(B) = {dec: c/100}/{dec: a/100} = {dec: k/10}$
+
+## pb-con-10
+
+- level: defis
+- draw: a = 2..8 ; k = 2..8 ; b = 2..9
+- where: 10*b > a*k ; 10*a + 10*b - a*k ≤ 95 ; a ≠ b
+- question: $P(A) = {dec: a/10}$, $P(B) = {dec: b/10}$ et $P_A(B) = {dec: k/10}$. Calculez $P_B(A)$.
+- expect: number
+- answer: {a*k/(10*b)}
+- wrong: {dec: k/10}
+- wrong: {dec: a*k/100}
+- wrong: {b*k/(10*a)}
+- hint: Calculez d’abord $P(A ∩ B)$, avec $P_A(B)$.
+- solution: On calcule l’intersection en partant de $A$ :
+- solution: $P(A ∩ B) = P(A) × P_A(B) = {dec: a/10} × {dec: k/10} = {dec: a*k/100}$
+- solution: On divise par $P(B)$ :
+- solution: $P_B(A) = P(A ∩ B)/P(B) = {dec: a*k/100}/{dec: b/10} = {a*k/(10*b)}$

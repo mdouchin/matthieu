@@ -10,6 +10,7 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { eraseProgress } from '../../learning/backup.js';
 
+/** Temps laissé pour confirmer, en millisecondes. */
 const CONFIRMATION_DELAY = 5000;
 
 /** Bouton qui efface la progression, à toucher deux fois. */

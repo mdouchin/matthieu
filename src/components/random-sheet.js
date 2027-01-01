@@ -7,7 +7,7 @@
 
 import { SHEETS } from '../content/sheets.js';
 import { Component, defineComponent } from '../core/component.js';
-import { LEVEL_NAMES } from '../core/constants.js';
+import { LEVEL_LABELS } from '../core/constants.js';
 import { pickRandom } from '../core/random.js';
 import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
@@ -38,7 +38,7 @@ class RandomSheet extends Component {
                             <circle cx="15.7" cy="15.7" r="1.7"/>
                         </g>
                     </svg>
-                    <span>Une fiche au hasard${level ? ` · ${LEVEL_NAMES[level]}` : ''}</span>
+                    <span>Une fiche au hasard${level ? ` · ${LEVEL_LABELS[level]}` : ''}</span>
                 </button>
             </div>`;
     }

@@ -5,17 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import get_page_width, open_tab, press, read_card
-
-
-def open_tests(page):
-    """Ouvre les tests, sous l'onglet « S'entraîner ».
-
-    @param page: Page.
-    @return: Rien.
-    """
-    open_tab(page, "choose")
-    page.click("[data-screen=tests]")
+from browser import get_page_width, open_tab, open_tests, press, read_card
 
 
 def run(browser, check):
@@ -27,6 +17,7 @@ def run(browser, check):
     """
     test_level_test(browser, check)
     test_exam(browser, check)
+    test_clock(browser, check)
     test_chapters(browser, check)
 
 
@@ -43,12 +34,12 @@ def test_level_test(browser, check):
     page.evaluate("matthieu.answerQuestion({ isCorrect: true })")
     page.wait_for_timeout(350)
     page.evaluate("matthieu.answerQuestion({ isCorrect: false, text: '<b>é' })")
-    is_correction_hidden = "Correct" not in read_card(page)
+    is_correction_hidden = page.locator("m-correction").count() == 0
     page.wait_for_timeout(350)
     question = page.inner_text(".card .q")
     page.reload()
     open_tests(page)
-    page.click("[data-action=resumeTest]")
+    press(page, "Reprendre le test")
     is_resumed = page.inner_text(".series-count") == "3 / 12"
     has_same_numbers = page.inner_text(".card .q") == question
     check(
@@ -70,7 +61,7 @@ def test_level_test(browser, check):
 
 
 def test_chapters(browser, check):
-    """Choisit un chapitre pour un test, puis pour une série.
+    """Choisit un chapitre pour un test.
 
     @param browser: Navigateur de test.
     @param check: Fonction qui enregistre une vérification.
@@ -78,19 +69,14 @@ def test_chapters(browser, check):
     """
     page = browser.open(width=320)
     open_tests(page)
-    page.click("[data-action=chooseChapter][data-value=derivation]")
+    page.select_option("[data-on-change=chooseChapter]", "derivation")
     page.click("[data-action=startTest][data-level=bases]")
     ids = page.evaluate("helpers.get('runningTest').exerciseIds")
     is_filtered = len(ids) == 12 and all(name.startswith("de-") for name in ids)
-    page.evaluate("matthieu.navigate('choose')")
-    page.click("[data-key=skill][data-value=sd-rac]")
-    page.click("[data-key=chapter][data-value=derivation]")
-    skills = page.evaluate("helpers.get('draftFilters').skill")
-    is_hidden = page.locator("[data-value=sd-rac]").count() == 0 and skills == []
     check(
-        "chapitre au choix pour les tests et les séries",
-        is_filtered and is_hidden and get_page_width(page) <= 320,
-        [ids, skills],
+        "chapitre au choix pour les tests, dans une liste",
+        is_filtered and get_page_width(page) <= 320,
+        ids,
     )
 
 
@@ -158,4 +144,34 @@ def test_exam(browser, check):
         "devoir blanc : solutions, et rien ne déborde",
         has_corrections and max(widths) <= 320,
         widths,
+    )
+
+
+def test_clock(browser, check):
+    """Vérifie le chronomètre : gardé quand on quitte le devoir, et fin de la partie à zéro.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    page.clock.install()
+    open_tests(page)
+    page.click("[data-action=introduceExam]")
+    press(page, "Commencer le devoir")
+    press(page, "Commencer")
+    page.clock.run_for(62000)
+    before = page.inner_text("[role=timer]")
+    open_tab(page, "home")
+    page.clock.run_for(300000)
+    press(page, "Reprendre le devoir")
+    after = page.inner_text("[role=timer]")
+    page.clock.run_for(660000)
+    is_ended = page.evaluate("helpers.get('exam').partIndex === 1") and "Problème" in read_card(
+        page
+    )
+    check(
+        "chronomètre : arrêté pendant l'absence, puis partie terminée à zéro",
+        before == after == "10:58" and is_ended,
+        [before, after, is_ended],
     )

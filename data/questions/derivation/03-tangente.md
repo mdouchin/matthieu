@@ -153,3 +153,23 @@ sheet: tangente
 - solution: $2x + {b} = {m}$
 - solution: $2x = {2*a}$
 - solution: $x = {a}$
+
+## de-tan-09
+
+- level: defis
+- draw: a = -4..4 ; b = -6..6 ; c = -8..8
+- where: a ≠ 0 ; b ≠ 0 ; c ≠ 0 ; 2*a + b ≠ 0 ; c - a^2 ≠ 0
+- let: m = 2*a + b ; p = c - a^2 ; y = m*a + p
+- question: Soit $f(x) = x^2 + {b}x + c$. La tangente à sa courbe au point d’abscisse ${a}$ a pour équation $y = {m}x + {p}$. Que vaut $c$ ?
+- expect: number
+- answer: {c}
+- wrong: {p}
+- wrong: {p - a^2}
+- wrong: {y}
+- hint: Le point d’abscisse ${a}$ est à la fois sur la tangente et sur la courbe.
+- solution: Le point de contact est sur la tangente. On calcule son ordonnée :
+- solution: ${m} × ({a}) + ({p}) = {y}$
+- solution: Il est aussi sur la courbe, donc $f({a}) = {y}$ :
+- solution: $({a})^2 + ({b}) × ({a}) + c = {y}$
+- solution: ${a^2 + a*b} + c = {y}$
+- solution: $c = {c}$

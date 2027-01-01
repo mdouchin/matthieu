@@ -67,6 +67,12 @@ test('note sur 20 et détail par groupe', () => {
     assert.equal(total, 12);
 });
 
+test('un test est réussi à partir de 70 % de bonnes réponses', () => {
+    const finished = createFinishedTest('bases', () => true);
+    assert.ok(isPassed({ ...finished, results: '111111111000' })); // 9 sur 12 : 75 %
+    assert.ok(!isPassed({ ...finished, results: '111111110000' })); // 8 sur 12 : 67 %
+});
+
 test('test général : dernier niveau réussi sans interruption', () => {
     const estimate = (...levels) =>
         estimateFromTest(createFinishedTest(ALL_LEVELS, (item) => levels.includes(item.level)));

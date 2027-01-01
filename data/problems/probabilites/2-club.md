@@ -60,12 +60,12 @@ Un club d’escalade compte {n} membres. On choisit un membre au hasard. $J$ : �
 
 ## Question
 
-- question: $J$ et $C$ sont-ils indépendants ?
+- question: Comparez $P_J(C)$ et $P(C)$. $J$ et $C$ sont-ils indépendants ?
 - expect: choice
 - answer: non
 - wrong: oui
 - wrong: on ne peut pas savoir
-- hint: Comparez $P_J(C)$ et $P(C)$.
+- hint: Ils sont indépendants si ces deux nombres sont égaux.
 - solution: $P_J(C) = {a}/{a+b}$, soit environ {dec: round(a/(a+b);3)}.
 - solution: $P(C) = {a+c}/{n}$, soit environ {dec: round((a+c)/n;3)}.
 - solution: Ces deux nombres sont différents : $J$ et $C$ ne sont pas indépendants.

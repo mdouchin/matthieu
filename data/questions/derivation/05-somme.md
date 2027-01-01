@@ -139,3 +139,23 @@ sheet: operations
 - solution: ${a}x^{n}$ a pour dérivée ${a} × {n}x^{n-1}$, donc ${a*n}x^{n-1}$.
 - solution: $1/x^2 = x^(-2)$ a pour dérivée $-2x^(-3)$, donc $-2/x^3$. On la multiplie par ${b}$.
 - solution: $f'(x) = {a*n}x^{n-1} + ({-2*b})/x^3$
+
+## de-som-09
+
+- level: defis
+- draw: k = -4..5 ; m = -8..8
+- where: k ≠ 0 ; m ≠ 0 ; k ≠ m ; 2*k + m ≠ 0 ; 4*k + m ≠ 0 ; 2*k + m ≠ k
+- let: p = 2*k + m ; q = 4*k + m
+- question: Soit $f(x) = ax^2 + bx$. On sait que $f'(1) = {p}$ et $f'(2) = {q}$. Que vaut $a$ ?
+- expect: number
+- answer: {k}
+- wrong: {2*k}
+- wrong: {m}
+- wrong: {p}
+- hint: Écrivez $f'(x)$ avec les lettres $a$ et $b$, puis soustrayez les deux égalités.
+- solution: On dérive : $f'(x) = 2ax + b$. Les deux égalités s’écrivent :
+- solution: $2a + b = {p}$
+- solution: $4a + b = {q}$
+- solution: On soustrait : $b$ s’élimine.
+- solution: $2a = {q} - ({p}) = {2*k}$
+- solution: $a = {k}$

@@ -17,6 +17,16 @@ const PERSISTED_SLICES = {
     journal: { key: 'matthieu.journal', format: formats.plainFormat, getDefault: () => ({}) },
     filters: { key: 'matthieu.filters', format: formats.plainFormat, getDefault: () => null },
     isTypingMode: { key: 'matthieu.typing', format: formats.flagFormat, getDefault: () => true },
+    isTypingAutomatisms: {
+        key: 'matthieu.automatismTyping',
+        format: formats.flagFormat,
+        getDefault: () => false,
+    },
+    automatismLog: {
+        key: 'matthieu.automatisms',
+        format: formats.plainFormat,
+        getDefault: () => [],
+    },
     usesPhoneKeyboard: {
         key: 'matthieu.phoneKeyboard',
         format: formats.flagFormat,
@@ -28,8 +38,10 @@ const PERSISTED_SLICES = {
         format: formats.plainFormat,
         getDefault: () => null,
     },
+    savedSeries: { key: 'matthieu.series', format: formats.plainFormat, getDefault: () => null },
     exam: { key: 'matthieu.exam', format: formats.plainFormat, getDefault: () => null },
     daily: { key: 'matthieu.daily', format: formats.plainFormat, getDefault: () => null },
+    // réglages de l'ancienne séance du jour : gardés pour relire ce qui est déjà enregistré
     dailySettings: {
         key: 'matthieu.settings',
         format: formats.plainFormat,

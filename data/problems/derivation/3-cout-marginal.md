@@ -34,13 +34,13 @@ Un artisan fabrique $x$ vélos par mois. Le coût total, en euros, est $C(x) = {
 
 ## Question
 
-- question: L’artisan fabrique déjà ${q}$ vélos. Combien coûte exactement le vélo suivant, en euros ?
+- question: L’artisan fabrique déjà ${q}$ vélos. Calculez $C({q + 1}) - C({q})$, le coût exact du vélo suivant, en euros.
 - expect: number
 - answer: {m + k}
 - wrong: {m - k}
 - wrong: {k*(q+1)^2 + b*(q+1) + c}
 - wrong: {m + 2*k}
-- hint: Calculez $C({q + 1}) - C({q})$.
+- hint: Calculez $C({q + 1})$ et $C({q})$ séparément.
 - solution: On calcule les deux coûts :
 - solution: $C({q}) = {k} × {q}^2 + {b} × {q} + {c} = {k*q^2 + b*q + c}$
 - solution: $C({q+1}) = {k} × {q+1}^2 + {b} × {q+1} + {c} = {k*(q+1)^2 + b*(q+1) + c}$

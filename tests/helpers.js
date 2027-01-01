@@ -107,7 +107,11 @@ window.helpers = {
         const field = find('m-formula-field .inp:not([readonly])');
         if (field) {
             [field.value] = question.options;
+            field.dispatchEvent(new Event('input', { bubbles: true })); // comme une vraie saisie
             press('submit');
+            if (find('.advice') && question.expect === 'set') {
+                press('submit'); // une seule solution : on confirme
+            }
             return;
         }
         const html = window.matthieu.renderOption(question, question.options[0]);
@@ -149,9 +153,6 @@ window.helpers = {
         const { exercise } = helpers.get('series');
         if (!exercise) {
             return false;
-        }
-        if (exercise.type === 'lesson') {
-            return helpers.press('finish');
         }
         if (isCorrect) {
             helpers.solve(exercise);
@@ -204,22 +205,81 @@ window.helpers = {
     },
 
     /**
-     * Affiche et corrige tous les exercices, en tapant puis en choisissant la réponse.
+     * Prépare la mesure d'un exercice : un bloc aussi étroit que sa plus longue partie insécable.
      *
-     * @param {number} drawCount Nombre de tirages par exercice.
-     * @return {string[]} Problèmes trouvés.
+     * @param {Object} exercise Exercice aux nombres tirés.
+     * @return {HTMLElement} Bloc à placer dans la page.
      */
-    tryExercises(drawCount) {
-        const { EXERCISES, FORMULAS, CHECKS, store } = window.matthieu;
-        const problems = [];
-        for (const { id } of [...FORMULAS, ...CHECKS, ...EXERCISES]) {
-            const count = id.startsWith('fo-') ? 3 : drawCount; // les trois formes
-            for (let seed = 1; seed <= count; seed++) {
-                store.state.isTypingMode = seed % 2 === 1;
-                problems.push(window.helpers.tryExercise(`${id}#${seed}`));
+    createRuler({ text = '', questions = [] }) {
+        const { renderText, renderSolution, renderOption } = window.matthieu;
+        const ruler = document.createElement('div');
+        ruler.style.width = 'min-content';
+        const parts = questions.flatMap((question) => [
+            `<p class="q">${renderText(question.text)}</p>`,
+            renderSolution(question.solution),
+            ...question.options.map((option) => `<div>${renderOption(question, option)}</div>`),
+        ]);
+        ruler.innerHTML = renderText(text) + parts.join('');
+        return ruler;
+    },
+
+    /**
+     * Trouve, parmi dix tirages, celui qui risque le plus de déborder. Les autres n'apprendraient
+     * rien de plus à l'écran : leurs réponses sont contrôlées sans navigateur.
+     *
+     * @param {Object} exercise Exercice.
+     * @return {number} Graine.
+     */
+    findWidestSeed(exercise) {
+        if (!exercise.draw) {
+            return 1;
+        }
+        const { drawExercise } = window.matthieu;
+        const rulers = Array.from({ length: 10 }, (empty, index) =>
+            window.helpers.createRuler(drawExercise(exercise, index + 1)),
+        );
+        const bench = document.createElement('div');
+        bench.append(...rulers);
+        document.querySelector('.card').append(bench); // une seule mise en page
+        const widths = rulers.map((ruler) => ruler.offsetWidth);
+        bench.remove();
+        return widths.indexOf(Math.max(...widths)) + 1;
+    },
+
+    /**
+     * Affiche et corrige chaque exercice une fois, avec son tirage le plus large. On choisit la
+     * réponse dans la liste ; on la tape une fois par compétence et par sorte de réponse.
+     *
+     * @param {number} part Part des exercices à essayer, à partir de 0.
+     * @param {number} partCount Nombre de parts, réparties entre plusieurs navigateurs.
+     * @return {{problems: string[], count: number}} Problèmes trouvés, et nombre d'essais.
+     */
+    tryExercises(part, partCount) {
+        const { EXERCISES, AUTOMATISMS, FORMULAS, CHECKS, store, listForms } = window.matthieu;
+        const { findWidestSeed, tryExercise } = window.helpers;
+        const typedKinds = new Set();
+        const isTurn = (item, index) => index % partCount === part;
+        const attempts = [];
+        for (const formula of FORMULAS.filter(isTurn)) {
+            listForms(formula).forEach((form) =>
+                attempts.push({ reference: `${formula.id}#${form}`, isTypingMode: form % 2 === 1 }),
+            );
+        }
+        for (const exercise of [...CHECKS, ...AUTOMATISMS, ...EXERCISES].filter(isTurn)) {
+            const reference = `${exercise.id}#${findWidestSeed(exercise)}`;
+            const [{ expect } = {}] = exercise.questions || [];
+            const kind = `${exercise.skill} ${exercise.type} ${expect}`;
+            attempts.push({ reference, isTypingMode: false });
+            if (expect !== 'choice' && exercise.questions && !typedKinds.has(kind)) {
+                typedKinds.add(kind);
+                attempts.push({ reference, isTypingMode: true });
             }
         }
+        const problems = attempts.map(({ reference, isTypingMode }) => {
+            store.state.isTypingMode = isTypingMode;
+            return tryExercise(reference);
+        });
         store.state.isTypingMode = true;
-        return problems.filter(Boolean);
+        return { problems: problems.filter(Boolean), count: attempts.length };
     },
 };

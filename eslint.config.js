@@ -6,6 +6,7 @@
  */
 
 import jsdoc from 'eslint-plugin-jsdoc';
+import globals from 'globals';
 
 /** Fonctions qui doivent être documentées : toutes, sauf les courtes fonctions passées en paramètre. */
 const DOCUMENTED_FUNCTIONS = [
@@ -22,6 +23,7 @@ export default [
     { ignores: ['dist/', 'node_modules/'] },
     {
         files: ['**/*.js'],
+        languageOptions: { globals: { ...globals.browser, ...globals.node } },
         plugins: { jsdoc },
         settings: {
             jsdoc: {
@@ -66,7 +68,7 @@ export default [
             'max-statements-per-line': ['error', { max: 1 }],
             'no-nested-ternary': 'error',
             'no-sequences': 'error',
-            'no-undef': 'off',
+            'no-undef': 'error',
             'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
             'no-var': 'error',
             'prefer-const': 'error',

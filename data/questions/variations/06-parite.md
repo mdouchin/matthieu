@@ -113,3 +113,20 @@ sheet: parite
 - solution: La courbe est symétrique par rapport à {if: t > 0 | l’axe vertical | l’origine}, et ses tangentes aussi.
 - solution: {if: t > 0 | Dans un miroir vertical, la pente change de signe. | Un demi-tour garde la pente d’une droite.}
 - solution: $f'({-a}) = {-t*m}$
+
+## va-par-08
+
+- level: methodes
+- draw: m = 1..3 ; q = 4..6 ; y = -3..5 ; z = -9..-4 ; w = -2..7
+- where: y ≠ w ; y ≠ 0 ; w ≠ 0
+- question: $f$ est paire. Voici son tableau de variations sur $[0 ; {q}]$. Dressez son tableau sur $[{-q} ; {q}]$.
+- figure: table: 0 ; {m} ; {q} | {y} ↘ {z} ↗ {w}
+- expect: table
+- answer: table: {-q} ; {-m} ; 0 ; {m} ; {q} | {w} ↘ {z} ↗ {y} ↘ {z} ↗ {w}
+- wrong: table: {-q} ; {-m} ; 0 ; {m} ; {q} | {-w} ↗ {-z} ↘ {y} ↘ {z} ↗ {w}
+- wrong: table: {-q} ; {-m} ; 0 ; {m} ; {q} | {y} ↘ {z} ↗ {w} ↘ {z} ↗ {y}
+- wrong: table: {-q} ; {m} ; {q} | {w} ↘ {z} ↗ {w}
+- hint: Deux nombres opposés ont la même image, et les flèches changent de sens de l’autre côté de 0.
+- solution: $f$ est paire : ${-m}$ et ${m}$ ont la même image, ${-q}$ et ${q}$ aussi.
+- solution: La courbe est symétrique par rapport à l’axe vertical : de l’autre côté de 0, les flèches changent de sens.
+- solution: table: {-q} ; {-m} ; 0 ; {m} ; {q} | {w} ↘ {z} ↗ {y} ↘ {z} ↗ {w}

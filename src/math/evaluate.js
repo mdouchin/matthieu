@@ -24,6 +24,7 @@ export function gcd(first, second) {
     return second ? gcd(second, first % second) : Math.abs(first);
 }
 
+/** Fonctions des calculs de data/. Elles ne s'affichent jamais. */
 const FUNCTIONS = {
     abs: Math.abs,
     gcd,
@@ -34,6 +35,7 @@ const FUNCTIONS = {
     sign: Math.sign,
 };
 
+/** Comparaisons des conditions `where`. */
 const COMPARISONS = {
     '=': (left, right) => areEqual(left, right),
     '≠': (left, right) => !areEqual(left, right),

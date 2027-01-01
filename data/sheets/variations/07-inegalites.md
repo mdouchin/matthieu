@@ -15,7 +15,7 @@ Si $m$ est le minimum de $f$ sur un intervalle, alors $f(x) ≥ m$ pour tout $x$
 - On étudie la fonction obtenue.
 - On lit son minimum ou son maximum.
 
-Exemple : montrer que $x^3 - 3x + 2 ≥ 0$ pour $x ≥ 0$. On pose $f(x) = x^3 - 3x + 2$, et $f'(x) = 3(x - 1)(x + 1)$.
+Exemple : montrer que $x^3 - 3x + 2 ≥ 0$ pour $x ≥ 0$. On pose $f(x) = x^3 - 3x + 2$, et $f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$, avec l’identité $a^2 - b^2$.
 
 table: 0 ; 1 ; +∞ | - + | 2 ↘ 0 ↗
 

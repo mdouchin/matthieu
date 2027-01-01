@@ -25,13 +25,13 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 
 ## Question
 
-- question: Les proportions sont égales : $x/1 = 1/(x - {n})$. À quelle équation cela mène-t-il ?
+- question: Les proportions sont égales : $x/1 = 1/(x - {n})$. Faites le produit en croix. À quelle équation cela mène-t-il ?
 - expect: choice
 - answer: $x^2 - {n}x - 1 = 0$
 - wrong: $x^2 + {n}x - 1 = 0$
 - wrong: $x^2 - {n}x + 1 = 0$
 - wrong: $x^2 - {n+1} = 0$
-- hint: Faites le produit en croix.
+- hint: On obtient $x(x - {n}) = 1$.
 - solution: On fait le produit en croix :
 - solution: $x/1 = 1/(x - {n})$
 - solution: $x(x - {n}) = 1$
@@ -51,13 +51,13 @@ Un rectangle a pour largeur 1 et pour longueur $x$, avec $x > {n}$. On en retire
 
 ## Question
 
-- question: Quelle est la valeur exacte de $x$ ?
+- question: $x$ est une longueur : c’est la solution positive de l’équation. Quelle est sa valeur exacte ?
 - expect: number
 - answer: {quad: n ; 1 ; D ; 2}
 - wrong: {quad: n ; -1 ; D ; 2}
 - wrong: {quad: -n ; 1 ; D ; 2}
 - wrong: {(n + D)/2}
-- hint: Une seule des deux solutions est positive.
+- hint: Utilisez $(-b + √Δ)/(2a)$.
 - solution: On calcule les deux solutions :
 - solution: $x_1 = (-b - √Δ)/(2a) = ({n} - √{D})/2 = {quad: n ; -1 ; D ; 2}$
 - solution: $x_2 = (-b + √Δ)/(2a) = ({n} + √{D})/2 = {quad: n ; 1 ; D ; 2}$

@@ -28,13 +28,13 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 
 ## Question
 
-- question: Exprimez l’aire de l’allée seule en fonction de $x$, sous forme développée.
+- question: On obtient l’aire de l’allée seule en retirant celle du jardin. Exprimez-la en fonction de $x$, sous forme développée.
 - expect: expanded
 - answer: 4x^2 + {S}x
 - wrong: 4x^2 + {S}x + {p*q}
 - wrong: 2x^2 + {p+q}x
 - wrong: 4x^2 + {p+q}x
-- hint: Retirez l’aire du jardin à l’aire totale.
+- hint: Développez $({p} + 2x)({q} + 2x)$, puis retirez ${p*q}$.
 - solution: On développe l’aire totale :
 - solution: $({p} + 2x)({q} + 2x) = {p*q} + {2*p}x + {2*q}x + 4x^2 = 4x^2 + {S}x + {p*q}$
 - solution: L’aire du jardin est ${p} × {q} = {p*q}$. On la retire :
@@ -42,7 +42,7 @@ Un jardin rectangulaire mesure ${p}$ m sur ${q}$ m. On l’entoure d’une allé
 
 ## Question
 
-- question: Résolvez l’équation $4x^2 + {S}x - {T} = 0$.
+- question: L’aire de l’allée est ${T}$ m², donc $4x^2 + {S}x = {T}$. Résolvez l’équation $4x^2 + {S}x - {T} = 0$.
 - expect: set
 - answer: {o} ; {w}
 - wrong: {-w} ; {-o}

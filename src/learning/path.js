@@ -18,18 +18,22 @@ import { getEntry } from './progress.js';
 export const LESSON_STEPS = {
     READ: 'read',
     FORMULAS: 'formulas',
-    APPLY: 'apply',
     TRAIN: 'train',
     SOLVE: 'solve',
 };
+
+/**
+ * Ancienne étape, réunie à TRAIN depuis la version 0.14. Son nom reste dans les parcours enregistrés
+ * et ne doit pas resservir.
+ */
+export const OLD_APPLY_STEP = 'apply';
 
 /** Nom de chaque étape, et ce que l'on y fait. */
 export const STEP_TEXTS = {
     read: { name: 'Lire', task: 'La leçon et ses exemples' },
     formulas: { name: 'Formules', task: 'À retrouver par cœur, sans la fiche' },
-    apply: { name: 'Appliquer', task: 'Une seule idée à la fois' },
-    train: { name: 'S’exercer', task: 'Choisir soi-même la bonne méthode' },
-    solve: { name: 'Problèmes', task: 'Combiner plusieurs idées' },
+    train: { name: 'S’exercer', task: 'Du plus simple au plus dur' },
+    solve: { name: 'Problèmes', task: 'Des situations guidées, et des démonstrations' },
 };
 
 /** États d'une étape ou d'une leçon. */
@@ -43,11 +47,17 @@ export const STATUS_NAMES = {
     done: 'acquis',
 };
 
-/** Exercices à réussir pour valider une étape ; pour les formules, il les faut toutes. */
-const GOALS = { apply: 4, train: 4, solve: 2 };
+/** Marque des états qui en ont une ; les autres montrent un numéro ou rien. */
+export const STATUS_MARKS = { done: '✓', fragile: '!' };
 
-/** Une étape « Appliquer » a au moins ce nombre d'exercices, quitte à en prendre de plus durs. */
-const MIN_APPLY = 3;
+/** Problèmes et démonstrations à réussir. Les formules, elles, doivent toutes être sues. */
+const SOLVE_GOAL = 2;
+
+/** Exercices à réussir pour « S'exercer », de chaque niveau. */
+const TRAIN_QUOTAS = { bases: 2, methodes: 2, defis: 1 };
+
+/** Une leçon où un niveau manque demande au moins ce nombre de réussites, s'il y a de quoi. */
+const MIN_TRAIN_GOAL = 3;
 
 /**
  * @typedef {Object} LessonStep Étape d'une leçon.
@@ -55,34 +65,85 @@ const MIN_APPLY = 3;
  * @property {import('../content/exercises.js').Exercise[]} exercises Exercices, du plus simple au
  *     plus difficile.
  * @property {number} goal Nombre d'exercices à réussir.
+ * @property {Object<string, number>} [quotas] Pour « S'exercer », ce nombre par niveau.
  */
 
 /**
- * Répartit les exercices d'une fiche : les plus simples pour appliquer, les suivants pour
- * s'exercer, les longs et les défis pour la fin.
+ * Répartit les exercices d'une fiche : les courts, du plus simple au plus dur, puis les longs.
  *
  * @param {import('../content/sheets.js').Sheet} sheet Fiche.
  * @return {Object<string, import('../content/exercises.js').Exercise[]>} Exercices par étape.
  */
 function splitExercises(sheet) {
-    const [bases, methods, challenges] = LEVELS.map((level) =>
-        getSheetExercises(sheet).filter((item) => item.level === level && !isLong(item)),
-    );
-    const long = getSheetExercises(sheet).filter(isLong);
-    const missing = Math.max(0, MIN_APPLY - bases.length);
-    const apply = [...bases, ...methods.slice(0, missing)];
-    const train = methods.slice(missing);
-    if (!apply.length) {
-        apply.push(...challenges.splice(0, MIN_APPLY));
-    }
-    const problems = long.filter(({ type }) => type === 'problem');
-    const proofs = long.filter(({ type }) => type === 'proof');
+    const exercises = getSheetExercises(sheet);
+    const long = exercises.filter(isLong);
     return {
         formulas: FORMULAS.filter((formula) => formula.sheet === sheet.id),
-        apply,
-        train,
-        solve: [...problems, ...proofs, ...challenges],
+        train: LEVELS.flatMap((level) =>
+            exercises.filter((item) => item.level === level && !isLong(item)),
+        ),
+        solve: ['problem', 'proof'].flatMap((type) => long.filter((item) => item.type === type)),
     };
+}
+
+/**
+ * Compte ce qu'il faut réussir à chaque niveau. Si un niveau manque d'exercices, les autres
+ * complètent jusqu'au minimum, en commençant par le plus simple.
+ *
+ * @param {import('../content/exercises.js').Exercise[]} exercises Exercices courts d'une leçon.
+ * @return {Object<string, number>} Nombre par niveau.
+ */
+function computeQuotas(exercises) {
+    const available = countByLevel(exercises);
+    const quotas = {};
+    for (const level of LEVELS) {
+        quotas[level] = Math.min(TRAIN_QUOTAS[level], available[level]);
+    }
+    let missing = MIN_TRAIN_GOAL - sumLevels(quotas);
+    for (const level of LEVELS) {
+        const added = Math.max(0, Math.min(missing, available[level] - quotas[level]));
+        quotas[level] += added;
+        missing -= added;
+    }
+    return quotas;
+}
+
+/**
+ * Compte des exercices par niveau.
+ *
+ * @param {import('../content/exercises.js').Exercise[]} exercises Exercices.
+ * @return {Object<string, number>} Nombre par niveau.
+ */
+function countByLevel(exercises) {
+    return Object.fromEntries(
+        LEVELS.map((level) => [level, exercises.filter((item) => item.level === level).length]),
+    );
+}
+
+/**
+ * Ajoute les nombres de chaque niveau.
+ *
+ * @param {Object<string, number>} counts Nombre par niveau.
+ * @return {number} Total.
+ */
+function sumLevels(counts) {
+    return LEVELS.reduce((total, level) => total + counts[level], 0);
+}
+
+/**
+ * Crée une étape avec des exercices.
+ *
+ * @param {string} key Nom.
+ * @param {import('../content/exercises.js').Exercise[]} exercises Exercices.
+ * @return {LessonStep} Étape.
+ */
+function createStep(key, exercises) {
+    if (key === LESSON_STEPS.TRAIN) {
+        const quotas = computeQuotas(exercises);
+        return { key, exercises, goal: sumLevels(quotas), quotas };
+    }
+    const maximum = key === LESSON_STEPS.SOLVE ? SOLVE_GOAL : Infinity;
+    return { key, exercises, goal: Math.min(maximum, exercises.length) };
 }
 
 /**
@@ -92,17 +153,13 @@ function splitExercises(sheet) {
  * @return {LessonStep[]} Étapes, dans l'ordre.
  */
 function createSteps(sheet) {
-    const groups = splitExercises(sheet);
-    const steps = Object.entries(groups)
+    const steps = Object.entries(splitExercises(sheet))
         .filter(([, exercises]) => exercises.length > 0)
-        .map(([key, exercises]) => ({
-            key,
-            exercises,
-            goal: Math.min(GOALS[key] || Infinity, exercises.length),
-        }));
+        .map(([key, exercises]) => createStep(key, exercises));
     return [{ key: LESSON_STEPS.READ, exercises: [], goal: 1 }, ...steps];
 }
 
+/** Étapes de chaque leçon, calculées une seule fois. */
 const STEPS_BY_SHEET = new Map(SHEETS.map((sheet) => [sheet.id, createSteps(sheet)]));
 
 /**
@@ -143,20 +200,36 @@ export function isSucceeded(exercise) {
  * @param {import('../content/exercises.js').Exercise} exercise Exercice.
  * @return {boolean} Faux aussi s'il n'a jamais été vu.
  */
-export function isFailed(exercise) {
+function isFailed(exercise) {
     const entry = getEntry(exercise);
     return entry !== undefined && entry.box === 0;
 }
 
 /**
- * Dit si une étape a déjà été validée, par ses exercices ou par un mini-test.
+ * Dit si une étape a déjà été validée, par ses exercices ou par un mini-test. Une leçon terminée
+ * avant la version 0.14 avait parfois « Appliquer » sans « S'exercer » : elle reste terminée.
  *
  * @param {string} sheetId Fiche.
  * @param {string} key Étape.
  * @return {boolean} Vrai même si des erreurs ont suivi.
  */
 function wasValidated(sheetId, key) {
-    return (store.get('path')[sheetId] || []).includes(key);
+    const known = store.get('path')[sheetId] || [];
+    const isOldLessonDone = known.includes(OLD_APPLY_STEP) && known.includes(LESSON_STEPS.SOLVE);
+    return known.includes(key) || (key === LESSON_STEPS.TRAIN && isOldLessonDone);
+}
+
+/**
+ * Compte les réussites de « S'exercer », niveau par niveau.
+ *
+ * @param {LessonStep} step Étape.
+ * @return {Object<string, number>} Nombre par niveau, au plus égal à ce qui est demandé.
+ */
+export function countLevelSuccesses({ exercises, quotas }) {
+    const counts = countByLevel(exercises.filter(isSucceeded));
+    return Object.fromEntries(
+        LEVELS.map((level) => [level, Math.min(quotas[level], counts[level])]),
+    );
 }
 
 /**
@@ -166,11 +239,14 @@ function wasValidated(sheetId, key) {
  * @param {LessonStep} step Étape.
  * @return {number} Nombre, au plus égal à l'objectif.
  */
-export function countSuccesses(sheetId, { key, exercises, goal }) {
-    if (key === LESSON_STEPS.READ) {
+export function countSuccesses(sheetId, step) {
+    if (step.key === LESSON_STEPS.READ) {
         return store.get('readSheets')[sheetId] ? 1 : 0;
     }
-    return Math.min(goal, exercises.filter(isSucceeded).length);
+    if (step.quotas) {
+        return sumLevels(countLevelSuccesses(step));
+    }
+    return Math.min(step.goal, step.exercises.filter(isSucceeded).length);
 }
 
 /**
@@ -218,7 +294,7 @@ export function getLessonStatus(sheetId) {
  * @param {LessonStep} step Étape.
  * @return {boolean} Vrai si elle est à faire ou en cours.
  */
-export function isStepPending(sheetId, step) {
+function isStepPending(sheetId, step) {
     return [STATUS.TODO, STATUS.STARTED].includes(getStepStatus(sheetId, step));
 }
 

@@ -11,10 +11,11 @@ import { store } from './state.js';
 /**
  * Dit si les champs s'écrivent avec le clavier de l'application.
  *
- * @return {boolean} Faux sur un ordinateur, ou si l'on préfère le clavier du téléphone.
+ * @return {boolean} Faux sur un ordinateur, si l'on préfère le clavier du téléphone, ou le temps
+ *     d'écrire une phrase.
  */
 export function usesAppKeyboard() {
-    return hasTouchScreen() && !store.get('usesPhoneKeyboard');
+    return hasTouchScreen() && !store.get('usesPhoneKeyboard') && !store.get('isWritingText');
 }
 
 /**
@@ -43,6 +44,6 @@ export function followKeyboardChoice() {
         classList.toggle('app-keyboard', usesAppKeyboard());
         classList.toggle('phone-keyboard', hasTouchScreen() && !usesAppKeyboard());
     };
-    store.subscribe(['usesPhoneKeyboard'], update);
+    store.subscribe(['usesPhoneKeyboard', 'isWritingText'], update);
     update();
 }

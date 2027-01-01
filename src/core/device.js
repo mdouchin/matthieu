@@ -11,7 +11,7 @@ const { userAgent } = navigator;
 export const IS_IOS = /iPhone|iPad|iPod/.test(userAgent);
 
 /** Vrai sur un téléphone ou une tablette Android. */
-export const IS_ANDROID = /Android/.test(userAgent);
+const IS_ANDROID = /Android/.test(userAgent);
 
 /**
  * Dit si l'on écrit avec le doigt : téléphone ou tablette, sans souris.

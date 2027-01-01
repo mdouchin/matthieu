@@ -7,33 +7,38 @@
 
 import { Component, defineComponent } from '../core/component.js';
 import { SERIES_KINDS } from '../core/constants.js';
-import { navigate, openPathTab } from '../core/router.js';
+import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
 import { joinHtml } from '../core/text.js';
+import { leaveTo } from '../learning/running-work.js';
 import { SCREENS } from '../screens/registry.js';
 
 /** Onglet d'une série selon sa sorte ; les autres séries sont sous « S'entraîner ». */
-const SERIES_TABS = { [SERIES_KINDS.DAILY]: 'home', [SERIES_KINDS.PATH]: 'path' };
+const SERIES_TABS = {
+    [SERIES_KINDS.DAILY]: 'home',
+    [SERIES_KINDS.PATH]: 'home',
+    [SERIES_KINDS.AUTOMATISM]: 'automatisms',
+};
 
 /** Onglets, avec le tracé de leur icône dans un carré de 24. */
 const TABS = [
     {
         name: 'home',
-        label: 'Aujourd’hui',
-        icon: 'M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5.5h4V20',
+        label: 'Chapitres',
+        icon: 'M4.500 6h.01M4.500 12h.01M4.500 18h.01M9.500 6H20M9.500 12H20M9.500 18H20',
         open: () => navigate('home'),
-    },
-    {
-        name: 'path',
-        label: 'Parcours',
-        icon: 'M6 20a2 2 0 1 0-.01 0M18 8a2 2 0 1 0-.01 0M8 18h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6',
-        open: openPathTab,
     },
     {
         name: 'choose',
         label: 'S’entraîner',
         icon: 'M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5',
         open: () => navigate('choose'),
+    },
+    {
+        name: 'automatisms',
+        label: 'Automatismes',
+        icon: 'M13 3L5 13.500h6L10 21l9-11.500h-6.500z',
+        open: () => navigate('automatisms'),
     },
     {
         name: 'progress',
@@ -88,7 +93,7 @@ class NavigationBar extends Component {
      * @return {void}
      */
     openTab(button) {
-        TABS.find((tab) => tab.name === button.dataset.tab).open();
+        leaveTo(TABS.find((tab) => tab.name === button.dataset.tab).open);
     }
 }
 

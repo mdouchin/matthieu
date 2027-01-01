@@ -20,7 +20,7 @@ Exemple avec $f(x) = x^2(3x + 1)$ : $u(x) = x^2$ et $v(x) = 3x + 1$, donc $u'(x)
 On obtient $f'(x) = 2x(3x + 1) + 3x^2 = 9x^2 + 2x$.
 
 - Pour deux polynômes, on peut aussi développer d’abord, puis dériver.
-- Avec $√x$, la formule est nécessaire.
+- Avec $√x$, la formule est nécessaire. Pour réduire, on utilise $x/√x = √x$, ou le dénominateur commun $2√x$.
 
 ## Examples
 

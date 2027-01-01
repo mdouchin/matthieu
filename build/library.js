@@ -6,7 +6,15 @@
  */
 
 import { LEVELS } from '../src/core/constants.js';
-import { readChecks, readFormulas, readProblems, readProofs, readQuestions } from './exercises.js';
+import {
+    readAutomatisms,
+    readAutomatismSkills,
+    readChecks,
+    readFormulas,
+    readProblems,
+    readProofs,
+    readQuestions,
+} from './exercises.js';
 import { readSheets } from './sheets.js';
 
 /**
@@ -14,6 +22,8 @@ import { readSheets } from './sheets.js';
  * @property {Object[]} exercises Questions, démonstrations et problèmes.
  * @property {Object[]} formulas Formules à connaître par cœur.
  * @property {Object[]} checks Questions des bilans de départ.
+ * @property {Object[]} automatisms Questions d'automatismes.
+ * @property {Object[]} automatismSkills Savoir-faire de ces questions.
  * @property {Object[]} sheets Fiches de cours.
  */
 
@@ -56,11 +66,19 @@ export function inspectLibrary() {
     const sheets = readSheets(problems);
     const formulas = readFormulas(problems);
     const checks = readChecks(problems);
-    problems.push(...checkEntries([...entries, ...formulas, ...checks]), ...checkEntries(sheets));
+    const automatisms = readAutomatisms(problems);
+    const automatismSkills = readAutomatismSkills(problems);
+    problems.push(
+        ...checkEntries([...entries, ...formulas, ...checks, ...automatisms]),
+        ...checkEntries(sheets),
+    );
     // le chapitre est le nom du dossier ; l'endroit ne sert qu'aux messages
     const addChapter = ({ place, ...entry }) => ({ ...entry, chapter: place.split('/')[2] });
-    const [exercises, ...others] = [entries, formulas, checks].map((list) => list.map(addChapter));
-    return { library: { exercises, formulas: others[0], checks: others[1], sheets }, problems };
+    const lists = { exercises: entries, formulas, checks, automatisms, automatismSkills };
+    const library = Object.fromEntries(
+        Object.entries(lists).map(([name, list]) => [name, list.map(addChapter)]),
+    );
+    return { library: { ...library, sheets }, problems };
 }
 
 /**

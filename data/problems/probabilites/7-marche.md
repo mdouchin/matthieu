@@ -47,13 +47,13 @@ Un pion est sur la case 0 d’une ligne graduée. À chaque étape, il avance d�
 
 ## Question
 
-- question: Combien de chemins de 4 étapes ramènent le pion sur la case 0 ?
+- question: Pour revenir sur la case 0 en 4 étapes, il faut deux D et deux G. Combien de chemins conviennent ?
 - expect: number
 - answer: 6
 - wrong: 4
 - wrong: 2
 - wrong: 8
-- hint: Il faut deux D et deux G. Écrivez-les tous.
+- hint: Écrivez-les tous, en commençant par DDGG.
 - solution: Il faut deux D et deux G : DDGG, DGDG, DGGD, GDDG, GDGD et GGDD.
 - solution: Il y a 6 chemins.
 

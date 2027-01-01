@@ -18,6 +18,10 @@ def run(browser, check):
     test_formula(browser, check)
     test_table(browser, check)
     test_choice(browser, check)
+    test_text(browser, check)
+    test_line(browser, check)
+    test_two_solutions(browser, check)
+    test_sequence(browser, check)
 
 
 def tap_keys(page, *keys):
@@ -90,7 +94,7 @@ def test_table(browser, check):
     @return: Rien.
     """
     page = browser.open(has_touch=True)
-    page.evaluate("helpers.showExercise('sd-pro-9#1')")
+    page.evaluate("helpers.showExercise('sd-var-10#1')")
     is_readable = page.locator(".kb").count() == 0  # l'énoncé se lit d'abord en entier
     page.tap(".cell >> nth=0")
     tap_keys(page, "0")
@@ -115,23 +119,153 @@ def test_choice(browser, check):
     @return: Rien.
     """
     page = browser.open(has_touch=True)
-    page.evaluate("helpers.showExercise('sd-can-03#1')")
+    page.evaluate("helpers.showExercise(`${matthieu.FORMULAS[0].id}#3`)")  # à écrire en entier
     page.tap(".inp")
-    tap_keys(page, "x")
     tap_action(page, "openPhoneKeyboard")
     is_phone = page.get_attribute(".inp", "inputmode") is None and page.is_visible(".keys")
     page.reload()
     is_kept = page.evaluate("helpers.get('usesPhoneKeyboard')") is True
     page.evaluate("helpers.showExercise('sd-can-03#1')")
-    press(page, "Clavier de l’application")
+    press(page, "Clavier de maths")
     page.wait_for_selector(".kb")
     is_back = "Valider" in page.inner_text(".kb")
     page = browser.open()
     page.evaluate("helpers.showExercise('sd-can-03#1')")
     is_desktop_same = page.is_visible(".keys") and page.locator(".kb").count() == 0
-    has_no_link = "Clavier de l’application" not in read_card(page)
+    has_no_link = "Clavier de maths" not in read_card(page)
     check(
         "clavier du téléphone au choix, retenu, et rien ne change sur ordinateur",
         is_phone and is_kept and is_back and is_desktop_same and has_no_link,
         [is_phone, is_kept, is_back, is_desktop_same, has_no_link],
+    )
+
+
+def test_line(browser, check):
+    """Cherche b dans y = ax + b, une ligne après l'autre, avec les touches de l'exercice.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320, has_touch=True)
+    page.evaluate("helpers.showExercise('bi-de-02#3')")
+    page.tap(".inp")  # énoncé long : le clavier attend ce geste
+    page.wait_for_selector(".kb")
+    tap_keys(page, "y", "=", "a", "x", "+", "b")
+    tap_action(page, "goNext")
+    tap_keys(page, "b", "=", "9", "9")
+    tap_action(page, "submit")
+    is_warned = "Cette ligne donne b" in read_card(page)
+    is_open = page.evaluate("helpers.get('series').phase") == "question"
+    page.fill(".inp", page.evaluate("helpers.get('series').exercise.questions[0].options[0]"))
+    tap_action(page, "submit")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    check(
+        "clavier : y = ax + b, puis b validé trop tôt sans pénalité",
+        is_warned and is_open and is_correct,
+        [is_warned, is_open, is_correct],
+    )
+
+
+def test_two_solutions(browser, check):
+    """Valide une seule solution, est prévenu, puis ajoute la seconde avec « ou ».
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320, has_touch=True)
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")  # solutions -6 et -1
+    page.tap(".inp")
+    order = page.evaluate(
+        "[...document.querySelectorAll('.kb .end button')].map((x) => x.dataset.action)"
+    )
+    tap_keys(page, "x", "=", "−", "6")
+    tap_action(page, "submit")
+    is_warned = "une seule solution" in read_card(page)
+    is_seen = page.evaluate("""
+        document.querySelector('.advice').getBoundingClientRect().bottom <=
+            document.querySelector('.kb').getBoundingClientRect().top
+    """)
+    tap_keys(page, "ou")
+    tap_action(page, "erase")
+    is_erased = page.input_value(".inp") == "x=−6"
+    tap_keys(page, "ou", "x", "=", "−", "1")
+    tap_action(page, "submit")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")
+    page.tap(".inp")
+    tap_keys(page, "6")
+    tap_action(page, "submit")
+    tap_action(page, "submit")
+    is_wrong = page.evaluate("helpers.get('series').phase") == "corrected"
+    check(
+        "clavier : Entrée à droite, une seule solution confirmée, la seconde avec « ou »",
+        order == ["giveUp", "submit", "goNext"]
+        and is_warned
+        and is_seen
+        and is_erased
+        and is_correct
+        and is_wrong,
+        [order, is_warned, is_seen, is_erased, is_correct, is_wrong],
+    )
+
+
+def test_text(browser, check):
+    """Écrit une phrase au clavier du téléphone, puis finit au clavier de maths.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320, has_touch=True)
+    page.evaluate("helpers.showExercise('sd-equ-04#1')")  # solutions -6 et -1
+    page.tap(".inp")
+    tap_action(page, "writeText")
+    is_phone = page.get_attribute(".inp", "inputmode") is None
+    is_free = page.locator(".kb").count() == 0
+    page.keyboard.type("On calcule Δ = 25")
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".kb")
+    is_back = page.get_attribute(".inp", "inputmode") == "none"
+    line = page.inner_text(".work li")
+    tap_action(page, "writeText")
+    page.keyboard.type("Les solutions sont ")
+    press(page, "Clavier de maths")
+    page.wait_for_selector(".kb")
+    tap_keys(page, "−", "6", "ou", "−", "1")
+    width = get_page_width(page)
+    tap_action(page, "submit")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    check(
+        "phrases : clavier du téléphone le temps d'une ligne, réponse lue à la fin",
+        is_phone and is_free and is_back and "On calcule" in line and width <= 320 and is_correct,
+        [is_phone, is_free, is_back, line, width, is_correct],
+    )
+
+
+def test_sequence(browser, check):
+    """Écrit une relation de récurrence, avec une touche par terme.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320, has_touch=True)
+    page.evaluate("helpers.showExercise('su-mod-02#3')")  # hausse de 9 % par an
+    page.tap(".inp")  # l'énoncé est long : le clavier attend que l'on touche le champ
+    page.wait_for_selector(".kb")
+    tap_keys(page, "u_(n+1)")
+    tap_action(page, "erase")
+    is_erased = page.input_value(".inp") == ""
+    tap_keys(page, "u_(n+1)", "=", "1", ",", "0", "9", "u_n")
+    is_previewed = "1,09" in page.inner_text(".preview")
+    has_one_letter = page.locator('.kb [data-key="n"]').count() == 1
+    width = get_page_width(page)
+    tap_action(page, "submit")
+    is_correct = page.evaluate("helpers.get('series').score") == 1
+    check(
+        "suite : touches uₙ₊₁ et uₙ, effacées d'un coup, réponse juste",
+        is_erased and is_previewed and has_one_letter and is_correct and width <= 320,
+        [is_erased, is_previewed, has_one_letter, is_correct, width],
     )

@@ -7,7 +7,7 @@
 
 import { getChapter } from '../content/chapters.js';
 import { createReference, EXERCISES, getExercise, isLong } from '../content/exercises.js';
-import { ALL_LEVELS, EXAM_PART_IDS } from '../core/constants.js';
+import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from '../core/constants.js';
 import { randomInt, shuffle } from '../core/random.js';
 import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
@@ -50,7 +50,8 @@ export function getRunningExam() {
 }
 
 /**
- * Choisit les exercices d'une partie, d'abord ceux qui n'ont pas encore servi.
+ * Choisit les exercices d'une partie, d'abord ceux qui n'ont pas encore servi, et les pose du plus
+ * simple au plus dur.
  *
  * @param {string} partId Partie.
  * @param {string} chapter Chapitre.
@@ -64,6 +65,7 @@ function drawExercises(partId, chapter) {
     return shuffle(candidates)
         .sort((first, second) => getUsageRank(first) - getUsageRank(second))
         .slice(0, EXAM_PARTS[partId].exerciseCount)
+        .sort((first, second) => LEVELS.indexOf(first.level) - LEVELS.indexOf(second.level))
         .map(createReference);
 }
 

@@ -27,7 +27,7 @@ function getDeviceTheme() {
  *
  * @return {boolean} Vrai pour des couleurs sombres.
  */
-export function isDark() {
+function isDark() {
     return (store.get('colorTheme') || getDeviceTheme()) === 'dark';
 }
 

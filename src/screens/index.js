@@ -5,6 +5,9 @@
  * @license GPL-3.0-or-later
  */
 
+import './automatisms/automatism-result.js';
+import './automatisms/automatism-theme.js';
+import './automatisms/automatisms.js';
 import './choose/choose.js';
 import './choose/quick-start.js';
 import './exam/exam-clock.js';
@@ -18,16 +21,13 @@ import './sheets/sheets.js';
 import './help/about.js';
 import './help/data-check.js';
 import './help/welcome.js';
-import './home/daily-plan.js';
-import './home/daily-result.js';
-import './home/daily-settings.js';
+import './home/chapter-list.js';
 import './home/home-advice.js';
-import './home/home-stats.js';
 import './home/home.js';
-import './home/session.js';
-import './home/home-path.js';
+import './home/review-result.js';
 import './choose/practice-tabs.js';
 import './path/path-check.js';
+import './path/path-here.js';
 import './path/path-lesson.js';
 import './path/path-result.js';
 import './path/path.js';
@@ -36,6 +36,8 @@ import './progress/backup.js';
 import './progress/erase-button.js';
 import './progress/progress.js';
 import './progress/restore-form.js';
+import './progress/skill-progress.js';
+import './progress/weak-point.js';
 import './tests/exam-result.js';
 import './tests/level-test-result.js';
 import './tests/test-result.js';

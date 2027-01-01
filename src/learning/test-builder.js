@@ -17,6 +17,7 @@ import { getSkillWeight, groupBySkill } from './question-picker.js';
 const LEVEL_TEST_MIX = { calculer: 7, lire: 3, raisonner: 2 };
 const GENERAL_TEST_MIX = { calculer: 5, lire: 2, raisonner: 1 };
 
+/** Rang d'un exercice qui n'a jamais servi : il passe en premier. */
 const NEVER_USED = -1;
 
 /**
@@ -52,7 +53,7 @@ export function createUsageRanking(tests) {
  *
  * @param {import('../content/exercises.js').Exercise[]} candidates Exercices du groupe.
  * @param {number} count Nombre de questions voulu.
- * @param {function} getUsageRank Rang de dernière utilisation d'un exercice.
+ * @param {function(import('../content/exercises.js').Exercise): number} getUsageRank Rang de dernière utilisation d'un exercice.
  * @param {Set<string>} usedIds Exercices déjà dans le test, complété au passage.
  * @return {import('../content/exercises.js').Exercise[]} Questions tirées.
  */

@@ -6,17 +6,17 @@
  */
 
 /** Espace libre autour du bouton, en pixels. */
-const GAP = 14;
+const GAP = 18;
 
 /** Hauteur gardée en haut de l'écran : le menu y est, sauf sur téléphone. */
 const TOP_MARGIN = { phone: 8, computer: 64 };
 
 /**
- * Affiche le bouton, puis ce qui doit rester en dessous. Appeler ensuite placeFloatingButton().
+ * Affiche le bouton, toujours visible, et les liens qui suivent le contenu. Appeler ensuite placeFloatingButton().
  *
  * @param {string} label Texte du bouton.
  * @param {string} action Méthode du composant à appeler.
- * @param {string} [below] Liens à placer sous le bouton, en HTML.
+ * @param {string} [below] Liens à placer sous le contenu, en HTML.
  * @return {string} HTML.
  */
 export function renderFloatingButton(label, action, below = '') {
@@ -26,30 +26,26 @@ export function renderFloatingButton(label, action, below = '') {
 }
 
 /**
- * Fait défiler la page pour que le contenu finisse au-dessus du bouton, et pousse les liens
- * en dessous : le bouton, fixe, ne cache rien. Un contenu trop long reste visible par le haut.
+ * Fait défiler la page, juste assez pour que le contenu et les liens finissent au-dessus du bouton.
+ * Un contenu trop long reste visible par le haut.
  *
  * @param {import('../core/component.js').Component} component Composant qui contient le bouton.
  * @param {Element} content Contenu à garder visible.
  * @return {void}
  */
 function makeRoom(component, content) {
-    const under = component.find('.under');
     const button = component.find('.float').getBoundingClientRect();
     if (!button.height) {
         return; // bouton caché
     }
-    under.style.marginTop = '0';
-    const contentEnd = under.getBoundingClientRect().top;
-    const hiddenHeight = contentEnd + GAP - button.top;
+    const lastShown = component.find('.under').lastElementChild || content;
+    const hiddenHeight = lastShown.getBoundingClientRect().bottom + GAP - button.top;
     const topMargin = matchMedia('(max-width: 640px)').matches
         ? TOP_MARGIN.phone
         : TOP_MARGIN.computer;
     const availableHeight = content.getBoundingClientRect().top - topMargin;
-    const distance = Math.max(0, Math.min(hiddenHeight, availableHeight));
-    const linksTop = button.bottom + GAP - (contentEnd - distance);
-    under.style.marginTop = `${Math.max(GAP, linksTop)}px`;
-    if (distance) {
+    const distance = Math.min(hiddenHeight, availableHeight);
+    if (distance > 0) {
         scrollBy({ top: distance, behavior: 'smooth' });
     }
 }

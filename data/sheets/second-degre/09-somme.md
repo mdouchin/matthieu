@@ -22,12 +22,17 @@ Si $ax^2 + bx + c$ a deux racines $x_1$ et $x_2$, alors leur somme est $-b/a$ et
 - Deux nombres de somme $s$ et de produit $p$ sont les solutions de $x^2 - sx + p = 0$.
 - S’ils sont entiers, on les trouve souvent de tête : on cherche deux nombres dont le produit est $p$, puis on contrôle la somme.
 
+## Calculer sans connaître les racines
+
+L’identité $(a + b)^2 = a^2 + 2ab + b^2$ donne $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$.
+
 ## Examples
 
 | Exemple | Explication |
 |---|---|
 | $x^2 - 7x + 12$ | somme 7, produit 12 : les racines sont 3 et 4 |
 | $3x^2 + 2x - 5$ | 1 est racine, le produit vaut $-5/3$ : l’autre est $-5/3$ |
+| $x^2 - 7x + 12$, somme des carrés | $x_1^2 + x_2^2 = 7^2 - 2 × 12 = 25$ |
 | somme 10 et produit 21 | $x^2 - 10x + 21 = 0$ : les nombres sont 3 et 7 |
 
 ## Trap

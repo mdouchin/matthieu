@@ -17,7 +17,9 @@ sheet: epreuves
 - wrong: {r/n}
 - wrong: {b*b/(n*n)}
 - hint: La boule est remise : le second tirage ne dépend pas du premier.
-- solution: Avec remise, les deux tirages sont indépendants :
+- solution: Il y a ${r} + {b} = {n}$ boules, dont {r} rouges : au premier tirage, la probabilité d’une rouge est ${r}/{n}$.
+- solution: La boule est remise, donc le second tirage se fait dans les mêmes conditions : encore ${r}/{n}$.
+- solution: Les deux tirages sont indépendants, on multiplie :
 - solution: ${r}/{n} × {r}/{n} = {r*r}/{n*n}{if: gcd(r*r;n*n) > 1 | = {r*r/(n*n)} | }$
 
 ## pb-rep-02
@@ -47,8 +49,9 @@ sheet: epreuves
 - wrong: {(m + 1)/36}
 - wrong: {s/36}
 - hint: Dessinez un tableau de 6 lignes et 6 colonnes, et comptez les cases.
-- solution: Un tableau à double entrée donne $6 × 6 = 36$ couples de même probabilité.
-- solution: La somme {s} apparaît dans {m} cases, sur une diagonale.
+- solution: Chaque dé donne 6 résultats : il y a $6 × 6 = 36$ couples possibles, de même probabilité.
+- solution: On cherche les couples de somme {s}. Le premier dé peut valoir de {max(1;s-6)} à {min(6;s-1)}, et le second complète jusqu’à {s}.
+- solution: Les couples vont de $({max(1;s-6)} ; {s - max(1;s-6)})$ à $({min(6;s-1)} ; {s - min(6;s-1)})$ : il y en a {m}.
 - solution: La probabilité est ${m}/36{if: gcd(m;36) > 1 | = {m/36} | }$.
 
 ## pb-rep-04
@@ -229,3 +232,38 @@ sheet: epreuves
 - wrong: on tire deux boules en même temps dans une urne
 - solution: Quand la carte est remise, le second tirage se fait dans les mêmes conditions que le premier.
 - solution: Dans les autres cas, le premier choix change ce qui reste pour le second.
+
+## pb-rep-15
+
+- level: defis
+- draw: p = 1..9
+- where: p ≠ 5
+- let: q = 10 - p
+- question: Un archer touche la cible avec la même probabilité à chaque tir, et ses tirs sont indépendants. La probabilité qu’il rate deux tirs de suite est {dec: q*q/100}. Quelle est la probabilité qu’il touche la cible à un tir ?
+- expect: number
+- answer: {dec: p/10}
+- wrong: {dec: q/10}
+- wrong: {dec: 1 - q*q/100}
+- wrong: {dec: q*q/200}
+- hint: Notez $x$ la probabilité de rater un tir. Que vaut $x^2$ ?
+- solution: On note $x$ la probabilité de rater un tir. Les tirs sont indépendants, donc on multiplie :
+- solution: $x^2 = {dec: q*q/100}$
+- solution: Une probabilité est positive, donc $x = √{dec: q*q/100} = {dec: q/10}$.
+- solution: Toucher est le contraire de rater :
+- solution: $1 - {dec: q/10} = {dec: p/10}$
+
+## pb-rep-16
+
+- level: defis
+- draw: s = 8..11
+- let: c = (13-s)*(14-s)/2
+- question: On lance deux dés équilibrés. Quelle est la probabilité que la somme des résultats soit *au moins* égale à {s} ?
+- expect: number
+- answer: {c/36}
+- wrong: {(13-s)/36}
+- wrong: {1 - c/36}
+- wrong: {(13-s)/11}
+- hint: Ajoutez les nombres de cases des sommes {s}, {s+1}, et ainsi de suite jusqu’à 12.
+- solution: Dans le tableau des sommes, il y a 36 cases. On compte celles de {s} à 12 :
+- solution: ${if: s = 8 | 5 + 4 + 3 + 2 + 1 | {if: s = 9 | 4 + 3 + 2 + 1 | {if: s = 10 | 3 + 2 + 1 | 2 + 1}}} = {c}$
+- solution: La probabilité est ${c}/36{if: gcd(c;36) > 1 | = {c/36} | }$.

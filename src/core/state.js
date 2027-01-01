@@ -21,6 +21,7 @@ export function createEmptySeries() {
         answer: null, // dernière réponse : { isCorrect, text, details, verdict, hasGivenUp }
         exercise: null,
         questionNumber: 0, // change à chaque nouvelle question, même si l'exercice est le même
+        steps: [], // questions déjà corrigées du problème en cours
         position: 0,
         total: 0,
         score: 0,
@@ -29,6 +30,7 @@ export function createEmptySeries() {
         startingLevel: null,
         practiceExercises: [],
         practiceLabel: '',
+        drill: null, // séance d'automatismes (voir learning/automatism-series.js)
         path: null, // but d'une série du parcours (voir learning/path-series.js)
     };
 }
@@ -40,10 +42,12 @@ export const store = new Store({
     series: createEmptySeries(),
     draftFilters: null, // choix en cours sur l'écran « S'exercer », avant de commencer
     hint: '', // aide pour le clavier, sous la carte
-    pathRoute: { screen: 'path', options: {} }, // dernier écran consulté sous l'onglet « Parcours »
-    pathChapter: '', // chapitre montré dans le parcours ; vide pour suivre la leçon en cours
+    pathChapter: '', // chapitre montré dans le parcours ; vide pour le premier à finir
     sheetBrowser: { level: '', query: '' },
     openPanels: {}, // volets dépliés à garder ouverts quand un écran est redessiné
-    testChapter: '', // chapitre des tests de niveau ; vide pour suivre le réglage de la séance
+    testChapter: '', // chapitre des tests de niveau ; vide pour tous
+    isWritingText: false, // vrai pendant qu'on écrit une phrase au clavier du téléphone
+    isDemoOpen: false, // vrai quand l'exemple animé couvre la page
+    dialog: null, // question posée par-dessus la page (voir components/dialog.js)
     toast: null,
 });

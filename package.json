@@ -10,7 +10,7 @@
         "check:content": "node build/check-content.js",
         "check": "npm run check:content && eslint . && prettier --check \"**/*.{js,css}\"",
         "format": "prettier --write \"**/*.{js,css}\"",
-        "test": "npm run test:unit && npm run build && npm run test:browser",
+        "test": "npm run check && npm run test:unit && npm run build && npm run test:browser",
         "test:unit": "node --import ./tests/unit/setup.js --test --test-reporter=spec \"tests/unit/*.test.js\"",
         "test:browser": "python3 tests/run_tests.py"
     },
@@ -18,6 +18,7 @@
         "esbuild": "0.25.0",
         "eslint": "9.39.5",
         "eslint-plugin-jsdoc": "50.8.0",
+        "globals": "^14.0.0",
         "prettier": "3.4.2"
     },
     "prettier": {
@@ -26,5 +27,5 @@
         "singleQuote": true,
         "embeddedLanguageFormatting": "off"
     },
-    "version": "0.8.2"
+    "version": "0.19.0"
 }

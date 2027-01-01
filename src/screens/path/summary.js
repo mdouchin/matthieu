@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { renderButton } from '../../components/markup.js';
 import { getChapter } from '../../content/chapters.js';
 import { FORMULAS } from '../../content/exercises.js';
@@ -20,7 +21,7 @@ import { renderText } from '../../math/display.js';
 /**
  * Affiche une formule, ou une propriété avec sa réponse.
  *
- * @param {import('../../content/exercises.js').Exercise} formula Formule.
+ * @param {import('../../content/formulas.js').Formula} formula Formule.
  * @return {string} HTML.
  */
 function renderFormulaCard(formula) {
@@ -82,7 +83,9 @@ class SummaryScreen extends Component {
      * @return {void}
      */
     practise() {
-        startPractice(this.formulas, `À retenir · ${this.chapter.name}`);
+        startInstead(WORK_KINDS.SERIES, () =>
+            startPractice(this.formulas, `À retenir · ${this.chapter.name}`),
+        );
     }
 }
 

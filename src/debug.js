@@ -5,9 +5,12 @@
  * @license GPL-3.0-or-later
  */
 
+import * as display from './math/display.js';
+import * as solution from './math/solution.js';
 import * as appInfo from './content/app-info.js';
 import * as chapters from './content/chapters.js';
 import * as exercises from './content/exercises.js';
+import * as formulas from './content/formulas.js';
 import * as filters from './content/filters.js';
 import * as questions from './content/questions.js';
 import * as sheets from './content/sheets.js';
@@ -18,15 +21,19 @@ import * as router from './core/router.js';
 import * as state from './core/state.js';
 import * as registry from './exercises/registry.js';
 import * as backup from './learning/backup.js';
-import * as dailyComposer from './learning/daily-composer.js';
-import * as dailySession from './learning/daily-session.js';
-import * as dailySettings from './learning/daily-settings.js';
 import * as exam from './learning/exam.js';
 import * as freeSeries from './learning/free-series.js';
 import * as path from './learning/path.js';
+import * as pathDiagnosis from './learning/path-diagnosis.js';
 import * as pathSeries from './learning/path-series.js';
+import * as automatismSeries from './learning/automatism-series.js';
+import * as automatisms from './content/automatisms.js';
+import * as runningWork from './learning/running-work.js';
+import * as savedSeries from './learning/saved-series.js';
 import * as progress from './learning/progress.js';
+import * as reviews from './learning/reviews.js';
 import * as series from './learning/series.js';
+import * as suggestedLevel from './learning/suggested-level.js';
 import * as testBuilder from './learning/test-builder.js';
 import * as testResults from './learning/test-results.js';
 import * as testSeries from './learning/test-series.js';
@@ -43,24 +50,31 @@ export function exposeForTests() {
         ...backup,
         ...chapters,
         ...constants,
-        ...dailyComposer,
-        ...dailySession,
-        ...dailySettings,
         ...dates,
+        ...display,
         ...exam,
         ...exercises,
         ...filters,
+        ...formulas,
         ...freeSeries,
         ...path,
+        ...pathDiagnosis,
         ...pathSeries,
         ...progress,
         ...questions,
         ...registry,
+        ...reviews,
+        ...runningWork,
+        ...automatisms,
+        ...automatismSeries,
+        ...savedSeries,
         ...router,
         ...series,
         ...sheets,
         ...skills,
+        ...solution,
         ...state,
+        ...suggestedLevel,
         ...testBuilder,
         ...testResults,
         ...testSeries,

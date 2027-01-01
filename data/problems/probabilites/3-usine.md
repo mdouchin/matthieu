@@ -21,17 +21,18 @@ Dans une usine, trois machines fabriquent toutes les pièces : A en fabrique {a*
 - wrong: {dec: q/100}
 - wrong: {dec: a/10 + q/100}
 - wrong: {dec: u/100}
+- solution: On multiplie le long du chemin $A$, puis $D$ :
 - solution: $P(A ∩ D) = P(A) × P_A(D) = {dec: a/10} × {dec: q/100} = {dec: u/1000}$
 
 ## Question
 
-- question: Calculez $P(D)$.
+- question: La pièce vient de A, de B ou de C. Calculez $P(D)$, en ajoutant les trois chemins.
 - expect: number
 - answer: {dec: t/1000}
 - wrong: {dec: (q+r+s)/100}
 - wrong: {dec: u/1000}
 - wrong: {dec: (u+v)/1000}
-- hint: $A$, $B$ et $C$ forment une partition : additionnez trois chemins.
+- hint: $P(D) = P(A ∩ D) + P(B ∩ D) + P(C ∩ D)$
 - solution: $P(B ∩ D) = {dec: b/10} × {dec: r/100} = {dec: v/1000}$
 - solution: $P(C ∩ D) = {dec: c/10} × {dec: s/100} = {dec: w/1000}$
 - solution: $P(D) = {dec: u/1000} + {dec: v/1000} + {dec: w/1000} = {dec: t/1000}$
@@ -45,6 +46,7 @@ Dans une usine, trois machines fabriquent toutes les pièces : A en fabrique {a*
 - wrong: {dec: c/10}
 - wrong: {dec: w/1000}
 - hint: On cherche $P_D(C)$.
+- solution: On sait que la pièce a un défaut : on cherche la probabilité de $C$ sachant $D$, et on divise par $P(D)$.
 - solution: $P_D(C) = P(C ∩ D)/P(D) = {dec: w/1000}/{dec: t/1000} = {w/g}/{t/g}$
 
 ## Question

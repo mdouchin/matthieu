@@ -50,7 +50,7 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 
 ## Question
 
-- question: Quelle solution positive trouve-t-il ?
+- question: Il connaît maintenant le côté du grand carré et son aire. Quelle solution positive trouve-t-il ?
 - expect: number
 - answer: {w}
 - wrong: {n}
@@ -63,13 +63,13 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 
 ## Question
 
-- question: Al-Khwârizmî n’utilise pas les nombres négatifs. Quelle solution lui échappe ?
+- question: Al-Khwârizmî n’utilise pas les nombres négatifs. Pourtant, deux nombres ont pour carré l’aire du grand carré. Quelle solution lui échappe ?
 - expect: number
 - answer: {-n - h}
 - wrong: {-w}
 - wrong: {-n}
 - wrong: {n + h}
-- hint: Un nombre négatif peut aussi avoir ${n^2}$ pour carré.
+- hint: $x + {h}$ peut aussi être égal à ${-n}$.
 - solution: Un second nombre a pour carré ${n^2}$ : c’est ${-n}$.
 - solution: $x + {h} = {-n}$
 - solution: $x = {-n} - {h} = {-n-h}$

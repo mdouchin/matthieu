@@ -160,3 +160,42 @@ sheet: tableau-croise
 - solution: $P(A) × P(B) = {a}/{n} × {b}/{n} = {dec: r/10} × {dec: k/10} = {dec: r*k/100}$
 - solution: L’effectif cherché est ${dec: r*k/100} × {n} = {c}$.
 - solution: Vérification dans la ligne $A$ : ${c}/{a} = {dec: k/10}$, comme dans tout le tableau.
+
+## pb-tab-10
+
+- level: defis
+- draw: n = 200 | 400 | 500 ; p = 40 | 45 | 55 | 60 ; q = 20 | 25 | 40 | 50 ; r = 10 | 20 | 30 | 60
+- let: f = n*p/100 ; m = n - f ; g = f*q/100 ; h = m*r/100 ; s = g + h
+- where: g = round(g) ; h = round(h) ; q ≠ r ; g ≠ h ; g/(g+h) ≠ q/100
+- question: Un lycée compte {n} élèves, dont {f} filles. {q} % des filles et {r} % des garçons sont internes. On choisit un *interne* au hasard. Quelle est la probabilité que ce soit une fille ?
+- expect: number
+- answer: {g/(g+h)}
+- wrong: {q/100}
+- wrong: {g/n}
+- wrong: {h/(g+h)}
+- hint: Remplissez un tableau avec les effectifs, puis divisez par le nombre d’internes.
+- solution: Filles internes : ${q}/100 × {f} = {g}$.
+- solution: Il y a ${n} - {f} = {m}$ garçons. Garçons internes : ${r}/100 × {m} = {h}$.
+- solution: On met ces effectifs dans un tableau :
+- solution: grid: ; Internes ; Externes ; Total | Filles ; {g} ; {f-g} ; {f} | Garçons ; {h} ; {m-h} ; {m} | Total ; {g+h} ; {n-g-h} ; {n}
+- solution: On sait que l’élève est interne : on divise par le total des internes.
+- solution: ${g}/{g+h}{if: gcd(g;s) > 1 | = {g/s} | }$
+
+## pb-tab-11
+
+- level: defis
+- draw: n = 200 | 400 | 500 ; p = 40 | 45 | 55 | 60 ; q = 20 | 40 | 50 | 60 ; w = 30 | 35 | 45 | 50 | 55
+- let: f = n*p/100 ; g = f*q/100 ; d = n*w/100 ; e = d - g
+- where: g = round(g) ; e > 9 ; e < n - f ; e ≠ g
+- question: On choisit au hasard un élève parmi {n}. $F$ : « c’est une fille » ; $D$ : « il est demi-pensionnaire ». On sait que $P(F) = {dec: p/100}$, $P_F(D) = {dec: q/100}$ et $P(D) = {dec: w/100}$. Combien de garçons sont demi-pensionnaires ?
+- expect: number
+- answer: {e}
+- wrong: {d}
+- wrong: {g}
+- wrong: {n - f}
+- hint: Remplissez un tableau avec des effectifs, en commençant par le nombre de filles.
+- solution: Nombre de filles : ${dec: p/100} × {n} = {f}$.
+- solution: Filles demi-pensionnaires : ${dec: q/100} × {f} = {g}$.
+- solution: Demi-pensionnaires en tout : ${dec: w/100} × {n} = {d}$.
+- solution: Garçons demi-pensionnaires : ${d} - {g} = {e}$.
+- solution: grid: ; Demi-pens. ; Externes ; Total | Filles ; {g} ; {f-g} ; {f} | Garçons ; {e} ; {n-f-e} ; {n-f} | Total ; {d} ; {n-d} ; {n}

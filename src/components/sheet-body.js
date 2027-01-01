@@ -9,6 +9,7 @@ import { getSheet } from '../content/sheets.js';
 import { Component, defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
 import { renderText } from '../math/display.js';
+import { splitExample } from '../math/example.js';
 import { renderFigure } from '../math/figure.js';
 
 /**
@@ -65,6 +66,16 @@ function renderBlocks(blocks) {
     return parts.join('');
 }
 
+/**
+ * Affiche un exemple, avec une ligne par égalité.
+ *
+ * @param {string} text Exemple, ou son explication.
+ * @return {string} HTML.
+ */
+function renderExample(text) {
+    return splitExample(text).map(renderText).join('<br>');
+}
+
 /** Contenu d'une fiche de cours : <m-sheet-body sheet="delta"></m-sheet-body>. */
 class SheetBody extends Component {
     /**
@@ -77,7 +88,7 @@ class SheetBody extends Component {
         const exampleList = joinHtml(
             examples,
             ([example, explanation]) => `
-                <div class="exs"><b>${renderText(example)}</b><span>${renderText(explanation)}</span></div>`,
+                <div class="exs"><b>${renderExample(example)}</b><span>${renderExample(explanation)}</span></div>`,
         );
         return `
             <div class="ft"><m-level-badge level="${level}"></m-level-badge></div>

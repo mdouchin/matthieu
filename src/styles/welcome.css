@@ -59,14 +59,6 @@
 .links .known {
     min-height: 40px;
 }
-.picks {
-    display: grid;
-    gap: 8px;
-}
-.picks .fc {
-    min-height: 48px;
-    text-align: left;
-}
 .where {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

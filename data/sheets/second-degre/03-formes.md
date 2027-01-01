@@ -18,6 +18,7 @@ Une fonction polynôme du second degré s’écrit $f(x) = ax^2 + bx + c$, avec 
 - Le nombre $a$ est le même dans les trois formes.
 - La forme factorisée n’existe que si $f$ a une racine.
 - Pour vérifier que deux formes sont égales, on développe.
+- Pour développer $(x - 2)^2$, on utilise l’identité $(a - b)^2 = a^2 - 2ab + b^2$.
 
 ## Bien choisir
 

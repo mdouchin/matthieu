@@ -39,92 +39,195 @@
     border-radius: 3px;
 }
 .plegend {
+    display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
-    margin: 4px 0 0;
-    font-size: 0.82rem;
+    gap: 6px 14px;
+    margin: 14px 0 4px;
+    color: var(--mut);
+    font-size: 0.84rem;
 }
 .plegend span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
 }
-.ok-line {
-    color: var(--ok);
+
+/* Vous en êtes là. */
+.here-card {
+    margin-bottom: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--bg);
+}
+.here-card h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+.here-main {
+    margin: 12px 0 0;
+    line-height: 1.35;
+}
+.here-main small,
+.here-main b,
+.here-main span {
+    display: block;
+}
+.here-main small {
+    color: var(--link);
     font-weight: 700;
 }
-.plessons {
-    margin-top: 12px;
+.here-main b {
+    font-size: 1.2rem;
+}
+
+/* Chemin : une ligne relie les pastilles. */
+.tnode {
+    display: block;
+    position: relative;
+}
+.tnode::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 16px;
+    width: 3px;
+    background: var(--line);
+}
+.tnode:first-child::before {
+    top: 26px;
+}
+.tnode:last-child::before {
+    bottom: auto;
+    height: 26px;
 }
 .plesson {
     display: flex;
+    position: relative;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
-    min-height: 56px;
-    padding: 8px 2px;
+    min-height: 52px;
+    padding: 6px 0;
     border: 0;
-    border-top: 1px solid var(--line);
     background: none;
     color: inherit;
     text-align: left;
     line-height: 1.3;
 }
+.plesson > span,
+.pstep > span:nth-child(2) {
+    flex: 1;
+}
+.plesson b {
+    font-weight: 700;
+}
+.plesson.is-todo:not(.here) b {
+    color: var(--mut);
+    font-weight: 600;
+}
 .plesson small,
-.pstep small,
-.hpath small {
+.pstep small {
     display: block;
     color: var(--mut);
     font-size: 0.84rem;
     font-weight: 400;
 }
-.psteps {
-    margin-bottom: 14px;
+.plesson.here b {
+    font-size: 1.12rem;
 }
-.pstep {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 54px;
-    padding: 7px 10px;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    color: inherit;
-    text-align: left;
-    line-height: 1.3;
-}
-.pstep > span:nth-child(2) {
-    flex: 1;
-}
-.pstep.now {
-    background: var(--bg);
+.plesson.here small {
+    color: var(--link);
+    font-weight: 700;
 }
 .pmark {
     display: grid;
     flex: none;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    border: 2px solid var(--st);
+    width: 35px;
+    height: 35px;
+    border: 2.5px solid var(--st);
     border-radius: 50%;
+    background-color: var(--card);
     font-style: normal;
     font-weight: 800;
     font-size: 0.95rem;
 }
 .pmark.st-started {
-    background: transparent;
+    background-image: none;
 }
 .pmark.st-done,
 .pmark.st-fragile {
+    background-color: var(--st);
     color: var(--card);
+}
+.here .pmark {
+    border-color: var(--link);
+    background-color: var(--link);
+    color: var(--card);
+}
+
+/* Leçon dépliée : ses étapes sont dans un cadre, plus petites que les leçons. */
+.pcard {
+    padding-bottom: 12px;
+}
+.psteps {
+    position: relative;
+    margin-left: 47px;
+    padding: 5px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+}
+@media (max-width: 340px) {
+    .psteps {
+        margin-left: 32px;
+    }
+}
+.here + .psteps {
+    border-color: var(--link);
+}
+.psteps ul {
+    margin: 6px 0 0;
+    padding-left: 24px;
+}
+.pstep {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.25;
+}
+.pstep b {
+    font-weight: 600;
+}
+.pstep.is-todo:not(.now) b {
+    color: var(--mut);
+}
+.pstep.now {
+    background: var(--bg);
+}
+.pstep.now b {
+    font-weight: 800;
+}
+.pmark.tiny {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+    font-size: 0.72rem;
 }
 .pcount {
     flex: none;
     color: var(--mut);
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     text-align: right;
 }
 .pcount b {
@@ -137,13 +240,6 @@
 .pskip p {
     margin: 0;
 }
-.note ul {
-    margin: 6px 0 0;
-    padding-left: 20px;
-}
-.hpath > span {
-    flex: 1;
-}
 .pbar {
     display: flex;
     gap: 3px;
@@ -154,6 +250,11 @@
     height: 9px;
     border: 1.5px solid var(--st);
     border-radius: 5px;
+}
+.pbar .here {
+    height: 13px;
+    margin: -2px 0;
+    border: 2.5px solid var(--link);
 }
 .ptabs {
     display: grid;
@@ -200,4 +301,27 @@
     font-size: 1.15rem;
     font-weight: 700;
     overflow-x: auto;
+}
+.claims {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+.claims .fc {
+    border: 1.5px solid var(--link);
+    background: none;
+    color: var(--link);
+    font-weight: 700;
+}
+
+/* Réussites par niveau, sous « S'exercer ». */
+.pstep .plevels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 4px;
+}
+.plevels span {
+    white-space: nowrap;
 }

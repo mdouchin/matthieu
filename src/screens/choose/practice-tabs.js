@@ -1,5 +1,5 @@
 /**
- * @file Onglet « S'entraîner » : choix entre les séries et les tests.
+ * @file Onglet « S'entraîner » : choix entre les exercices et les tests.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -10,7 +10,7 @@ import { isCurrentScreen, navigate } from '../../core/router.js';
 import { joinHtml } from '../../core/text.js';
 
 const PAGES = [
-    { screen: 'choose', label: 'Séries' },
+    { screen: 'choose', label: 'Exercices' },
     { screen: 'tests', label: 'Tests et devoirs' },
 ];
 

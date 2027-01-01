@@ -34,10 +34,19 @@ legend {
 }
 .ro input {
     flex: none;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     margin: 2px 0 0;
-    accent-color: var(--acc);
+    border: 2px solid var(--mut);
+    border-radius: 50%;
+    background: var(--card);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+/* Dessiné ici : en thème sombre, certains navigateurs remplissent un rond qui n'est pas coché. */
+.ro input:checked {
+    border: 6px solid var(--acc);
 }
 .ro:has(input:checked) {
     border-color: var(--acc);

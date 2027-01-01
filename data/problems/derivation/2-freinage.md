@@ -36,13 +36,13 @@ Une voiture roule à ${v}$ m/s quand le conducteur freine. La distance parcourue
 
 ## Question
 
-- question: Au bout de combien de secondes la voiture s’arrête-t-elle ?
+- question: À l’arrêt, la vitesse est nulle. Au bout de combien de secondes la voiture s’arrête-t-elle ?
 - expect: number
 - answer: {a}
 - wrong: {2*a}
 - wrong: {v}
 - wrong: {a + 1}
-- hint: À l’arrêt, la vitesse est nulle.
+- hint: Résolvez $f'(x) = 0$.
 - solution: On résout $f'(x) = 0$ :
 - solution: ${v} - {2*c}x = 0$
 - solution: ${2*c}x = {v}$

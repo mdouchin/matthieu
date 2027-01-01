@@ -127,3 +127,39 @@ sheet: inegalites
 - solution: On range les nombres : ${a} < {b}$.
 - solution: Une fonction strictement {if: t > 0 | croissante garde l’ordre | décroissante change l’ordre} :
 - solution: ${if: t > 0 | f({a}) < f({b}) | f({a}) > f({b})}$
+
+## va-ine-08
+
+- level: methodes
+- draw: m = 3..9
+- question: Quelle est la plus petite valeur de $c$ telle que $x^2 - {2*m}x + c ≥ 0$ pour tout réel $x$ ?
+- expect: number
+- answer: {m^2}
+- wrong: {2*m}
+- wrong: {m}
+- wrong: {m^2 + 1}
+- hint: Étudiez $f(x) = x^2 - {2*m}x + c$. Que vaut son minimum ?
+- solution: On étudie $f(x) = x^2 - {2*m}x + c$. Sa dérivée est $f'(x) = 2x - {2*m}$, négative avant {m}, positive après.
+- solution: Le minimum est atteint en {m} :
+- solution: $f({m}) = {m^2} - {2*m^2} + c = c - {m^2}$
+- solution: Il faut que ce minimum soit positif ou nul : $c ≥ {m^2}$. La plus petite valeur est {m^2}.
+
+## va-ine-09
+
+- level: defis
+- draw: c = -5..6 ; p = 1..9 ; y = -9..9 ; t = 1 | -1
+- where: 2*c - p ≠ 0
+- let: a = 2*c - p
+- question: $f$ est strictement {if: t > 0 | croissante | décroissante} sur $ℝ$, et $f({a}) = {y}$. Résolvez $f(2x - {p}) < {y}$.
+- expect: interval
+- answer: {if: t > 0 | ]-∞ ; {c}[ | ]{c} ; +∞[}
+- wrong: {if: t > 0 | ]{c} ; +∞[ | ]-∞ ; {c}[}
+- wrong: {if: t > 0 | ]-∞ ; {a}[ | ]{a} ; +∞[}
+- wrong: {if: t > 0 | ]-∞ ; {c}] | [{c} ; +∞[}
+- hint: Remplacez ${y}$ par $f({a})$, puis comparez $2x - {p}$ et ${a}$.
+- solution: On remplace ${y}$ par $f({a})$ : on cherche les $x$ tels que $f(2x - {p}) < f({a})$.
+- solution: $f$ est strictement {if: t > 0 | croissante : elle garde l’ordre. | décroissante : elle change l’ordre.}
+- solution: $2x - {p} {if: t > 0 | < | >} {a}$
+- solution: $2x {if: t > 0 | < | >} {a+p}$
+- solution: $x {if: t > 0 | < | >} {c}$
+- solution: $S = {if: t > 0 | ]-∞ ; {c}[ | ]{c} ; +∞[}$

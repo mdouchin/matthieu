@@ -50,7 +50,7 @@ Après une prise, la concentration d’un médicament dans le sang, en mg/L, au 
 
 ## Question
 
-- question: Au bout de combien d’heures la tangente à la courbe est-elle horizontale ?
+- question: La tangente est horizontale quand $f'(x) = 0$. Au bout de combien d’heures est-ce le cas ?
 - expect: number
 - answer: {a}
 - wrong: {c + 1}

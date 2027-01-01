@@ -166,3 +166,21 @@ sheet: lire-variations
 - solution: Sur $[{r} ; {s}]$, $f$ est {if: t > 0 | décroissante : elle est maximale en ${r}$ | croissante : elle est maximale en ${s}$}.
 - solution: On lit l’ordonnée de ce point : ${v}$.
 - solution: Hors de l’intervalle, la courbe peut monter plus haut : cela ne compte pas ici.
+
+## va-lec-10
+
+- level: defis
+- draw: r = -3..1 ; d = 2 | 4 ; t = -1 | 1 ; e = -1..1
+- where: r + d ≤ 3
+- let: s = r + d ; c = t*24/d^3 ; m = (r + s)/2 ; k = e - c*(m^3/3 - (r+s)*m^2/2 + r*s*m)
+- question: Hors du cadre, la fonction $f$ ne change plus de sens de variation. Pour quelles valeurs de $m$ l’équation $f(x) = m$ a-t-elle exactement *deux* solutions ?
+- figure: curve: {c/3}x^3 - ({c*(r+s)/2})x^2 + ({c*r*s})x + ({k}) | x: -5..5 | y: -5..5 | numbers
+- expect: set
+- answer: {e - 2} ; {e + 2}
+- wrong: {r} ; {s}
+- wrong: {e}
+- wrong: {e + 2}
+- hint: Faites glisser une droite horizontale. Quand passe-t-on de trois points communs à un seul ?
+- solution: On fait glisser la droite horizontale $y = m$. Entre le creux et la bosse, elle coupe la courbe trois fois ; au-delà, une seule fois.
+- solution: Elle a deux points communs avec la courbe quand elle touche le creux ou la bosse.
+- solution: On lit leurs hauteurs : ${e - 2}$ et ${e + 2}$.

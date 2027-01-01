@@ -108,3 +108,73 @@ sheet: courbe-derivee
 - solution: La pente de la tangente à la courbe de $f$ est $f'({p})$.
 - solution: On lit cette valeur sur la courbe de $f'$ : c’est l’ordonnée du point marqué.
 - solution: $f'({p}) = {y}$
+
+## va-gra-07
+
+- level: bases
+- draw: a = 1 | -1 | 2 | -2 ; m = -3..3 ; t = 1 | -1
+- where: m ≠ 0
+- question: La droite est la courbe de la *dérivée* $f'$. Sur quel intervalle, borne comprise, $f$ est-elle {if: t > 0 | croissante | décroissante} ?
+- figure: curve: {a}(x - ({m})) | x: -5..5 | y: -5..5 | numbers
+- expect: interval
+- answer: {if: a*t > 0 | [{m} ; +∞[ | ]-∞ ; {m}]}
+- wrong: {if: a*t > 0 | ]-∞ ; {m}] | [{m} ; +∞[}
+- wrong: ]-∞ ; +∞[
+- wrong: [0 ; +∞[
+- hint: Cherchez où la droite est {if: t > 0 | au-dessus | en dessous} de l’axe des abscisses.
+- solution: $f$ est {if: t > 0 | croissante là où $f'(x)$ est positif | décroissante là où $f'(x)$ est négatif} : on regarde où la droite est {if: t > 0 | au-dessus | en dessous} de l’axe.
+- solution: C’est {if: a*t > 0 | à droite | à gauche} de ${m}$ : sur ${if: a*t > 0 | [{m} ; +∞[ | ]-∞ ; {m}]}$.
+
+## va-gra-08
+
+- level: bases
+- draw: a = 1 | -1 ; m = -2..2 ; d = 1..3 ; t = 1 | -1
+- let: p = m + t*d
+- where: abs(p) ≤ 4 ; p ≠ 0
+- question: La droite est la courbe de la *dérivée* $f'$. Un point est marqué, à l’abscisse ${p}$. Que fait la fonction $f$ autour de cette valeur ?
+- figure: curve: {a}(x - ({m})) | x: -5..5 | y: -5..5 | points: ({p} ; {a*t*d}) | numbers
+- expect: choice
+- answer: {if: a*t > 0 | elle est croissante | elle est décroissante}
+- wrong: {if: a*t > 0 | elle est décroissante | elle est croissante}
+- wrong: elle a un maximum
+- wrong: elle a un minimum
+- hint: Le point est-il au-dessus ou en dessous de l’axe des abscisses ?
+- solution: Le point marqué est {if: a*t > 0 | au-dessus | en dessous} de l’axe : $f'({p}) = {a*t*d}$, un nombre {if: a*t > 0 | positif | négatif}.
+- solution: Donc $f$ est {if: a*t > 0 | croissante | décroissante} autour de ${p}$. Que la droite monte ou descende ne compte pas.
+
+## va-gra-09
+
+- level: methodes
+- draw: r = -3..1 ; d = 2 | 4 ; t = -1 | 1
+- where: r + d ≤ 3
+- let: s = r + d ; c = t*8/d^2
+- question: Voici la courbe de la *dérivée* $f'$. Sur quel intervalle, bornes comprises, $f$ est-elle {if: t > 0 | décroissante | croissante} ?
+- figure: curve: {c}(x - ({r}))(x - ({s})) | x: -5..5 | y: -5..5 | numbers
+- expect: interval
+- answer: [{r} ; {s}]
+- wrong: ]-∞ ; {r}] ∪ [{s} ; +∞[
+- wrong: ]-∞ ; {(r+s)/2}]
+- wrong: [{(r+s)/2} ; +∞[
+- hint: Regardez où la courbe est {if: t > 0 | en dessous | au-dessus} de l’axe des abscisses.
+- solution: $f$ est {if: t > 0 | décroissante là où $f'(x)$ est négatif | croissante là où $f'(x)$ est positif}.
+- solution: La courbe de $f'$ est {if: t > 0 | en dessous | au-dessus} de l’axe entre ${r}$ et ${s}$ : sur $[{r} ; {s}]$.
+
+## va-gra-10
+
+- level: defis
+- draw: a = 1/2 | -1/2 | 1 | -1 ; m = -2..2 ; k = -7..7
+- where: m ≠ 0 ; k ≠ 0
+- question: La droite est la courbe de la *dérivée* $f'$, et $f(0) = {k}$. $f$ est du second degré. Donnez la forme développée de $f(x)$.
+- figure: curve: {2*a}(x - ({m})) | x: -5..5 | y: -5..5 | numbers
+- expect: expanded
+- answer: {a}x^2 + {-2*a*m}x + {k}
+- wrong: {2*a}x^2 + {-2*a*m}x + {k}
+- wrong: {a}x^2 + {2*a*m}x + {k}
+- wrong: {a}x^2 + {-2*a*m}x
+- hint: Lisez l’équation de la droite. Si $f(x) = ax^2 + bx + c$, alors $f'(x) = 2ax + b$.
+- solution: On lit la pente et l’ordonnée à l’origine de la droite : $f'(x) = {2*a}x + {-2*a*m}$.
+- solution: Si $f(x) = ax^2 + bx + c$, alors $f'(x) = 2ax + b$. On compare :
+- solution: $2a = {2*a}$, donc $a = {a}$
+- solution: $b = {-2*a*m}$
+- solution: Et $c = f(0) = {k}$ :
+- solution: $f(x) = {a}x^2 + {-2*a*m}x + {k}$

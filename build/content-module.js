@@ -5,8 +5,9 @@
  * @license GPL-3.0-or-later
  */
 
+import fs from 'node:fs';
 import { readLibrary } from './library.js';
-import { readText } from './paths.js';
+import { getPath, readText } from './paths.js';
 
 /** Nom sous lequel l'application importe le contenu. */
 export const CONTENT_MODULE_NAME = 'matthieu:content';
@@ -16,6 +17,8 @@ const DESCRIPTIONS = {
     exercises: 'Questions, démonstrations et problèmes, avec leurs nombres variables',
     formulas: 'Formules à connaître par cœur',
     checks: 'Questions des bilans de départ',
+    automatisms: 'Questions d’automatismes',
+    automatismSkills: 'Savoir-faire des automatismes, avec leur méthode',
     sheets: 'Fiches de cours',
 };
 
@@ -30,6 +33,17 @@ function writeList(list) {
 }
 
 /**
+ * Lit une image de assets/ pour l'écrire dans la page : l'appli tient dans un seul fichier.
+ *
+ * @param {string} fileName Nom du fichier.
+ * @return {string} Adresse « data: ».
+ */
+function readImage(fileName) {
+    const data = fs.readFileSync(getPath('assets', fileName), 'base64');
+    return `data:image/${fileName.split('.').pop()};base64,${data}`;
+}
+
+/**
  * Écrit le module qui donne le contenu à l'application.
  *
  * @return {string} Code JavaScript.
@@ -41,6 +55,7 @@ export function writeContentModule() {
     return `
         export const APP = ${readText('app.json')};
         export const LOGO = ${JSON.stringify(readText('assets', 'logo.svg'))};
+        export const WRITING_DEMO = ${JSON.stringify(readImage('ecrire-une-reponse.webp'))};
         export const DATA = {\n${lists.join(',\n')}\n};`;
 }
 

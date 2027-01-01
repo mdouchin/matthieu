@@ -120,3 +120,35 @@ sheet: approximation
 - wrong: 1
 - solution: La tangente en ${a}$ est une droite de pente $f'({a}) = {m}$.
 - solution: Quand $x$ augmente de 1, l’ordonnée d’un point de la droite varie de la pente : ${m}$.
+
+## de-app-08
+
+- level: bases
+- draw: k = 4..11 ; d = 1 | 2 | -1 | -2
+- let: b = k^2 + d
+- question: On cherche une valeur approchée de $√{b}$ avec la tangente à la courbe de $√x$ en un nombre $a$. On veut $a$ proche de {b}, avec une racine carrée entière. Quel nombre $a$ prend-on ?
+- expect: number
+- answer: {k^2}
+- wrong: {k}
+- wrong: {b}
+- wrong: {(k+1)^2}
+- hint: Cherchez un carré parfait, comme 9, 16, 25…
+- solution: On cherche un carré parfait proche de {b} : ${k}^2 = {k^2}$.
+- solution: On prend $a = {k^2}$, dont la racine est {k}. L’écart est $h = {b} - {k^2} = {d}$.
+
+## de-app-09
+
+- level: defis
+- draw: a = 5..20 ; n = 1..3
+- let: h = n/10
+- question: Le côté d’un carré mesure {a} cm. On l’augmente de {dec: h} cm. Avec l’approximation affine de $f(x) = x^2$ en {a}, de combien l’aire augmente-t-elle à peu près, en cm² ?
+- expect: number
+- answer: {dec: 2*a*h}
+- wrong: {dec: a*h}
+- wrong: {dec: h^2}
+- wrong: {dec: a^2 + 2*a*h}
+- hint: L’augmentation est à peu près $f'({a}) × h$.
+- solution: On a $f({a} + h) ≈ f({a}) + f'({a})h$. L’aire augmente donc d’environ $f'({a})h$.
+- solution: $f'(x) = 2x$, donc $f'({a}) = {2*a}$ :
+- solution: ${2*a} × {dec: h} = {dec: 2*a*h}$
+- solution: L’augmentation exacte est de {dec: 2*a*h + h^2} cm² : l’écart est de {dec: h^2} cm².

@@ -8,6 +8,7 @@
 import { renderButton } from '../components/markup.js';
 import { renderWork } from '../components/work-lines.js';
 import { defineComponent } from '../core/component.js';
+import { store } from '../core/state.js';
 import { joinHtml } from '../core/text.js';
 import { renderText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
@@ -20,7 +21,12 @@ const MAX_MISTAKES = 1;
 
 /** Problème guidé : une question après l'autre, chacune corrigée avant la suivante. */
 export class ProblemExercise extends ExerciseComponent {
-    state = { results: [], isCorrecting: false, isHintShown: false, isDraftShown: false };
+    state = {
+        results: store.get('series').steps, // déjà faites, quand on reprend le problème
+        isCorrecting: false,
+        isHintShown: false,
+        isDraftShown: false,
+    };
 
     /**
      * Résume l'exercice dans un bilan.
@@ -110,6 +116,7 @@ export class ProblemExercise extends ExerciseComponent {
         };
         const results = [...this.state.results, result];
         this.setState({ results, isCorrecting: true, isHintShown: false, isDraftShown: false });
+        store.patch('series', { steps: results });
         const { length } = this.exercise.questions;
         if (results.length === length) {
             const correctCount = results.filter(({ isCorrect }) => isCorrect).length;

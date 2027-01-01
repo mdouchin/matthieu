@@ -7,21 +7,40 @@
 
 import { escapeHtml, joinHtml } from '../core/text.js';
 import { renderFormula } from '../math/display.js';
+import { isProse, splitProse } from '../math/prose.js';
 import { FormulaError } from '../math/tokenizer.js';
 import { LINK_PATTERN, normalizeLine } from '../math/work.js';
 
+/** Marque d'une ligne vérifiée ou à revoir. */
 const MARKS = {
     true: '<small aria-label="vérifié">✓</small>',
     false: '<small>à revoir</small>',
 };
 
 /**
- * Affiche une saisie comme des formules.
+ * Affiche une saisie : les calculs comme des formules, les mots tels quels.
  *
- * @param {string} text Saisie, par exemple « x1 = 2 ou x2 = 3 ».
+ * @param {string} text Saisie, par exemple « donc l’aire est (x + 3)^2 ».
  * @return {string} HTML, vide si la saisie n'est pas encore lisible.
  */
 export function renderPreview(text) {
+    if (!isProse(text)) {
+        return renderFormulas(text);
+    }
+    return joinHtml(splitProse(text), (segment) => {
+        const html = segment.isText ? '' : renderFormulas(segment.text);
+        const [end] = segment.text.match(/\s*$/);
+        return html ? html + end : escapeHtml(segment.text);
+    });
+}
+
+/**
+ * Affiche des calculs sans phrase.
+ *
+ * @param {string} text Calculs, par exemple « x1 = 2 ou x2 = 3 ».
+ * @return {string} HTML, vide s'ils ne sont pas lisibles.
+ */
+function renderFormulas(text) {
     const line = normalizeLine(text).replace(/[Uu](?=\s*[[\]])/g, '∪');
     const links = line.match(new RegExp(LINK_PATTERN, 'g')) || [];
     try {

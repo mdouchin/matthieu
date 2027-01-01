@@ -16,8 +16,10 @@ export const DOWN = '↘';
 /** Flèche qui n'est pas encore choisie. */
 export const UNKNOWN = '?';
 
+/** Nom de chaque flèche, lu à voix haute. */
 const ARROW_NAMES = { [UP]: 'croissante', [DOWN]: 'décroissante', [UNKNOWN]: 'à choisir' };
 
+/** Dessin de chaque flèche. */
 const ARROW_PATHS = {
     [UP]: 'M5 35L34 7M20 6L35 6L35 21',
     [DOWN]: 'M5 5L34 33M20 34L35 34L35 19',

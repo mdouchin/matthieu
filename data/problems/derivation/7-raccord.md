@@ -24,7 +24,7 @@ Deux routes droites doivent être reliées par un virage en pente, sans cassure.
 
 ## Question
 
-- question: Que vaut $b$ ?
+- question: Calculez $f'(x)$ en fonction de $a$ et $b$, puis utilisez la pente au départ. Que vaut $b$ ?
 - expect: number
 - answer: {s}
 - wrong: 0
@@ -38,13 +38,13 @@ Deux routes droites doivent être reliées par un virage en pente, sans cassure.
 
 ## Question
 
-- question: Que vaut $a$ ?
+- question: Utilisez maintenant la pente à l’arrivée. Que vaut $a$ ?
 - expect: number
 - answer: {a}
 - wrong: {-a}
 - wrong: {2*a}
 - wrong: {t}
-- hint: Écrivez que la pente à l’arrivée est ${t}$.
+- hint: Résolvez $f'({n}) = {t}$.
 - solution: À l’arrivée, $f'({n}) = {t}$ :
 - solution: $2a × {n} + {s} = {t}$
 - solution: ${2*n}a = {t - s}$

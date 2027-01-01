@@ -6,7 +6,7 @@
  */
 
 import { getFamily, NEUTRAL_FAMILY } from '../content/families.js';
-import { getGreeting } from '../core/dates.js';
+import { SERIES_KINDS } from '../core/constants.js';
 import { store } from '../core/state.js';
 
 /**
@@ -14,24 +14,8 @@ import { store } from '../core/state.js';
  * `family` est la famille d'exercices qui donne sa couleur à l'écran ; sans elle, il est neutre.
  */
 export const SCREENS = {
-    home: {
-        tag: 'm-home-screen',
-        tab: 'home',
-        /**
-         * Salue selon l'heure.
-         *
-         * @return {string} Titre.
-         */
-        get title() {
-            return getGreeting();
-        },
-    },
-    session: { tag: 'm-session-screen', title: 'Ma séance du jour', tab: 'home' },
-    dailyResult: {
-        tag: 'm-daily-result-screen',
-        title: 'Ma séance du jour',
-        tab: 'home',
-    },
+    home: { tag: 'm-home-screen', title: 'Mes chapitres', tab: 'home' },
+    reviewResult: { tag: 'm-review-result-screen', title: 'Révisions', tab: 'home' },
     welcome: { tag: 'm-welcome-screen', title: 'Premiers pas', tab: 'home' },
     training: { tag: 'm-training-screen', title: '', tab: 'home' },
     choose: {
@@ -40,14 +24,26 @@ export const SCREENS = {
         tab: 'choose',
     },
     dataCheck: { tag: 'm-data-check-screen', title: 'Contrôle', tab: 'choose' },
-    path: { tag: 'm-path-screen', title: 'Mon parcours', tab: 'path' },
-    summary: { tag: 'm-summary-screen', title: 'À retenir', tab: 'path', family: 'cours' },
-    sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'path', family: 'cours' },
-    sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'path', family: 'cours' },
+    path: { tag: 'm-path-screen', title: 'Mon parcours', tab: 'home' },
+    summary: { tag: 'm-summary-screen', title: 'À retenir', tab: 'home', family: 'cours' },
+    sheets: { tag: 'm-sheets-screen', title: 'Le cours', tab: 'home', family: 'cours' },
+    sheet: { tag: 'm-sheet-screen', title: 'Le cours', tab: 'home', family: 'cours' },
     tests: { tag: 'm-tests-screen', title: 'S’entraîner', tab: 'choose' },
     testResult: { tag: 'm-test-result-screen', title: 'Tests et devoirs', tab: 'choose' },
     examIntro: { tag: 'm-exam-intro-screen', title: 'Tests et devoirs', tab: 'choose' },
     exam: { tag: 'm-exam-screen', title: 'Tests et devoirs', tab: 'choose' },
+    automatisms: {
+        tag: 'm-automatisms-screen',
+        title: 'Automatismes',
+        tab: 'automatisms',
+        family: 'automatismes',
+    },
+    automatismTheme: {
+        tag: 'm-automatism-theme-screen',
+        title: 'Automatismes',
+        tab: 'automatisms',
+        family: 'automatismes',
+    },
     progress: { tag: 'm-progress-screen', title: 'Vos progrès', tab: 'progress' },
     backup: { tag: 'm-backup-screen', title: 'Vos progrès', tab: 'progress' },
     about: { tag: 'm-about-screen', title: 'Vos progrès', tab: 'progress' },
@@ -61,9 +57,12 @@ export const SCREENS = {
  */
 export function getPageFamily() {
     const { screen } = store.get('route');
-    const { exercise } = store.get('series');
+    const { exercise, kind } = store.get('series');
+    if (screen === 'training' && kind === SERIES_KINDS.AUTOMATISM) {
+        return 'automatismes';
+    }
     if (screen === 'training' && exercise) {
-        return ['lesson', 'formula'].includes(exercise.type) ? 'cours' : getFamily(exercise.skill);
+        return exercise.type === 'formula' ? 'cours' : getFamily(exercise.skill);
     }
     return (SCREENS[screen] && SCREENS[screen].family) || NEUTRAL_FAMILY;
 }

@@ -16,6 +16,13 @@ Une fonction est *paire* si $f(-x) = f(x)$ pour tout $x$, et *impaire* si $f(-x)
 | exemples | $x^2$, $x^4 + 1$ | $x^3$, $1/x$ |
 | sens de variation, de l’autre côté de 0 | il change | il reste le même |
 
+## Étudier la parité
+
+- On remplace $x$ par $-x$, avec des parenthèses : $(-x)^2 = x^2$ et $(-x)^3 = -x^3$.
+- On compare le résultat avec $f(x)$, puis avec $-f(x)$.
+
+Exemple avec $f(x) = x^3 - 4x$ : $f(-x) = -x^3 + 4x = -f(x)$. La fonction est impaire.
+
 ## Une fonction paire
 
 curve: 1/2x^2 - 2 | x: -4..4 | y: -3..4 | points: (-3 ; 2.5) (3 ; 2.5)

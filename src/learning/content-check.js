@@ -5,14 +5,18 @@
  * @license GPL-3.0-or-later
  */
 
+import { hasChapterIcon } from '../content/chapter-icons.js';
 import { READY_CHAPTERS } from '../content/chapters.js';
-import { CHECKS, drawExercise, EXERCISES, FORMULAS } from '../content/exercises.js';
-import { FORMULA_FORMS, isProperty } from '../content/formulas.js';
+import { AUTOMATISM_THEMES } from '../content/automatism-themes.js';
+import { AUTOMATISM_SKILLS, listAutomatisms } from '../content/automatisms.js';
+import { AUTOMATISMS, CHECKS, drawExercise, EXERCISES, FORMULAS } from '../content/exercises.js';
+import { isProperty, listForms } from '../content/formulas.js';
 import { isTypedQuestion, renderOption } from '../content/questions.js';
-import { getSheet, SHEETS } from '../content/sheets.js';
-import { getGroupIndex } from '../content/skills.js';
+import { getSheet, getSheetExercises, SHEETS } from '../content/sheets.js';
+import { getGroupIndex, SKILL_GROUPS } from '../content/skills.js';
 import { ALL_LEVELS, LEVELS } from '../core/constants.js';
-import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
+import { checkAnswer } from '../math/answer.js';
+import { ANSWER_STATUS } from '../math/number-sets.js';
 import { renderText, writeText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
@@ -45,7 +49,7 @@ function checkSolution(solution) {
         .map((line) => line.slice(1, -1));
     // seules comptent les suites d'au moins trois membres, et celles qui n'ont pas d'inconnue
     const chains = calculations.filter(
-        (line) => line.split('=').length > 2 || !/x(?!_)/.test(line),
+        (line) => line.split('=').length > 2 || !/n|x(?!_)/.test(line),
     );
     const results = checkLines(chains, { kind: 'expanded' });
     return chains
@@ -91,9 +95,15 @@ function checkQuestion(question) {
  */
 function checkDraws(exercise) {
     const problems = new Set();
+    const seenDraws = new Set(); // un exercice de cours, ou à peu de cas, se répète
     for (let seed = 1; seed <= DRAW_COUNT; seed++) {
         try {
             const { questions = [], text = '', figure } = drawExercise(exercise, seed);
+            const key = JSON.stringify([questions, text, figure]);
+            if (seenDraws.has(key)) {
+                continue;
+            }
+            seenDraws.add(key);
             renderText(text);
             if (figure) {
                 renderFigure(figure);
@@ -109,24 +119,27 @@ function checkDraws(exercise) {
 /**
  * Contrôle une formule : le trou rempli redonne la formule, et chaque piège en est différent.
  *
- * @param {import('../content/exercises.js').Exercise} formula Formule.
+ * @param {import('../content/formulas.js').Formula} formula Formule.
  * @return {string[]} Problèmes trouvés.
  */
 function checkFormula(formula) {
-    const { id, sheet, answer, gap, fill, wrong } = formula;
-    const problems = Object.values(FORMULA_FORMS).flatMap((form) =>
+    const { id, sheet, answer, gap, fill, wrong, mistake } = formula;
+    const problems = listForms(formula).flatMap((form) =>
         checkQuestion(drawExercise(formula, form).questions[0]),
     );
     if (!getSheet(sheet)) {
         problems.push('fiche inconnue');
     }
     if (!isProperty(formula)) {
-        const filled = gap.replace('…', /^[\w√]'?$/.test(fill) ? fill : `(${fill})`);
-        if (!areSameFormulas(filled, answer)) {
-            problems.push('le trou rempli ne redonne pas la formule');
-        }
+        gap.forEach((text, rank) => {
+            const isShort = /^(?:[\w√]'?|[+−×])$/.test(fill[rank]);
+            const filled = text.replace('…', isShort ? fill[rank] : `(${fill[rank]})`);
+            if (!areSameFormulas(filled, answer)) {
+                problems.push(`le trou rempli ne redonne pas la formule : ${text}`);
+            }
+        });
         problems.push(
-            ...wrong
+            ...[...wrong, ...(mistake ? [mistake] : [])]
                 .filter((option) => areSameFormulas(option, answer))
                 .map((option) => `piège égal à la formule : ${option}`),
         );
@@ -146,6 +159,44 @@ function checkCheck(check) {
         problems.push('notion ou fiche inconnue');
     }
     return problems.map((problem) => `${check.id} : ${problem}`);
+}
+
+/**
+ * Contrôle une question d'automatisme.
+ *
+ * @param {import('../content/exercises.js').Exercise} automatism Question.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkAutomatism(automatism) {
+    const problems = checkDraws(automatism);
+    if (automatism.sheet && !getSheet(automatism.sheet)) {
+        problems.push('fiche inconnue');
+    }
+    return problems.map((problem) => `${automatism.id} : ${problem}`);
+}
+
+/**
+ * Contrôle les savoir-faire des automatismes : méthode lisible, thème connu, deux questions au
+ * moins.
+ *
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkAutomatismSkills() {
+    return AUTOMATISM_SKILLS.flatMap(({ id, method, chapter }) => {
+        const problems = [];
+        try {
+            renderText(method);
+        } catch (error) {
+            problems.push(error.message);
+        }
+        if (!AUTOMATISM_THEMES.some((theme) => theme.id === chapter)) {
+            problems.push(`thème inconnu : ${chapter}`);
+        }
+        if (listAutomatisms({ skill: id }).length < 2) {
+            problems.push('il faut au moins deux questions');
+        }
+        return problems.map((problem) => `${id} : ${problem}`);
+    });
 }
 
 /**
@@ -169,7 +220,7 @@ function checkProof({ statement, steps, extras, comment }) {
  * @param {import('../content/exercises.js').Exercise} exercise Exercice.
  * @return {string[]} Problèmes trouvés.
  */
-function checkExercise(exercise) {
+export function checkExercise(exercise) {
     const problems = exercise.type === 'proof' ? checkProof(exercise) : checkDraws(exercise);
     if (getGroupIndex(exercise.skill) < 0) {
         problems.push('compétence inconnue');
@@ -225,16 +276,44 @@ function checkCollections() {
 }
 
 /**
+ * Contrôle qu'un chapitre annoncé comme prêt a tout ce que montre son parcours.
+ *
+ * @param {import('../content/chapters.js').Chapter} chapter Chapitre.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkChapter({ id, name }) {
+    const isHere = (item) => item.chapter === id;
+    const sheets = SHEETS.filter(isHere);
+    const needs = {
+        'une icône (chapter-icons.js)': hasChapterIcon(id),
+        'des compétences (skills.js)': SKILL_GROUPS.some(isHere),
+        'des fiches': sheets.length > 0,
+        'des formules': FORMULAS.some(isHere),
+        'un bilan de départ': CHECKS.some(isHere),
+        'une démonstration': EXERCISES.some((item) => isHere(item) && item.type === 'proof'),
+    };
+    const missing = Object.keys(needs).filter((need) => !needs[need]);
+    const emptySheets = sheets.filter((sheet) => !getSheetExercises(sheet).length);
+    return [
+        ...missing.map((need) => `${name} : il manque ${need}`),
+        ...emptySheets.map((sheet) => `fiche ${sheet.id} : aucun exercice`),
+    ];
+}
+
+/**
  * Contrôle tout le contenu pédagogique.
  *
  * @return {string[]} Problèmes trouvés, vide si tout est bon.
  */
 export function checkContent() {
     return [
+        ...READY_CHAPTERS.flatMap(checkChapter),
         ...checkCollections(),
         ...EXERCISES.flatMap(checkExercise),
         ...FORMULAS.flatMap(checkFormula),
         ...CHECKS.flatMap(checkCheck),
+        ...AUTOMATISMS.flatMap(checkAutomatism),
+        ...checkAutomatismSkills(),
         ...SHEETS.flatMap(checkSheet),
     ];
 }

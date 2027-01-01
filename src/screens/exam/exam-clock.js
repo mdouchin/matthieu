@@ -10,8 +10,10 @@ import { formatDuration } from '../../core/dates.js';
 import { store } from '../../core/state.js';
 import { EXAM_STAGES } from '../../learning/exam.js';
 
+/** Durée restante à partir de laquelle le chronomètre alerte, en secondes. */
 const LAST_MINUTE = 60;
 
+/** Temps entre deux enregistrements, en secondes. */
 const SAVE_INTERVAL = 5;
 
 /** Chronomètre du devoir. Il s'arrête quand la page est masquée. Props : `onEnd`. */

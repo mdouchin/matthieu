@@ -12,11 +12,12 @@
 @import './math.css';
 @import './probability.css';
 @import './keyboard.css';
+@import './demo.css';
 @import './documents.css';
 @import './messages.css';
 @import './welcome.css';
-@import './daily.css';
 @import './home.css';
+@import './automatisms.css';
 @import './tests.css';
 @import './choose.css';
 @import './exercises.css';

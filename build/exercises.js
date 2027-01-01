@@ -32,7 +32,10 @@ const SINGLE_FIELDS = [
 const REQUIRED_FIELDS = ['question', 'expect', 'answer', 'solution'];
 
 /** Champs d'une formule à connaître qui sont des phrases. */
-const FORMULA_TEXTS = ['name', 'question', 'note'];
+const FORMULA_TEXTS = ['name', 'question', 'note', 'situation', 'why', 'other', 'right', 'trap'];
+
+/** Champs d'une formule que l'on peut écrire plusieurs fois. */
+const FORMULA_LISTS = ['wrong', 'gap', 'fill', 'other', 'trap'];
 
 /** Champs qui sont des phrases. */
 const TEXT_FIELDS = ['question', 'hint', 'solution'];
@@ -105,28 +108,43 @@ function readQuestion(fields, place, problems) {
 }
 
 /**
- * Lit les questions courtes : un fichier par compétence, une partie par question.
+ * Lit des documents faits de questions : une partie par question, dont le titre est l'identifiant.
  *
+ * @param {string} folder Dossier de data/.
  * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @param {function(Object, Object): Object} describe Donne les champs propres à ce dossier, à partir
+ *     des champs de la question et de l'en-tête du fichier.
  * @return {Object[]} Exercices.
  */
-export function readQuestions(problems) {
-    return readDocuments('questions', problems).flatMap(({ place, fields: header, sections }) =>
+function readSingleQuestions(folder, problems, describe) {
+    return readDocuments(folder, problems).flatMap(({ place, fields: header, sections }) =>
         sections.map(({ title, lines }) => {
             const questionPlace = `${place}, ${title}`;
             const fields = readFields(lines, questionPlace, problems);
             return {
                 id: title,
-                type: 'question',
-                skill: header.skill,
-                level: fields.level,
-                sheet: fields.sheet || header.sheet,
+                ...describe(fields, header),
                 ...pickFields(fields, DRAW_FIELDS),
                 questions: [readQuestion(fields, questionPlace, problems)],
                 place: questionPlace,
             };
         }),
     );
+}
+
+/**
+ * Lit les questions courtes : un fichier par compétence.
+ *
+ * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @return {Object[]} Exercices.
+ */
+export function readQuestions(problems) {
+    return readSingleQuestions('questions', problems, (fields, header) => ({
+        type: 'question',
+        skill: header.skill,
+        level: fields.level,
+        sheet: fields.sheet || header.sheet,
+    }));
 }
 
 /**
@@ -157,22 +175,83 @@ export function readProblems(problems) {
  * @return {Object[]} Questions, avec la notion vérifiée.
  */
 export function readChecks(problems) {
-    return readDocuments('checks', problems).flatMap(({ place, sections }) =>
-        sections.map(({ title, lines }) => {
-            const questionPlace = `${place}, ${title}`;
-            const fields = readFields(lines, questionPlace, problems);
-            return {
-                id: title,
-                type: 'check',
-                level: 'bases',
-                about: applyTypography(fields.about || ''),
-                sheet: fields.sheet || '',
-                ...pickFields(fields, DRAW_FIELDS),
-                questions: [readQuestion(fields, questionPlace, problems)],
-                place: questionPlace,
-            };
-        }),
-    );
+    return readSingleQuestions('checks', problems, (fields) => ({
+        type: 'check',
+        level: 'bases',
+        about: applyTypography(fields.about || ''),
+        sheet: fields.sheet || '',
+    }));
+}
+
+/**
+ * Lit les questions d'automatismes : un fichier par savoir-faire.
+ *
+ * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @return {Object[]} Questions.
+ */
+export function readAutomatisms(problems) {
+    return readSingleQuestions('automatisms', problems, (fields, header) => ({
+        type: 'automatism',
+        skill: header.skill,
+        level: 'bases',
+        sheet: header.sheet || '',
+    }));
+}
+
+/**
+ * Lit les savoir-faire des automatismes : l'en-tête et le titre de chaque fichier.
+ *
+ * @param {string[]} problems Problèmes trouvés, à compléter.
+ * @return {Object[]} Savoir-faire, avec leur méthode.
+ */
+export function readAutomatismSkills(problems) {
+    return readDocuments('automatisms', problems).map(({ place, fields, title }) => {
+        if (!fields.skill || !fields.method || !title) {
+            problems.push(`${place} : il faut skill, method et un titre`);
+        }
+        const method = applyTypography(fields.method || '');
+        return { id: fields.skill, name: title, method, place };
+    });
+}
+
+/**
+ * Lit les champs d'une formule.
+ *
+ * @param {string[]} lines Lignes « - nom: valeur ».
+ * @return {Object} Champs ; ceux de FORMULA_LISTS sont des listes.
+ */
+function readFormulaFields(lines) {
+    const fields = Object.fromEntries(FORMULA_LISTS.map((name) => [name, []]));
+    for (const line of lines.filter(Boolean)) {
+        const [, name, value = ''] = line.match(/^- (\w+): (.+)$/) || [];
+        const content = FORMULA_TEXTS.includes(name) ? applyTypography(value) : value;
+        if (FORMULA_LISTS.includes(name)) {
+            fields[name].push(content);
+        } else {
+            fields[name] = content;
+        }
+    }
+    return fields;
+}
+
+/**
+ * Cherche ce qui manque à une formule.
+ *
+ * @param {Object} formula Formule lue.
+ * @return {string[]} Problèmes, sans l'endroit.
+ */
+function inspectFormula(formula) {
+    const required = ['sheet', 'note', ...(formula.question ? ['answer'] : ['name', 'left'])];
+    const problems = required
+        .filter((name) => !formula[name])
+        .map((name) => `le champ « ${name} » manque`);
+    if (!formula.wrong.length) {
+        problems.push('il faut au moins une réponse fausse (wrong)');
+    }
+    if (formula.gap.length !== formula.fill.length) {
+        problems.push('il faut un fill pour chaque gap');
+    }
+    return problems;
 }
 
 /**
@@ -185,22 +264,15 @@ export function readChecks(problems) {
 export function readFormulas(problems) {
     return readDocuments('formulas', problems).flatMap(({ place, sections }) =>
         sections.map(({ title, lines }) => {
-            const formula = { id: title, type: 'formula', level: 'bases', wrong: [] };
-            formula.place = `${place}, ${title}`;
-            for (const line of lines.filter(Boolean)) {
-                const [, name, value = ''] = line.match(/^- (\w+): (.+)$/) || [];
-                if (name === 'wrong') {
-                    formula.wrong.push(value);
-                } else {
-                    formula[name] = FORMULA_TEXTS.includes(name) ? applyTypography(value) : value;
-                }
-            }
-            const required = formula.question ? ['answer'] : ['name', 'left', 'gap', 'fill'];
-            const missing = ['sheet', 'note', ...required].filter((name) => !formula[name]);
-            if (missing.length || !formula.wrong.length) {
-                problems.push(`${formula.place} : champs manquants : ${missing.join(', ')}`);
-            }
-            if (formula.question) {
+            const formula = {
+                id: title,
+                type: 'formula',
+                level: 'bases',
+                ...readFormulaFields(lines),
+                place: `${place}, ${title}`,
+            };
+            problems.push(...inspectFormula(formula).map((text) => `${formula.place} : ${text}`));
+            if (formula.question && formula.answer) {
                 formula.answer = applyTypography(formula.answer);
                 formula.wrong = formula.wrong.map(applyTypography);
             }

@@ -12,6 +12,8 @@ level: bases
 - answer: (f(b) - f(a))/(b - a)
 - gap: (f(b) - f(a))/(…)
 - fill: b - a
+- gap: (…)/(b - a)
+- fill: f(b) - f(a)
 - wrong: (f(b) - f(a))/(a - b)
 - wrong: (b - a)/(f(b) - f(a))
 - wrong: f(b) - f(a)
@@ -25,6 +27,8 @@ level: bases
 - answer: (f(a + h) - f(a))/h
 - gap: (f(a + h) - …)/h
 - fill: f(a)
+- gap: (f(a + h) - f(a))/…
+- fill: h
 - wrong: (f(a + h) - f(a))/a
 - wrong: (f(h) - f(a))/h
 - wrong: f(a + h) - f(a)
@@ -67,6 +71,10 @@ level: bases
 - answer: f(a) + f'(a)(x - a)
 - gap: f(a) + …(x - a)
 - fill: f'(a)
+- gap: … + f'(a)(x - a)
+- fill: f(a)
+- gap: f(a) + f'(a)(…)
+- fill: x - a
 - wrong: f'(a) + f(a)(x - a)
 - wrong: f(a) + f'(a)(x + a)
 - wrong: f(a) + f'(a)x
@@ -80,6 +88,8 @@ level: bases
 - answer: 2x
 - gap: 2…
 - fill: x
+- gap: …x
+- fill: 2
 - wrong: x
 - wrong: 2x^2
 - wrong: x^2
@@ -93,6 +103,8 @@ level: bases
 - answer: 3x^2
 - gap: 3…
 - fill: x^2
+- gap: …x^2
+- fill: 3
 - wrong: 3x
 - wrong: x^2
 - wrong: 3x^3
@@ -106,6 +118,8 @@ level: bases
 - answer: nx^(n-1)
 - gap: nx^…
 - fill: n - 1
+- gap: …x^(n-1)
+- fill: n
 - wrong: x^(n-1)
 - wrong: nx^n
 - wrong: (n-1)x^n
@@ -132,6 +146,8 @@ level: bases
 - answer: 1/(2√x)
 - gap: 1/(2…)
 - fill: √x
+- gap: 1/(…√x)
+- fill: 2
 - wrong: 2√x
 - wrong: 1/√x
 - wrong: -1/(2√x)
@@ -145,6 +161,10 @@ level: bases
 - answer: u' + v'
 - gap: u' + …
 - fill: v'
+- gap: … + v'
+- fill: u'
+- gap: u' … v'
+- fill: +
 - wrong: u'v'
 - wrong: u'v + uv'
 - wrong: u + v'
@@ -158,6 +178,8 @@ level: bases
 - answer: ku'
 - gap: k…
 - fill: u'
+- gap: …u'
+- fill: k
 - wrong: u'
 - wrong: k + u'
 - wrong: k'u'
@@ -171,6 +193,10 @@ level: bases
 - answer: u'v + uv'
 - gap: u'v + …
 - fill: uv'
+- gap: … + uv'
+- fill: u'v
+- gap: u'v … uv'
+- fill: +
 - wrong: u'v'
 - wrong: u'v - uv'
 - wrong: u' + v'
@@ -184,6 +210,8 @@ level: bases
 - answer: -v'/v^2
 - gap: -…/v^2
 - fill: v'
+- gap: -v'/…
+- fill: v^2
 - wrong: v'/v^2
 - wrong: -1/v^2
 - wrong: 1/v'
@@ -197,6 +225,10 @@ level: bases
 - answer: (u'v - uv')/v^2
 - gap: (u'v - …)/v^2
 - fill: uv'
+- gap: (u'v - uv')/…
+- fill: v^2
+- gap: (u'v … uv')/v^2
+- fill: −
 - wrong: (u'v + uv')/v^2
 - wrong: u'/v'
 - wrong: (uv' - u'v)/v^2
@@ -210,6 +242,8 @@ level: bases
 - answer: f(a) + f'(a)h
 - gap: f(a) + …h
 - fill: f'(a)
+- gap: … + f'(a)h
+- fill: f(a)
 - wrong: f(a) + f(h)
 - wrong: f'(a) + f(a)h
 - wrong: f(a) + h

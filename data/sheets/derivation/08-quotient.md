@@ -19,6 +19,8 @@ Exemple avec $f(x) = (2x + 1)/(x - 3)$ : $u'(x) = 2$ et $v'(x) = 1$.
 
 On obtient $f'(x) = (2(x - 3) - (2x + 1))/(x - 3)^2 = -7/(x - 3)^2$.
 
+- Si le numérateur est une constante $k$, on dérive $k × 1/v$ : on obtient $-kv'/v^2$.
+
 ## Examples
 
 | Exemple | Explication |

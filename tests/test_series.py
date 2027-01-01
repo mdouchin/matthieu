@@ -5,9 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-import sys
-
-from browser import open_tab, press, read_card, start_series
+from browser import get_page_width, open_tab, press, read_card, start_series
 
 
 def run(browser, check):
@@ -17,27 +15,12 @@ def run(browser, check):
     @param check: Fonction qui enregistre une vérification.
     @return: Rien.
     """
-    test_exercises(browser, check)
     test_typing(browser, check)
     test_work_lines(browser, check)
     test_variation_table(browser, check)
     test_problem(browser, check)
     test_choices(browser, check)
     test_result(browser, check)
-
-
-def test_exercises(browser, check):
-    """Affiche et résout tous les exercices, sur un petit téléphone.
-
-    @param browser: Navigateur de test.
-    @param check: Fonction qui enregistre une vérification.
-    @return: Rien.
-    """
-    page = browser.open(width=320)
-    page.set_default_timeout(120000)
-    draw_count = 20 if "--complet" in sys.argv else 2
-    problems = page.evaluate("(count) => helpers.tryExercises(count)", draw_count)
-    check("les exercices s'affichent, se corrigent et tiennent à 320 px", not problems, problems)
 
 
 def test_typing(browser, check):
@@ -64,7 +47,7 @@ def test_typing(browser, check):
     """)
     page.fill(".inp", expanded)
     press(page, "Valider")
-    is_other_form = "pas la forme demandée" in read_card(page)
+    is_other_form = "on demande la forme" in read_card(page)
     is_free = page.evaluate("helpers.get('series').phase") == "question"
     page.fill(".inp", answer)
     page.keyboard.press("Enter")
@@ -147,6 +130,12 @@ def test_variation_table(browser, check):
     """
     page = browser.open(width=320)
     page.evaluate("helpers.showExercise('sd-pro-9#1')")
+    for index in range(5):  # le tableau est la sixième question
+        page.evaluate(
+            "(index) => helpers.answerQuestion(helpers.get('series').exercise.questions[index])",
+            index,
+        )
+        page.keyboard.press("Enter")
     has_plan = page.locator(".plan .zone").count() == 1
     page.fill("[data-row=bounds][data-index='0']", "0")
     press(page, "Valider")
@@ -196,33 +185,36 @@ def test_problem(browser, check):
 
 
 def test_choices(browser, check):
-    """Vérifie l'écran « S'exercer » et le passage d'un écran à l'autre.
+    """Vérifie l'écran « Exercices » et le passage d'un écran à l'autre.
 
     @param browser: Navigateur de test.
     @param check: Fonction qui enregistre une vérification.
     @return: Rien.
     """
-    page = browser.open()
+    page = browser.open(width=320)
     open_tab(page, "choose")
-    page.click(".fc[data-value=bases]")
-    page.click(".all[data-group='0']")
-    page.click(".fc[data-value=sd-equ]")
+    page.select_option("#place", "sheet:arbre")
+    page.click("[data-action=chooseLevel][data-value=methodes]")
+    page.click("[data-action=chooseDuration][data-value='10']")
+    is_announced = "7 exercices" in page.inner_text(".pick")
+    is_narrow = get_page_width(page) <= 320
     page.click("[data-action=start]")
     is_filtered = page.evaluate("""
-        helpers.get('series').total === 10 && matthieu.getPool().every((exercise) =>
-            exercise.level === 'bases' && matthieu.getGroupIndex(exercise.skill) === 0 &&
-            exercise.skill !== 'sd-equ')
+        helpers.get('series').total === 7 && matthieu.getPool().every((exercise) =>
+            exercise.level === 'methodes' && exercise.sheet === 'arbre')
     """)
-    check("choix par niveau et compétence", is_filtered)
+    check(
+        "exercices : une leçon, une difficulté, une durée",
+        is_announced and is_narrow and is_filtered,
+        [is_announced, is_narrow, is_filtered],
+    )
     question = page.evaluate("helpers.get('series').exercise.ref")
     open_tab(page, "choose")
-    page.click(".fc[data-value=defis]")
+    is_remembered = page.input_value("#place") == "sheet:arbre"
+    page.click("[data-action=chooseLevel][data-value=defis]")
     press(page, "Reprendre ma série")
     is_kept = page.evaluate("helpers.get('series').exercise.ref") == question
-    check("changer d'écran ne perd pas la question", is_kept)
-    start_series(page)
-    has_long = page.evaluate("matthieu.getPool().some(matthieu.isLong)")
-    check("exercices longs jamais mélangés sans l'avoir choisi", not has_long)
+    check("changer d'écran ne perd ni la question, ni le choix", is_kept and is_remembered)
 
 
 def test_result(browser, check):

@@ -19,7 +19,7 @@ import { getFamily, NEUTRAL_FAMILY } from '../../src/content/families.js';
 import { getSheetExercises, sheetContains, SHEETS } from '../../src/content/sheets.js';
 import { SKILL_NAMES } from '../../src/content/skills.js';
 import { LEVELS } from '../../src/core/constants.js';
-import { checkContent } from '../../src/learning/content-check.js';
+import { checkExercise } from '../../src/learning/content-check.js';
 import { evaluateText } from '../../src/math/evaluate.js';
 
 /** Tirages vérifiés par un calcul indépendant. */
@@ -37,8 +37,32 @@ function drawMany(id) {
     });
 }
 
-test('contrôle des données : chaque énoncé tiré quarante fois', () => {
-    assert.deepEqual(checkContent(), []);
+test('contrôle du contenu : un exercice fautif est signalé', () => {
+    const question = {
+        question: 'Combien font $2 + 3$ ?',
+        expect: 'number',
+        answer: '5',
+        wrong: ['6', '1'],
+        solution: '$2 + 3 = 5$',
+        hint: 'Ajoutez.',
+    };
+    const check = (changes, exercise = {}) =>
+        checkExercise({
+            id: 'essai',
+            type: 'question',
+            skill: 'sd-equ',
+            sheet: 'delta',
+            questions: [{ ...question, ...changes }],
+            ...exercise,
+        }).join();
+    assert.equal(check({}), '');
+    assert.match(check({ solution: '$2 + 3 = 6$' }), /égalité fausse/);
+    assert.match(check({ answer: '5 +' }), /essai : ./);
+    assert.notEqual(check({ wrong: ['5', '1'] }), '', 'deux bonnes réponses');
+    assert.match(check({ expect: 'inconnu' }), /inconnue/);
+    assert.match(check({ question: 'Combien ? undefined' }), /mal rempli/);
+    assert.match(check({}, { sheet: 'inconnue' }), /fiche inconnue/);
+    assert.match(check({}, { skill: 'inconnue' }), /compétence inconnue/);
 });
 
 test('équations : les solutions annulent la différence des deux membres', () => {

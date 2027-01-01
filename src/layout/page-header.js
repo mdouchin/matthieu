@@ -6,17 +6,25 @@
  */
 
 import { Component, defineComponent } from '../core/component.js';
-import { navigate } from '../core/router.js';
+import { isCurrentScreen, navigate } from '../core/router.js';
 import { store } from '../core/state.js';
+import { leaveTo } from '../learning/running-work.js';
 import { getSeriesLabel, isTestSeries } from '../learning/series.js';
 import { SCREENS } from '../screens/registry.js';
 
-/** Bandeau : Matthieu, puis titre de l'écran, ou avancement de la série. <m-page-header></m-page-header> */
+/** Maison, sur tous les écrans sauf l'accueil. */
+const HOME_ICON = `
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 11.5L12 4.500l8 7M6.500 9.500V19.500h11V9.500M10 19.500v-5h4v5"/>
+    </svg>`;
+
+/** Bandeau : la maison, puis titre de l'écran, ou avancement de la série. <m-page-header></m-page-header> */
 class PageHeader extends Component {
     static slices = ['route', 'series', 'runningTest'];
 
     /**
-     * Affiche Matthieu, qui ramène à l'accueil, puis le titre, ou la série en cours et sa barre d'avancement.
+     * Affiche la maison, qui ramène à l'accueil, puis le titre, ou la série en cours et sa barre.
      *
      * @return {string} HTML.
      */
@@ -35,7 +43,7 @@ class PageHeader extends Component {
             <div class="band">
                 <div class="bar">
                     <button class="home-link" data-action="showHome" aria-label="Accueil">
-                        <m-logo></m-logo>
+                        ${isCurrentScreen('home') ? '<m-logo></m-logo>' : HOME_ICON}
                     </button>
                     ${heading}
                     <div class="tools">
@@ -89,12 +97,12 @@ class PageHeader extends Component {
     }
 
     /**
-     * Revient à l'accueil, quand on touche Matthieu.
+     * Revient à l'accueil.
      *
      * @return {void}
      */
     showHome() {
-        navigate('home');
+        leaveTo(() => navigate('home'));
     }
 
     /**
@@ -103,7 +111,8 @@ class PageHeader extends Component {
      * @return {void}
      */
     changeExercises() {
-        navigate(isTestSeries() ? 'tests' : 'choose');
+        const screen = isTestSeries() ? 'tests' : 'choose';
+        leaveTo(() => navigate(screen));
     }
 }
 

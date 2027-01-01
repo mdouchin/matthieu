@@ -52,7 +52,7 @@ export function renderDiscreetLink(label, action) {
  * @return {string} HTML.
  */
 export function renderKeyboardLink() {
-    return `<div class="phone-only">${renderDiscreetLink('Clavier de l’application', 'useAppKeyboard')}</div>`;
+    return `<div class="phone-only">${renderDiscreetLink('Clavier de maths', 'useAppKeyboard')}</div>`;
 }
 
 /**

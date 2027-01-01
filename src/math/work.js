@@ -5,16 +5,19 @@
  * @license GPL-3.0-or-later
  */
 
-import { readSet } from './answer.js';
+import { readSet } from './number-sets.js';
 import { areEqual, evaluate } from './evaluate.js';
 import { parseExpression } from './parser.js';
+import { findConclusion, getLinkedFormula, isProse, removeUnit } from './prose.js';
+import { SAMPLES } from './samples.js';
+import { describeTerms, normalizeTerms } from './sequences.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
 
-/** Valeurs de x où l'on compare deux membres. */
-const SAMPLE_VALUES = [-2.7, -1.3, 0.4, 1.9, 3.1];
-
-/** Réponses qui sont une expression en x : deux écritures doivent y être égales pour tout x. */
-const EXPRESSION_KINDS = ['expanded', 'factored', 'canonical', 'function', 'line'];
+/**
+ * Réponses qui sont une expression en x : deux écritures doivent y être égales pour tout x, et une
+ * lettre seule, comme b = 3, n'en est qu'un coefficient.
+ */
+const EXPRESSION_KINDS = ['expanded', 'factored', 'canonical', 'function', 'line', 'sequence'];
 
 /** Écart relatif sous lequel deux nombres différents sont sans doute un arrondi. */
 const ROUNDING = 0.02;
@@ -32,12 +35,16 @@ const RESULT_PATTERN = /^(?:S|x(?:_\d)?)\s*=/;
  * Nom de la fonction cherchée : f(x), ou f'(x) si l'on demande une dérivée. Dans une équation de
  * tangente, ni f(x) ni f'(x) n'est la réponse.
  */
-const TARGET_PATTERNS = { function: /^[^uv]'\(x\)$/, line: /^$/ };
+const TARGET_PATTERNS = { function: /^[^uv]'\(x\)$/, line: /^$/, sequence: /^$/ };
 
+/** Nom de la fonction cherchée pour les autres réponses. */
 const DEFAULT_TARGET = /^[a-zA-Z]\(x\)$/;
 
-/** Lettres qui n'ont pas de valeur fixe : x, et h dans un taux de variation. */
-const UNKNOWN_PATTERN = /[xh]/;
+/** Lettres qui n'ont pas de valeur fixe : x, h dans un taux de variation, et le rang n. */
+const UNKNOWN_PATTERN = /[xhn]/;
+
+/** Terme de rang variable, seul : il porte un nom, on ne le calcule pas. */
+const LONE_TERM = /^[a-zA-Z]_(?:n|\([^()]*\))$/;
 
 /**
  * @typedef {Object} WorkContext Ce que l'on sait de la question.
@@ -46,13 +53,13 @@ const UNKNOWN_PATTERN = /[xh]/;
  */
 
 /**
- * Écrit une ligne avec les signes attendus : x1 devient x₁.
+ * Écrit une ligne avec les signes attendus : x1 devient x₁, et un devient uₙ.
  *
  * @param {string} text Ligne tapée.
  * @return {string} Ligne normalisée.
  */
 export function normalizeLine(text) {
-    return normalizeFormula(text).replace(/\bx([0-2])\b/g, 'x_$1');
+    return normalizeTerms(normalizeFormula(text).replace(/\bx([0-2])\b/g, 'x_$1'));
 }
 
 /**
@@ -64,13 +71,16 @@ export function normalizeLine(text) {
  * @return {number[]|null} Valeurs, ou null si l'on ne sait pas calculer ce membre.
  */
 function evaluateMember(member, { kind, expected }, values) {
+    if (LONE_TERM.test(member)) {
+        return null;
+    }
     const isExpression = EXPRESSION_KINDS.includes(kind);
     const target = TARGET_PATTERNS[kind] || DEFAULT_TARGET;
     const source = target.test(member) && isExpression && expected ? expected : member;
     try {
         const node = parseExpression(source);
-        const results = SAMPLE_VALUES.map((value) =>
-            evaluate(node, { h: value / 3 + 0.05, ...values, x: value }),
+        const results = SAMPLES.map((sample) =>
+            evaluate(node, { ...sample, ...values, x: sample.x }),
         );
         return results.some(Number.isNaN) ? null : results;
     } catch (error) {
@@ -115,6 +125,9 @@ function checkEquality(left, right, context, values) {
     if (left.results.every((result, index) => areEqual(result, right.results[index]))) {
         return true;
     }
+    if (describeTerms(left.text) !== describeTerms(right.text)) {
+        return null; // v_n et u_n sont liées par l'énoncé : on ne peut pas trancher
+    }
     const isLeftUnknown = UNKNOWN_PATTERN.test(left.text);
     const isRightUnknown = UNKNOWN_PATTERN.test(right.text);
     if (!isLeftUnknown && !isRightUnknown) {
@@ -140,7 +153,7 @@ function checkEquality(left, right, context, values) {
  */
 function checkMembers(members, context, values) {
     const [name] = members;
-    const isDefinition = /^(?:Δ|[a-wα-ω]|x_\d)$/.test(name) && !(name in values);
+    const isDefinition = /^(?:Δ|[a-wα-ω]|[a-zS]_\d+)$/.test(name) && !(name in values);
     const evaluated = (isDefinition ? members.slice(1) : members)
         .map((text) => ({ text, results: evaluateMember(text, context, values) }))
         .filter(({ results }) => results);
@@ -158,7 +171,7 @@ function checkMembers(members, context, values) {
 }
 
 /**
- * Vérifie un calcul écrit ligne à ligne.
+ * Vérifie un calcul écrit ligne à ligne. Une phrase n'est pas jugée, sauf « donc » suivi d'un calcul.
  *
  * @param {string[]} lines Lignes tapées. Une ligne qui commence par « = » continue la précédente.
  * @param {WorkContext} context Question.
@@ -169,8 +182,9 @@ export function checkLines(lines, context) {
     const values = {};
     let previousMember = '';
     return lines.map((line) => {
-        const text = normalizeLine(line).trim();
-        if (UNCHECKED_PATTERN.test(text)) {
+        const formula = isProse(line) ? getLinkedFormula(line) : line;
+        const text = normalizeLine(formula).trim();
+        if (!text || UNCHECKED_PATTERN.test(text)) {
             previousMember = '';
             return null;
         }
@@ -190,6 +204,41 @@ export function checkLines(lines, context) {
 }
 
 /**
+ * Écrit une probabilité toujours de la même façon, pour la chercher dans un énoncé.
+ *
+ * @param {string} text Texte.
+ * @return {string} Texte sans espaces, où PA(B) devient P_A(B).
+ */
+function normalizeProbability(text) {
+    return normalizeFormula(text)
+        .replace(/\s/g, '')
+        .replace(/P(~?[A-Z])\(/g, 'P_$1(');
+}
+
+/**
+ * Dit si une ligne calcule autre chose que ce que demande la question : une autre probabilité,
+ * comme « P(dame) = 1/13 », ou un coefficient, comme « b = -6 », quand on attend une expression
+ * en x. C'est sans doute une étape.
+ *
+ * @param {string} line Ligne.
+ * @param {string} question Énoncé.
+ * @param {string} [kind] Sorte de réponse attendue.
+ * @return {string} Nom de ce qui est calculé, vide si la ligne peut être la réponse.
+ */
+export function findStepName(line, question, kind = '') {
+    if (isProse(line)) {
+        return findStepName(findConclusion(line, kind), question, kind);
+    }
+    const [, letter] = line.match(/^\s*([a-wzα-ω]|[a-zS]_?\d+)\s*=/) || [];
+    if (letter && EXPRESSION_KINDS.includes(kind)) {
+        return letter;
+    }
+    const [, name = ''] = line.match(/^\s*(P[^=]*\([^=]*\))\s*=/i) || [];
+    const isAsked = normalizeProbability(question).includes(normalizeProbability(name));
+    return isAsked ? '' : name.trim();
+}
+
+/**
  * Tire la réponse d'une ligne : ce qui suit le dernier signe égal. Une ligne qui donne plusieurs
  * solutions les garde toutes.
  *
@@ -204,13 +253,16 @@ function extractAnswer(kind, line) {
         ? parts.every((part) => !part.includes('=') || RESULT_PATTERN.test(normalizeLine(part)))
         : true;
     return isAnswer
-        ? parts.map((part) => part.slice(part.lastIndexOf('=') + 1).trim()).join(' ; ')
+        ? parts
+              .map((part) => part.slice(part.lastIndexOf('=') + 1).trim())
+              .map((part) => (kind === 'number' ? removeUnit(part) : part))
+              .join(' ; ')
         : '';
 }
 
 /**
  * Donne la réponse d'un calcul : la ligne en cours, sinon la dernière écrite. Deux solutions
- * écrites sur deux lignes, x1 = … puis x2 = …, sont réunies.
+ * écrites sur deux lignes, x1 = … puis x2 = …, sont réunies. D'une phrase, on garde le calcul final.
  *
  * @param {string} kind Sorte de réponse.
  * @param {string[]} lines Lignes écrites.
@@ -218,7 +270,11 @@ function extractAnswer(kind, line) {
  * @return {string} Réponse, vide s'il n'y en a pas encore.
  */
 export function getWorkAnswer(kind, lines, current) {
-    const written = [...lines, current].map((line) => line.trim()).filter(Boolean);
+    const isPhrase = (line) => kind !== 'formula' && isProse(line);
+    const written = [...lines, current]
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => (isPhrase(line) ? findConclusion(line, kind) : line));
     if (!written.length) {
         return '';
     }

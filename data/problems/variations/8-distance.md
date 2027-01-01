@@ -13,19 +13,19 @@ Un phare est au point $A(0 ; {c})$. La côte suit la courbe d’équation $y = x
 
 ## Question
 
-- question: Quelle expression donne $AM^2$ ?
+- question: On rappelle que $AM^2 = (x_M - x_A)^2 + (y_M - y_A)^2$. Quelle expression donne $AM^2$ ?
 - expect: choice
 - answer: $x^2 + (x^2 - {c})^2$
 - wrong: $x^2 + (x^2 + {c})^2$
 - wrong: $x + (x^2 - {c})$
 - wrong: $(x - {c})^2 + x^4$
-- hint: $AM^2 = (x_M - x_A)^2 + (y_M - y_A)^2$.
+- hint: Ici, $x_A = 0$ et $y_A = {c}$.
 - solution: $AM^2 = (x_M - x_A)^2 + (y_M - y_A)^2$
 - solution: $AM^2 = (x - 0)^2 + (x^2 - {c})^2$
 
 ## Question
 
-- question: En développant, on trouve $f(x) = x^4 - {b}x^2 + {c^2}$. Donnez $f'(x)$.
+- question: La distance $AM$ est la plus petite quand $AM^2$ est le plus petit. On étudie donc $f(x) = AM^2$. En développant, on trouve $f(x) = x^4 - {b}x^2 + {c^2}$. Donnez $f'(x)$.
 - expect: function
 - answer: 4x^3 - {2*b}x
 - wrong: 4x^3 - {b}x

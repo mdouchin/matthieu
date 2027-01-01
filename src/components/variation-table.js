@@ -5,11 +5,11 @@
  * @license GPL-3.0-or-later
  */
 
-import { Component, defineComponent } from '../core/component.js';
+import { defineComponent } from '../core/component.js';
 import { getInputMode } from '../core/keyboard-choice.js';
-import { store } from '../core/state.js';
 import { escapeHtml, joinHtml } from '../core/text.js';
-import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
+import { checkAnswer } from '../math/answer.js';
+import { ANSWER_STATUS } from '../math/number-sets.js';
 import {
     createTable,
     DOWN,
@@ -23,7 +23,8 @@ import {
     UP,
     writeTable,
 } from '../math/table.js';
-import { renderButton, renderKeyboardLink } from './markup.js';
+import { AnswerField } from './answer-field.js';
+import { renderKeyboardLink } from './markup.js';
 
 /** Signes utiles, absents de certains claviers de téléphone. */
 const KEYS = ['−', '/', '√', '−∞', '+∞'];
@@ -34,6 +35,7 @@ const COLUMNS = { start: 3, min: 2, max: 5 };
 const ADVICE =
     'Écrivez les valeurs, et touchez une flèche ou un signe pour le changer. Laissez vide sous −∞ et +∞, et là où la fonction n’est pas définie.';
 
+/** Ce qu'il faut corriger dans l'écriture, sans compter d'erreur. */
 const MESSAGES = {
     [ANSWER_STATUS.UNREADABLE]:
         'Il manque une valeur, une flèche ou un signe, ou une case est mal écrite.',
@@ -43,11 +45,10 @@ const MESSAGES = {
 /**
  * Tableau de variations à compléter.
  *
- * Props : `value` (tableau de départ), `onInput`, qui reçoit le tableau à chaque changement ; et,
- * pour valider dans le tableau : `expected`, `onSubmit`, qui reçoit le tableau et vrai s'il est
- * juste, et `onGiveUp`.
+ * Props : `value` (tableau de départ), `onInput`, qui reçoit le tableau à chaque changement,
+ * `expected` (tableau attendu), et celles d'AnswerField.
  */
-class VariationTableField extends Component {
+class VariationTableField extends AnswerField {
     state = { table: null, message: '', isLocked: false };
 
     /**
@@ -112,8 +113,6 @@ class VariationTableField extends Component {
             (key) =>
                 `<button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
         );
-        const buttons =
-            renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
             <p class="small">${ADVICE}</p>
             <span class="vtable editable" data-visible>${cells}</span>
@@ -124,7 +123,7 @@ class VariationTableField extends Component {
             ${message ? `<p class="advice" role="status">${message}</p>` : ''}
             <div class="keys">${keys}</div>
             ${renderKeyboardLink()}
-            ${this.props.onSubmit ? buttons : ''}`;
+            ${this.renderButtons()}`;
     }
 
     /**
@@ -265,6 +264,15 @@ class VariationTableField extends Component {
     }
 
     /**
+     * Donne la touche du clavier de l'application qui passe à la suite.
+     *
+     * @return {string} Signe.
+     */
+    getNextKey() {
+        return '⇥';
+    }
+
+    /**
      * Passe à la case suivante, de gauche à droite puis de haut en bas.
      *
      * @return {void}
@@ -276,17 +284,6 @@ class VariationTableField extends Component {
             next.focus({ preventScroll: true });
             next.select();
         }
-    }
-
-    /**
-     * Revient au clavier de l'application. Le choix est retenu.
-     *
-     * @return {void}
-     */
-    useAppKeyboard() {
-        store.set('usesPhoneKeyboard', false);
-        this.refresh();
-        this.find('[data-keyboard]').focus();
     }
 
     /**

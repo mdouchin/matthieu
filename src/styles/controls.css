@@ -26,24 +26,28 @@
     background: var(--bg);
     color: var(--link);
 }
-/* Pour continuer : toujours au même endroit, à portée du pouce droit. */
+/*
+ * Pour continuer : toujours au même endroit, juste au-dessus du menu sur téléphone. Le bouton prend
+ * toute la largeur, et son bord opaque coupe le texte au lieu de le recouvrir à moitié.
+ */
 .next.float {
     position: fixed;
     right: max(34px, calc(50vw - 286px));
-    bottom: 30%;
+    bottom: calc(var(--navh, 0px) + 14px);
+    left: max(34px, calc(50vw - 286px));
     z-index: 4;
     width: auto;
-    min-width: 150px;
     margin: 0;
     padding: 14px 22px;
-    box-shadow: 0 4px 16px rgb(0 0 0/0.35);
+    box-shadow: 0 0 0 14px var(--card);
+}
+.next.float:focus-visible {
+    outline-offset: -5px;
+    outline-color: var(--accfg);
 }
 .under {
-    min-height: 30vh;
-}
-.two {
-    display: flex;
-    gap: 8px;
+    margin-top: 14px;
+    padding-bottom: calc(var(--navh, 0px) + 84px);
 }
 .known {
     display: block;
@@ -72,4 +76,13 @@ select {
     text-align: center;
     font-size: 0.82rem;
     color: var(--mut);
+}
+.note {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--bg);
+}
+.note p {
+    margin: 0;
 }

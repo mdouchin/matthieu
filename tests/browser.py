@@ -91,14 +91,28 @@ def press(page, text):
     find_button(page, text).click()
 
 
-def open_tab(page, name):
-    """Ouvre un onglet de la navigation.
+def answer_dialog(page, text="Garder pour plus tard"):
+    """Répond à la question posée par-dessus la page, s'il y en a une.
 
     @param page: Page.
-    @param name: Nom de l'onglet : home, path, choose ou progress.
+    @param text: Texte contenu dans la réponse.
+    @return: Vrai si une question était posée.
+    """
+    if page.locator(".ask").count() == 0:
+        return False
+    page.locator(".ask button", has_text=text).click()
+    return True
+
+
+def open_tab(page, name):
+    """Ouvre un onglet de la navigation. Garde le travail en cours, s'il y en a un.
+
+    @param page: Page.
+    @param name: Nom de l'onglet : home, choose ou progress.
     @return: Rien.
     """
     page.click(f".nav [data-tab={name}]")
+    answer_dialog(page)
 
 
 def read_card(page):
@@ -127,3 +141,24 @@ def get_page_width(page):
     @return: Largeur en pixels.
     """
     return page.evaluate("document.documentElement.scrollWidth")
+
+
+def open_path(page, chapter="second-degre"):
+    """Ouvre le parcours d'un chapitre depuis l'accueil.
+
+    @param page: Page.
+    @param chapter: Identifiant du chapitre.
+    @return: Rien.
+    """
+    open_tab(page, "home")
+    page.click(f"[data-chapter={chapter}]")
+
+
+def open_tests(page):
+    """Ouvre les tests, sous l'onglet « S'entraîner ».
+
+    @param page: Page.
+    @return: Rien.
+    """
+    open_tab(page, "choose")
+    page.click("[data-screen=tests]")

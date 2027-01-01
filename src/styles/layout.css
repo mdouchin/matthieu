@@ -142,6 +142,11 @@
     border: 0;
     background: none;
 }
+.home-link {
+    display: grid;
+    place-items: center;
+    color: inherit;
+}
 .home-link .logo svg {
     display: block;
     width: 40px;

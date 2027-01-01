@@ -55,13 +55,13 @@ On lance un ballon depuis le sol. Après $t$ secondes, sa hauteur en mètres est
 
 ## Question
 
-- question: Quelle est la hauteur maximale atteinte, en mètres ?
+- question: Le ballon est au plus haut au milieu de ces deux instants. Quelle est la hauteur maximale atteinte, en mètres ?
 - expect: number
 - answer: {k}
 - wrong: {m}
 - wrong: {b}
 - wrong: {2*k}
-- hint: Le sommet est au milieu des deux racines.
+- hint: Calculez la moyenne des deux instants, puis son image par $h$.
 - solution: $a = -5$ est négatif : $h$ a un maximum. Il est atteint au milieu des racines :
 - solution: $α = (0 + {T})/2 = {m}$
 - solution: On calcule la hauteur à cet instant :

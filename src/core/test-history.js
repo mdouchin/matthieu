@@ -7,6 +7,7 @@
 
 import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from './constants.js';
 
+/** Longueur gardée d'une réponse tapée. */
 const MAX_ANSWER_LENGTH = 200;
 
 /**

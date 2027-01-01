@@ -1,80 +1,49 @@
 /**
- * @file Accès rapides en haut de l’écran « S’exercer ».
+ * @file Raccourcis sous le choix d’exercices.
  * @author Michaël Douchin
  * @date 2026-12-28
  * @license GPL-3.0-or-later
  */
 
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { isLong } from '../../content/exercises.js';
 import { NEUTRAL_FAMILY, renderFamilyIcon } from '../../content/families.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
-import {
-    hasFreeSeries,
-    listDueExercises,
-    startActivity,
-    startReviewSeries,
-} from '../../learning/free-series.js';
-import { getSeriesLabel, resumeSeries } from '../../learning/series.js';
+import { startActivity } from '../../learning/free-series.js';
+import { getReviewSummary, startReviews } from '../../learning/reviews.js';
 
 /** Activités à lancer d'un geste, au niveau de l'utilisateur ou en dessous. */
 const ACTIVITIES = [
-    { family: 'chercher', title: 'Problèmes', description: 'guidés pas à pas' },
-    { family: 'raisonner', title: 'Raisonner', description: 'des démonstrations' },
-    { family: 'lire', title: 'Lire', description: 'courbes, tableaux, arbres' },
+    { family: 'chercher', title: 'Problèmes' },
+    { family: 'raisonner', title: 'Démonstrations' },
+    { family: 'lire', title: 'Graphiques' },
 ];
 
-/** Accès rapides en haut de l'écran « S'exercer ». */
+/** Raccourcis sous le choix d'exercices. */
 class QuickStart extends Component {
     /**
-     * Affiche la série en cours, les révisions et les activités.
+     * Affiche les activités et les révisions.
      *
      * @return {string} HTML.
      */
     render() {
-        const dueCount = listDueExercises().length;
-        const dueText = `${dueCount} exercice${dueCount > 1 ? 's' : ''}`;
+        const { count, minutes } = getReviewSummary();
+        const reviewText = count ? `${count} · ${minutes} min` : 'rien';
         const activities = joinHtml(
             ACTIVITIES,
-            ({ family, title, description }, index) => `
+            ({ family, title }, index) => `
                 <button class="f-${family}" data-action="startActivity" data-index="${index}">
                     <b>${renderFamilyIcon(family)}${title}</b>
-                    <span>${description}</span>
                 </button>`,
         );
         return `
-            <div class="quick">
-                ${hasFreeSeries() ? this.renderResume() : ''}
+            <div class="shortcuts">
                 ${activities}
-                <button data-action="startReview" ${dueCount ? '' : 'disabled'}>
-                    <b>${renderFamilyIcon(NEUTRAL_FAMILY)}À revoir</b>
-                    <span>${dueCount ? dueText : 'rien pour l’instant'}</span>
+                <button data-action="startReview" ${count ? '' : 'disabled'}>
+                    <b>${renderFamilyIcon(NEUTRAL_FAMILY)}À revoir</b> <small>${reviewText}</small>
                 </button>
             </div>`;
-    }
-
-    /**
-     * Propose de revenir à la série en cours.
-     *
-     * @return {string} HTML.
-     */
-    renderResume() {
-        const { position, total } = store.get('series');
-        return `
-            <button class="f-neutre wide" data-action="resume">
-                <b>${renderFamilyIcon(NEUTRAL_FAMILY)}Reprendre ma série</b>
-                <span>${getSeriesLabel()} · ${position} sur ${total}</span>
-            </button>`;
-    }
-
-    /**
-     * Revient à la série en cours.
-     *
-     * @return {void}
-     */
-    resume() {
-        resumeSeries();
     }
 
     /**
@@ -85,16 +54,18 @@ class QuickStart extends Component {
      */
     startActivity(button) {
         const { family, title } = ACTIVITIES[button.dataset.index];
-        startActivity(family, title, (exercise) => family === 'lire' || isLong(exercise));
+        startInstead(WORK_KINDS.SERIES, () =>
+            startActivity(family, title, (exercise) => family === 'lire' || isLong(exercise)),
+        );
     }
 
     /**
-     * Démarre les exercices à revoir.
+     * Démarre les révisions du jour, ou les reprend.
      *
      * @return {void}
      */
     startReview() {
-        startReviewSeries();
+        startReviews();
     }
 }
 

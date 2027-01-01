@@ -2,7 +2,6 @@
 
 Installation : pip install playwright && playwright install chromium
 Usage        : npm run build && npm run test:browser
-               npm run test:browser -- --complet pour tirer vingt fois chaque exercice
 
 @author Michaël Douchin
 @date 2026-12-28
@@ -14,11 +13,14 @@ import sys
 import time
 import traceback
 
+import test_automatisms
+import test_exercises
+import test_home
+import test_leaving
 import test_offline
 import test_path
 from playwright.sync_api import sync_playwright
 
-import test_daily
 import test_display
 import test_exams
 import test_keyboard
@@ -27,16 +29,20 @@ import test_sheets
 import test_storage
 from browser import Browser
 
-TEST_MODULES = [
-    test_series,
-    test_keyboard,
-    test_daily,
-    test_path,
-    test_exams,
-    test_storage,
-    test_offline,
-    test_sheets,
-    test_display,
+# Fichiers et réglages, les plus longs d'abord.
+TEST_JOBS = [
+    *[(test_exercises, {"part": part}) for part in range(test_exercises.PART_COUNT)],
+    (test_series, {}),
+    (test_keyboard, {}),
+    (test_home, {}),
+    (test_leaving, {}),
+    (test_automatisms, {}),
+    (test_path, {}),
+    (test_exams, {}),
+    (test_storage, {}),
+    (test_offline, {}),
+    (test_sheets, {}),
+    (test_display, {}),
 ]
 
 
@@ -66,17 +72,18 @@ class Report:
             self.lines.append(f"ÉCHEC {name} → {detail}")
 
 
-def run_module(module_name):
+def run_module(job):
     """Lance les tests d'un fichier, dans son propre navigateur.
 
-    @param module_name: Nom du module.
+    @param job: Nom du module, et réglages transmis à sa fonction run().
     @return: Résultats et lignes à afficher.
     """
+    module_name, options = job
     report = Report()
     with sync_playwright() as playwright:
         browser = Browser(playwright)
         try:
-            sys.modules[module_name].run(browser, report.check)
+            sys.modules[module_name].run(browser, report.check, **options)
         except Exception:  # un test interrompu ne doit pas cacher les autres fichiers
             report.check(f"{module_name} mené à son terme", False, traceback.format_exc())
         errors = browser.errors[:5]
@@ -92,8 +99,8 @@ def main():
     """
     results = []
     with multiprocessing.Pool() as pool:
-        names = [module.__name__ for module in TEST_MODULES]
-        for module_results, lines in pool.imap_unordered(run_module, names):
+        jobs = [(module.__name__, options) for module, options in TEST_JOBS]
+        for module_results, lines in pool.imap_unordered(run_module, jobs):
             results += module_results
             print("\n".join(lines), flush=True)
     print(f"\n{sum(results)} réussis sur {len(results)}")

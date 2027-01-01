@@ -45,13 +45,13 @@ Un cadeau est caché, au hasard, derrière l’une de {n} portes. Vous choisisse
 
 ## Question
 
-- question: Vous changez de porte. Quelle est la probabilité de gagner ?
+- question: Vous changez de porte. Si votre premier choix était mauvais, le cadeau est derrière l’autre porte fermée. Quelle est la probabilité de gagner ?
 - expect: number
 - answer: {m/n}
 - wrong: {1/2}
 - wrong: {1/n}
 - wrong: {1/(m*n)}
-- hint: Si le premier choix était mauvais, où est le cadeau ?
+- hint: On gagne donc quand $C$ n’est pas réalisé.
 - solution: Si le premier choix était mauvais, le cadeau est derrière l’autre porte fermée : changer fait gagner.
 - solution: $P(G) = P(C) × 0 + P(~C) × 1 = 1/{n} × 0 + {m}/{n} × 1 = {m}/{n}$
 

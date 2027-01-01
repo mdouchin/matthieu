@@ -13,6 +13,12 @@ import { store } from '../../core/state.js';
 import { getExerciseComponent } from '../../exercises/registry.js';
 import { isTestSeries } from '../../learning/series.js';
 
+/** Bilan des séries qui ont le leur. */
+const RESULTS = {
+    [SERIES_KINDS.PATH]: '<m-path-result></m-path-result>',
+    [SERIES_KINDS.AUTOMATISM]: '<m-automatism-result></m-automatism-result>',
+};
+
 /** Écran « S'entraîner » : la question en cours, sa correction, puis le bilan. */
 class TrainingScreen extends Component {
     static slices = ['series'];
@@ -30,9 +36,7 @@ class TrainingScreen extends Component {
             case 'corrected':
                 return ''; // l'exercice est ajouté dans afterRender()
             case 'finished':
-                return store.get('series').kind === SERIES_KINDS.PATH
-                    ? '<m-path-result></m-path-result>'
-                    : '<m-series-result></m-series-result>';
+                return RESULTS[store.get('series').kind] || '<m-series-result></m-series-result>';
             case 'empty':
                 return this.renderEmptySeries();
             default:
@@ -81,10 +85,7 @@ class TrainingScreen extends Component {
      * @return {string} HTML.
      */
     renderEmptySeries() {
-        const isReview = store.get('series').kind === SERIES_KINDS.REVIEW;
-        const heading = isReview
-            ? renderHeading('À revoir', 'Rien à revoir pour l’instant.')
-            : renderHeading('Aucun exercice', 'Aucun exercice ne correspond à ce choix.');
+        const heading = renderHeading('Aucun exercice', 'Aucun exercice ne correspond à ce choix.');
         return heading + renderButton('Choisir des exercices', 'chooseExercises');
     }
 

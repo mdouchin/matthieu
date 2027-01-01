@@ -1,0 +1,194 @@
+/*
+ * Automatismes : séance du jour, thèmes, savoir-faire et diagrammes.
+ *
+ * @author Michaël Douchin
+ * @date 2026-12-31
+ * @license GPL-3.0-or-later
+ */
+
+.today {
+    margin-bottom: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    background: var(--acc);
+    color: var(--accfg);
+}
+.today h2 {
+    margin: 0 0 4px;
+    color: inherit;
+    font-size: 1.35rem;
+}
+.today p {
+    margin: 0 0 14px;
+}
+.today .next {
+    margin: 0;
+    background: #fff;
+    color: #8c1552;
+}
+.modes {
+    align-items: center;
+    justify-content: center;
+}
+.themes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.theme {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bg);
+    color: inherit;
+    text-align: left;
+    line-height: 1.25;
+}
+.theme:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+.theme .fi {
+    margin: 0;
+    color: var(--link);
+}
+.theme b {
+    flex: 1;
+}
+.theme small,
+.skill small {
+    color: var(--mut);
+}
+.theme .lb {
+    display: block;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--card);
+}
+.theme .lb i {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--acc);
+}
+.skill {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+}
+.skill h3 {
+    margin: 0 0 4px;
+    color: var(--fg);
+    font-size: 1rem;
+    font-weight: 700;
+}
+.skill p {
+    margin: 0 0 8px;
+}
+.skill-end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.history {
+    margin: 14px 0;
+}
+.history p {
+    margin: 0 0 6px;
+}
+.history ol {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.history li {
+    display: grid;
+    flex: 1 1 0;
+    max-width: 52px;
+    justify-items: center;
+    font-size: 0.8rem;
+}
+.history i {
+    width: 100%;
+    border-radius: 5px 5px 2px 2px;
+    background: var(--acc);
+}
+.history small {
+    color: var(--mut);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.method {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+/* Diagrammes de statistiques. */
+.chart .bar {
+    fill: var(--bg);
+    stroke: var(--link);
+    stroke-width: 2;
+}
+.chart .mark {
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2.5;
+}
+.chart .slice {
+    stroke: var(--card);
+    stroke-width: 2;
+}
+.chart .s0 {
+    fill: #1d5fd1;
+}
+.chart .s1 {
+    fill: #e08a00;
+}
+.chart .s2 {
+    fill: #0b7a6e;
+}
+
+.tiles.two {
+    grid-template-columns: 1fr 1fr;
+}
+
+/* Tableau de signes, et diagramme d'ensembles. */
+.opt .chart {
+    margin: 0 auto;
+}
+.signs text {
+    font-size: 14px;
+}
+.signs .sign text {
+    font-size: 17px;
+}
+.figure .sign text {
+    fill: var(--fg);
+    font-size: 15px;
+    font-weight: 700;
+}
+.figure .name text {
+    fill: var(--link);
+    font-size: 16px;
+    font-weight: 800;
+}
+.chart .set {
+    fill: var(--link);
+    fill-opacity: 0.16;
+    stroke: var(--link);
+    stroke-width: 2;
+}
+.chart .frame {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+}

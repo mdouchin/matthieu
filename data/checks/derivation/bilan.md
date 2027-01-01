@@ -29,10 +29,12 @@ level: bases
 - wrong: {m}x + {m*a + p}
 - wrong: {p}x + {m}
 - wrong: {m}x + {-p}
-- solution: L’équation est de la forme $y = {m}x + p$. On remplace par les coordonnées de A :
-- solution: ${m*a + p} = {m} × ({a}) + p$
-- solution: $p = {p}$
-- solution: $y = {m}x + {p}$
+- solution: L’équation est de la forme $y = ax + b$ (on écrit aussi $y = mx + p$). La pente est $a = {m}$.
+- solution: Le point $A({a} ; {m*a + p})$ est sur la droite. On remplace $x$ par ${a}$ et $y$ par ${m*a + p}$ :
+- solution: ${m*a + p} = {m} × ({a}) + b$
+- solution: ${m*a + p} = {m*a} + b$
+- solution: $b = {m*a + p} - ({m*a}) = {p}$
+- solution: L’équation réduite est $y = {m}x + {p}$.
 
 ## bi-de-03
 

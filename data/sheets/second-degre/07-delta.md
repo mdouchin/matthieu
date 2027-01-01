@@ -24,9 +24,10 @@ Pour résoudre $ax^2 + bx + c = 0$, on calcule le discriminant $Δ = b^2 - 4ac$.
 
 ## Quand s’en passer
 
-- Si $c = 0$ : on met $x$ en facteur.
-- Si $b = 0$ : on isole $x^2$.
-- S’il y a une identité remarquable ou une racine évidente, on factorise directement.
+- Si $c = 0$, on met $x$ en facteur : $x^2 - 7x = x(x - 7)$.
+- Si $b = 0$, on isole $x^2$ : $x^2 = 9$ donne $x = 3$ ou $x = -3$.
+- Une identité remarquable se factorise directement : $x^2 - 6x + 9 = (x - 3)^2$.
+- Si 1 ou $-1$ est une racine évidente, l’autre se trouve avec le produit $c/a$.
 
 ## Examples
 

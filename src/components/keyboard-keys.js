@@ -6,7 +6,8 @@
  */
 
 /**
- * Touches qui n'écrivent rien : méthode du clavier à appeler, nom lu à voix haute et dessin.
+ * Touches qui n'écrivent rien : méthode du clavier à appeler, nom lu à voix haute, texte écrit à
+ * côté du dessin s'il y en a un, et dessin.
  * Le dessin est en SVG, car certains téléphones montrent ces signes comme des émojis.
  */
 export const ACTION_KEYS = {
@@ -18,35 +19,56 @@ export const ACTION_KEYS = {
         name: 'Clavier du téléphone',
         path: 'M2 6h20v12H2zM6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10',
     },
-    '↵': { action: 'goNext', name: 'Ligne suivante', path: 'M20 5v8H5M10 8l-5 5 5 5' },
-    '⇥': { action: 'goNext', name: 'Case suivante', path: 'M3 12h13M11 7l5 5-5 5M20 6v12' },
+    abc: { action: 'writeText', name: 'Écrire des mots', label: 'abc' },
+    '↵': {
+        action: 'goNext',
+        name: 'Entrée : ligne suivante',
+        label: 'Entrée',
+        path: 'M20 5v8H5M10 8l-5 5 5 5',
+    },
+    '⇥': {
+        action: 'goNext',
+        name: 'Case suivante',
+        label: 'Case',
+        path: 'M3 12h13M11 7l5 5-5 5M20 6v12',
+    },
 };
 
-/** Touches dont le nom diffère de ce qu'elles écrivent. */
-export const KEY_LABELS = {
-    '^': 'x<sup>n</sup>',
-    "f'(": 'f′(',
-    "'": '′',
-    x1: 'x<sub>1</sub>',
-    x2: 'x<sub>2</sub>',
-    '~A': '<span class="opposite">A</span>',
-    '~B': '<span class="opposite">B</span>',
-    'P_A(': 'P<sub>A</sub>(',
-    'P_B(': 'P<sub>B</sub>(',
-    'P_~A(': 'P<sub><span class="opposite">A</span></sub>(',
-};
+/** Texte écrit par une touche, quand il diffère de son nom. */
+export const KEY_TEXTS = { ou: ' ou ' };
 
-const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f(x)'];
+/** Barre d'un événement contraire. */
+const OPPOSITE = '<span class="opposite">$1</span>';
 
-/** Lettres propres à certains chapitres. */
-const CHAPTER_LETTERS = {
-    derivation: ['f(', "f'(", 'a', 'h', 'u', 'v', "'", 'y'],
-    probabilites: ['P(', 'P_A(', 'A', 'B', '~A', '∩', '∪', 'p'],
-    variations: ['f(', "f'(", 'a', 'x1', 'x2', 'u', 'v', "'"],
-};
+/** Touches qui ne s'affichent pas comme elles s'écrivent : x1, u_n, ~A, P_A(, f'(. */
+const LABEL_RULES = [
+    [/~([A-Z])/, OPPOSITE],
+    [/^P_(.+)\($/, 'P<sub>$1</sub>('],
+    [/^([a-zS])(\d+)$/, '$1<sub>$2</sub>'],
+    [/^([a-zS])_\(?(n(?:[+-]\d)?)\)?$/, '$1<sub>$2</sub>'],
+    [/'/, '′'],
+];
+
+/**
+ * Donne ce qu'affiche une touche.
+ *
+ * @param {string} key Touche.
+ * @return {string} HTML.
+ */
+export function renderKeyLabel(key) {
+    return key === '^'
+        ? 'x<sup>n</sup>'
+        : LABEL_RULES.reduce((label, [pattern, html]) => label.replace(pattern, html), key);
+}
+
+/** Lettres d'un champ sans exercice, comme le brouillon. */
+const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f('];
 
 /** Signes de la troisième et de la quatrième rangée, selon la réponse. */
 const EXTRA_SIGNS = {
+    number: ['^', '>'],
+    percent: ['%', '^'],
+    sequence: ['%', '>'],
     set: [';', '∅'],
     interval: [';', '∅'],
     function: ['x³', '^'],
@@ -54,39 +76,46 @@ const EXTRA_SIGNS = {
     line: ['x³', '^'],
 };
 
+/** Rangée de plus pour écrire un intervalle. */
 const INTERVAL_SIGNS = [']', '[', '∪', '−∞', '+∞', 'ℝ', '≤', '≥'];
 
+/** Clavier d'une case de tableau de variations. */
 const TABLE_ROWS = [
     ['7', '8', '9', '/', '√', '⌫'],
     ['4', '5', '6', '(', '−∞', '◀'],
     ['1', '2', '3', ')', '+∞', '▶'],
-    ['0', ',', '−', '+', '⌨', '⇥'],
+    ['0', ',', '−', '+', '⌨', '×'],
 ];
+
+/** Première rangée, quand la lettre qui varie n'est pas x. */
+const FIRST_ROWS = { sequence: ['n', '^', '²', '√', '(', ')'] };
 
 /**
  * Donne les rangées du clavier.
  *
  * @param {string} kind Sorte de réponse (voir math/answer.js).
- * @param {string} [chapter] Chapitre (voir content/chapters.js).
- * @param {string[]} [ownLetters] Lettres de la question, à la place de celles du chapitre.
+ * @param {string[]} [ownLetters] Lettres de la question (voir content/letters.js).
  * @return {{small: string[][], main: string[][]}} Rangées fines, puis rangées principales.
  */
-export function getKeyRows(kind, chapter, ownLetters = []) {
+export function getKeyRows(kind, ownLetters = []) {
     if (kind === 'table') {
         return { small: [], main: TABLE_ROWS };
     }
     const [first, second] = EXTRA_SIGNS[kind] || ['>', '<'];
+    // une formule sue par cœur tient sur une ligne : « ou » n'y sert pas, « ; » sépare des coordonnées
+    const separator = kind === 'formula' ? ';' : 'ou';
+    const firstRow = FIRST_ROWS[kind] || ['x', 'x²', '²', '√', '(', ')'];
     const letters = ownLetters.length
-        ? ownLetters.filter((key) => key !== 'x')
-        : CHAPTER_LETTERS[chapter] || LETTERS;
+        ? ownLetters.filter((key) => !firstRow.includes(key))
+        : LETTERS;
     return {
-        small: kind === 'interval' ? [letters, INTERVAL_SIGNS] : [letters],
+        small: [letters, kind === 'interval' ? INTERVAL_SIGNS : []].filter((row) => row.length),
         main: [
-            ['x', 'x²', '²', '√', '(', ')'],
+            firstRow,
             ['7', '8', '9', '/', 'Δ', '⌫'],
             ['4', '5', '6', '×', first, '◀'],
             ['1', '2', '3', '−', second, '▶'],
-            ['0', ',', '=', '+', '⌨', '↵'],
+            ['0', ',', '=', '+', kind === 'formula' ? '⌨' : 'abc', separator],
         ],
     };
 }

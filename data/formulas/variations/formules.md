@@ -133,6 +133,10 @@ level: bases
 - answer: a - f(a)/f'(a)
 - gap: a - f(a)/…
 - fill: f'(a)
+- gap: a - …/f'(a)
+- fill: f(a)
+- gap: … - f(a)/f'(a)
+- fill: a
 - wrong: a + f(a)/f'(a)
 - wrong: a - f'(a)/f(a)
 - wrong: f(a)/f'(a)

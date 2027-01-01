@@ -17,7 +17,8 @@ import { recordAnswer } from './progress.js';
 /**
  * @typedef {Object} SeriesStrategy Règles propres à une sorte de série.
  * @property {function(): void} showNext Affiche la question suivante, ou termine la série.
- * @property {function(Object): void} [onAnswer] Complète la correction d'une réponse.
+ * @property {function(Object, import('../content/exercises.js').Exercise): Object} [onAnswer] Reçoit
+ *     la réponse et l'exercice, et donne les champs de la série à changer.
  * @property {function(Object): number} [getStartingBox] Boîte de départ d'un exercice jamais vu.
  * @property {function(): boolean} [isLearningFormula] Vrai si l'on apprend les formules posées :
  *     en compléter le trou ne prouve alors rien.
@@ -62,6 +63,15 @@ export function getSeriesLabel() {
  */
 export function isTestSeries() {
     return store.get('series').kind === SERIES_KINDS.TEST;
+}
+
+/**
+ * Dit si la série en cours est une séance d'automatismes : on y répond de tête.
+ *
+ * @return {boolean} Vrai pendant une séance.
+ */
+export function isAutomatismSeries() {
+    return store.get('series').kind === SERIES_KINDS.AUTOMATISM;
 }
 
 /**
@@ -115,6 +125,7 @@ export function showExercise(exercise, changes = {}) {
         exercise: exercise.ref || !exercise.id ? exercise : drawExercise(exercise),
         phase: 'question',
         answer: null,
+        steps: [],
         questionNumber: store.get('series').questionNumber + 1,
     });
     scrollTo(0, 0);
@@ -134,8 +145,8 @@ export function leaveQuestions(phase, changes = {}) {
 
 /**
  * Dit si une réponse compte dans la progression. Un bilan de départ sert seulement à
- * s'orienter. Une formule n'est sue que si on l'écrit : la reconnaître ne compte jamais, et en
- * compléter un trou ne compte pas pendant qu'on l'apprend.
+ * s'orienter. Une formule n'est sue que si on l'écrit : la choisir parmi des réponses ne compte
+ * jamais, et en compléter un trou ne compte pas pendant qu'on l'apprend.
  *
  * @param {import('../content/exercises.js').Exercise} exercise Exercice.
  * @param {boolean} isCorrect Vrai si la réponse est juste.
@@ -143,15 +154,12 @@ export function leaveQuestions(phase, changes = {}) {
  */
 function isRecorded(exercise, isCorrect) {
     const { type, form } = exercise;
-    if (type !== 'formula' || isProperty(exercise)) {
+    if (type !== 'formula' || isProperty(exercise) || form === FORMULA_FORMS.WRITE) {
         return type !== 'check';
     }
     const { isLearningFormula } = getStrategy();
     const isLearning = Boolean(isLearningFormula) && isLearningFormula();
-    return (
-        form !== FORMULA_FORMS.RECOGNISE &&
-        !(isLearning && form === FORMULA_FORMS.FILL && isCorrect)
-    );
+    return form === FORMULA_FORMS.FILL && !(isLearning && isCorrect);
 }
 
 /**

@@ -6,7 +6,7 @@
  */
 
 import { Component, defineComponent } from '../core/component.js';
-import { LEVEL_NAMES, LEVELS } from '../core/constants.js';
+import { LEVEL_LABELS, LEVELS } from '../core/constants.js';
 import { joinHtml } from '../core/text.js';
 import { renderChip } from './markup.js';
 
@@ -28,7 +28,7 @@ class LevelFilter extends Component {
         const chips = joinHtml(['', ...levels], (level) => {
             const count = counts ? ` <small>${counts[level]}</small>` : '';
             return renderChip({
-                label: `${LEVEL_NAMES[level] || 'Tous'}${count}`,
+                label: `${LEVEL_LABELS[level] || 'Tous'}${count}`,
                 action: 'select',
                 value: level,
                 isPressed: level === selectedLevel,

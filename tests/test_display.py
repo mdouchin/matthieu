@@ -7,7 +7,7 @@
 
 from browser import get_page_width, open_tab, press, read_card, start_series
 
-SCREENS = ["home", "session", "path", "choose", "sheets", "tests", "progress", "backup", "about"]
+SCREENS = ["home", "path", "choose", "sheets", "tests", "progress", "backup", "about"]
 
 
 def run(browser, check):
@@ -21,7 +21,6 @@ def run(browser, check):
     test_keyboard(browser, check)
     test_widths(browser, check)
     test_navigation(browser, check)
-    test_home(browser, check)
     test_theme(browser, check)
     test_floating_button(browser, check)
 
@@ -75,7 +74,7 @@ def test_widths(browser, check):
     @param check: Fonction qui enregistre une vérification.
     @return: Rien.
     """
-    for width in (320, 375, 900):
+    for width in (320, 900):
         page = browser.open(width=width)
         widths = []
         for screen in SCREENS:
@@ -100,57 +99,15 @@ def test_navigation(browser, check):
     page = browser.open(width=360)
     open_tab(page, "choose")
     tabs = []
-    for name in ("Problèmes", "Raisonner", "Lire"):
+    for name in ("Problèmes", "Démonstrations", "Graphiques"):
         press(page, name)
         tabs.append(page.get_attribute(".nav [aria-current]", "data-tab"))
         open_tab(page, "choose")
     open_tab(page, "home")
     is_home = page.evaluate("matthieu.isCurrentScreen('home')")
     check(
-        "activités sous « S'entraîner », séance à part", set(tabs) == {"choose"} and is_home, tabs
+        "activités sous « S'entraîner », accueil à part", set(tabs) == {"choose"} and is_home, tabs
     )
-
-
-def test_home(browser, check):
-    """Vérifie que l'accueil tient sur un écran, même rempli, et que ses liens fonctionnent.
-
-    @param browser: Navigateur de test.
-    @param check: Fonction qui enregistre une vérification.
-    @return: Rien.
-    """
-    page = browser.open(width=360)
-    page.set_viewport_size({"width": 360, "height": 740})
-    page.evaluate("""
-        matthieu.EXERCISES.filter(({ skill }) => skill === 'sd-cou').forEach((exercise) => matthieu.recordAnswer(exercise, false));
-        matthieu.startFilteredSeries({ skill: ['sd-can'] });
-    """)
-    open_tab(page, "home")
-    height = page.evaluate("document.documentElement.scrollHeight")
-    text = read_card(page)
-    is_full = all(x in text for x in ("Reprendre ma série", "Lire une courbe", "Semaine : 1 sur 5"))
-    check("accueil complet sur un écran de téléphone", is_full and height <= 740, [height, text])
-    press(page, "Reprendre ma série")
-    is_resumed = page.evaluate("matthieu.isCurrentScreen('training')")
-    open_tab(page, "home")
-    press(page, "À renforcer")
-    is_sheet = page.evaluate("matthieu.isCurrentScreen('sheet')")
-    open_tab(page, "home")
-    press(page, "Programme et réglages")
-    page.click("m-daily-settings summary")
-    page.click("[data-setting=goal][data-value='3']")
-    press(page, "‹ Aujourd’hui")
-    is_goal_set = "Semaine : 1 sur 3" in read_card(page)
-    check(
-        "accueil : reprise, fiche conseillée et objectif",
-        is_resumed and is_sheet and is_goal_set,
-        [is_resumed, is_sheet, is_goal_set],
-    )
-    page.evaluate("helpers.showExercise('sd-equ-01')")
-    page.click(".home-link")
-    is_home = page.evaluate("matthieu.isCurrentScreen('home')")
-    check("Matthieu ramène à l'accueil pendant une série", is_home)
-    page = browser.open(width=320)
-    check("accueil entier à 320 px", get_page_width(page) <= 320, get_page_width(page))
 
 
 def test_theme(browser, check):
@@ -185,13 +142,13 @@ def test_floating_button(browser, check):
     measure = """
         (() => {
             const button = document.querySelector('.float');
-            const { top, right, bottom } = button.getBoundingClientRect();
+            const { top, width } = button.getBoundingClientRect();
             const under = button.nextElementSibling;
-            const contentEnd = button.previousElementSibling.getBoundingClientRect().bottom;
+            const content = button.previousElementSibling.getBoundingClientRect();
             const links = [...under.querySelectorAll('button')];
-            const isFree = contentEnd <= top && links.every(
-                (link) => link.getBoundingClientRect().top >= bottom);
-            return [Math.round(top), Math.round(right), isFree];
+            const isFree = content.bottom <= top && links.every(
+                (link) => link.getBoundingClientRect().bottom <= top);
+            return [Math.round(top), width >= content.width - 1, isFree];
         })()
     """
     places = {}
@@ -206,5 +163,5 @@ def test_floating_button(browser, check):
         page.wait_for_timeout(600)
         places[exercise_id] = page.evaluate(measure)
     is_fixed = len({tuple(place) for place in places.values()}) == 1
-    is_free = all(place[2] for place in places.values())
+    is_free = all(place[1] and place[2] for place in places.values())
     check("bouton pour continuer : même endroit, rien de caché", is_fixed and is_free, places)

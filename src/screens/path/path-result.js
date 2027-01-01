@@ -10,11 +10,15 @@ import { renderButton, renderHeading } from '../../components/markup.js';
 import { getChapter } from '../../content/chapters.js';
 import { getSheet, SHEETS } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
+import { LEVEL_STARS, LEVELS } from '../../core/constants.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
+import { pluralize } from '../../core/text.js';
 import { renderMistakes } from '../../exercises/registry.js';
-import { diagnose, isFaultless, PATH_MODES, startStep } from '../../learning/path-series.js';
+import { diagnose, PATH_MODES } from '../../learning/path-diagnosis.js';
+import { isFaultless, startStep } from '../../learning/path-series.js';
 import {
+    countLevelSuccesses,
     countSuccesses,
     findNextLesson,
     getLessonStep,
@@ -28,8 +32,7 @@ const REASONS = {
     skip: 'C’est ce qui vous manque pour la suite. Commencez par là : le reste sera plus facile.',
     formulas:
         'Une partie de vos erreurs vient des formules : vous ne les avez pas encore toutes en tête.',
-    read: 'C’est l’application qui bloque, plus que la formule. Relisez l’exemple de la leçon, ligne par ligne, puis recommencez.',
-    apply: 'Ces questions combinent plusieurs idées. Assurez d’abord les plus simples, une par une.',
+    read: 'Les exercices ★ bloquent encore, plus que la formule. Relisez l’exemple de la leçon, ligne par ligne, puis recommencez.',
     train: 'Un problème demande de choisir la méthode tout seul. Entraînez-vous d’abord à la choisir.',
     method: 'Les étapes d’avant sont acquises : c’est le choix de la méthode qui manque. Relisez les corrections, puis refaites une série.',
 };
@@ -137,9 +140,30 @@ class PathResult extends Component {
     describeRemaining() {
         const { sheetId, stepKey } = this.path;
         const step = getLessonStep(sheetId, stepKey);
+        if (step.quotas) {
+            return `Encore ${this.listMissingStars(step)} à réussir pour valider l’étape.`;
+        }
         const count = step.goal - countSuccesses(sheetId, step);
         const what = stepKey === LESSON_STEPS.FORMULAS ? 'à écrire sans erreur' : 'à réussir';
         return `Encore ${count} ${what} pour valider l’étape.`;
+    }
+
+    /**
+     * Énumère les exercices qui manquent dans « S'exercer ».
+     *
+     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @return {string} Par exemple « 1 exercice ★★ et 1 exercice ★★★ ».
+     */
+    listMissingStars(step) {
+        const counts = countLevelSuccesses(step);
+        const missing = LEVELS.map((level) => [step.quotas[level] - counts[level], level]);
+        const items = missing
+            .filter(([count]) => count > 0)
+            .map(
+                ([count, level]) =>
+                    `${count}\u00a0${pluralize(count, 'exercice', 'exercices')}\u00a0${LEVEL_STARS[level]}`,
+            );
+        return items.join(', ').replace(/, ([^,]*)$/, ' et $1');
     }
 
     /**

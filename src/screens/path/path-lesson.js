@@ -5,13 +5,16 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderLessonDots } from '../../components/lesson-dots.js';
+import { openStep, startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { renderButton } from '../../components/markup.js';
+import { renderStars } from '../../components/stars.js';
 import { getSheet } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
+import { LEVELS } from '../../core/constants.js';
 import { joinHtml } from '../../core/text.js';
-import { startSkipTest, startStep } from '../../learning/path-series.js';
+import { startSkipTest } from '../../learning/path-series.js';
 import {
+    countLevelSuccesses,
     countSuccesses,
     getLessonStatus,
     getLessonSteps,
@@ -20,28 +23,56 @@ import {
     listPendingSteps,
     listSkippedSteps,
     STATUS,
+    STATUS_MARKS,
     STATUS_NAMES,
     STEP_TEXTS,
 } from '../../learning/path.js';
 
-/** Leçon à déplier : <m-path-lesson sheet="taux" open></m-path-lesson>. */
+/** Leçon du chemin : <m-path-lesson sheet="taux" rank="1" current></m-path-lesson>. */
 class PathLesson extends Component {
-    state = { isOpen: this.hasAttribute('open'), askedKey: '' };
+    state = { isOpen: this.hasAttribute('current'), askedKey: '' };
 
     /**
-     * Affiche le titre et l'avancement, puis les étapes si la leçon est dépliée.
+     * Affiche la marque, le titre et l'avancement, puis les étapes si la leçon est dépliée.
      *
      * @return {string} HTML.
      */
     render() {
         const sheetId = this.getAttribute('sheet');
+        const status = getLessonStatus(sheetId);
         const { isOpen } = this.state;
-        return `
-            <button class="plesson" data-action="toggle" aria-expanded="${isOpen}">
-                <span><b>${getSheet(sheetId).title}</b><small>${STATUS_NAMES[getLessonStatus(sheetId)]}</small></span>
-                ${renderLessonDots(sheetId)}
-            </button>
-            ${isOpen ? `<div class="psteps">${this.renderSteps(sheetId)}</div>` : ''}`;
+        const isCurrent = this.hasAttribute('current');
+        const progress = this.describeLesson(sheetId, status);
+        const title = `
+            <button class="plesson ${isCurrent ? 'here' : ''} is-${status}" data-action="toggle" aria-expanded="${isOpen}">
+                <i class="pmark st-${status}">${STATUS_MARKS[status] || this.getAttribute('rank')}</i>
+                <span><b>${getSheet(sheetId).title}</b>${progress ? `<small>${progress}</small>` : ''}</span>
+            </button>`;
+        return isOpen
+            ? `<div class="pcard">${title}<div class="psteps">${this.renderSteps(sheetId)}</div></div>`
+            : title;
+    }
+
+    /**
+     * Résume l'avancement d'une leçon. Une leçon acquise ou à faire se comprend à sa marque.
+     *
+     * @param {string} sheetId Fiche.
+     * @param {string} status État.
+     * @return {string} Texte.
+     */
+    describeLesson(sheetId, status) {
+        const steps = getLessonSteps(sheetId);
+        const doneCount = steps.filter(
+            (step) => getStepStatus(sheetId, step) === STATUS.DONE,
+        ).length;
+        if (this.hasAttribute('current')) {
+            return `Vous êtes ici · ${doneCount} sur ${steps.length}`;
+        }
+        const texts = {
+            [STATUS.STARTED]: `En cours · ${doneCount} sur ${steps.length}`,
+            [STATUS.FRAGILE]: 'Fragile : à consolider',
+        };
+        return texts[status] || '';
     }
 
     /**
@@ -52,48 +83,39 @@ class PathLesson extends Component {
      */
     renderSteps(sheetId) {
         const [current] = listPendingSteps(sheetId);
-        return joinHtml(getLessonSteps(sheetId), (step, index) => {
+        return joinHtml(getLessonSteps(sheetId), (step) => {
             const status = getStepStatus(sheetId, step);
-            const { name } = STEP_TEXTS[step.key];
+            const { name, task } = STEP_TEXTS[step.key];
             const isCurrent = step === current;
+            const count = status === STATUS.DONE ? '' : this.renderCount(sheetId, step, isCurrent);
             return `
-                <button class="pstep ${isCurrent ? 'now' : ''}" data-action="openStep" data-step="${step.key}">
-                    <i class="pmark st-${status}">${this.renderMark(status, index + 1)}</i>
-                    <span><b>${name}</b><small>${this.describeStep(sheetId, step, status)}</small></span>
-                    <span class="pcount">${status === STATUS.DONE ? '' : this.renderCount(sheetId, step, isCurrent)}</span>
+                <button class="pstep ${isCurrent ? 'now' : ''} is-${status}" data-action="openStep" data-step="${step.key}"
+                    ${isCurrent ? 'aria-current="step"' : ''} aria-label="${name}, ${STATUS_NAMES[status]}">
+                    <i class="pmark tiny st-${status}">${STATUS_MARKS[status] || ''}</i>
+                    <span><b>${name}</b>${isCurrent ? `<small>${task}</small>${this.renderLevels(step)}` : ''}</span>
+                    <span class="pcount">${count}</span>
                 </button>
                 ${this.state.askedKey === step.key ? this.renderSkipPanel(sheetId, step.key) : ''}`;
         });
     }
 
     /**
-     * Choisit le signe d'une étape.
+     * Détaille « S'exercer » : ce qui est réussi à chaque niveau.
      *
-     * @param {string} status État.
-     * @param {number} rank Rang de l'étape.
-     * @return {string} Coche, point d'exclamation ou numéro.
-     */
-    renderMark(status, rank) {
-        return { [STATUS.DONE]: '✓', [STATUS.FRAGILE]: '!' }[status] || rank;
-    }
-
-    /**
-     * Dit ce que l'on fait dans une étape, ou ce qu'il y manque.
-     *
-     * @param {string} sheetId Fiche.
      * @param {import('../../learning/path.js').LessonStep} step Étape.
-     * @param {string} status État.
-     * @return {string} Texte.
+     * @return {string} HTML, vide pour une autre étape.
      */
-    describeStep(sheetId, step, status) {
-        const [skipped] = listSkippedSteps(sheetId, step.key);
-        if (status === STATUS.FRAGILE) {
-            return 'Des erreurs récentes : à consolider';
+    renderLevels(step) {
+        if (!step.quotas) {
+            return '';
         }
-        if (status !== STATUS.DONE && skipped) {
-            return `Après «\u00a0${STEP_TEXTS[skipped.key].name}\u00a0»`;
-        }
-        return STEP_TEXTS[step.key].task;
+        const counts = countLevelSuccesses(step);
+        const levels = LEVELS.filter((level) => step.quotas[level] > 0);
+        const items = joinHtml(
+            levels,
+            (level) => `<span>${renderStars(level)} ${counts[level]}/${step.quotas[level]}</span>`,
+        );
+        return `<small class="plevels">${items}</small>`;
     }
 
     /**
@@ -106,7 +128,8 @@ class PathLesson extends Component {
      */
     renderCount(sheetId, step, isCurrent) {
         const count = countSuccesses(sheetId, step);
-        const score = step.key === LESSON_STEPS.READ ? '' : `${count}/${step.goal}`;
+        const isDetailed = isCurrent && step.quotas; // les étoiles disent déjà ce qui est réussi
+        const score = step.key === LESSON_STEPS.READ || isDetailed ? '' : `${count}/${step.goal}`;
         const label = count ? 'Continuer' : 'Commencer';
         return isCurrent ? `${score} <b>${label}</b>` : score;
     }
@@ -154,7 +177,7 @@ class PathLesson extends Component {
             this.find('.pskip .next').focus();
             return;
         }
-        startStep(sheetId, key);
+        openStep(sheetId, key);
     }
 
     /**
@@ -164,7 +187,7 @@ class PathLesson extends Component {
      */
     startMissing() {
         const sheetId = this.getAttribute('sheet');
-        startStep(sheetId, listSkippedSteps(sheetId, this.state.askedKey)[0].key);
+        openStep(sheetId, listSkippedSteps(sheetId, this.state.askedKey)[0].key);
     }
 
     /**
@@ -173,7 +196,9 @@ class PathLesson extends Component {
      * @return {void}
      */
     startSkip() {
-        startSkipTest(this.getAttribute('sheet'), this.state.askedKey);
+        startInstead(WORK_KINDS.SERIES, () =>
+            startSkipTest(this.getAttribute('sheet'), this.state.askedKey),
+        );
     }
 }
 

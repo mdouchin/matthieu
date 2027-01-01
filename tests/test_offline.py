@@ -45,6 +45,6 @@ def run(browser, check):
     page = context.new_page()
     page.set_default_timeout(TIMEOUT)
     page.goto(url)
-    is_opened = page.is_visible(".hday")
+    is_opened = page.is_visible(".chrow")
     check("application installée : ouverte sans réseau, progression gardée", is_opened)
     context.close()

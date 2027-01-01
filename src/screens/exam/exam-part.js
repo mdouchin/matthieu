@@ -5,13 +5,15 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderButton, renderChip } from '../../components/markup.js';
+import { renderButton, renderChip, renderDiscreetLink } from '../../components/markup.js';
 import { getExercise } from '../../content/exercises.js';
 import { Component, defineComponent } from '../../core/component.js';
+import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
 import { EXAM_PARTS } from '../../learning/exam-parts.js';
 import { countMissingInPart, finishExamPart, getCurrentPartId } from '../../learning/exam.js';
+import { leaveTo } from '../../learning/running-work.js';
 import { countMissingAnswers } from '../../learning/scoring.js';
 import { renderText } from '../../math/display.js';
 import { renderFigure } from '../../math/figure.js';
@@ -45,7 +47,8 @@ class ExamPart extends Component {
             ${this.isFlash ? '' : this.renderProblem(this.shownExercises[0])}
             ${lists}
             ${hasNext ? renderButton('Problème suivant', 'showNextExercise') : ''}
-            ${renderButton('Terminer cette partie', 'finish', hasNext ? 'alt' : '')}`;
+            ${renderButton('Terminer cette partie', 'finish', hasNext ? 'alt' : '')}
+            ${renderDiscreetLink('Quitter le devoir', 'leave')}`;
     }
 
     /**
@@ -141,6 +144,15 @@ class ExamPart extends Component {
      */
     showNextExercise() {
         store.patch('exam', { exerciseIndex: store.get('exam').exerciseIndex + 1 });
+    }
+
+    /**
+     * Quitte le devoir, pour plus tard ou pour de bon.
+     *
+     * @return {void}
+     */
+    leave() {
+        leaveTo(() => navigate('home'));
     }
 
     /**

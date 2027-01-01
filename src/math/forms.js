@@ -97,6 +97,26 @@ function isFactored(node) {
 }
 
 /**
+ * Dit si un terme est réduit : ni parenthèse, ni carré d'une somme, ni calcul à finir comme
+ * 2 × x × 3 ou 3².
+ *
+ * @param {import('./parser.js').FormulaNode} term Terme.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+function isReducedTerm(term) {
+    if (term.type === 'negative') {
+        return isReducedTerm(term.node);
+    }
+    const hasSum = listFactors(term).some(({ type }) => ['group', 'sum'].includes(type));
+    const factors =
+        term.type === 'product' ? term.factors.map(({ node }) => ungroup(node)) : [term];
+    const constants = factors.filter((factor) => countUnknowns(factor) === 0);
+    const numbers = constants.filter(({ type }) => ['number', 'fraction'].includes(type));
+    const hasPower = constants.some(({ type }) => type === 'power');
+    return !hasSum && !hasPower && numbers.length <= 1;
+}
+
+/**
  * Dit si une expression est développée et réduite : un seul terme par degré.
  *
  * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
@@ -105,8 +125,7 @@ function isFactored(node) {
 function isExpanded(node) {
     const terms = listTerms(node);
     const degrees = terms.map(getDegree);
-    const isMonomial = (term) => listFactors(term).every((factor) => factor.type !== 'group');
-    return new Set(degrees).size === degrees.length && terms.every(isMonomial);
+    return new Set(degrees).size === degrees.length && terms.every(isReducedTerm);
 }
 
 /**
@@ -124,13 +143,38 @@ function isCanonical(node) {
     return getDegree(square) === 2 && hasSimpleFactors && others.length === 0;
 }
 
-const FORM_CHECKS = { factored: isFactored, expanded: isExpanded, canonical: isCanonical };
+/**
+ * Dit si un nombre est écrit comme un résultat, et non comme un calcul à faire : ni produit de deux
+ * nombres, ni produit de deux parenthèses, ni puissance. 2(1 + √3) et (1 + √5)/2 sont des résultats.
+ *
+ * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @return {boolean} Vrai si c'est un résultat.
+ */
+function isResult(node) {
+    if (node.type === 'negative') {
+        return isResult(ungroup(node.node));
+    }
+    if (node.type !== 'product') {
+        return node.type !== 'power';
+    }
+    const types = node.factors.map((factor) => ungroup(factor.node).type);
+    const count = (...wanted) => types.filter((type) => wanted.includes(type)).length;
+    return count('number', 'fraction') <= 1 && count('sum') <= 1 && !types.includes('power');
+}
+
+/** Contrôle de chaque forme. */
+const FORM_CHECKS = {
+    result: isResult,
+    factored: isFactored,
+    expanded: isExpanded,
+    canonical: isCanonical,
+};
 
 /**
  * Dit si une expression a la forme demandée.
  *
  * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
- * @param {string} form 'factored', 'expanded' ou 'canonical'.
+ * @param {string} form 'factored', 'expanded', 'canonical' ou 'result'.
  * @return {boolean} Vrai si elle a cette forme.
  */
 export function hasForm(node, form) {

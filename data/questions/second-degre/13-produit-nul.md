@@ -213,3 +213,22 @@ sheet: produit-nul
 - solution: Un produit est nul si et seulement si l’un de ses facteurs est nul :
 - solution: $x = 0$ ou $x - {k} = 0$ ou $x + {k} = 0$
 - solution: $x = 0$ ou $x = {k}$ ou $x = {-k}$
+
+## sd-nul-13
+
+- level: defis
+- draw: r = -7..7 ; k = 2..6
+- where: r ≠ 0 ; abs(r) ≠ k
+- question: Résolvez $x^2(x - {r}) = {k^2}(x - {r})$.
+- expect: set
+- answer: {-k} ; {k} ; {r}
+- wrong: {-k} ; {k}
+- wrong: {k} ; {r}
+- wrong: {r}
+- hint: Ne divisez pas par $x - {r}$ : ce nombre peut être nul. Mettez-le en facteur.
+- solution: On met tout dans le même membre, puis $x - {r}$ en facteur :
+- solution: $x^2(x - {r}) - {k^2}(x - {r}) = 0$
+- solution: $(x - {r})(x^2 - {k^2}) = 0$
+- solution: On factorise $x^2 - {k^2}$ avec l’identité $a^2 - b^2$ :
+- solution: $(x - {r})(x - {k})(x + {k}) = 0$
+- solution: $x = {r}$ ou $x = {k}$ ou $x = {-k}$

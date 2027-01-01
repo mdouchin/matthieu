@@ -7,8 +7,9 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { renderWork } from '../../src/components/work-lines.js';
 import { splitEqualities } from '../../src/math/solution.js';
-import { checkLines, getWorkAnswer } from '../../src/math/work.js';
+import { checkLines, findStepName, getWorkAnswer } from '../../src/math/work.js';
 
 test('un calcul numérique juste est vérifié, un calcul faux est à revoir', () => {
     const lines = ['Δ = 25 - 24', 'Δ = 1', '3 × 2 = 7', '√Δ = 1'];
@@ -70,4 +71,21 @@ test('la réponse est tirée de la dernière ligne', () => {
 
 test('deux écritures identiques à la suite ne sont montrées qu’une fois', () => {
     assert.deepEqual(splitEqualities('x = 4/2 = 2 = 2'), ['x', '4/2', '2']);
+});
+
+test('une probabilité que la question ne demande pas est une étape', () => {
+    assert.equal(findStepName('P(dame) = 1/13', 'Calculez $P(A ∪ B)$.'), 'P(dame)');
+    assert.equal(findStepName('P(AUB) = 1/13', 'Calculez $P(A ∪ B)$.'), '');
+    assert.equal(findStepName('PA(B) = 0,3', 'Calculez $P_A(B)$.'), '');
+    assert.equal(findStepName('0,3', 'Calculez $P(A)$.'), '');
+    assert.equal(findStepName('b = -6', 'Donnez son équation réduite.', 'line'), 'b');
+    assert.equal(findStepName('y = 3x - 6', 'Donnez son équation réduite.', 'line'), '');
+    assert.equal(findStepName('m = 3', 'Quelle est sa pente ?', 'number'), '');
+    assert.equal(findStepName('1/13 = 0,07', 'Calculez $P(A)$.'), '');
+});
+
+test('une ligne illisible s’affiche telle quelle, sans danger dans la page', () => {
+    const html = renderWork(['3 + <b>é', '<img src=x onerror=1>'], [null, null]);
+    assert.ok(html.includes('3 + &lt;b&gt;é'));
+    assert.ok(!/<(b|img)\b/.test(html));
 });

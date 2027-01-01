@@ -6,15 +6,45 @@
  */
 
 /**
+ * @typedef {Object} Chapter Chapitre du programme.
+ * @property {string} id Identifiant, et nom de son dossier dans data/. Ne pas le changer.
+ * @property {string} name Nom affiché.
+ * @property {string} part Partie du programme.
+ * @property {boolean} isReady Vrai quand tout son contenu est écrit ; d'ici là, il est annoncé.
+ * @property {string[]} [letters] Lettres courantes du chapitre, ajoutées à celles de l'exercice sur
+ *     le clavier (voir letters.js).
+ * @property {boolean} [hasEvents] Vrai si une majuscule seule est un événement, que l'on tape.
+ */
+
+/**
  * Chapitres, dans l'ordre du programme officiel. L'identifiant est aussi le nom du dossier dans
- * data/ : ne pas le changer. `isReady` devient vrai quand tout le contenu du chapitre est écrit :
- * d'ici là, il est seulement annoncé dans le menu.
+ * data/. Pour en ajouter un, voir « Ajouter un chapitre » dans README.md.
+ *
+ * @type {Chapter[]}
  */
 export const CHAPTERS = [
-    { id: 'suites', name: 'Suites numériques', part: 'Algèbre', isReady: false },
+    {
+        id: 'suites',
+        name: 'Suites numériques',
+        part: 'Algèbre',
+        isReady: true,
+        letters: ['u_n', 'u_(n+1)', 'u0', 'u1', 'v_n', 'n', 'q', 'r'],
+    },
     { id: 'second-degre', name: 'Second degré', part: 'Algèbre', isReady: true },
-    { id: 'derivation', name: 'Dérivation', part: 'Analyse', isReady: true },
-    { id: 'variations', name: 'Variations des fonctions', part: 'Analyse', isReady: true },
+    {
+        id: 'derivation',
+        name: 'Dérivation',
+        part: 'Analyse',
+        isReady: true,
+        letters: ['f(', "f'(", 'a', 'h', 'b', 'u', 'v', "'", 'y'],
+    },
+    {
+        id: 'variations',
+        name: 'Variations des fonctions',
+        part: 'Analyse',
+        isReady: true,
+        letters: ['f(', "f'(", 'a', 'b', 'x1', 'x2', 'u', "'"],
+    },
     { id: 'exponentielle', name: 'Fonction exponentielle', part: 'Analyse', isReady: false },
     { id: 'trigonometrie', name: 'Trigonométrie', part: 'Analyse', isReady: false },
     { id: 'produit-scalaire', name: 'Produit scalaire', part: 'Géométrie', isReady: false },
@@ -24,6 +54,8 @@ export const CHAPTERS = [
         name: 'Probabilités conditionnelles',
         part: 'Probabilités',
         isReady: true,
+        letters: ['P(', '∩', '∪', 'A', 'B', '~A', 'P_A(', 'p'],
+        hasEvents: true,
     },
     {
         id: 'variables-aleatoires',

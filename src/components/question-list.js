@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { chooseLetters } from '../content/letters.js';
 import { getFieldTag, isTypedQuestion, renderOption } from '../content/questions.js';
 import { Component, defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
@@ -57,7 +58,7 @@ class QuestionList extends Component {
             const index = Number(field.dataset.question);
             field.setProps({
                 kind: exercise.questions[index].expect,
-                chapter: exercise.chapter,
+                letters: chooseLetters(exercise.questions[index], exercise),
                 value: answers[index] || '',
                 expected: exercise.questions[index].options[0],
                 onInput: (text) => this.saveAnswer(index, text),

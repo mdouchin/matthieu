@@ -49,12 +49,12 @@ La température d’une serre, en °C, $x$ heures après minuit est $f(x) = x^3 
 
 ## Question
 
-- question: Quelle est la température la plus basse, en °C ?
+- question: Comparez le minimum local et les valeurs aux bornes. Quelle est la température la plus basse, en °C ?
 - expect: number
 - answer: {min(c;z)}
 - wrong: {max(c;z) + 1}
 - wrong: {s + 30}
 - wrong: {y + 2}
-- hint: Comparez le minimum local et les valeurs aux bornes.
+- hint: Lisez ces trois valeurs dans le tableau.
 - solution: On compare $f(0) = {c}$ et $f({s}) = {z}$.
 - solution: La plus petite valeur est ${min(c;z)}$ : c’est la température la plus basse.

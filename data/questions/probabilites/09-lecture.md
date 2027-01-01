@@ -21,7 +21,7 @@ sheet: arbre
 
 ## pb-lec-02
 
-- level: bases
+- level: methodes
 - draw: p = 2..8 ; q = 1..9 ; r = 1..9
 - where: q ≠ r ; p ≠ 5 ; q ≠ 5 ; r ≠ 5 ; p ≠ q ; p ≠ r ; q + r ≠ 10 ; p + q ≠ 10
 - figure: tree: A {dec: p/10} [B {dec: q/10} ; ~B {dec: 1-q/10}] ; ~A {dec: 1-p/10} [B {dec: r/10} ; ~B {dec: 1-r/10}]
@@ -77,8 +77,11 @@ sheet: arbre
 - wrong: {dec: p*q/100}
 - wrong: {dec: p*p/100}
 - wrong: {dec: 1-p*p/100}
-- solution: Deux chemins conviennent : SE et ES.
-- solution: ${dec: p/10} × {dec: q/10} + {dec: q/10} × {dec: p/10} = {dec: p*q/100} + {dec: p*q/100} = {dec: 2*p*q/100}$
+- solution: Deux chemins donnent exactement un succès : SE et ES.
+- solution: Chemin SE : ${dec: p/10} × {dec: q/10} = {dec: p*q/100}$
+- solution: Chemin ES : ${dec: q/10} × {dec: p/10} = {dec: p*q/100}$
+- solution: On additionne les deux chemins :
+- solution: ${dec: p*q/100} + {dec: p*q/100} = {dec: 2*p*q/100}$
 
 ## pb-lec-06
 

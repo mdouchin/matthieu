@@ -40,7 +40,7 @@ Une terrasse carrée a un côté de $x$ mètres. On l’agrandit de {k} m dans l
 
 ## Question
 
-- question: La condition s’écrit $(x + {k})^2 - {m^2} = 0$. Factorisez $(x + {k})^2 - {m^2}$.
+- question: Pour trouver $x$, on repart de la nouvelle aire, $(x + {k})^2$. On veut qu’elle soit égale à ${m^2}$, donc $(x + {k})^2 - {m^2} = 0$. Factorisez $(x + {k})^2 - {m^2}$.
 - expect: factored
 - answer: (x - {c})(x + {m+k})
 - wrong: (x + {c})(x - {m+k})

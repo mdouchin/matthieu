@@ -6,7 +6,6 @@
  */
 
 import './formula.js';
-import './lesson.js';
 import './problem.js';
 import './proof.js';
 import './question.js';

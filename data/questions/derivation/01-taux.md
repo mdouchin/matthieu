@@ -143,3 +143,19 @@ sheet: taux
 - solution: $(√({a} + h) - √{a})(√({a} + h) + √{a}) = ({a} + h) - {a} = h$
 - solution: Le taux est donc $h/(h(√({a} + h) + √{a}))$. On simplifie par $h$ :
 - solution: $1/(√({a} + h) + √{a})$
+
+## de-tau-09
+
+- level: methodes
+- draw: a = 2..9
+- question: Pour $f(x) = x^2$, un élève calcule le taux de variation entre {a} et ${a} + h$. Il écrit $({a} + h)^2 = {a^2} + h^2$, et trouve $h$. Quelle est son erreur ?
+- expect: choice
+- answer: il manque le double produit, ${2*a}h$
+- wrong: il fallait diviser par {a}, et non par $h$
+- wrong: il ne fallait pas soustraire $f({a})$
+- wrong: aucune, le taux est bien $h$
+- hint: Développez $(a + b)^2$.
+- solution: L’identité $(a + b)^2 = a^2 + 2ab + b^2$ donne :
+- solution: $({a} + h)^2 = {a^2} + {2*a}h + h^2$
+- solution: Le taux de variation est donc :
+- solution: $({a^2} + {2*a}h + h^2 - {a^2})/h = {2*a} + h$

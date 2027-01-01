@@ -12,6 +12,7 @@ import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
 import { EXAM_PARTS } from '../../learning/exam-parts.js';
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { startExam } from '../../learning/exam.js';
 
 /** Présentation d'un devoir blanc avant de le commencer. */
@@ -34,7 +35,7 @@ class ExamIntroScreen extends Component {
         return `
             ${renderHeading(`Devoir blanc · ${getChapter(chapter).name}`, 'Deux parties')}
             ${parts}
-            <p class="small mut">Prenez une feuille pour vos calculs. Vous pouvez vous arrêter et reprendre plus tard : le chronomètre s’arrête quand vous quittez l’écran. La correction s’affiche à la fin.</p>
+            <p class="small mut">Prenez une feuille pour vos calculs. Vous pouvez le quitter pour le reprendre plus tard, le chronomètre arrêté, ou l’abandonner. La correction s’affiche à la fin.</p>
             ${renderButton('Commencer le devoir', 'start')}
             ${renderButton('Retour', 'goBack', 'alt')}`;
     }
@@ -45,7 +46,8 @@ class ExamIntroScreen extends Component {
      * @return {void}
      */
     start() {
-        startExam(store.get('route').options.chapter);
+        const { chapter } = store.get('route').options;
+        startInstead(WORK_KINDS.EXAM, () => startExam(chapter));
     }
 
     /**

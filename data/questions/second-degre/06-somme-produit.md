@@ -118,3 +118,49 @@ sheet: somme
 - solution: $(x_1 + x_2)^2 = x_1^2 + 2x_1 x_2 + x_2^2$
 - solution: On isole ce que l’on cherche, puis on remplace :
 - solution: $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = ({S})^2 - 2 × ({P}) = {S^2} - ({2*P}) = {S^2 - 2*P}$
+
+## sd-som-07
+
+- level: bases
+- draw: r = 2..6 ; s = 3..9
+- where: r < s
+- question: Quelle équation a deux solutions de somme {r+s} et de produit {r*s} ?
+- expect: choice
+- answer: $x^2 - {r+s}x + {r*s} = 0$
+- wrong: $x^2 + {r+s}x + {r*s} = 0$
+- wrong: $x^2 - {r*s}x + {r+s} = 0$
+- wrong: $x^2 - {r+s}x - {r*s} = 0$
+- hint: Avec $a = 1$, la somme est $-b$ et le produit est $c$.
+- solution: Avec $a = 1$, la somme des solutions est $-b$, et leur produit est $c$.
+- solution: Donc $b = -{r+s}$ et $c = {r*s}$. Les solutions sont {r} et {s}.
+
+## sd-som-08
+
+- level: methodes
+- draw: r = 2..7 ; s = 3..9 ; t = 0 | 1
+- where: r < s
+- question: Un élève trouve que les solutions de $x^2 - {r+s}x + {r*s} = 0$ sont {if: t = 1 | {r} et {s} | ${-s}$ et ${-r}$}. Vérifiez avec la somme et le produit : a-t-il raison ?
+- expect: choice
+- answer: {if: t = 1 | oui, la somme et le produit conviennent | non, la somme ne convient pas}
+- wrong: {if: t = 1 | non, la somme ne convient pas | oui, la somme et le produit conviennent}
+- wrong: non, le produit ne convient pas
+- hint: La somme doit être $-b/a$, et le produit $c/a$.
+- solution: La somme doit être {r+s}, et le produit {r*s}.
+- solution: {if: t = 1 | ${r} + {s} = {r+s}$ et ${r} × {s} = {r*s}$ : les deux conviennent, il a raison. | $({-s}) × ({-r}) = {r*s}$ convient, mais ${-s} + ({-r}) = {-r-s}$ ne convient pas : il a tort.}
+
+## sd-som-09
+
+- level: defis
+- draw: r = -6..6 ; s = -5..9
+- where: r < s ; r*s ≠ 0 ; r + s ≠ 0 ; r*s ≠ 1 ; abs(r+s) ≠ 1
+- question: On note $x_1$ et $x_2$ les solutions de $x^2 + {-r-s}x + {r*s} = 0$. Sans les calculer, trouvez $1/x_1 + 1/x_2$.
+- expect: number
+- answer: {(r+s)/(r*s)}
+- wrong: {r*s/(r+s)}
+- wrong: {1/(r+s)}
+- wrong: {-(r+s)/(r*s)}
+- hint: Réduisez au même dénominateur.
+- solution: On réduit au même dénominateur :
+- solution: $1/x_1 + 1/x_2 = (x_1 + x_2)/(x_1 x_2)$
+- solution: La somme est $-b/a = {r+s}$, et le produit est $c/a = {r*s}$. On divise la somme par le produit :
+- solution: ${r+s}/({r*s}) = {(r+s)/(r*s)}$

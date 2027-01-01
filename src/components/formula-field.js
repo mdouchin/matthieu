@@ -5,103 +5,40 @@
  * @license GPL-3.0-or-later
  */
 
-import { Component, defineComponent } from '../core/component.js';
+import { defineComponent } from '../core/component.js';
 import { getInputMode, usesAppKeyboard } from '../core/keyboard-choice.js';
 import { store } from '../core/state.js';
-import { escapeHtml, joinHtml } from '../core/text.js';
-import { ANSWER_STATUS, checkAnswer } from '../math/answer.js';
-import { checkLines, getWorkAnswer } from '../math/work.js';
-import { KEY_LABELS } from './keyboard-keys.js';
-import { renderButton, renderKeyboardLink } from './markup.js';
+import { escapeHtml } from '../core/text.js';
+import { checkAnswer } from '../math/answer.js';
+import { ANSWER_STATUS, readSet } from '../math/number-sets.js';
+import { checkLines, findStepName, getWorkAnswer } from '../math/work.js';
+import { AnswerField } from './answer-field.js';
+import {
+    DRAFT_ADVICE,
+    FORM_MESSAGES,
+    MESSAGES,
+    NO_ANSWER_MESSAGE,
+    SET_ADVICE,
+    SINGLE_MESSAGE,
+    WORK_ADVICE,
+} from './answer-messages.js';
+import { getPlaceholder, renderFieldKeys } from './field-keys.js';
+import { renderKeyboardLink } from './markup.js';
 import { renderPreview, renderWork } from './work-lines.js';
-
-/** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
-const OPERATOR_KEYS = ['+', '−', '×', '/', '='];
-
-/** Touches dont le signe tapé n'est pas celui que l'on lit : x1, ~A, P_A(. */
-const LETTER_KEYS = /^(?:x\d|~|P_)/;
-
-/** Nombre de touches sur une rangée, au plus. */
-const MAX_ROW_LENGTH = 6;
-
-/** Autres touches, et exemple, selon la sorte de réponse (voir math/answer.js). */
-const KINDS = {
-    number: { keys: ['x', 'x²', '²', '√', '(', ')', 'Δ'], example: '−3, 5/2 ou 1+√5' },
-    set: {
-        keys: ['x', 'x²', '²', '√', '(', ')', 'Δ', ';', '∅'],
-        example: '−1 ; 5/2, ou ∅ s’il n’y en a pas',
-    },
-    interval: {
-        keys: ['x²', '²', '√', 'Δ', ';', '∅', ']', '[', '−∞', '+∞', '∪', 'ℝ'],
-        example: ']−∞ ; 2] ∪ [5 ; +∞[',
-    },
-    expanded: { keys: ['x', 'x²', '²', '(', ')'], example: '3x² − 2x + 1' },
-    factored: { keys: ['x', 'x²', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
-    function: {
-        keys: ['x', 'x²', '²', '^', '√', '(', ')'],
-        example: '3x² − 1/x, ou 1/(2√x)',
-    },
-    formula: { keys: ['²', '^', '√', '(', ')'], example: 'de mémoire' },
-    line: { keys: ['x', 'y', '²', '(', ')'], example: 'y = 3x − 2' },
-    canonical: { keys: ['x', 'x²', '²', '(', ')'], example: '2(x − 1)² + 3' },
-};
-
-/** Ce qu'il faut corriger dans l'écriture, sans compter d'erreur. */
-const MESSAGES = {
-    [ANSWER_STATUS.UNREADABLE]: 'Je n’arrive pas à lire cette réponse. Vérifiez son écriture.',
-    [ANSWER_STATUS.OTHER_FORM]: 'C’est bien égal, mais ce n’est pas la forme demandée.',
-    [ANSWER_STATUS.PARENTHESES]:
-        'Ajoutez des parenthèses autour du dénominateur, par exemple 1/(2a) : regardez l’aperçu.',
-    [ANSWER_STATUS.APPROXIMATE]: 'Vous y êtes presque : donnez la valeur exacte, pas arrondie.',
-};
 
 /** Part de l'écran qui reste visible au-dessus du clavier de l'application. */
 const READING_SHARE = 0.5;
 
-const NO_ANSWER_MESSAGE = 'Terminez par une ligne qui donne la réponse, par exemple x = 3.';
-
-const WORK_ADVICE =
-    'Écrivez votre calcul ligne à ligne, avec Entrée ou ↵. La dernière ligne est votre réponse.';
-
-const DRAFT_ADVICE = 'Écrivez votre calcul ligne à ligne, avec Entrée ou ↵.';
-
-/**
- * Partage les touches en rangées égales, assez larges pour le doigt.
- *
- * @param {string[]} keys Signes.
- * @return {string[][]} Une ou deux rangées.
- */
-function splitKeys(keys) {
-    const middle = Math.ceil(keys.length / 2);
-    return keys.length > MAX_ROW_LENGTH ? [keys.slice(0, middle), keys.slice(middle)] : [keys];
-}
-
-/**
- * Affiche une rangée de touches.
- *
- * @param {string[]} keys Signes.
- * @param {string} [lastKey] Touche ajoutée à la fin, en HTML.
- * @return {string} HTML.
- */
-function renderKeys(keys, lastKey = '') {
-    const buttons = joinHtml(
-        keys,
-        (key) => `
-            <button type="button" class="key" data-action="insert" data-key="${key}">${LETTER_KEYS.test(key) ? KEY_LABELS[key] || key : key}</button>`,
-    );
-    return `<div class="keys">${buttons}${lastKey}</div>`;
-}
-
 /**
  * Champ où taper une réponse, avec un aperçu et des touches pour les signes absents du clavier.
  *
- * Props : `kind` (sorte de réponse), `value` (texte de départ), `onInput`, qui reçoit chaque
- * saisie. `letters` donne les lettres utiles, si la réponse n'est pas en x. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le champ
- * retient ce qui est écrit. Pour valider dans le champ : `expected` (réponse attendue), `onSubmit`,
- * qui reçoit le texte et vrai s'il est juste, et `onGiveUp`.
+ * Props : `kind` (sorte de réponse), `value` (texte de départ), `onInput`, qui reçoit chaque saisie,
+ * `question` (énoncé), `letters` (lettres utiles), `expected` (réponse attendue), et celles
+ * d'AnswerField. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le
+ * champ retient ce qui est écrit, et `isSingleLine` pour une réponse de tête, sur une ligne.
  */
-class FormulaField extends Component {
-    state = { answer: '', message: '', isLocked: false, editedLine: -1 };
+class FormulaField extends AnswerField {
+    state = { answer: '', message: '', isLocked: false, editedLine: -1, warnedLine: '' };
 
     /**
      * Écoute Entrée, qui passe à la ligne suivante. Sur une ligne vide, Entrée valide.
@@ -109,6 +46,7 @@ class FormulaField extends Component {
      * @return {void}
      */
     onMount() {
+        store.set('isWritingText', false);
         this.addEventListener('keydown', (event) => {
             const isWriting = this.hasLines() && !this.state.isLocked && !event.isComposing;
             if (event.key === 'Enter' && isWriting && event.target.matches('.inp')) {
@@ -122,12 +60,14 @@ class FormulaField extends Component {
     }
 
     /**
-     * Dit si l'on écrit un calcul ligne à ligne. Une formule sue par cœur tient sur une ligne.
+     * Dit si l'on écrit un calcul ligne à ligne. Une formule sue par cœur, ou un
+     * calcul de tête, tient sur une ligne.
      *
      * @return {boolean} Faux si Entrée doit valider.
      */
     hasLines() {
-        return Boolean(this.props.work) && this.props.kind !== 'formula';
+        const { work, kind, isSingleLine } = this.props;
+        return Boolean(work) && kind !== 'formula' && !isSingleLine;
     }
 
     /**
@@ -147,7 +87,7 @@ class FormulaField extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { kind, onSubmit, work, chapter, letters = [] } = this.props;
+        const { kind, onSubmit, work, letters = [] } = this.props;
         if (!kind) {
             return '';
         }
@@ -156,31 +96,19 @@ class FormulaField extends Component {
         if (isLocked) {
             return lines;
         }
-        const { keys, example } = KINDS[kind];
         const hasLines = this.hasLines();
-        const nextKey = hasLines
-            ? '<button type="button" class="key enter" data-action="addLine" aria-label="Ligne suivante">↵</button>'
-            : '';
-        const keyboard =
-            (letters.length ? renderKeys(letters) : '') +
-            renderKeys(OPERATOR_KEYS, nextKey) +
-            splitKeys(keys)
-                .map((row) => renderKeys(row))
-                .join('');
-        const buttons =
-            renderButton('Valider', 'submit') + renderButton('Je ne sais pas', 'giveUp', 'alt');
         return `
             ${lines}
             <div ${onSubmit ? '' : 'data-before-answer'}>
-            <input class="inp" data-keyboard="${kind}" data-chapter="${chapter || ''}" data-letters="${letters.join(' ')}" ${getInputMode()} aria-label="${hasLines ? 'Votre calcul' : 'Votre réponse'}"
-                placeholder="${example}"
+            <input class="inp" data-keyboard="${kind}" data-letters="${letters.join(' ')}" ${getInputMode()} aria-label="${hasLines ? 'Votre calcul' : 'Votre réponse'}"
+                placeholder="${getPlaceholder(kind)}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
             <p class="preview" data-visible aria-live="polite">${renderPreview(answer)}</p>
-            ${message ? `<p class="advice" role="status">${message}</p>` : ''}
-            ${keyboard}
             ${renderKeyboardLink()}
-            ${onSubmit ? buttons : ''}
+            ${message ? `<p class="advice" data-visible role="status">${message}</p>` : ''}
+            ${renderFieldKeys(kind, letters, hasLines)}
+            ${this.renderButtons()}
             </div>`;
     }
 
@@ -193,10 +121,11 @@ class FormulaField extends Component {
         const { work, onSubmit } = this.props;
         const { isLocked, editedLine } = this.state;
         if (!work.lines.length) {
-            const advice = onSubmit ? WORK_ADVICE : DRAFT_ADVICE;
+            const answerAdvice = this.props.kind === 'set' ? SET_ADVICE : WORK_ADVICE;
+            const advice = onSubmit ? answerAdvice : DRAFT_ADVICE;
             return isLocked || !this.hasLines()
                 ? ''
-                : `<p class="small" data-before-answer>${advice}</p>`;
+                : `<p class="small" data-before-answer>${advice}${onSubmit ? ' <m-demo-link></m-demo-link>' : ''}</p>`;
         }
         const checks = checkLines(work.lines, this.props);
         return renderWork(work.lines, checks, { editedLine, canEdit: !isLocked });
@@ -217,6 +146,7 @@ class FormulaField extends Component {
             work.lines.push(text);
         }
         work.current = '';
+        store.set('isWritingText', false); // le clavier de maths revient
         this.state.answer = '';
         this.state.editedLine = -1;
     }
@@ -247,14 +177,12 @@ class FormulaField extends Component {
     }
 
     /**
-     * Revient au clavier de l'application. Le choix est retenu.
+     * Donne la touche du clavier de l'application qui passe à la suite.
      *
-     * @return {void}
+     * @return {string} Signe, vide si la réponse tient sur une ligne.
      */
-    useAppKeyboard() {
-        store.set('usesPhoneKeyboard', false);
-        this.refresh();
-        this.find('[data-keyboard]').focus();
+    getNextKey() {
+        return this.hasLines() ? '↵' : '';
     }
 
     /**
@@ -362,7 +290,10 @@ class FormulaField extends Component {
             return;
         }
         const status = checkAnswer(kind, answer, expected);
-        const message = MESSAGES[status] || '';
+        const stepMessage = status === ANSWER_STATUS.WRONG ? this.warnAboutStep(current) : '';
+        const formMessage = status === ANSWER_STATUS.OTHER_FORM ? FORM_MESSAGES[kind] : '';
+        const message =
+            formMessage || MESSAGES[status] || stepMessage || this.warnAboutSingle(answer);
         if (!message) {
             this.storeLine();
         }
@@ -370,6 +301,41 @@ class FormulaField extends Component {
         if (!message) {
             onSubmit(answer, status === ANSWER_STATUS.CORRECT);
         }
+    }
+
+    /**
+     * Prévient, une seule fois par ligne, quand on valide une étape du calcul au lieu de la réponse.
+     *
+     * @param {string} current Ligne en cours.
+     * @return {string} Message, vide s'il n'y a rien à signaler.
+     */
+    warnAboutStep(current) {
+        const { work, question = '' } = this.props;
+        const line = current || work.lines[work.lines.length - 1];
+        const name =
+            line === this.state.warnedLine ? '' : findStepName(line, question, this.props.kind);
+        if (!name) {
+            return '';
+        }
+        this.state.warnedLine = line;
+        return `Cette ligne donne ${escapeHtml(name)}. Si c’est une étape, continuez votre calcul. Si c’est votre réponse, validez de nouveau.`;
+    }
+
+    /**
+     * Demande une confirmation, une seule fois par réponse, quand on ne donne qu'une solution. La
+     * réponse peut être juste ou fausse : le message n'aide donc pas à deviner.
+     *
+     * @param {string} answer Réponse.
+     * @return {string} Message, vide s'il n'y a rien à confirmer.
+     */
+    warnAboutSingle(answer) {
+        const { kind, work } = this.props;
+        const isWarned = answer === this.state.warnedLine;
+        if (kind !== 'set' || !work || isWarned || readSet(answer).length !== 1) {
+            return '';
+        }
+        this.state.warnedLine = answer;
+        return SINGLE_MESSAGE;
     }
 
     /**

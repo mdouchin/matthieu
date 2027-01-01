@@ -5,29 +5,15 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderButton, renderChip } from '../../components/markup.js';
+import { renderButton } from '../../components/markup.js';
 import { APP_INFO } from '../../content/app-info.js';
-import { ALL_CHAPTERS, READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { canInstallApp, IS_IOS } from '../../core/device.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { capitalize, joinHtml } from '../../core/text.js';
-import { changeDailySettings, getDailySettings } from '../../learning/daily-settings.js';
+import { joinHtml } from '../../core/text.js';
 
 const STEP_COUNT = 4;
-
-/** Chapitre travaillé en classe, ou tout le programme écrit. */
-const CHAPTER_PICKS = [
-    ...READY_CHAPTERS.map(({ id, name }) => ({ value: id, label: name })),
-    { value: ALL_CHAPTERS, label: 'Je commence par le début' },
-];
-
-const DURATIONS = {
-    courte: '10 min environ',
-    normale: '20 min environ',
-    longue: '35 min environ',
-};
 
 /**
  * Dit s'il faut montrer les premiers pas.
@@ -44,8 +30,6 @@ export function isNewcomer() {
 
 /** Premiers pas : quatre étapes au premier lancement, à revoir depuis « À propos ». */
 class WelcomeScreen extends Component {
-    static slices = ['dailySettings'];
-
     /**
      * Retient l'étape demandée.
      *
@@ -62,8 +46,8 @@ class WelcomeScreen extends Component {
      */
     render() {
         const steps = [
-            'renderChapterStep',
-            'renderDurationStep',
+            'renderHelloStep',
+            'renderLearningStep',
             'renderWritingStep',
             'renderMapStep',
         ];
@@ -99,18 +83,15 @@ class WelcomeScreen extends Component {
     }
 
     /**
-     * Présente l'application et demande le chapitre travaillé en classe.
+     * Présente l'application.
      *
      * @return {string} HTML.
      */
-    renderChapterStep() {
-        const { chapter } = getDailySettings();
+    renderHelloStep() {
         return `
             <div class="hello"><m-logo></m-logo><h2>Bonjour, je suis ${APP_INFO.name} !</h2></div>
-            <p>Je vous aide à réussir les maths de première, un peu chaque jour.</p>
-            <h3>Quel chapitre travaillez-vous en classe ?</h3>
-            ${this.renderPicks('chooseChapter', CHAPTER_PICKS, chapter)}
-            <p class="small mut">Vous pourrez en changer à tout moment.</p>
+            <p>Je vous aide à réussir les maths de première, chapitre par chapitre.</p>
+            <p>Choisissez celui que vous travaillez en classe, et changez-en quand vous voulez.</p>
             ${canInstallApp() ? this.renderInstallTip() : ''}`;
     }
 
@@ -131,22 +112,16 @@ class WelcomeScreen extends Component {
     }
 
     /**
-     * Explique la séance et demande sa durée.
+     * Explique les étapes d'une leçon et les révisions.
      *
      * @return {string} HTML.
      */
-    renderDurationStep() {
-        const choices = Object.entries(DURATIONS).map(([value, duration]) => ({
-            value,
-            label: `${capitalize(value)} <small>${duration}</small>`,
-        }));
+    renderLearningStep() {
         return `
-            <h2>Une séance par jour</h2>
-            <p>Je la prépare pour vous : des révisions, puis la suite de votre parcours. Chaque leçon se fait dans l’ordre :</p>
-            <ol class="order"><li><b>Lire</b> la leçon</li><li>Retrouver les <b>formules</b> de mémoire</li><li><b>Appliquer</b>, une idée à la fois</li><li><b>S’exercer</b> en choisissant la méthode</li><li>Résoudre des <b>problèmes</b></li></ol>
+            <h2>Une leçon, quatre étapes</h2>
+            <ol class="order"><li><b>Lire</b> la leçon</li><li>Apprendre les <b>formules</b> par cœur</li><li><b>S’exercer</b>, de ★ à ★★★</li><li>Résoudre des <b>problèmes</b></li></ol>
             <p>Vous savez déjà ? Un mini-test de trois questions permet de sauter des étapes.</p>
-            <h3>Combien de temps par jour ?</h3>
-            ${this.renderPicks('chooseSize', choices, getDailySettings().size)}`;
+            <p>Pour ne pas oublier, ce que vous apprenez revient les jours suivants, sur la ligne « À revoir aujourd’hui ».</p>`;
     }
 
     /**
@@ -159,6 +134,7 @@ class WelcomeScreen extends Component {
             <h2>Écrire des maths</h2>
             <p>Tapez vos réponses au clavier : je les affiche au propre en dessous. Essayez avec <b>(1+√5)/2</b> ou <b>2(x-1)²</b>.</p>
             <m-formula-field></m-formula-field>
+            <p>Dans un exercice, écrivez votre calcul ligne à ligne, avec des phrases si vous voulez. <m-demo-link></m-demo-link></p>
             <p class="small mut">Je reconnais les écritures égales : 1/2, 2/4 ou 0,5. Et si vous préférez, vous pouvez choisir parmi des réponses.</p>`;
     }
 
@@ -171,27 +147,11 @@ class WelcomeScreen extends Component {
         return `
             <h2>Où trouver quoi</h2>
             <dl class="where">
-                <dt>Aujourd’hui</dt><dd>votre séance, prête à commencer</dd>
-                <dt>Parcours</dt><dd>chaque leçon et ses étapes : ce qui est acquis, fragile ou à faire</dd>
-                <dt>S’entraîner</dt><dd>des séries à votre choix, des tests et des devoirs blancs</dd>
+                <dt>Chapitres</dt><dd>vos révisions du jour, et le parcours de chaque chapitre, leçon par leçon</dd>
+                <dt>S’entraîner</dt><dd>des exercices à votre choix, des tests et des devoirs blancs</dd>
                 <dt>Progrès</dt><dd>vos résultats et vos sauvegardes</dd>
             </dl>
             <p class="small mut">Votre progression reste sur cet appareil, sans compte à créer.</p>`;
-    }
-
-    /**
-     * Affiche des réponses au choix.
-     *
-     * @param {string} action Méthode à appeler.
-     * @param {Array<{value: string, label: string}>} choices Réponses.
-     * @param {string} current Réponse choisie.
-     * @return {string} HTML.
-     */
-    renderPicks(action, choices, current) {
-        const chips = joinHtml(choices, ({ value, label }) =>
-            renderChip({ label, action, value, isPressed: value === current }),
-        );
-        return `<div class="picks">${chips}</div>`;
     }
 
     /**
@@ -219,30 +179,6 @@ class WelcomeScreen extends Component {
             ? ''
             : '<button class="known" data-action="finish">Passer</button>';
         return `<div class="links">${firstLink}${skipLink}</div>`;
-    }
-
-    /**
-     * Retient le chapitre choisi.
-     *
-     * @param {HTMLElement} button Réponse touchée.
-     * @return {void}
-     */
-    chooseChapter(button) {
-        const { value } = button.dataset;
-        changeDailySettings({ chapter: value });
-        this.find(`[data-value="${value}"]`).focus();
-    }
-
-    /**
-     * Retient la durée choisie.
-     *
-     * @param {HTMLElement} button Réponse touchée.
-     * @return {void}
-     */
-    chooseSize(button) {
-        const { value } = button.dataset;
-        changeDailySettings({ size: value });
-        this.find(`[data-value="${value}"]`).focus();
     }
 
     /**

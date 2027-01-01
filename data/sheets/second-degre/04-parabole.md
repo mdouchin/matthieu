@@ -29,6 +29,17 @@ curve: (x - 1)^2 - 4 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (
 - Plus $a$ est loin de 0, plus la parabole est étroite.
 - La courbe de $a(x - α)^2 + β$ est celle de $ax^2$, déplacée de $α$ horizontalement et de $β$ verticalement.
 
+## Résoudre avec la courbe
+
+- $f(x) = 2$ : on trace la droite horizontale $y = 2$, et on lit les abscisses des points communs.
+- $f(x) > 0$ : on lit où la courbe est au-dessus de l’axe horizontal.
+- $f(x) ≥ g(x)$ : on lit où la courbe de $f$ est au-dessus de celle de $g$.
+
+## Trouver l’expression
+
+- Avec le sommet, on part de $a(x - α)^2 + β$ ; avec les racines, de $a(x - x_1)(x - x_2)$.
+- On remplace $x$ et $f(x)$ par les coordonnées d’un autre point, pour trouver $a$.
+
 ## Examples
 
 | Exemple | Explication |

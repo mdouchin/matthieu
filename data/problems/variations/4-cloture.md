@@ -34,13 +34,13 @@ On veut un potager rectangulaire de ${m}$ m², avec le moins de clôture possibl
 
 ## Question
 
-- question: Pour quelle valeur de $x$ le périmètre est-il minimal ?
+- question: On peut écrire $P'(x) = (2x^2 - {2*m})/x^2$, qui a le signe de son numérateur. Pour quelle valeur de $x$ le périmètre est-il minimal ?
 - expect: number
 - answer: {a}
 - wrong: {m}
 - wrong: {2*a}
 - wrong: {a + 1}
-- hint: $P'(x) = (2x^2 - {2*m})/x^2$ a le signe de son numérateur.
+- hint: Résolvez $2x^2 - {2*m} = 0$, avec $x > 0$.
 - solution: $P'(x) = (2x^2 - {2*m})/x^2$ a le signe de $2x^2 - {2*m}$.
 - solution: $2x^2 - {2*m} = 0$
 - solution: $x^2 = {m}$

@@ -9,7 +9,8 @@ import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { drawExercise, getExercise } from '../../src/content/exercises.js';
-import { ANSWER_STATUS, checkAnswer } from '../../src/math/answer.js';
+import { checkAnswer } from '../../src/math/answer.js';
+import { ANSWER_STATUS } from '../../src/math/number-sets.js';
 import { evaluateText } from '../../src/math/evaluate.js';
 import { readBranches, renderTree } from '../../src/math/tree.js';
 
@@ -178,6 +179,13 @@ test('réponses tapées : pourcentages et notations des probabilités', () => {
         ['formula', 'PA(B) × P(A)', 'P(A) × P_A(B)', ANSWER_STATUS.CORRECT],
         ['formula', 'P(B ∩ A)/P(A)', 'P(A ∩ B)/P(A)', ANSWER_STATUS.CORRECT],
         ['formula', 'P(A ∪ B)/P(A)', 'P(A ∩ B)/P(A)', ANSWER_STATUS.WRONG],
+        ['formula', 'P(AUB)', 'P(A ∪ B)', ANSWER_STATUS.CORRECT],
+        ['formula', 'P(non A U B)', 'P(~A ∪ B)', ANSWER_STATUS.CORRECT],
+        ['formula', 'P(A U B)', 'P(A ∩ B)', ANSWER_STATUS.WRONG],
+        ['interval', ']-∞;2]U[3;+∞[', ']-∞ ; 2] ∪ [3 ; +∞[', ANSWER_STATUS.CORRECT],
+        ['formula', 'P(A inter B)/P(A)', 'P(A ∩ B)/P(A)', ANSWER_STATUS.CORRECT],
+        ['formula', 'P(non AinterB)', 'P(~A ∩ B)', ANSWER_STATUS.CORRECT],
+        ['formula', 'P(A inter B)', 'P(A ∪ B)', ANSWER_STATUS.WRONG],
         ['formula', '1 - p(A)', '1 - P(A)', ANSWER_STATUS.CORRECT],
         ['formula', 'P(B ∩ non A)', 'P(~A ∩ B)', ANSWER_STATUS.CORRECT],
         ['formula', '1 - (1-p)^n', '1 - (1 - p)^n', ANSWER_STATUS.CORRECT],

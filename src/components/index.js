@@ -20,3 +20,7 @@ import './sheet-body.js';
 import './sheet-link.js';
 import './step-list.js';
 import './variation-table.js';
+import './writing-demo.js';
+import './dialog.js';
+import './running-work.js';
+import './drill-history.js';

@@ -7,6 +7,7 @@
 
 import { store } from './state.js';
 
+/** Durée d'affichage, en millisecondes. */
 const DEFAULT_DURATION = 4000;
 
 /**

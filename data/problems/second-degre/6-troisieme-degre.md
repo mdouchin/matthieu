@@ -26,13 +26,13 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 
 ## Question
 
-- question: On peut donc écrire $P(x) = (x - {e})(x^2 + ux + v)$. Que vaut $v$ ?
+- question: On peut donc écrire $P(x) = (x - {e})(x^2 + ux + v)$. Développez, puis comparez les termes sans $x$. Que vaut $v$ ?
 - expect: number
 - answer: {r*s}
 - wrong: {d}
 - wrong: {-r*s}
 - wrong: {c}
-- hint: Développez et comparez les termes sans $x$.
+- hint: Dans le produit, le terme sans $x$ est $-{e} × v$.
 - solution: On développe le produit :
 - solution: $(x - {e})(x^2 + ux + v) = x^3 + ux^2 + vx - ({e})x^2 - ({e})ux - ({e})v$
 - solution: Le terme sans $x$ est $-({e})v$. Dans $P(x)$, il vaut ${d}$ :
@@ -41,13 +41,13 @@ On veut résoudre l’équation $x^3 + {b}x^2 + {c}x + {d} = 0$. On note $P(x)$ 
 
 ## Question
 
-- question: Que vaut $u$ ?
+- question: Comparez maintenant les termes en $x^2$. Que vaut $u$ ?
 - expect: number
 - answer: {-(r+s)}
 - wrong: {r+s}
 - wrong: {b}
 - wrong: {b - e}
-- hint: Comparez les termes en $x^2$.
+- hint: Dans le produit, les termes en $x^2$ sont $ux^2$ et $-{e}x^2$.
 - solution: On compare les termes en $x^2$. Dans le produit, leur coefficient est $u - ({e})$.
 - solution: Dans $P(x)$, il vaut ${b}$ :
 - solution: $u - ({e}) = {b}$

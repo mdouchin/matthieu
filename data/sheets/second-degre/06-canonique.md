@@ -11,7 +11,7 @@ Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’u
 
 ## Compléter le carré
 
-- On part de $x^2 + 2px = (x + p)^2 - p^2$.
+- L’identité $(x + p)^2 = x^2 + 2px + p^2$ donne $x^2 + 2px = (x + p)^2 - p^2$.
 - $p$ est la *moitié* du coefficient de $x$.
 - On remplace dans l’expression, puis on réduit.
 
@@ -27,6 +27,11 @@ Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’u
 - On met $a$ en facteur dans les deux premiers termes : $2x^2 - 12x + 5 = 2(x^2 - 6x) + 5$.
 - On complète le carré dans la parenthèse : $2((x - 3)^2 - 9) + 5$.
 - On développe et on réduit : $2(x - 3)^2 - 13$.
+
+## Avec le sommet et un point
+
+- Le sommet donne $α$ et $β$ ; les coordonnées de l’autre point donnent $a$.
+- Sommet $(1 ; 2)$ et point $(3 ; 10)$ : $a(3 - 1)^2 + 2 = 10$, donc $a = 2$.
 
 ## Examples
 

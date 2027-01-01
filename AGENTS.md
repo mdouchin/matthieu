@@ -9,12 +9,15 @@ Elle sert surtout sur un téléphone, par un élève seul. En cas de doute, choi
     npm install && npm run build   # écrit dist/index.html
     npm run check                  # contenu, documentation, en-têtes, mise en forme
     npm run test:unit              # moteur de maths, règles et structure, sans navigateur : quelques secondes
-    npm test                       # tout : tests unitaires, construction, parcours en navigateur
+    npm test                       # tout, dans cet ordre : check, tests unitaires, construction, parcours en navigateur
     black --check outils tests && ruff check outils tests
 
-Un changement est terminé quand ces commandes passent toutes. Après un ajout de contenu, lancer aussi `npm run test:browser -- --complet`.
+Un changement est terminé quand `npm test` et la ligne `black` passent. L'ensemble tient en moins de trois minutes : le garder ainsi.
 
 - Une règle sans affichage se teste dans `tests/unit/` ; un parcours (saisie, reprise, largeur d'écran, sauvegarde) dans `tests/test_*.py`.
+- Une règle n'est vérifiée qu'à un endroit. Les nombres tirés et les réponses acceptées le sont par `npm run check:content` ; le navigateur n'affiche chaque exercice qu'une fois, avec son tirage le plus large (`tests/test_exercises.py`).
+- Un test utile échoue quand on casse la règle qu'il protège : la casser exprès pour le vérifier.
+- Un délai se teste avec une fausse horloge (`mock.timers`, `page.clock`), pas en attendant.
 - Un bug corrigé a son test, écrit d'abord pour le reproduire.
 - Un test ne dépend pas du hasard : donner la graine d'un exercice (`sd-equ-04#1`) et la forme d'une formule (`#3` pour l'écrire en entier).
 - Regarder le résultat : une capture à 320 et 360 px, en clair et en sombre. Les tests ne voient ni une couleur fausse, ni une ligne coupée.

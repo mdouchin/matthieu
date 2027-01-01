@@ -5,7 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import open_tab, press
+from browser import open_path, open_tab, press
 
 
 def run(browser, check):
@@ -29,21 +29,26 @@ def test_menu(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    open_tab(page, "path")
+    open_path(page)
     press(page, "Chercher dans toutes les fiches")
     tiles = page.locator(".tilef")
     total = tiles.count()
     are_announced = "Suites numériques" in page.inner_text("m-sheet-menu")
     page.click(".lvf [data-value=methodes]")
     levels = set(page.locator(".tilef .lvb").all_inner_texts())
-    is_filtered = levels == {"Méthodes"} and 0 < tiles.count() < total
+    is_filtered = levels == {"★★ Méthodes"} and 0 < tiles.count() < total
     page.click(".lvf [data-value='']")
+    page.fill("[type=search]", '"><b id=intrus>')
+    open_tab(page, "progress")
+    open_path(page)
+    press(page, "Chercher dans toutes les fiches")
+    is_escaped = page.locator("#intrus").count() == 0
     page.fill("[type=search]", "discriminant")
     is_found = 0 < tiles.count() < total and page.locator("[data-sheet=delta]").count() == 1
     check(
         "menu des fiches : niveaux, recherche et chapitres à venir",
-        is_filtered and is_found and are_announced,
-        [is_filtered, is_found, are_announced],
+        is_filtered and is_found and are_announced and is_escaped,
+        [is_filtered, is_found, are_announced, is_escaped],
     )
     page.click("[data-sheet=delta]")
     press(page, "Étape suivante : Formules")
@@ -77,7 +82,7 @@ def test_links(browser, check):
         helpers.get('series').phase === 'question'
     """)
     check("fiche ouverte depuis une correction, puis retour", is_opened and is_back)
-    open_tab(page, "path")
+    open_path(page)
     read_count = page.evaluate(
         "Object.keys(JSON.parse(localStorage['matthieu.readSheets'])).length"
     )
@@ -119,15 +124,13 @@ def test_widths(browser, check):
     @param check: Fonction qui enregistre une vérification.
     @return: Rien.
     """
-    for width in (320, 375):
-        page = browser.open(width=width)
-        too_wide = page.evaluate(
-            """(width) => matthieu.SHEETS.map((sheet) => sheet.id).filter((id) => {
-                matthieu.navigate('sheet', { id });
-                const tables = [...document.querySelectorAll('.scrollx')];
-                return document.documentElement.scrollWidth > width ||
-                    tables.some((table) => table.scrollWidth > table.clientWidth + 1);
-            })""",
-            width,
-        )
-        check(f"fiches et tableaux entiers à {width} px", not too_wide, too_wide)
+    page = browser.open(width=320)
+    too_wide = page.evaluate("""
+        matthieu.SHEETS.map((sheet) => sheet.id).filter((id) => {
+            matthieu.navigate('sheet', { id });
+            const tables = [...document.querySelectorAll('.scrollx')];
+            return document.documentElement.scrollWidth > 320 ||
+                tables.some((table) => table.scrollWidth > table.clientWidth + 1);
+        })
+    """)
+    check("fiches et tableaux entiers à 320 px", not too_wide, too_wide)

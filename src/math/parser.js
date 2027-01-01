@@ -31,8 +31,10 @@ const FUNCTION_NAMES = ['f', 'g', 'h', 'u', 'v', 'P', 'A', 'B', 'C', 'V'].flatMa
 /** Probabilité conditionnelle : P_A(B), ou P_~A(B) sachant le contraire de A. */
 const CONDITIONAL_PATTERN = /^P_~?[A-Z]$/;
 
+/** Signes entre deux événements. */
 const EVENT_OPERATORS = ['∩', '∪'];
 
+/** Morceaux qui peuvent commencer un facteur. */
 const FACTOR_STARTS = ['(', '√'];
 
 /** Lecteur de formules, par descente récursive : somme, produit, puissance, atome. */
@@ -294,7 +296,7 @@ export function parseExpression(text) {
  * Lit une ligne de maths : des calculs séparés par des signes (=, ≤, ;, crochets…).
  *
  * @param {string} text Ligne.
- * @return {Array<{symbol: string}|{node: FormulaNode}>} Signes et calculs, dans l'ordre.
+ * @return {Array<{symbol?: string, node?: FormulaNode}>} Signes et calculs, dans l'ordre.
  */
 export function parseRow(text) {
     const parser = new Parser(tokenize(text));

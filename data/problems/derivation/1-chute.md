@@ -14,13 +14,13 @@ Une fusée à eau décolle à la verticale. Sa hauteur, en mètres, au bout de $
 
 ## Question
 
-- question: Quelle est sa vitesse moyenne entre les instants ${a}$ s et ${a + 1}$ s, en m/s ?
+- question: La vitesse moyenne est le taux de variation de $h$. Que vaut-elle entre les instants ${a}$ s et ${a + 1}$ s, en m/s ?
 - expect: number
 - answer: {z - y}
 - wrong: {y}
 - wrong: {z}
 - wrong: {z - y + 5}
-- hint: C’est le taux de variation de $h$ entre ${a}$ et ${a + 1}$.
+- hint: $(h({a + 1}) - h({a}))/({a + 1} - {a})$
 - solution: On calcule les deux hauteurs :
 - solution: $h({a}) = -5 × {a}^2 + {b} × {a} = {y}$
 - solution: $h({a+1}) = -5 × {a+1}^2 + {b} × {a+1} = {z}$

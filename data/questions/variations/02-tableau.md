@@ -160,3 +160,21 @@ sheet: etudier
 - wrong: elle change de sens dans cet intervalle
 - solution: On lit le signe de $f'(x)$ sur cet intervalle : {if: v > 0 | plus | moins}.
 - solution: $f'(x)$ est {if: v > 0 | positif : $f$ est croissante | négatif : $f$ est décroissante}.
+
+## va-tab-09
+
+- level: bases
+- draw: m = 1..5 ; c = -6..9
+- let: v = c - m^2
+- where: v ≠ 0 ; c ≠ 0
+- question: Soit $f(x) = x^2 - {2*m}x + {c}$. On a $f'(x) = 2x - {2*m}$. Un élève a dressé ce tableau : quelle est son erreur ?
+- figure: table: -∞ ; {m} ; +∞ | - 0 + | ↘ 0 ↗
+- expect: choice
+- answer: sur la dernière ligne, il a écrit $f'({m})$ au lieu de $f({m})$
+- wrong: les deux flèches sont inversées
+- wrong: le signe de $f'(x)$ est inversé
+- wrong: $f'(x)$ ne s’annule pas en {m}
+- hint: Calculez $f({m})$.
+- solution: $f'(x) = 0$ pour $x = {m}$ : la valeur {m}, les signes et les flèches sont justes.
+- solution: Sur la dernière ligne, on écrit l’image de {m} par $f$ :
+- solution: $f({m}) = {m}^2 - {2*m} × {m} + ({c}) = {v}$

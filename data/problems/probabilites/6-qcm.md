@@ -59,7 +59,7 @@ Un questionnaire a 3 questions. Pour chacune, {k} réponses sont proposées, et 
 
 ## Question
 
-- question: Il est reçu s’il a au moins 2 bonnes réponses. Quelle est la probabilité qu’il soit reçu ?
+- question: Il est reçu s’il a 2 ou 3 bonnes réponses. Quelle est la probabilité qu’il soit reçu ?
 - expect: number
 - answer: {c+1}/{n}
 - wrong: {c/n}

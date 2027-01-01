@@ -25,6 +25,10 @@ Ici, la tangente passe par $(1 ; 1)$ et $(2 ; 3)$ : elle monte de 2 quand on ava
 - On avance de 1, et on monte de $f'(a)$, ou on descend s’il est négatif.
 - On trace la droite qui passe par ces deux points.
 
+## Lire son équation
+
+- On lit la pente $m$, puis l’ordonnée $p$ du point où la droite coupe l’axe vertical : $y = mx + p$.
+
 ## Examples
 
 | Exemple | Explication |

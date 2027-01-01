@@ -122,3 +122,33 @@ sheet: produit-derivee
 - hint: Multiplier une fonction par une constante multiplie sa dérivée par la même constante.
 - solution: ${k}$ est une constante : $(ku)' = ku'$.
 - solution: $f'({a}) = {k} × u'({a}) = {k} × ({m}) = {k*m}$
+
+## de-pro-08
+
+- level: bases
+- draw: a = 2..7 ; b = 1..9 ; c = 2..7 ; d = 1..9
+- where: a ≠ c ; a ≠ b ; c ≠ d ; b ≠ d
+- question: Pour dériver $f(x) = ({a}x + {b})({c}x + {d})$, on pose $u(x) = {a}x + {b}$ et $v(x) = {c}x + {d}$. Que valent $u'(x)$ et $v'(x)$ ?
+- expect: choice
+- answer: $u'(x) = {a}$ et $v'(x) = {c}$
+- wrong: $u'(x) = {b}$ et $v'(x) = {d}$
+- wrong: $u'(x) = {a}x$ et $v'(x) = {c}x$
+- wrong: $u'(x) = {c}$ et $v'(x) = {a}$
+- hint: La dérivée de $mx + p$ est $m$.
+- solution: La dérivée de $mx + p$ est $m$ :
+- solution: $u'(x) = {a}$ et $v'(x) = {c}$
+
+## de-pro-09
+
+- level: bases
+- draw: a = 2..7 ; b = 1..9
+- question: Soit $f(x) = x^2({a}x + {b})$. Quelle ligne applique la formule $(uv)' = u'v + uv'$ ?
+- expect: choice
+- answer: $2x({a}x + {b}) + {a}x^2$
+- wrong: $2x({a}x + {b}) - {a}x^2$
+- wrong: $2x × {a}$
+- wrong: $x^2({a}x + {b}) + 2x × {a}$
+- hint: Écrivez d’abord $u$, $v$, $u'$ et $v'$.
+- solution: On pose $u(x) = x^2$ et $v(x) = {a}x + {b}$, donc $u'(x) = 2x$ et $v'(x) = {a}$.
+- solution: On remplace dans la formule :
+- solution: $f'(x) = 2x({a}x + {b}) + x^2 × {a} = 2x({a}x + {b}) + {a}x^2$

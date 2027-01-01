@@ -36,13 +36,13 @@ Une imprimerie fabrique $x$ livres par jour. Le coût total, en euros, est $C(x)
 
 ## Question
 
-- question: Dressez le tableau de variations de $f$ sur $]0 ; +∞[$.
+- question: On peut écrire $f'(x) = (x^2 - {c})/x^2$, qui a le signe de son numérateur. Dressez le tableau de variations de $f$ sur $]0 ; +∞[$.
 - expect: table
 - answer: table: 0 ; {a} ; +∞ | - 0 + | ↘ {k} ↗
 - wrong: table: 0 ; {a} ; +∞ | + 0 - | ↗ {k} ↘
 - wrong: table: 0 ; {c} ; +∞ | - 0 + | ↘ {k} ↗
 - wrong: table: 0 ; {a} ; +∞ | - 0 + | ↘ {a} ↗
-- hint: $f'(x) = (x^2 - {c})/x^2$. La case sous 0 reste vide.
+- hint: Le numérateur s’annule en ${a}$. La case sous 0 reste vide.
 - solution: $f'(x) = (x^2 - {c})/x^2$ a le signe de $x^2 - {c}$, qui s’annule pour $x = {a}$.
 - solution: $f({a}) = {a} + {b} + {c}/{a} = {a} + {b} + {a} = {k}$
 - solution: table: 0 ; {a} ; +∞ | - 0 + | ↘ {k} ↗

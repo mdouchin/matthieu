@@ -55,4 +55,5 @@ Une ville loue des vélos. {p*10} % sont électriques. Un vélo électrique est 
 - wrong: {dec: a/100}
 - wrong: {dec: p/10}
 - hint: On cherche $P_R(E)$.
+- solution: On sait que le vélo est en réparation : on cherche la probabilité de $E$ sachant $R$, et on divise par $P(R)$.
 - solution: $P_R(E) = P(E ∩ R)/P(R) = {dec: a/100}/{dec: t/100} = {a/g}/{t/g}$

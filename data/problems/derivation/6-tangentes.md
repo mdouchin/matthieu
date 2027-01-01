@@ -27,7 +27,7 @@ On cherche les tangentes à la courbe de $f(x) = x^2$ qui passent par le point $
 
 ## Question
 
-- question: La tangente passe par $A({p} ; {q})$. Quelle équation $a$ vérifie-t-il ?
+- question: La tangente passe par $A({p} ; {q})$ : ses coordonnées vérifient l’équation de la tangente. Quelle équation $a$ vérifie-t-il ?
 - expect: choice
 - answer: $a^2 - {2*p}a + {q} = 0$
 - wrong: $a^2 + {2*p}a + {q} = 0$

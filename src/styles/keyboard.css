@@ -52,6 +52,9 @@
     font-size: 1.8rem;
     line-height: 1;
 }
+.kb [data-key='ou'] {
+    font: 700 1.05rem var(--font);
+}
 .kb .act {
     background: transparent;
     color: var(--link);
@@ -74,8 +77,17 @@
 .kb .end button {
     font: 700 0.95rem var(--font);
 }
+.kb .end button {
+    white-space: nowrap;
+}
+.kb .end .act {
+    flex-grow: 1.15;
+}
+.kb .end .enter {
+    border: 2px solid var(--acc);
+    color: var(--link);
+}
 .kb .end .ok {
-    flex-grow: 1.8;
     border-color: var(--acc);
     background: var(--acc);
     color: var(--accfg);

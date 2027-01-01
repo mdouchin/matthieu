@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { renderHeading } from '../../components/markup.js';
 import { getChapter } from '../../content/chapters.js';
 import { getExercise } from '../../content/exercises.js';
@@ -58,10 +59,10 @@ class ExamResult extends ResultComponent {
     afterRender() {
         for (const list of this.querySelectorAll('m-question-list')) {
             const reference = list.dataset.exercise;
-            const answers = this.props.test.answers[reference];
+            const exercise = getExercise(reference);
             list.setProps({
-                exercise: getExercise(reference),
-                answers,
+                exercise,
+                answers: this.getAnswers(exercise),
                 seed: 1,
                 isCorrected: true,
             });
@@ -78,6 +79,27 @@ class ExamResult extends ResultComponent {
     }
 
     /**
+     * Dit si un problème n'a plus le même nombre de questions que le jour du devoir.
+     *
+     * @param {import('../../content/exercises.js').Exercise} exercise Exercice.
+     * @return {boolean} Vrai si les réponses gardées ne correspondent plus aux questions.
+     */
+    isRewritten({ ref, questions }) {
+        const given = this.props.test.answers[ref];
+        return Boolean(given) && given.length !== questions.length;
+    }
+
+    /**
+     * Donne les réponses à un exercice, si elles correspondent encore à ses questions.
+     *
+     * @param {import('../../content/exercises.js').Exercise} exercise Exercice.
+     * @return {Array} Réponses, vides si le problème a été réécrit.
+     */
+    getAnswers(exercise) {
+        return (!this.isRewritten(exercise) && this.props.test.answers[exercise.ref]) || [];
+    }
+
+    /**
      * Affiche la correction d'un exercice, dans un volet.
      *
      * @param {import('../../content/exercises.js').Exercise} exercise Exercice.
@@ -85,12 +107,13 @@ class ExamResult extends ResultComponent {
      */
     renderCorrection(exercise) {
         const { ref, title, text, figure, skill, questions } = exercise;
-        const points = countCorrectAnswers(exercise, this.props.test.answers[ref]);
+        const points = countCorrectAnswers(exercise, this.getAnswers(exercise));
         const isRight = points === questions.length;
         const mark = isRight ? '<span class="yes">✓</span>' : '<span class="nope">✗</span>';
         return `
             <details class="cor f-${getFamily(skill)}">
                 <summary>${mark} ${title || SKILL_NAMES[skill]} · ${points}/${questions.length}</summary>
+                ${this.isRewritten(exercise) ? '<p class="note">Ce problème a été réécrit depuis ce devoir : vos réponses ne s’affichent plus. Votre note ne change pas.</p>' : ''}
                 ${text ? `<p class="doc">${renderText(text)}</p>` : ''}
                 ${figure ? renderFigure(figure) : ''}
                 <m-question-list data-exercise="${ref}"></m-question-list>
@@ -104,10 +127,7 @@ class ExamResult extends ResultComponent {
      */
     listMissedSkills() {
         const missed = this.listExercises().filter((exercise) => {
-            const correctCount = countCorrectAnswers(
-                exercise,
-                this.props.test.answers[exercise.ref],
-            );
+            const correctCount = countCorrectAnswers(exercise, this.getAnswers(exercise));
             return correctCount < exercise.questions.length;
         });
         return [...new Set(missed.map(({ skill }) => skill))];
@@ -119,7 +139,9 @@ class ExamResult extends ResultComponent {
      * @return {void}
      */
     practiseWeaknesses() {
-        startFilteredSeries({ skill: this.listMissedSkills() });
+        startInstead(WORK_KINDS.SERIES, () =>
+            startFilteredSeries({ skill: this.listMissedSkills() }),
+        );
     }
 }
 

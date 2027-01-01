@@ -5,7 +5,8 @@
  * @license GPL-3.0-or-later
  */
 
-import { ANSWER_STATUS, checkAnswer, sortSet, TYPED_KINDS } from '../math/answer.js';
+import { checkAnswer, TYPED_KINDS } from '../math/answer.js';
+import { ANSWER_STATUS, sortSet } from '../math/number-sets.js';
 import { renderText } from '../math/display.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { fillTemplate } from '../math/template.js';
@@ -17,6 +18,7 @@ import { fillTemplate } from '../math/template.js';
  * @property {string} expect Sorte de réponse : 'choice', ou l'une de TYPED_KINDS.
  * @property {string[]} options Réponses proposées ; la bonne est toujours la première.
  * @property {string} [hint] Coup de pouce.
+ * @property {string[]} [letters] Touches de lettres imposées ; sinon, elles viennent de letters.js.
  * @property {string} solution Solution rédigée, une étape par ligne.
  */
 

@@ -158,3 +158,24 @@ sheet: racines
 - solution: $x - {m} = √{n}$ ou $x - {m} = -√{n}$
 - solution: $x = {m} + √{n}$ ou $x = {m} - √{n}$
 - solution: Les solutions sont ${m} - √{n}$ et ${m} + √{n}$.
+
+## sd-rac-09
+
+- level: defis
+- draw: a = 1 | 2 | -1 | -2 ; m = -3..3 ; r = -5..4
+- let: s = 2*m - r ; c = a*r*s
+- where: m ≠ 0 ; r < s ; r*s ≠ 0 ; s ≤ 8
+- question: Une parabole a pour axe de symétrie la droite d’équation $x = {m}$. Elle coupe l’axe des abscisses en ${r}$, et elle passe par le point $(0 ; {c})$. Donnez la forme factorisée de la fonction $f$ qu’elle représente.
+- expect: factored
+- answer: {a}(x - {r})(x - {s})
+- wrong: {-a}(x - {r})(x - {s})
+- wrong: {a}(x + {r})(x + {s})
+- wrong: {a}(x - {r})(x - {m})
+- hint: Les deux racines sont à la même distance de l’axe de symétrie.
+- solution: L’axe passe au milieu des racines : l’autre racine est à la même distance de ${m}$, de l’autre côté.
+- solution: $x_2 = 2 × ({m}) - ({r}) = {s}$
+- solution: Donc $f(x) = a(x - {r})(x - {s})$. On utilise $f(0) = {c}$ :
+- solution: $a × ({-r}) × ({-s}) = {c}$
+- solution: ${r*s}a = {c}$
+- solution: $a = {c}/({r*s}) = {a}$
+- solution: $f(x) = {a}(x - {r})(x - {s})$
