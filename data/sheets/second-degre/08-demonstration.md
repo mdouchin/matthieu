@@ -7,7 +7,13 @@ preview: $(-b ± √Δ)/(2a)$
 
 # D’où vient la formule ? La démonstration
 
+> Pourquoi calculer $b^2 - 4ac$, et pas autre chose ? Une formule apprise sans raison s’oublie vite ; celle-ci se retrouve pas à pas.
+
 La formule du discriminant se démontre en complétant le carré. C’est la démonstration au programme pour ce chapitre.
+
+plan: 8 8 | zone: 0,0 3,0 3,3 0,3 | zone: 3,0 8,0 8,3 3,3 | zone: 0,3 3,3 3,8 0,8 | gap: 3,3 8,3 8,8 3,8 | label: 3/2,3/2 c x² | label: 11/2,3/2 c 5x | label: 3/2,11/2 c 5x | label: 11/2,11/2 c 25 | label: 3/2,0 n x | label: 11/2,0 n 5 | label: 0,3/2 w x | label: 0,11/2 w 5
+
+L’idée en dessin, pour $x^2 + 10x = 39$ : la partie colorée a pour aire 39. Avec le coin, d’aire 25, on obtient un carré d’aire $39 + 25 = 64$. Son côté $x + 5$ mesure donc 8, et $x = 3$. L’autre solution, $-13$, ne se voit pas : une longueur est positive.
 
 ## Mettre sous forme canonique
 
@@ -25,11 +31,6 @@ L’équation $f(x) = 0$ équivaut à $(x + b/(2a))^2 = Δ/(4a^2)$, et $4a^2 > 0
 | $Δ < 0$ | un carré n’est jamais négatif : aucune solution |
 | $Δ = 0$ | $x + b/(2a) = 0$ : une seule solution, $-b/(2a)$ |
 | $Δ > 0$ | $x + b/(2a) = ±√Δ/(2a)$ : deux solutions |
-
-## Un peu d’histoire
-
-- Al-Khwârizmî, à Bagdad au IXe siècle, complète le carré avec des aires. Il n’utilise pas les nombres négatifs : il distingue donc plusieurs types d’équations.
-- L’écriture avec des lettres, qui réunit tous les cas en une formule, vient bien plus tard.
 
 ## Examples
 

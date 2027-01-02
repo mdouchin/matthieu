@@ -7,6 +7,8 @@ preview: $(u/v)' = (u'v - uv')/v^2$
 
 # Dériver un inverse ou un quotient
 
+> Un coût moyen, une vitesse moyenne : beaucoup de grandeurs sont des quotients. Comme pour un produit, diviser la dérivée du haut par celle du bas donne un résultat faux.
+
 Là où $v(x)$ n’est pas nul, $(1/v)' = -v'/v^2$ et $(u/v)' = (u'v - uv')/v^2$. Le dénominateur est toujours le carré de $v$.
 
 ## La méthode

@@ -11,7 +11,7 @@ import { joinHtml } from '../../core/text.js';
 
 const PAGES = [
     { screen: 'choose', label: 'Exercices' },
-    { screen: 'tests', label: 'Tests et devoirs' },
+    { screen: 'tests', label: 'M’évaluer' },
 ];
 
 /** Deux pages d'un même onglet : <m-practice-tabs></m-practice-tabs>. */

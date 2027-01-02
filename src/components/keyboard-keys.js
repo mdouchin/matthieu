@@ -5,6 +5,8 @@
  * @license GPL-3.0-or-later
  */
 
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
+
 /**
  * Touches qui n'écrivent rien : méthode du clavier à appeler, nom lu à voix haute, texte écrit à
  * côté du dessin s'il y en a un, et dessin.
@@ -44,6 +46,7 @@ const OPPOSITE = '<span class="opposite">$1</span>';
 const LABEL_RULES = [
     [/~([A-Z])/, OPPOSITE],
     [/^P_(.+)\($/, 'P<sub>$1</sub>('],
+    [/^e\^\($/, 'e<sup>(…)</sup>'],
     [/^([a-zS])(\d+)$/, '$1<sub>$2</sub>'],
     [/^([a-zS])_\(?(n(?:[+-]\d)?)\)?$/, '$1<sub>$2</sub>'],
     [/'/, '′'],
@@ -64,17 +67,8 @@ export function renderKeyLabel(key) {
 /** Lettres d'un champ sans exercice, comme le brouillon. */
 const LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f('];
 
-/** Signes de la troisième et de la quatrième rangée, selon la réponse. */
-const EXTRA_SIGNS = {
-    number: ['^', '>'],
-    percent: ['%', '^'],
-    sequence: ['%', '>'],
-    set: [';', '∅'],
-    interval: [';', '∅'],
-    function: ['x³', '^'],
-    formula: ['n', '^'],
-    line: ['x³', '^'],
-};
+/** Signes de la troisième et de la quatrième rangée, si la réponse n'a pas les siens. */
+const DEFAULT_SIGNS = ['>', '<'];
 
 /** Rangée de plus pour écrire un intervalle. */
 const INTERVAL_SIGNS = [']', '[', '∪', '−∞', '+∞', 'ℝ', '≤', '≥'];
@@ -91,17 +85,32 @@ const TABLE_ROWS = [
 const FIRST_ROWS = { sequence: ['n', '^', '²', '√', '(', ')'] };
 
 /**
+ * Cherche le nombre à lettre du chapitre, π ou e. Dans un tableau de variations, il prend la place
+ * du signe ×, inutile dans une case.
+ *
+ * @param {string[]} letters Lettres de la question.
+ * @return {string|undefined} Touche, s'il y en a une.
+ */
+export function findConstant(letters) {
+    return ['π', 'e'].find((key) => letters.includes(key));
+}
+
+/**
  * Donne les rangées du clavier.
  *
- * @param {string} kind Sorte de réponse (voir math/answer.js).
+ * @param {string} kind Sorte de réponse (voir math/answer-kinds.js).
  * @param {string[]} [ownLetters] Lettres de la question (voir content/letters.js).
  * @return {{small: string[][], main: string[][]}} Rangées fines, puis rangées principales.
  */
 export function getKeyRows(kind, ownLetters = []) {
     if (kind === 'table') {
-        return { small: [], main: TABLE_ROWS };
+        const constant = findConstant(ownLetters);
+        const main = TABLE_ROWS.map((row) =>
+            row.map((key) => (key === '×' && constant ? constant : key)),
+        );
+        return { small: [], main };
     }
-    const [first, second] = EXTRA_SIGNS[kind] || ['>', '<'];
+    const [first, second] = ANSWER_KINDS[kind]?.signs || DEFAULT_SIGNS;
     // une formule sue par cœur tient sur une ligne : « ou » n'y sert pas, « ; » sépare des coordonnées
     const separator = kind === 'formula' ? ';' : 'ou';
     const firstRow = FIRST_ROWS[kind] || ['x', 'x²', '²', '√', '(', ')'];

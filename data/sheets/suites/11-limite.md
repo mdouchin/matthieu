@@ -7,6 +7,8 @@ preview: 'cloud: 5 ; 3 ; 2 ; 1.5 ; 1.25 | y: 0..6'
 
 # Limite d’une suite
 
+> Un café refroidit, et se rapproche de la température de la pièce. Une épargne régulière, elle, grandit sans arrêt. Que deviennent les termes d’une suite si l’on attend très longtemps ?
+
 On regarde ce que deviennent les termes quand $n$ est très grand. En première, on observe un tableau ou un graphique, et on *conjecture* la limite.
 
 | Les termes… | On dit |

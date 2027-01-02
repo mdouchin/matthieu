@@ -6,35 +6,28 @@
  */
 
 import { areEqual, evaluate } from './evaluate.js';
-import { ungroup } from './parser.js';
+import { isExponential } from './exponentials.js';
+import { listChildren, ungroup } from './formula-tree.js';
 import { tidy } from './tidy.js';
+import { TRIGONOMETRIC_NAMES } from './tokenizer.js';
 
 /**
  * Compte les x écrits dans un calcul.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {number} Nombre de x.
  */
 function countUnknowns(node) {
     if (node.type === 'name') {
         return node.name === 'x' ? 1 : 0;
     }
-    const children = [
-        ...(node.terms || node.factors || []).map((part) => part.node),
-        ...(node.args || []),
-        node.node,
-        node.base,
-        node.exponent,
-        node.top,
-        node.bottom,
-    ];
-    return children.filter(Boolean).reduce((total, child) => total + countUnknowns(child), 0);
+    return listChildren(node).reduce((total, child) => total + countUnknowns(child), 0);
 }
 
 /**
  * Calcule le degré d'un calcul simple en x, de 0 à 2.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {number} Degré, ou 3 s'il est plus grand.
  */
 function getDegree(node) {
@@ -53,8 +46,8 @@ function getDegree(node) {
 /**
  * Liste les facteurs d'un produit, sans le signe ni les divisions par un nombre.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
- * @return {import('./parser.js').FormulaNode[]} Facteurs.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {import('./formula-tree.js').FormulaNode[]} Facteurs.
  */
 function listFactors(node) {
     switch (node.type) {
@@ -76,8 +69,8 @@ function listFactors(node) {
 /**
  * Liste les termes d'une somme.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
- * @return {import('./parser.js').FormulaNode[]} Termes ; un seul si ce n'est pas une somme.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {import('./formula-tree.js').FormulaNode[]} Termes ; un seul si ce n'est pas une somme.
  */
 function listTerms(node) {
     return node.type === 'sum' ? node.terms.flatMap((term) => listTerms(term.node)) : [node];
@@ -86,7 +79,7 @@ function listTerms(node) {
 /**
  * Dit si une expression est un produit de facteurs du premier degré.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {boolean} Vrai si elle est factorisée.
  */
 function isFactored(node) {
@@ -100,7 +93,7 @@ function isFactored(node) {
  * Dit si un terme est réduit : ni parenthèse, ni carré d'une somme, ni calcul à finir comme
  * 2 × x × 3 ou 3².
  *
- * @param {import('./parser.js').FormulaNode} term Terme.
+ * @param {import('./formula-tree.js').FormulaNode} term Terme.
  * @return {boolean} Vrai si c'est le cas.
  */
 function isReducedTerm(term) {
@@ -119,7 +112,7 @@ function isReducedTerm(term) {
 /**
  * Dit si une expression est développée et réduite : un seul terme par degré.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {boolean} Vrai si c'est le cas.
  */
 function isExpanded(node) {
@@ -131,7 +124,7 @@ function isExpanded(node) {
 /**
  * Dit si une expression est sous forme canonique : x n'y est écrit qu'une fois, dans un carré.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {boolean} Vrai si c'est le cas.
  */
 function isCanonical(node) {
@@ -144,20 +137,65 @@ function isCanonical(node) {
 }
 
 /**
- * Dit si un nombre est écrit comme un résultat, et non comme un calcul à faire : ni produit de deux
- * nombres, ni produit de deux parenthèses, ni puissance. 2(1 + √3) et (1 + √5)/2 sont des résultats.
+ * Liste les cos et les sin d'un calcul.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {import('./formula-tree.js').FormulaNode[]} Appels, dans l'ordre.
+ */
+export function listTrigonometricCalls(node) {
+    const isCall = node.type === 'call' && TRIGONOMETRIC_NAMES.includes(node.name);
+    return [...(isCall ? [node] : []), ...listChildren(node).flatMap(listTrigonometricCalls)];
+}
+
+/**
+ * Dit si un calcul contient π.
+ *
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+function containsPi(node) {
+    return node.name === 'π' || listChildren(node).some(containsPi);
+}
+
+/**
+ * Dit si un calcul ajoute deux angles, comme 2π + π/3 : il reste à les réunir.
+ *
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+function hasAngleSum(node) {
+    const isSum =
+        node.type === 'sum' && node.terms.filter((term) => containsPi(term.node)).length > 1;
+    return isSum || listChildren(node).some(hasAngleSum);
+}
+
+/**
+ * Dit si un nombre est écrit comme un résultat, et non comme un calcul à faire : ni produit de deux
+ * nombres, ni produit de deux parenthèses, ni puissance, ni somme de deux angles. 2(1 + √3),
+ * (1 + √5)/2, 2π/3 et 3e² sont des résultats.
+ *
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @return {boolean} Vrai si c'est un résultat.
  */
 function isResult(node) {
+    if (hasAngleSum(node)) {
+        return false;
+    }
     if (node.type === 'negative') {
         return isResult(ungroup(node.node));
+    }
+    if (isExponential(node)) {
+        return !['sum', 'product'].includes(ungroup(node.exponent).type);
     }
     if (node.type !== 'product') {
         return node.type !== 'power';
     }
-    const types = node.factors.map((factor) => ungroup(factor.node).type);
+    const factors = node.factors.map((factor) => ungroup(factor.node));
+    const exponentials = factors.filter(isExponential);
+    if (exponentials.length > 1 || !exponentials.every(isResult)) {
+        return false;
+    }
+    const types = factors.filter((factor) => !isExponential(factor)).map(({ type }) => type);
     const count = (...wanted) => types.filter((type) => wanted.includes(type)).length;
     return count('number', 'fraction') <= 1 && count('sum') <= 1 && !types.includes('power');
 }
@@ -173,7 +211,7 @@ const FORM_CHECKS = {
 /**
  * Dit si une expression a la forme demandée.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @param {string} form 'factored', 'expanded', 'canonical' ou 'result'.
  * @return {boolean} Vrai si elle a cette forme.
  */

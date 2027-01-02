@@ -7,7 +7,11 @@ preview: $Δ = b^2 - 4ac$
 
 # Résoudre une équation avec le discriminant
 
+> Certaines équations, comme $x^2 + x - 1 = 0$, ne se factorisent pas à vue. Il faut une méthode qui marche toujours, et qui dit d’avance s’il y a des solutions.
+
 Pour résoudre $ax^2 + bx + c = 0$, on calcule le discriminant $Δ = b^2 - 4ac$. Son signe donne le nombre de solutions.
+
+group: curve: x^2 - 1 | x: -2..2 | y: -2..3 | points: (-1 ; 0) (1 ; 0) => $Δ > 0$ : deux racines // curve: x^2 | x: -2..2 | y: -2..3 | points: (0 ; 0) => $Δ = 0$ : une racine // curve: x^2 + 1 | x: -2..2 | y: -2..3 => $Δ < 0$ : aucune racine
 
 | signe de $Δ$ | solutions | factorisation |
 |---|---|---|

@@ -5,9 +5,10 @@
  * @license GPL-3.0-or-later
  */
 
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
 import { checkAnswer, TYPED_KINDS } from '../math/answer.js';
 import { ANSWER_STATUS, sortSet } from '../math/number-sets.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { fillTemplate } from '../math/template.js';
 
@@ -93,7 +94,7 @@ export function buildQuestion(template, values) {
         text: fill(template.question),
         figure: fill(template.figure),
         expect: template.expect,
-        options: template.expect === 'set' ? options.map(sortSet) : options,
+        options: ANSWER_KINDS[template.expect]?.isList ? options.map(sortSet) : options,
         hint: fill(template.hint),
         solution: fill(template.solution),
     };

@@ -7,7 +7,11 @@ preview: $P_A(B) = P(A ∩ B)/P(A)$
 
 # Probabilité conditionnelle
 
+> Un test de dépistage est positif : quelle est la probabilité d’être malade ? Une information nouvelle change la probabilité. Il faut donc un calcul qui en tient compte.
+
 $P_A(B)$ est la probabilité de $B$ *sachant que* $A$ est réalisé. Si $P(A) ≠ 0$, $P_A(B) = P(A ∩ B)/P(A)$.
+
+group: sets: inter => $P(A ∩ B)$ : on compare à tout l’univers // sets: given => $P_A(B)$ : on compare à $A$ seulement
 
 ## Une idée simple
 

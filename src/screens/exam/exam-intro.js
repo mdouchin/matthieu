@@ -1,5 +1,5 @@
 /**
- * @file Présentation d’un devoir blanc avant de le commencer.
+ * @file Présentation d’un devoir avant de le commencer.
  * @author Michaël Douchin
  * @date 2026-12-28
  * @license GPL-3.0-or-later
@@ -11,11 +11,12 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
+import { EXAM_PART_IDS } from '../../core/constants.js';
 import { EXAM_PARTS } from '../../learning/exam-parts.js';
 import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { startExam } from '../../learning/exam.js';
 
-/** Présentation d'un devoir blanc avant de le commencer. */
+/** Présentation d'un devoir avant de le commencer. */
 class ExamIntroScreen extends Component {
     /**
      * Affiche les parties et les règles.
@@ -25,7 +26,7 @@ class ExamIntroScreen extends Component {
     render() {
         const { chapter } = store.get('route').options;
         const parts = joinHtml(
-            Object.values(EXAM_PARTS),
+            EXAM_PART_IDS.map((partId) => EXAM_PARTS[partId]),
             ({ name, minutes, points, instructions }) => `
                 <div class="cor">
                     <b>${name}</b> · ${minutes} minutes · ${points} points
@@ -33,7 +34,7 @@ class ExamIntroScreen extends Component {
                 </div>`,
         );
         return `
-            ${renderHeading(`Devoir blanc · ${getChapter(chapter).name}`, 'Deux parties')}
+            ${renderHeading(`Devoir · ${getChapter(chapter).name}`, 'Deux parties')}
             ${parts}
             <p class="small mut">Prenez une feuille pour vos calculs. Vous pouvez le quitter pour le reprendre plus tard, le chronomètre arrêté, ou l’abandonner. La correction s’affiche à la fin.</p>
             ${renderButton('Commencer le devoir', 'start')}

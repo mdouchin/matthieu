@@ -14,14 +14,14 @@ import {
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { joinHtml } from '../../core/text.js';
+import { joinHtml, pluralize } from '../../core/text.js';
 import {
     countAcquired,
     SESSION_LENGTH,
     startAutomatisms,
 } from '../../learning/automatism-series.js';
 import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
-import { renderText } from '../../math/display.js';
+import { renderText } from '../../math/rich-text.js';
 
 /** Écran d'un thème. */
 class AutomatismThemeScreen extends Component {
@@ -64,7 +64,7 @@ class AutomatismThemeScreen extends Component {
                 <h3>${name}</h3>
                 <p>${renderText(method)}</p>
                 <div class="skill-end">
-                    <small>${acquired} sur ${total} acquis</small>
+                    <small>${acquired} sur ${total} ${pluralize(acquired, 'retenu')}</small>
                     <button class="fc" data-action="startSkill" data-skill="${id}">S’entraîner</button>
                 </div>
             </section>`;

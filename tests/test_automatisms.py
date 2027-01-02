@@ -92,6 +92,6 @@ def test_theme(browser, check):
     has_figure = page.locator("svg.chart").count() == 1
     check(
         "thèmes entiers à 320 px, et séance sur un savoir-faire",
-        count == 9 and max(widths) <= 320 and is_started and has_figure,
+        count == 10 and max(widths) <= 320 and is_started and has_figure,
         [count, widths, is_started, has_figure],
     )

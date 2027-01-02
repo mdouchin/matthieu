@@ -17,6 +17,7 @@ const CHAPTER_ICONS = {
     'geometrie-reperee': 'M4 3v17h17M4 9h10v11M14 9h.01',
     probabilites: 'M3 12l7-6M3 12l7 6M10 6l10-3M10 6l10 4M10 18l10-4M10 18l10 3',
     'variables-aleatoires': 'M3 20.500h18M6 20v-5M10 20V9M14 20V5M18 20v-8',
+    logique: 'M9 6a6 6 0 1 0 .01 0M15 6a6 6 0 1 0 .01 0',
 };
 
 /**

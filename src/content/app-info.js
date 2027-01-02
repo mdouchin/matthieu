@@ -16,3 +16,8 @@ export const APP_INFO = {
     author: APP.auteur,
     repository: APP.depot,
 };
+
+/** Pages de la documentation, sur le dépôt ; vides s'il n'y en a pas. */
+const DOCUMENTATION = APP_INFO.repository && `${APP_INFO.repository}/blob/main/docs`;
+export const GUIDE_URL = DOCUMENTATION && `${DOCUMENTATION}/guide.md`;
+export const PROGRAMME_URL = DOCUMENTATION && `${DOCUMENTATION}/programme.md`;

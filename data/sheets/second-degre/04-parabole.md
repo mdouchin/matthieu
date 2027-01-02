@@ -7,6 +7,8 @@ preview: 'curve: x^2 - 1 | x: -3..3 | y: -2..3'
 
 # La parabole
 
+> Un jet d’eau monte, atteint un sommet, puis redescend. Une droite ne peut pas décrire ce trajet : il faut une autre courbe.
+
 La courbe d’une fonction du second degré est une parabole. Le signe de $a$ donne son sens, et son sommet est sur son axe de symétrie.
 
 curve: (x - 1)^2 - 4 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (0 ; -3) | numbers
@@ -34,6 +36,18 @@ curve: (x - 1)^2 - 4 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (
 - $f(x) = 2$ : on trace la droite horizontale $y = 2$, et on lit les abscisses des points communs.
 - $f(x) > 0$ : on lit où la courbe est au-dessus de l’axe horizontal.
 - $f(x) ≥ g(x)$ : on lit où la courbe de $f$ est au-dessus de celle de $g$.
+
+## Déplacer une courbe
+
+Quand on remplace $x$ par $x - m$, toute la courbe glisse de $m$ vers la droite si $m > 0$, vers la gauche si $m < 0$. C’est vrai pour toute fonction $f$.
+
+curve: 1/2x^2 - 2 & 1/2(x - 3)^2 - 2 | x: -3..6 | y: -3..3 | points: (0 ; -2) (3 ; -2) | numbers
+
+Ici, $f(x) = 1/2x^2 - 2$, et la courbe en orange est celle de $x ↦ f(x - 3)$. Pour retrouver une même hauteur, il faut aller 3 plus loin : $f(3 - 3) = f(0)$.
+
+- La courbe de $x ↦ f(x - 3)$ est celle de $f$, déplacée de 3 vers la *droite*.
+- La courbe de $x ↦ f(x + 3)$ est celle de $f$, déplacée de 3 vers la *gauche* : $x + 3 = x - (-3)$.
+- La courbe de $x ↦ f(x) + 3$ est celle de $f$, déplacée de 3 vers le *haut*.
 
 ## Trouver l’expression
 

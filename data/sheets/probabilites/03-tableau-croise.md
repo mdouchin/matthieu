@@ -7,6 +7,8 @@ preview: $P_D(F) = 24/60$
 
 # Lire un tableau croisé
 
+> Une enquête compte des personnes selon deux critères à la fois. Comment ranger ces nombres pour y lire une probabilité ?
+
 Un tableau croisé range une population selon deux critères. Pour une probabilité conditionnelle, on divise par le total de *la ligne ou de la colonne* que l’on connaît.
 
 grid: ; Demi-pens. ; Externes ; Total | Filles ; 24 ; 26 ; 50 | Garçons ; 36 ; 14 ; 50 | Total ; 60 ; 40 ; 100

@@ -7,6 +7,8 @@ preview: $u_(n+1) = u_n + r$
 
 # Suite arithmétique
 
+> On met 20 euros de côté chaque mois : l’épargne augmente toujours de la même quantité. Beaucoup de situations suivent cette règle simple.
+
 Une suite est *arithmétique* si on passe d’un terme au suivant en ajoutant toujours le même nombre $r$, appelé la raison : $u_(n+1) = u_n + r$.
 
 - La raison est la différence de deux termes qui se suivent : $r = u_(n+1) - u_n$.

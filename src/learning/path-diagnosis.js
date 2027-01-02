@@ -6,7 +6,8 @@
  */
 
 import { LEVELS } from '../core/constants.js';
-import { getLessonStep, getStepStatus, LESSON_STEPS, listSkippedSteps, STATUS } from './path.js';
+import { getStepStatus, listSkippedSteps, STATUS } from './path.js';
+import { getLessonStep, LESSON_STEPS } from './lesson-steps.js';
 
 /** Buts possibles d'une série du parcours. */
 export const PATH_MODES = { STEP: 'step', SKIP: 'skip', CHECK: 'check' };

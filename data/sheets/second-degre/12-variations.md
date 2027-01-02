@@ -7,7 +7,13 @@ preview: $α = -b/(2a)$
 
 # Variations et optimisation
 
+> Quel prix rapporte le plus ? Quelles dimensions donnent la plus grande aire ? Il s’agit de trouver le point le plus haut, ou le plus bas, d’une courbe.
+
 Une fonction du second degré change de sens une seule fois, en $α = -b/(2a)$. Elle a un minimum si $a > 0$, un maximum si $a < 0$, égal à $β = f(α)$.
+
+curve: x^2 - 4x + 1 | x: -1..5 | y: -4..3 | points: (2 ; -3) | names: se (α;β) | axis: 2
+
+Ici, $f(x) = x^2 - 4x + 1$ : la courbe descend jusqu’à $α = 2$, puis elle remonte. Son minimum est $β = -3$.
 
 | $x$ | de $-∞$ à $α$ | $α$ | de $α$ à $+∞$ |
 |---|---|---|---|

@@ -12,21 +12,19 @@ import { getSheet } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { LEVELS } from '../../core/constants.js';
 import { joinHtml } from '../../core/text.js';
-import { startSkipTest } from '../../learning/path-series.js';
+import { SKIP_LENGTH, startSkipTest } from '../../learning/path-series.js';
 import {
     countLevelSuccesses,
     countSuccesses,
     getLessonStatus,
-    getLessonSteps,
     getStepStatus,
-    LESSON_STEPS,
     listPendingSteps,
     listSkippedSteps,
     STATUS,
     STATUS_MARKS,
     STATUS_NAMES,
-    STEP_TEXTS,
 } from '../../learning/path.js';
+import { getLessonSteps, LESSON_STEPS, STEP_TEXTS } from '../../learning/lesson-steps.js';
 
 /** Leçon du chemin : <m-path-lesson sheet="taux" rank="1" current></m-path-lesson>. */
 class PathLesson extends Component {
@@ -54,7 +52,7 @@ class PathLesson extends Component {
     }
 
     /**
-     * Résume l'avancement d'une leçon. Une leçon acquise ou à faire se comprend à sa marque.
+     * Résume l'avancement d'une leçon. Une leçon terminée ou à faire se comprend à sa marque.
      *
      * @param {string} sheetId Fiche.
      * @param {string} status État.
@@ -83,7 +81,7 @@ class PathLesson extends Component {
      */
     renderSteps(sheetId) {
         const [current] = listPendingSteps(sheetId);
-        return joinHtml(getLessonSteps(sheetId), (step) => {
+        const rows = joinHtml(getLessonSteps(sheetId), (step) => {
             const status = getStepStatus(sheetId, step);
             const { name, task } = STEP_TEXTS[step.key];
             const isCurrent = step === current;
@@ -97,12 +95,29 @@ class PathLesson extends Component {
                 </button>
                 ${this.state.askedKey === step.key ? this.renderSkipPanel(sheetId, step.key) : ''}`;
         });
+        return rows + (current ? this.renderSkipLink(sheetId, current) : '');
+    }
+
+    /**
+     * Propose de passer l'étape du moment si on la sait déjà. Lire ne se vérifie pas, et après la
+     * dernière étape il n'y a rien à atteindre.
+     *
+     * @param {string} sheetId Leçon.
+     * @param {import('../../learning/lesson-steps.js').LessonStep} current Étape du moment.
+     * @return {string} HTML.
+     */
+    renderSkipLink(sheetId, current) {
+        const steps = getLessonSteps(sheetId);
+        const next = steps[steps.indexOf(current) + 1];
+        return next && current.exercises.length && !this.state.askedKey
+            ? `<button class="next alt" data-action="startSkip" data-step="${next.key}">Je sais déjà : passer l’étape<small>${SKIP_LENGTH} questions au plus, sans faute</small></button>`
+            : '';
     }
 
     /**
      * Détaille « S'exercer » : ce qui est réussi à chaque niveau.
      *
-     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @param {import('../../learning/lesson-steps.js').LessonStep} step Étape.
      * @return {string} HTML, vide pour une autre étape.
      */
     renderLevels(step) {
@@ -122,7 +137,7 @@ class PathLesson extends Component {
      * Affiche les réussites d'une étape, et l'invitation à continuer celle du moment.
      *
      * @param {string} sheetId Fiche.
-     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @param {import('../../learning/lesson-steps.js').LessonStep} step Étape.
      * @param {boolean} isCurrent Vrai pour l'étape à faire maintenant.
      * @return {string} HTML.
      */
@@ -146,9 +161,9 @@ class PathLesson extends Component {
         const list = names.map((name) => `«\u00a0${name}\u00a0»`).join(' et ');
         return `
             <div class="note pskip" role="status">
-                <p>Avant «\u00a0${STEP_TEXTS[key].name}\u00a0», il reste ${list}. Vous le savez déjà ? Un mini-test sans faute le prouve.</p>
+                <p>Avant «\u00a0${STEP_TEXTS[key].name}\u00a0», il reste ${list}. Vous le savez déjà ? Trois questions au plus, sans faute, suffisent.</p>
                 ${renderButton(`Commencer par «\u00a0${names[0]}\u00a0»`, 'startMissing')}
-                ${renderButton('Passer le mini-test', 'startSkip', 'alt')}
+                ${renderButton('Je sais déjà', 'startSkip', 'alt')}
             </div>`;
     }
 
@@ -191,14 +206,14 @@ class PathLesson extends Component {
     }
 
     /**
-     * Démarre le mini-test.
+     * Pose les questions qui permettent de passer des étapes.
      *
+     * @param {HTMLElement} button Bouton touché. Sans étape, on vise celle que l'on a demandée.
      * @return {void}
      */
-    startSkip() {
-        startInstead(WORK_KINDS.SERIES, () =>
-            startSkipTest(this.getAttribute('sheet'), this.state.askedKey),
-        );
+    startSkip(button) {
+        const key = button.dataset.step || this.state.askedKey;
+        startInstead(WORK_KINDS.SERIES, () => startSkipTest(this.getAttribute('sheet'), key));
     }
 }
 

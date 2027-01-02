@@ -6,6 +6,7 @@
  */
 
 import * as display from './math/display.js';
+import * as richText from './math/rich-text.js';
 import * as solution from './math/solution.js';
 import * as appInfo from './content/app-info.js';
 import * as chapters from './content/chapters.js';
@@ -23,6 +24,8 @@ import * as registry from './exercises/registry.js';
 import * as backup from './learning/backup.js';
 import * as exam from './learning/exam.js';
 import * as freeSeries from './learning/free-series.js';
+import * as chapterCheck from './learning/chapter-check.js';
+import * as lessonSteps from './learning/lesson-steps.js';
 import * as path from './learning/path.js';
 import * as pathDiagnosis from './learning/path-diagnosis.js';
 import * as pathSeries from './learning/path-series.js';
@@ -48,15 +51,18 @@ export function exposeForTests() {
     window.matthieu = {
         ...appInfo,
         ...backup,
+        ...chapterCheck,
         ...chapters,
         ...constants,
         ...dates,
         ...display,
+        ...richText,
         ...exam,
         ...exercises,
         ...filters,
         ...formulas,
         ...freeSeries,
+        ...lessonSteps,
         ...path,
         ...pathDiagnosis,
         ...pathSeries,

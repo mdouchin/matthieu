@@ -18,7 +18,7 @@ const SEEN_RATE = 0.8;
  * Donne le niveau prouvé par un test.
  *
  * @param {Object} test Test terminé.
- * @return {string|null} Niveau, ou null si le test est raté ou si c'est un devoir blanc.
+ * @return {string|null} Niveau, ou null si le test est raté ou si c'est un devoir.
  */
 function getProvenLevel(test) {
     if (isExam(test)) {

@@ -49,7 +49,7 @@ class LevelTestResult extends ResultComponent {
      */
     describeLevel(test) {
         return test.estimate
-            ? `Niveau estimé : ${LEVEL_NAMES[test.estimate]}`
+            ? `Votre niveau : ${LEVEL_NAMES[test.estimate]}`
             : 'Bases à consolider';
     }
 

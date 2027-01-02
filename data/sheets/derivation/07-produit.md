@@ -7,7 +7,13 @@ preview: $(uv)' = u'v + uv'$
 
 # Dériver un produit
 
+> La dérivée d’un produit est-elle le produit des dérivées ? Essayons avec $x × x$ : on trouverait $1 × 1$, donc 1, alors que la dérivée de $x^2$ est $2x$. Il faut une autre règle.
+
 La dérivée d’un produit est $(uv)' = u'v + uv'$ : chaque facteur est dérivé à son tour, pendant que l’autre ne change pas.
+
+plan: 9 6 | shape: 0,0 7,0 7,9/2 0,9/2 | zone: 7,0 9,0 9,9/2 7,9/2 | zone: 0,9/2 7,9/2 7,6 0,6 | gap: 7,9/2 9,9/2 9,6 7,6 | label: 7/2,9/4 c uv | label: 7/2,0 n u | label: 0,9/4 w v | label: 8,9/4 c u′v | label: 7/2,21/4 c uv′
+
+Un rectangle de côtés $u$ et $v$ grandit. Son aire $uv$ gagne deux bandes : l’une vient de la hausse de $u$, l’autre de celle de $v$. Le petit coin est négligeable.
 
 ## La méthode
 

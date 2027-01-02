@@ -306,3 +306,16 @@ level: bases
 - wrong: on divise les deux membres par $x$
 - wrong: on prend la racine carrée des deux membres
 - note: Ensuite, on factorise : $x(x - 9) = 0$. Diviser par $x$ ferait perdre la solution 0.
+
+## fo-sd-24
+
+- sheet: puissances
+- name: Factoriser une différence de deux cubes
+- left: x^3 - a^3
+- answer: (x - a)(x^2 + ax + a^2)
+- gap: (x - a)(x^2 + … + a^2)
+- fill: ax
+- wrong: (x - a)(x^2 + a^2)
+- wrong: (x - a)(x^2 - ax + a^2)
+- wrong: (x - a)(x^2 + 2ax + a^2)
+- note: En développant, tout s’élimine, sauf $x^3$ et $-a^3$.

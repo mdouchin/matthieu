@@ -14,6 +14,16 @@
 .lvf .fc {
     padding: 6px 11px;
 }
+@media (max-width: 420px) {
+    .lvf {
+        gap: 4px;
+    }
+    .lvf .fc {
+        flex: 1 1 auto;
+        min-width: min-content;
+        padding: 6px 3px;
+    }
+}
 .lvb {
     padding: 1px 9px;
     border-radius: 9px;
@@ -50,13 +60,14 @@
 }
 .vig {
     display: grid;
+    overflow: hidden;
     place-items: center;
     min-height: 62px;
     padding: 6px;
     border-radius: 12px;
     background: var(--card);
     color: var(--link);
-    font-size: 0.98rem;
+    font-size: 0.84rem;
     font-weight: 800;
     line-height: 1.3;
     text-align: center;
@@ -115,6 +126,9 @@
     background: var(--acc);
     color: var(--accfg);
     font-weight: 600;
+}
+.idea code {
+    background: rgb(255 255 255 / 18%);
 }
 .card h3 {
     margin: 18px 0 8px;
@@ -180,9 +194,6 @@
     .gt td {
         padding: 7px 5px;
     }
-    .lvf .fc {
-        padding: 6px 8px;
-    }
     .nav .fs {
         flex-basis: 34px;
     }
@@ -218,4 +229,26 @@
 }
 .vig .figure text {
     display: none;
+}
+
+.vig .crossed {
+    margin: 0;
+    font-size: 0.72rem;
+}
+.vig .crossed th,
+.vig .crossed td {
+    min-width: 0;
+    padding: 3px 4px;
+}
+
+/* Vignette d'un programme : assez petite pour tenir en entier dans une tuile. */
+.vig .program {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.52rem;
+}
+.lvf .fc small {
+    display: block;
 }

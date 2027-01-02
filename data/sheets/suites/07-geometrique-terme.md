@@ -7,7 +7,13 @@ preview: $u_n = u_0 × q^n$
 
 # Terme de rang n d’une suite géométrique
 
+> On plie une feuille en deux : son épaisseur double à chaque pli. Et après 20 plis ? Multiplier 20 fois de suite par 2, c’est long ; une puissance le fait d’un coup.
+
 Pour aller de $u_0$ à $u_n$, on multiplie $n$ fois par la raison : $u_n = u_0 × q^n$.
+
+chain: $u_0$ ; $u_1$ ; $u_2$ ; … ; $u_n$ | × q
+
+De $u_0$ à $u_n$, il y a $n$ flèches, pour $n + 1$ termes.
 
 | On connaît | Formule |
 |---|---|
@@ -16,6 +22,8 @@ Pour aller de $u_0$ à $u_n$, on multiplie $n$ fois par la raison : $u_n = u_0 �
 | un terme $u_p$ | $u_n = u_p × q^(n-p)$ |
 
 ## Retrouver la raison
+
+chain: $u_2$ ; $u_3$ ; $u_4$ | × q
 
 De $u_2$ à $u_4$, on multiplie deux fois par $q$ : $q^2 = u_4/u_2$. Il y a deux nombres possibles, $q$ et $-q$. Si tous les termes sont positifs, on garde le nombre positif.
 

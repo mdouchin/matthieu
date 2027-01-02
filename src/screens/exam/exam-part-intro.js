@@ -7,12 +7,11 @@
 
 import { renderButton, renderHeading } from '../../components/markup.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { EXAM_PART_IDS } from '../../core/constants.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { EXAM_PARTS } from '../../learning/exam-parts.js';
+import { EXAM_PARTS, getExamSteps } from '../../learning/exam-parts.js';
 import { leaveTo } from '../../learning/running-work.js';
-import { getCurrentPartId, startExamPart } from '../../learning/exam.js';
+import { getCurrentStep, startExamPart } from '../../learning/exam.js';
 
 /** Annonce d'une partie du devoir. Le chronomètre démarre au bouton. */
 class ExamPartIntro extends Component {
@@ -22,11 +21,12 @@ class ExamPartIntro extends Component {
      * @return {string} HTML.
      */
     render() {
-        const { partIndex } = store.get('exam');
-        const { name, instructions, minutes, points } = EXAM_PARTS[getCurrentPartId()];
-        const position = `partie ${partIndex + 1} sur ${EXAM_PART_IDS.length}`;
+        const exam = store.get('exam');
+        const [partId] = getCurrentStep().partIds;
+        const { name, instructions, minutes, points } = EXAM_PARTS[partId];
+        const position = `partie ${exam.partIndex + 1} sur ${getExamSteps(exam).length}`;
         return `
-            ${renderHeading(`Devoir blanc · ${position}`, name)}
+            ${renderHeading(`Devoir · ${position}`, name)}
             <p>${instructions}</p>
             <p><b>${minutes} minutes, ${points} points.</b> Le chronomètre démarre quand vous touchez le bouton.</p>
             ${renderButton('Commencer', 'start')}

@@ -13,20 +13,15 @@ import { LEVELS, SERIES_KINDS } from '../core/constants.js';
 import { shuffle } from '../core/random.js';
 import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
-import {
-    getLessonStep,
-    LESSON_STEPS,
-    listChecks,
-    listSkippedSteps,
-    STEP_TEXTS,
-    validateSteps,
-} from './path.js';
+import { listSkippedSteps, validateSteps } from './path.js';
+import { listChecks } from './chapter-check.js';
+import { getLessonStep, LESSON_STEPS, STEP_TEXTS } from './lesson-steps.js';
 import { PATH_MODES } from './path-diagnosis.js';
 import { planRetries, planStep, referToFormula, referToGap } from './path-plans.js';
 import { beginSeries, leaveQuestions, registerSeriesKind, showExercise } from './series.js';
 
 /** Questions d'un mini-test. */
-const SKIP_LENGTH = 3;
+export const SKIP_LENGTH = 3;
 
 /** Erreurs après lesquelles on vérifie si la formule est sue. */
 const MISTAKES_BEFORE_PROBE = 2;
@@ -69,7 +64,7 @@ export function startStep(sheetId, stepKey) {
  * Mélange les exercices d'une étape à sauter. Dans « S'exercer », une question vient de chaque
  * niveau, les plus dures en dernier : le test vérifie surtout que l'on sait les méthodes.
  *
- * @param {import('./path.js').LessonStep} step Étape sautée.
+ * @param {import('./lesson-steps.js').LessonStep} step Étape sautée.
  * @return {string[][]} Listes de repères, où l'on prend tour à tour.
  */
 function createSkipPools({ key, exercises }) {
@@ -215,9 +210,9 @@ function onAnswer({ isCorrect }, exercise) {
 function getLabel() {
     const { mode, sheetId, stepKey, chapter } = store.get('series').path;
     if (mode === PATH_MODES.CHECK) {
-        return `Bilan de départ · ${getChapter(chapter).name}`;
+        return `Suis-je prêt ? · ${getChapter(chapter).name}`;
     }
-    const name = mode === PATH_MODES.SKIP ? 'Mini-test' : STEP_TEXTS[stepKey].name;
+    const name = mode === PATH_MODES.SKIP ? 'Je sais déjà' : STEP_TEXTS[stepKey].name;
     return `${name} · ${getSheet(sheetId).title}`;
 }
 

@@ -19,6 +19,7 @@ import test_home
 import test_leaving
 import test_offline
 import test_path
+import test_settings
 from playwright.sync_api import sync_playwright
 
 import test_display
@@ -41,6 +42,7 @@ TEST_JOBS = [
     (test_exams, {}),
     (test_storage, {}),
     (test_offline, {}),
+    (test_settings, {}),
     (test_sheets, {}),
     (test_display, {}),
 ]

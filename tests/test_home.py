@@ -56,8 +56,10 @@ def test_chapters(browser, check):
     page = browser.open(width=320)
     rows = page.locator(".chrow").count()
     text = read_card(page)
-    is_listed = rows == 5 and all(x in text for x in ("1 / 13", "Le taux de variation", "À venir"))
-    is_calm = "À revoir" not in text and page.locator(".hrow").count() == 0
+    is_listed = rows == page.evaluate("matthieu.READY_CHAPTERS.length") and all(
+        x in text for x in ("14 leçons", "Leçon 1 · ", "Le taux de variation")
+    )
+    is_calm = "À revoir" not in text and page.locator(".hrow").count() == 1
     check(
         "accueil : les chapitres, sans rien à revoir au début, entier à 320 px",
         is_listed and is_calm and get_page_width(page) <= 320,
@@ -198,7 +200,7 @@ def test_demo(browser, check):
     page.tap(".demo [data-action=close]")
     is_closed = page.locator(".demo").count() == 0
     is_kept = page.input_value(".inp") == "x"
-    open_tab(page, "progress")
+    page.evaluate("matthieu.navigate('settings')")
     press(page, "Comment écrire une réponse")
     is_open = page.is_visible(".demo img")
     page.keyboard.press("Escape")
@@ -235,7 +237,7 @@ def test_skill_panels(browser, check):
     is_started = page.evaluate("helpers.get('series').exercise.skill === 'sd-can'")
     open_tab(page, "progress")
     is_kept = page.locator("[data-skill=sd-can]").is_visible()
-    has_total = f"· {count} /" in totals[0]
+    has_total = f"· {count} sur" in totals[0]
     check(
         "progrès par compétence : volets fermés, total du chapitre, volet gardé ouvert",
         is_closed and has_total and is_started and is_kept and width <= 320,

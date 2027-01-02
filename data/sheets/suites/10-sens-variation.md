@@ -7,7 +7,11 @@ preview: $u_(n+1) - u_n$
 
 # Sens de variation d’une suite
 
+> Une suite augmente-t-elle, ou diminue-t-elle ? Quelques termes donnent une idée, pas une certitude. Il faut comparer chaque terme au suivant, quel que soit le rang.
+
 Une suite est *croissante* si chaque terme est plus petit que le suivant, ou égal : $u_(n+1) ≥ u_n$ pour tout $n$. Elle est *décroissante* si $u_(n+1) ≤ u_n$ pour tout $n$.
+
+group: cloud: 1 ; 2 ; 3 ; 4 | y: 0..5 => croissante // cloud: 4 ; 2 ; 1 ; 0.5 | y: 0..5 => décroissante // cloud: 3 ; -2 ; 1.3 ; -0.9 | y: -3..4 => ni l’une ni l’autre
 
 | Suite | Croissante si | Décroissante si |
 |---|---|---|

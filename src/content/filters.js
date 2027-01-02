@@ -12,7 +12,7 @@ import { getSheetExercises, SHEETS } from './sheets.js';
 import { getGroupTitle, SKILL_GROUPS, SKILL_NAMES } from './skills.js';
 
 /** Critères de choix : champ de l'exercice → noms des valeurs possibles. */
-export const FILTER_VALUES = {
+const FILTER_VALUES = {
     chapter: Object.fromEntries(READY_CHAPTERS.map(({ id, name }) => [id, name])),
     sheet: Object.fromEntries(SHEETS.map(({ id, title }) => [id, title])),
     level: LEVEL_LABELS,

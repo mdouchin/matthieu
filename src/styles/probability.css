@@ -65,3 +65,23 @@
     color: var(--link);
     font-weight: 800;
 }
+
+/* loi d'une variable aléatoire : le pivot est l'espérance, la double flèche l'écart type */
+.chart .pivot {
+    fill: var(--second);
+}
+.chart .mean-line {
+    stroke: var(--second);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+}
+.chart .mean-line ~ text {
+    stroke: var(--card);
+    stroke-width: 4;
+    paint-order: stroke;
+}
+.chart .spread {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.8;
+}

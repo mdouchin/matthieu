@@ -7,7 +7,13 @@ preview: $(x - x_1)(x - x_2)$
 
 # Racines et forme factorisée
 
+> Où un ballon retombe-t-il ? Là où sa hauteur vaut 0. Beaucoup de questions demandent ainsi quand une fonction s’annule.
+
 Une racine de $f$ est un nombre qui annule $f$ : une solution de $f(x) = 0$. La forme factorisée $a(x - x_1)(x - x_2)$ montre les racines $x_1$ et $x_2$.
+
+curve: 1/2(x - 1)(x - 5) | x: -1..7 | y: -3..4 | points: (1 ; 0) (5 ; 0) (3 ; 0) | names: nw x₁ ; ne x₂ ; ne α | axis: 3
+
+Les racines sont les abscisses des points où la courbe coupe l’axe horizontal.
 
 - Un produit est nul si et seulement si l’un de ses facteurs est nul.
 - Si $f$ s’annule en $x_1$ et en $x_2$, alors $f(x) = a(x - x_1)(x - x_2)$, pour un certain nombre $a$.

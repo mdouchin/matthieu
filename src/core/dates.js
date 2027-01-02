@@ -46,6 +46,9 @@ export function formatShortDate(date) {
  * @return {string} Par exemple « 1:05 ».
  */
 export function formatDuration(seconds) {
-    const remainder = String(Math.floor(seconds % 60)).padStart(2, '0');
-    return `${Math.floor(seconds / 60)}:${remainder}`;
+    const pad = (value) => String(Math.floor(value)).padStart(2, '0');
+    const [hours, minutes] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60];
+    return hours
+        ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}`
+        : `${minutes}:${pad(seconds % 60)}`;
 }

@@ -8,7 +8,10 @@
 import { Component, defineComponent } from '../core/component.js';
 import { showToast } from '../core/notifications.js';
 
-/** Bouton « Plein écran », absent si le navigateur ne le permet pas (iPhone, par exemple). */
+/**
+ * Bouton « Plein écran », absent si le navigateur ne le permet pas (iPhone, par exemple) :
+ * <m-fullscreen-button></m-fullscreen-button>.
+ */
 class FullscreenButton extends Component {
     /**
      * Suit les entrées et sorties du plein écran, y compris au clavier.

@@ -287,3 +287,53 @@ level: bases
 - wrong: ils sont tous à la même hauteur
 - wrong: ils se rapprochent de l’axe horizontal
 - note: On monte, ou on descend, du même nombre $r$ à chaque pas : c’est la pente de la droite.
+
+## fo-su-18
+
+- sheet: python-variables
+- question: Que fait la ligne `a = a + 1` en Python ?
+- answer: elle ajoute 1 à la valeur de `a`
+- wrong: elle vérifie si `a` est égal à `a + 1`
+- wrong: elle affiche `a + 1`
+- wrong: elle provoque une erreur
+- note: Python calcule à droite avec l’ancienne valeur, puis range le résultat à gauche.
+
+## fo-su-19
+
+- sheet: python-variables
+- question: Comment écrit-on $x^3$ en Python ?
+- answer: `x**3`
+- wrong: `x^3`
+- wrong: `x*3`
+- wrong: `3x`
+- note: Une étoile pour multiplier, deux étoiles pour une puissance.
+
+## fo-su-20
+
+- sheet: python-boucle
+- question: Quelles valeurs `k` prend-il dans `for k in range(5):` ?
+- answer: 0, 1, 2, 3, 4
+- wrong: 1, 2, 3, 4, 5
+- wrong: 0, 1, 2, 3, 4, 5
+- wrong: 1, 2, 3, 4
+- note: On compte à partir de 0, et 5 n’est pas atteint : il y a bien 5 tours.
+
+## fo-su-21
+
+- sheet: python-boucle
+- question: Comment reconnaît-on les lignes répétées par une boucle `for` ?
+- answer: elles sont décalées vers la droite
+- wrong: elles sont entre guillemets
+- wrong: elles contiennent toutes la lettre `k`
+- wrong: ce sont toutes les lignes jusqu’à la fin du programme
+- note: La première ligne sans décalage n’est exécutée qu’une fois, après la boucle.
+
+## fo-su-22
+
+- sheet: somme-cubes
+- question: À quoi est égale la somme $1^3 + 2^3 + ⋯ + n^3$ ?
+- answer: $(1 + 2 + ⋯ + n)^2$
+- wrong: $(1 + 2 + ⋯ + n)^3$
+- wrong: $1^2 + 2^2 + ⋯ + n^2$
+- wrong: $3(1 + 2 + ⋯ + n)$
+- note: On vérifie avec deux termes : $1^3 + 2^3 = 9$, et $(1 + 2)^2 = 9$.

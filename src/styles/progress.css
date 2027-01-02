@@ -112,3 +112,13 @@ textarea {
         transition: none !important;
     }
 }
+
+/* Volet des fiches : le nombre de fiches à droite, puis les tuiles. */
+.fold .tilesf {
+    margin: 6px 0 18px;
+}
+
+/* Réglages : un bouton suit de près les choix qui le précèdent. */
+.pick:empty {
+    display: none;
+}

@@ -6,40 +6,17 @@
  */
 
 import { joinHtml } from '../core/text.js';
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
 import { renderKeyLabel } from './keyboard-keys.js';
 
 /** Touches des opérations, les mêmes et à la même place pour toutes les réponses. */
 const OPERATOR_KEYS = ['+', '−', '×', '/', '='];
 
 /** Signes absents d'un clavier d'ordinateur. */
-const SPECIAL_KEYS = /^(?:~|P_|[a-zS]_)|[α-ω∩∪]/;
-
-/** Autres touches, et exemple, selon la sorte de réponse (voir math/answer.js). */
-const KINDS = {
-    number: { keys: ['x', 'x²', '²', '√', '(', ')', 'Δ'], example: '−3, 5/2 ou 1+√5' },
-    percent: { keys: ['(', ')', '%'], example: '−20 %' },
-    set: {
-        keys: ['x', 'x²', '²', '√', '(', ')', 'Δ', ';', '∅'],
-        example: 'x = −1 ou x = 5/2',
-    },
-    interval: {
-        keys: ['x²', '²', '√', 'Δ', ';', '∅', ']', '[', '−∞', '+∞', '∪', 'ℝ'],
-        example: ']−∞ ; 2] ∪ [5 ; +∞[',
-    },
-    expanded: { keys: ['x', 'x²', '²', '(', ')'], example: '3x² − 2x + 1' },
-    factored: { keys: ['x', 'x²', '²', '(', ')', '√'], example: '2(x − 1)(x + 3)' },
-    function: {
-        keys: ['x', 'x²', '²', '^', '√', '(', ')'],
-        example: '3x² − 1/x, ou 1/(2√x)',
-    },
-    sequence: { keys: ['n', '^', '²', '(', ')'], example: '5 + 3n, ou 2×3^n' },
-    formula: { keys: ['²', '^', '√', '(', ')'], example: 'de mémoire' },
-    line: { keys: ['x', 'y', '²', '(', ')'], example: 'y = 3x − 2' },
-    canonical: { keys: ['x', 'x²', '²', '(', ')'], example: '2(x − 1)² + 3' },
-};
+const SPECIAL_KEYS = /^(?:~|P_|[a-zS]_|e\^)|[α-ω∩∪]/;
 
 /** Touches dont le signe tapé n'est pas celui que l'on lit : x1, ~A, P_A(. */
-const LETTER_KEYS = /^(?:[a-zS]\d|[a-zS]_|~|P_)/;
+const LETTER_KEYS = /^(?:[a-zS]\d|[a-zS]_|~|P_|e\^)/;
 
 /** Nombre de touches sur une rangée, au plus. */
 const MAX_ROW_LENGTH = 6;
@@ -74,11 +51,11 @@ function renderKeys(keys, lastKey = '') {
 /**
  * Donne l'exemple écrit dans un champ vide.
  *
- * @param {string} kind Sorte de réponse (voir math/answer.js).
+ * @param {string} kind Sorte de réponse (voir math/answer-kinds.js).
  * @return {string} Exemple.
  */
 export function getPlaceholder(kind) {
-    return KINDS[kind].example;
+    return ANSWER_KINDS[kind].example;
 }
 
 /**
@@ -99,6 +76,6 @@ export function renderFieldKeys(kind, letters, hasLines) {
     return [
         shownLetters.length ? renderKeys(shownLetters) : '',
         renderKeys(OPERATOR_KEYS, nextKey),
-        ...splitKeys(KINDS[kind].keys).map((row) => renderKeys(row)),
+        ...splitKeys(ANSWER_KINDS[kind].keys).map((row) => renderKeys(row)),
     ].join('');
 }

@@ -1,5 +1,145 @@
 # Changements
 
+## 0.35.0 – 2 janvier 2027
+
+- « À savoir avant de commencer » : un aide-mémoire des formules du collège et de la seconde, en tête des fiches de cours
+- Automatismes : un thème « À savoir par cœur », avec 28 questions sur les carrés, les nombres premiers, le produit en croix, les puissances 0 et 1, et les pièges classiques
+- Le signe prime de f′ est plus visible : il ne touche plus la lettre
+
+## 0.34.0 – 2 janvier 2027
+
+- Deux leçons facultatives, « Pour aller plus loin » : la somme des cubes, et la factorisation d'une différence de puissances. Chacune a une démonstration et un problème
+
+## 0.33.1 – 2 janvier 2027
+
+- Nombre dérivé : quatre dessins montrent la sécante qui devient tangente
+- Méthode de Newton : deux dessins, un par étape
+- Menu des fiches : les vignettes ne sont plus coupées, ni leurs valeurs superposées
+
+## 0.33.0 – 2 janvier 2027
+
+- Suites numériques : deux leçons sur les bases de Python, l'une sur les variables et les calculs, l'autre sur la boucle `for`, avec 20 exercices et 4 formules
+
+## 0.32.0 – 2 janvier 2027
+
+- Les 126 leçons commencent par ce que l'on sait déjà et la question à laquelle elles répondent
+- Cercle trigonométrique : un dessin en trois étapes montre la droite des réels qui s'enroule autour du cercle
+
+## 0.31.1 – 2 janvier 2027
+
+- Plus de mention historique dans les leçons et les problèmes : seuls restent les noms des méthodes et des théorèmes
+
+## 0.31.0 – 1er janvier 2027
+
+- Trigonométrie : chaque leçon commence par ce que l'on sait déjà et la question à laquelle elle répond.
+
+## 0.30.2 – 1er janvier 2027
+
+- Réglages : toucher de nouveau la roue ramène à l'écran précédent
+
+## 0.30.1 – 1er janvier 2027
+
+- Bandeau : le plein écran est de retour en haut, sur tous les écrans
+- Réglages : le thème est tout en haut
+
+## 0.30.0 – 1er janvier 2027
+
+- S'évaluer : un écran plus court, avec l'épreuve blanche, le devoir d'un chapitre et le test. Le test porte sur tous les chapitres
+- Un mot par idée : une leçon est « terminée », un exercice est « retenu ». Le bilan de départ devient « Suis-je prêt ? », et le devoir blanc « devoir »
+- Parcours : « Je sais déjà » passe directement l'étape du moment
+- Accueil et Progrès : le nombre de leçons terminées
+
+## 0.29.0 – 1er janvier 2027
+
+- Réglages : un seul écran, ouvert par la roue du bandeau, pour le thème, la façon de répondre, le clavier, la sauvegarde et l'aide. L'onglet Progrès ne montre plus que les résultats
+- Fiches de cours : accès direct depuis l'accueil, et une liste repliée par chapitre. « Formules » et « Fiches » sont en haut de chaque parcours
+- Sauvegarde : dans un fichier, à enregistrer puis à choisir. Le texte à copier reste possible
+
+## 0.28.1 – 1er janvier 2027
+
+- Documentation : un guide pour les élèves et les professeurs, et la comparaison des leçons avec le programme officiel. « À propos » y mène, et le README ne parle plus que du code
+- Premiers pas : l'onglet Automatismes est présenté avec les autres
+
+## 0.28.0 – 1er janvier 2027
+
+- Nouveau chapitre : logique et ensembles, la partie du programme qui manquait. 12 fiches, 20 formules, 117 exercices, 6 démonstrations, 9 problèmes et un bilan de départ
+- Second degré : déplacer une courbe, de f(x) à f(x − m)
+- Dérivation : l'écriture dy/dx des physiciens
+- Suites : les algorithmes en français, avec la flèche ←
+- La méthode de Newton et les fonctions non dérivables ne sont plus annoncées comme « Pour aller plus loin » : elles sont au programme
+- Nouvelle sorte de réponse : les éléments d'un ensemble. Nouveaux diagrammes : A sans B, un seul des deux, ni l'un ni l'autre, tout sauf les deux
+
+## 0.27.2 – 1er janvier 2027
+
+- Calcul écrit : les unités sont reconnues, affichées droites, et les conversions sont vérifiées, comme 25 cm = 0,25 m. Une unité oubliée ne compte jamais comme une erreur
+
+## 0.27.1 – 1er janvier 2027
+
+- Radian : l'énoncé de la roue dit qu'elle fait plusieurs tours, et la correction donne leur nombre. La fiche l'explique avec un dessin
+
+## 0.27.0 – 1er janvier 2027
+
+- Nouveau chapitre : les variables aléatoires, d'après le programme de 2026. 11 fiches, 14 formules, 109 exercices, 6 démonstrations, 8 problèmes et un bilan de départ. Tous les chapitres du programme sont écrits
+- Nouveau dessin : la loi d'une variable aléatoire, avec l'espérance comme point d'équilibre et l'écart type
+- Correction : le code Python d'un encadré se lisait mal en mode clair, et un nombre décimal s'y écrivait avec une virgule
+- Correction : un nombre négatif dans un tableau a un vrai signe moins, et une unité reste avec son nombre
+- Code : les sortes de réponses ont une seule description (`answer-kinds.js`), l'état ne change plus que par des fonctions prévues, les gros modules sont découpés, et des tests le vérifient
+
+## 0.26.0 – 1er janvier 2027
+
+- Nouveau chapitre : la géométrie repérée, d'après le programme de 2026. 11 fiches, 14 formules, 109 exercices, 6 démonstrations, 9 problèmes et un bilan de départ
+- L'élève tape une équation de droite ou de cercle : toutes les écritures justes sont acceptées, même multipliées par un nombre
+- L'élève tape les coordonnées d'un point
+- Correction : il arrivait, rarement, qu'une épreuve blanche ne puisse pas s'ouvrir, faute de trouver des nombres
+- Correction : le clavier ne propose plus les lettres des vecteurs, comme `v` ou `n`
+- `AGENTS.md` : chaque notion est illustrée, juste après les premières phrases
+
+## 0.25.0 – 1er janvier 2027
+
+- Nouveau chapitre : le produit scalaire, d'après le programme de 2026. 11 fiches, 14 formules, 109 exercices, 6 démonstrations, 8 problèmes et un bilan de départ
+- Vecteurs, normes et angles s'écrivent comme dans un cours. Les angles en degrés sont acceptés
+- Nouvelles figures de géométrie : flèches, angles droits, cercles, et figures dans un repère
+- Deux problèmes plus longs, sans question à choix, pour l'épreuve blanche
+
+## 0.24.0 – 1er janvier 2027
+
+- Épreuve blanche, au format de l'épreuve anticipée de mathématiques de 2027 : 2 heures, 12 automatismes à taper, 3 exercices de chapitres différents. On coche les chapitres déjà vus
+- Langue : on relit sa copie avec la grille officielle, et les 2 points s'ajoutent à la note
+- Devoirs : un seul clavier affiché à la fois, et « Réussi » ou « Non réussi » au lieu d'un niveau
+
+## 0.23.0 – 1er janvier 2027
+
+- Trois leçons en Python, demandées par le programme de 2026 : les listes, les pentes des sécantes et la méthode de Monte-Carlo. 30 exercices
+- Nouveau dessin : des points lancés au hasard, pour estimer π et l'aire sous la parabole
+- Un test fait exécuter par Python les programmes des exercices et des fiches, et compare avec les réponses attendues
+
+## 0.22.0 – 1er janvier 2027
+
+- Le radian, réécrit autour d'une image : une ficelle aussi longue que le rayon, posée sur le cercle. Trois dessins
+- 26 autres fiches illustrées juste après leur idée principale : aires, chaînes de flèches, sécantes, ensembles, escalier, seuil… Sept fiches de pur calcul restent sans dessin
+- 8 fiches déjà illustrées sont améliorées : dessin en haut, exemple de la tangente accordé au dessin, vrai maximum et vrai minimum
+
+## 0.21.0 – 1er janvier 2027
+
+- Nouveau chapitre : la fonction exponentielle, d'après le programme de 2026. 11 fiches, 15 formules, 100 exercices, 6 démonstrations, 8 problèmes et un bilan de départ
+- Méthode d'Euler et approximation de e en Python. Les démonstrations des propriétés sont en approfondissement
+- On écrit e^(2x) et exp(x) : touches du clavier, calcul vérifié ligne à ligne. Recopier e^3 × e^5 au lieu de le simplifier donne un message, sans compter d'erreur
+- Un exposant tapé sans parenthèses, comme e^2x, est signalé au lieu d'être compté faux
+- Une réponse minuscule comme e^(-24) n’est plus confondue avec 0
+
+## 0.20.1 – 1er janvier 2027
+
+- Trigonométrie, relue avec le texte du programme : les fonctions cosinus et sinus, la période et la parité passent en « Pour aller plus loin », avec les équations
+- Nouvelle leçon : approcher π par la méthode d'Archimède, en Python. 10 exercices
+- Un approfondissement n'est plus jamais posé dans un test ni dans un devoir blanc, pour tous les chapitres
+
+## 0.20.0 – 1er janvier 2027
+
+- Nouveau chapitre : la trigonométrie. 10 fiches, 23 formules, 103 exercices, 6 démonstrations, 8 problèmes et un bilan de départ. Les équations sur le cercle sont présentées comme un approfondissement
+- On écrit cos, sin et π : touches du clavier, calcul vérifié ligne à ligne. Recopier cos(π/3) à la place de sa valeur donne un message, sans compter d'erreur
+- Nouveaux dessins : cercle trigonométrique, courbes graduées en multiples de π
+- Des parenthèses autour d'un quotient sont à sa hauteur, aussi pour une image comme f(1/2)
+
 ## 0.19.0 – 1er janvier 2027
 
 - Automatismes : 58 questions de plus, soit 222 sur 47 savoir-faire. Nouveaux : réunion et intersection, type d'un caractère

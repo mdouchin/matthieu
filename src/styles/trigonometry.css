@@ -1,0 +1,59 @@
+/*
+ * Cercle trigonométrique.
+ *
+ * @author Michaël Douchin
+ * @date 2027-01-01
+ * @license GPL-3.0-or-later
+ */
+
+.trig .round,
+.trig .arc,
+.trig .turn,
+.trig .level,
+.trig .drop,
+.trig .cosine,
+.trig .sine {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.trig .axis {
+    stroke-width: 1.3;
+}
+.trig .sides {
+    fill: var(--link);
+    fill-opacity: 0.14;
+    stroke: var(--link);
+    stroke-width: 2.4;
+}
+.trig .arc {
+    stroke: var(--link);
+    stroke-width: 6;
+    stroke-linecap: butt;
+}
+.trig .turn {
+    stroke: var(--link);
+    stroke-width: 2.2;
+}
+.trig .level {
+    stroke: var(--second);
+}
+.trig .drop {
+    stroke: var(--mut);
+    stroke-dasharray: 3 4;
+}
+/* Le cosinus sur l'axe horizontal, le sinus sur l'axe vertical. */
+.trig .cosine {
+    stroke: var(--link);
+    stroke-width: 4.5;
+}
+.trig .sine {
+    stroke: var(--second);
+    stroke-width: 4.5;
+}
+.trig text {
+    fill: var(--fg);
+    font-size: 13px;
+}

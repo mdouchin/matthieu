@@ -7,6 +7,8 @@ preview: $A × B = 0$
 
 # Résoudre avec un produit nul
 
+> On sait résoudre $2x - 6 = 0$. Mais dans $x^2 - 5x = 0$, la lettre $x$ apparaît deux fois, et on ne peut pas l’isoler. Comment se ramener à des équations simples ?
+
 Un produit est nul *si et seulement si* l’un au moins de ses facteurs est nul : $A × B = 0$ équivaut à $A = 0$ ou $B = 0$. Une équation difficile devient ainsi deux équations faciles.
 
 ## La méthode

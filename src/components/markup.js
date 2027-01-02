@@ -35,6 +35,17 @@ export function renderButton(label, action, variant = '') {
 }
 
 /**
+ * Affiche un lien vers un autre site.
+ *
+ * @param {string} url Adresse.
+ * @param {string} label Texte.
+ * @return {string} HTML.
+ */
+export function renderExternalLink(url, label) {
+    return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+}
+
+/**
  * Affiche un lien discret, qui disparaît une fois la réponse donnée.
  *
  * @param {string} label Texte du lien.

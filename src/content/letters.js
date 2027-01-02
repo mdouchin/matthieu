@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
 import { getChapter } from './chapters.js';
 
 /** Touches de lettres que l'on peut montrer sur une rangée. */
@@ -15,19 +16,19 @@ const FORMULA_PATTERN = /\$([^$]+)\$/g;
 
 /**
  * Signes d'une formule qui ont leur touche : probabilités conditionnelles, images, lettres avec un
- * indice comme x_1 ou u_n, événements, réunions, lettres avec ou sans prime.
+ * indice comme x_1 ou u_n, cos, sin, exp, l'exponentielle « e^ », événements, réunions, lettres avec ou sans prime.
  */
 const LETTER_PATTERN =
-    /P_~?[A-Z]\(|[A-Zfgh]'?\(|[a-zS]_(?:\d+|n|\(n[+-]\d+\))|~?[A-Z]|[∩∪]|[a-zα-ω]'?/g;
+    /(?:cos|sin|exp)(?=[(^])|e\^\(?|P_~?[A-Z]\(|[A-Zfghσ]'?\(|[a-zS]_(?:\d+|n|\(n[+-]\d+\))|~?[A-Z]|[∩∪]|[a-zα-ω]'?/g;
 
 /** Point donné par ses coordonnées, comme A(2 ; 3) : ce n'est pas une image. */
 const POINT_PATTERN = /[A-Z]\([^()]*;[^()]*\)/g;
 
+/** Vecteurs, angles, normes et cardinaux : l'élève ne les tape pas. */
+const GEOMETRY_PATTERN = /(?:vec|angle)\([^()]*\)|norm|Card/g;
+
 /** Lettres ajoutées s'il reste de la place, quand le chapitre n'a pas les siennes. */
 const DEFAULT_LETTERS = ['x1', 'x2', 'a', 'b', 'c', 'α', 'β', 'f('];
-
-/** Lettres dont on a besoin pour une sorte de réponse : une droite s'écrit y = ax + b. */
-const KIND_LETTERS = { line: ['y', 'a', 'b', 'm', 'p'] };
 
 /** Touches déjà présentes ailleurs, ou inutiles : l'ensemble des solutions S, la fonction seule. */
 const HIDDEN_KEYS = ['x', 'S', 'f', 'g'];
@@ -52,10 +53,15 @@ export function sortKeys(keys) {
  * Relève les lettres d'une formule.
  *
  * @param {string} formula Formule, sans signe $.
- * @return {string[]} Touches, comme « x1 », « f'( » ou « ~A ».
+ * @return {string[]} Touches, comme « x1 », « f'( », « cos( » ou « ~A ».
  */
 export function readLetters(formula) {
-    return (formula.match(LETTER_PATTERN) || []).map((letter) => letter.replace(/_(?=\d)/, ''));
+    return (formula.match(LETTER_PATTERN) || []).map((letter) =>
+        letter
+            .replace(/_(?=\d)/, '')
+            .replace(/^(?:cos|sin|exp)$/, '$&(')
+            .replace(/^e\^$/, 'e^('),
+    );
 }
 
 /**
@@ -66,7 +72,7 @@ export function readLetters(formula) {
  */
 function readTextLetters(text) {
     return [...text.matchAll(FORMULA_PATTERN)].flatMap(([, formula]) =>
-        readLetters(formula.replace(POINT_PATTERN, '')),
+        readLetters(formula.replace(GEOMETRY_PATTERN, '').replace(POINT_PATTERN, '')),
     );
 }
 
@@ -88,7 +94,7 @@ export function chooseLetters(question, exercise) {
         (hasEvents || !/^~?[A-Z]$/.test(key));
     const wanted = [
         ...readTextLetters(question.text),
-        ...(KIND_LETTERS[question.expect] || []),
+        ...(ANSWER_KINDS[question.expect]?.letters || []),
         ...readTextLetters(question.solution),
         ...readTextLetters(text),
         ...letters,

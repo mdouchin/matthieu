@@ -263,3 +263,33 @@ test('exemples : une ligne par égalité, sans couper une phrase ni un point', (
         assert.deepEqual(splitExample(text), lines);
     }
 });
+
+/**
+ * Ajoute les cubes d'entiers qui se suivent, un par un.
+ *
+ * @param {number} first Premier entier.
+ * @param {number} last Dernier entier.
+ * @return {number} Somme.
+ */
+function addCubes(first, last) {
+    let sum = 0;
+    for (let edge = first; edge <= last; edge += 1) {
+        sum += edge ** 3;
+    }
+    return sum;
+}
+
+test('pile de cubes : volumes recomptés un cube à la fois', () => {
+    const exercise = getExercise('su-prb-9');
+    for (let seed = 0; seed < 30; seed += 1) {
+        const { introduction = '', questions, ...rest } = drawExercise(exercise, seed);
+        const answers = questions.map(({ options }) => Number(options[0]));
+        const text = JSON.stringify([introduction, rest, questions.map((item) => item.text)]);
+        const count = Number(text.match(/On empile (\d+)/)[1]);
+        const removed = Number(text.match(/les (\d+) plus petits/)[1]);
+        const volume = Number(text.match(/volume de (\d+)/)[1]);
+        assert.equal(answers[2], addCubes(1, count));
+        assert.equal(answers[3], addCubes(removed + 1, count));
+        assert.equal(addCubes(1, answers[4]), volume);
+    }
+});

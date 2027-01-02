@@ -7,9 +7,9 @@ draw: h = 2..6 ; w = 1..7
 let: b = 2*h ; c = w^2 + 2*h*w ; n = h + w
 ---
 
-# Le carré d’Al-Khwârizmî
+# Compléter un carré avec des aires
 
-Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c}$ avec des aires. Il dessine un carré de côté $x$, et colle sur deux de ses côtés un rectangle de dimensions $x$ et ${h}$. L’aire de cette figure est $x^2 + {b}x$, donc ${c}$. Il manque un petit carré dans un coin pour former un grand carré.
+On résout l’équation $x^2 + {b}x = {c}$ avec des aires. On dessine un carré de côté $x$, et on colle sur deux de ses côtés un rectangle de dimensions $x$ et ${h}$. L’aire de cette figure est $x^2 + {b}x$, donc ${c}$. Il manque un petit carré dans un coin pour former un grand carré.
 
 ## Question
 
@@ -50,7 +50,7 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 
 ## Question
 
-- question: Il connaît maintenant le côté du grand carré et son aire. Quelle solution positive trouve-t-il ?
+- question: On connaît maintenant le côté du grand carré et son aire. Quelle solution positive trouve-t-on ?
 - expect: number
 - answer: {w}
 - wrong: {n}
@@ -63,7 +63,7 @@ Au IXe siècle, à Bagdad, Al-Khwârizmî résout l’équation $x^2 + {b}x = {c
 
 ## Question
 
-- question: Al-Khwârizmî n’utilise pas les nombres négatifs. Pourtant, deux nombres ont pour carré l’aire du grand carré. Quelle solution lui échappe ?
+- question: Une longueur n’est jamais négative. Pourtant, deux nombres ont pour carré l’aire du grand carré. Quelle solution ne se voit pas sur le dessin ?
 - expect: number
 - answer: {-n - h}
 - wrong: {-w}

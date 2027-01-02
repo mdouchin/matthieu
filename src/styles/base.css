@@ -16,6 +16,7 @@
     --okbg: #d9f5e3;
     --ko: #b3202c;
     --kobg: #ffe1e0;
+    --second: #d0480c; /* seconde couleur des dessins */
     --navh: 0px; /* place prise en bas par le menu, sur un téléphone */
     --navtop: 50px; /* place prise en haut par le menu, sur un grand écran */
     --font: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -35,6 +36,7 @@
     --okbg: #153a28;
     --ko: #ff9a94;
     --kobg: #47201f;
+    --second: #ffb08a;
     color-scheme: dark;
 }
 html {

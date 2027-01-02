@@ -1,6 +1,7 @@
 ---
 id: pb-prb-7
 level: defis
+extra: oui
 skill: pb-prb
 sheet: bernoulli
 draw: p = 2 | 3 | 4 | 6 | 7

@@ -6,13 +6,14 @@
  */
 
 import { renderChip } from '../../components/markup.js';
+import { renderRow } from '../../components/row.js';
 import { getPace } from '../../components/drill-history.js';
 import { AUTOMATISM_GROUPS, AUTOMATISM_THEMES } from '../../content/automatism-themes.js';
 import { renderThemeIcon } from '../../content/automatisms.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
-import { joinHtml } from '../../core/text.js';
+import { joinHtml, pluralize } from '../../core/text.js';
 import {
     countAcquired,
     getTodayDrill,
@@ -36,6 +37,7 @@ class AutomatismsScreen extends Component {
             ${this.renderToday()}
             <m-drill-history></m-drill-history>
             ${this.renderMode()}
+            ${renderRow('openBasics', 'À savoir avant de commencer', 'L’aide-mémoire : carrés, puissances, aires…', 'cours')}
             ${joinHtml(AUTOMATISM_GROUPS, (group) => this.renderGroup(group))}`;
     }
 
@@ -95,7 +97,7 @@ class AutomatismsScreen extends Component {
                 ${renderThemeIcon(id)}
                 <b>${name}</b>
                 <span class="lb"><i style="width:${(acquired / total) * 100}%"></i></span>
-                <small>${acquired} sur ${total} acquis</small>
+                <small>${acquired} sur ${total} ${pluralize(acquired, 'retenu')}</small>
             </button>`;
     }
 
@@ -116,6 +118,15 @@ class AutomatismsScreen extends Component {
      */
     setMode(button) {
         store.set('isTypingAutomatisms', button.dataset.value === 'type');
+    }
+
+    /**
+     * Ouvre l'aide-mémoire.
+     *
+     * @return {void}
+     */
+    openBasics() {
+        navigate('basics', { from: 'automatisms' });
     }
 
     /**

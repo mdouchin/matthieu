@@ -7,7 +7,13 @@ preview: $u_n = u_0 + nr$
 
 # Terme de rang n d’une suite arithmétique
 
+> Pour connaître le terme de rang 100, faut-il calculer tous ceux d’avant ? Non : ajouter 100 fois le même nombre revient à faire une multiplication.
+
 Pour aller de $u_0$ à $u_n$, on ajoute $n$ fois la raison : $u_n = u_0 + nr$.
+
+chain: $u_0$ ; $u_1$ ; $u_2$ ; … ; $u_n$ | + r
+
+De $u_0$ à $u_n$, il y a $n$ flèches, pour $n + 1$ termes.
 
 | On connaît | Formule |
 |---|---|

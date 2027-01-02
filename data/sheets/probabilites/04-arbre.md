@@ -7,6 +7,8 @@ preview: 'tree: A 0,3 [B 0,8 ; ~B 0,2] ; ~A 0,7 [B 0,1 ; ~B 0,9]'
 
 # Construire un arbre pondéré
 
+> Il pleut ou non, puis le bus est en retard ou non : la seconde probabilité dépend de ce qui s’est passé avant. Un dessin évite de s’y perdre.
+
 Un arbre montre des événements qui se suivent. Sur chaque branche, on écrit une probabilité ; à partir du deuxième niveau, c’est une probabilité *conditionnelle*.
 
 tree: A 0,3 [B 0,8 ; ~B 0,2] ; ~A 0,7 [B 0,1 ; ~B 0,9]

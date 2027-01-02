@@ -7,7 +7,11 @@ preview: $u_(n+1) = q × u_n$
 
 # Suite géométrique
 
+> Un prix augmente de 5 % par an. La hausse grandit chaque année, car elle porte sur un prix de plus en plus élevé. Mais on multiplie toujours par le même nombre : 1,05.
+
 Une suite est *géométrique* si on passe d’un terme au suivant en multipliant toujours par le même nombre $q$, appelé la raison : $u_(n+1) = q × u_n$.
+
+chain: 3 ; 6 ; 12 ; 24 | × 2
 
 - Si les termes ne sont pas nuls, la raison est le quotient de deux termes qui se suivent : $q = u_(n+1)/u_n$.
 - Une évolution de $t$ % à chaque étape donne une suite géométrique de raison $1 + t/100$ pour une hausse, $1 - t/100$ pour une baisse.

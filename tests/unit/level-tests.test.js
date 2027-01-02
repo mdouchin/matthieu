@@ -1,5 +1,5 @@
 /**
- * @file Tests des tests de niveau et du devoir blanc : composition et note.
+ * @file Tests des tests de niveau et du devoir : composition et note.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -57,6 +57,26 @@ test('test d’un seul chapitre', () => {
     }
 });
 
+test('approfondissements : signalés, et jamais dans un test ni dans un devoir', () => {
+    const isExtra = (reference) => Boolean(getExercise(reference).isExtra);
+    for (const id of ['tr-equ-01', 'tr-fon-04', 'tr-log-04', 'sd-som-04', 'su-prb-6']) {
+        assert.ok(isExtra(id), `${id} : un approfondissement`);
+    }
+    for (const id of ['tr-ass-04', 'tr-alg-01', 'va-prb-7', 'de-dem-4']) {
+        assert.ok(!isExtra(id), `${id} : au programme`);
+    }
+    for (let count = 0; count < 30; count++) {
+        for (const chapter of ['trigonometrie', 'suites', 'second-degre', 'probabilites']) {
+            const questions = [...LEVELS, ALL_LEVELS].flatMap((level) => buildTest(level, chapter));
+            startExam(chapter);
+            const inExam = Object.values(store.get('exam').exerciseIds).flat();
+            const extras = [...questions.map(({ id }) => id), ...inExam].filter(isExtra);
+            assert.deepEqual(extras, [], chapter);
+        }
+    }
+    store.set('exam', null);
+});
+
 test('note sur 20 et détail par groupe', () => {
     let position = 0;
     const finished = createFinishedTest('methodes', () => position++ > 0);
@@ -81,7 +101,7 @@ test('test général : dernier niveau réussi sans interruption', () => {
     assert.equal(estimate('methodes', 'defis'), null);
 });
 
-test('devoir blanc : réponses choisies et tapées, barème de 6 et 14 points', () => {
+test('devoir : réponses choisies et tapées, barème de 6 et 14 points', () => {
     startExam('second-degre');
     const { exerciseIds } = store.get('exam');
     const answers = {};

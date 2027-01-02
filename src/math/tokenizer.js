@@ -5,9 +5,12 @@
  * @license GPL-3.0-or-later
  */
 
+import { UNIT_MARK } from './units.js';
+
 /**
  * @typedef {Object} Token Morceau de formule.
- * @property {string} type 'number', 'name', 'word', 'operator' ou 'symbol'.
+ * @property {string} type 'number', 'vector', 'angle', 'norm', 'function', 'name', 'word',
+ *     'operator' ou 'symbol'.
  * @property {string} text Texte.
  */
 
@@ -23,15 +26,17 @@ const SUBSCRIPT_TEXTS = '0123456789n+-';
 const REPLACEMENTS = [
     [/\bsqrt\b|racine/gi, '√'],
     [/\binf(?:ini)?\b/gi, '∞'],
-    [/\bpi\b/g, 'π'],
+    [/(^|[^a-zA-Z])pi(?![a-zA-Z])/g, '$1π'],
     [/<=/g, '≤'],
     [/>=/g, '≥'],
     [/!=/g, '≠'],
     [/inter/gi, '∩'],
     [/U/g, '∪'], // avant « non A » : dans AUB, A ne serait pas un mot seul
     [/\bnon ([A-Z])\b/g, '~$1'],
+    [/\s*degrés?(?![a-z])/gi, '°'],
     [/²/g, '^2'],
     [/³/g, '^3'],
+    [/(cos|sin)(\^\d)?\s*([xα])(?!\s*[/^(√]|\w)/g, '$1$2($3)'], // « cos x » ; « cos x/2 » serait ambigu
     [/[*·⋅]/g, '×'],
     [/[−–]/g, '-'],
     [/[\u00a0\u202f]/g, ' '],
@@ -41,13 +46,30 @@ const REPLACEMENTS = [
 /** Fonctions qui servent aux calculs des énoncés ; elles ne s'affichent jamais. */
 const WORDS = ['abs', 'gcd', 'isSquare', 'max', 'min', 'round', 'sign'];
 
+/** Point du produit scalaire, dans data/ : « vec(u) • vec(v) ». Entre deux nombres, · veut dire ×. */
+export const DOT = '•';
+
+/** Fonctions trigonométriques. */
+export const TRIGONOMETRIC_NAMES = ['cos', 'sin'];
+
+/** Fonctions dont le nom a plusieurs lettres, toujours suivies de parenthèses. */
+export const NAMED_FUNCTIONS = [...TRIGONOMETRIC_NAMES, 'exp', 'Card'];
+
 /** Sortes de morceaux, dans l'ordre où on les cherche. */
 const TOKEN_PATTERNS = [
-    ['number', /^\d+(?:[.,]\d+)?/],
+    ['number', new RegExp(`^\\d+(?:[.,]\\d+)?(?:°|${UNIT_MARK})?`)],
+    ['vector', /^vec\((?:[a-z0]'?|(?:[A-ZΩ]'?){2})\)/],
+    ['angle', /^angle\([A-Z]{3}\)/],
     ['word', new RegExp(`^(?:${WORDS.join('|')})(?=\\()`)],
-    ['name', /^(?:\+∞|~[A-Z]|P_~?[A-Z]|[a-zA-Zα-ωΑ-ΩΔ∞ℝ∅…⋯](?:_(?:\d+|[a-zA-Z]|\([^()]*\)))?'?)/],
-    ['operator', /^[-+±×/^()√']/],
-    ['symbol', /^(?:\\[{}]|[=<>≤≥≠≈∈∉⇔⇒;[\]∪∩|↦:%↗↘])/],
+    ['norm', /^norm(?=\()/],
+    ['event', /^event(?=\()/],
+    ['function', new RegExp(`^(?:${NAMED_FUNCTIONS.join('|')})(?![a-zA-Z])`)],
+    [
+        'name',
+        /^(?:\+∞|~[A-Z]|P_~?[A-Z]|𝔻|[a-zA-Zα-ωΑ-ΩΔ∞ℕℤℚℝ∅…⋯](?:_(?:\d+|[a-zA-Z]|\([^()]*\)))?'?)/,
+    ],
+    ['operator', /^[-+±×•/^()√']/],
+    ['symbol', /^(?:\\[{}]|[=<>≤≥≠≈∈∉⊂⊄∖⇔⇒;[\]∪∩|↦:%↗↘])/],
 ];
 
 /** Formule que l'on ne sait pas lire. */

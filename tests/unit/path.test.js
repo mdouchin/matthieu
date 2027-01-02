@@ -24,15 +24,14 @@ import { referToGap } from '../../src/learning/path-plans.js';
 import { diagnose } from '../../src/learning/path-diagnosis.js';
 import { startCheck, startSkipTest, startStep } from '../../src/learning/path-series.js';
 import {
-    getCheckResults,
-    getLessonStep,
-    getLessonSteps,
+    countFinishedLessons,
     getStepStatus,
-    LESSON_STEPS,
     listPendingSteps,
     listSkippedSteps,
     updateLesson,
 } from '../../src/learning/path.js';
+import { getCheckResults } from '../../src/learning/chapter-check.js';
+import { getLessonStep, getLessonSteps, LESSON_STEPS } from '../../src/learning/lesson-steps.js';
 import { hasBeenSeen, recordAnswer } from '../../src/learning/progress.js';
 import { answerQuestion, showNextQuestion } from '../../src/learning/series.js';
 import { checkAnswer } from '../../src/math/answer.js';
@@ -291,4 +290,21 @@ test('problèmes d’une leçon : deux réussis suffisent, un seul non', () => {
     recordAnswer(step.exercises[1], true);
     updateLesson(id);
     assert.ok(!isPending());
+});
+
+test('leçons terminées : toutes les étapes validées, même devenues fragiles', () => {
+    const [first, second] = SHEETS;
+    const keys = getLessonSteps(first.id).map(({ key }) => key);
+    assert.equal(countFinishedLessons(SHEETS), 0);
+    store.patch('path', { [first.id]: keys.slice(0, -1), [second.id]: [LESSON_STEPS.READ] });
+    assert.equal(countFinishedLessons(SHEETS), 0, 'il manque une étape');
+    store.patch('path', { [first.id]: keys });
+    assert.equal(countFinishedLessons(SHEETS), 1);
+    const step = getLessonStep(first.id, LESSON_STEPS.TRAIN);
+    step.exercises.forEach((exercise) => {
+        recordAnswer(exercise, true);
+        recordAnswer(exercise, false);
+    });
+    assert.equal(getStatus(first.id, LESSON_STEPS.TRAIN), 'fragile');
+    assert.equal(countFinishedLessons(SHEETS), 1, 'une étape fragile compte encore');
 });

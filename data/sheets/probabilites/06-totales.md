@@ -7,6 +7,8 @@ preview: $P(B) = P(A ∩ B) + P(~A ∩ B)$
 
 # Formule des probabilités totales
 
+> On peut arriver en retard en bus, ou en retard à vélo. Pour connaître la probabilité d’être en retard, il faut compter *toutes* les façons de l’être.
+
 Pour trouver $P(B)$, on *additionne tous les chemins* qui mènent à $B$ : $P(B) = P(A ∩ B) + P(~A ∩ B)$.
 
 tree: A* 0,3 [B* 0,8 ; ~B 0,2] ; ~A* 0,7 [B* 0,1 ; ~B 0,9]

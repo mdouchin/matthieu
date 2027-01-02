@@ -29,6 +29,7 @@
 .modes {
     align-items: center;
     justify-content: center;
+    margin-bottom: 14px;
 }
 .themes {
     display: grid;

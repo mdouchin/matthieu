@@ -10,7 +10,8 @@ import { test } from 'node:test';
 import { createRandom } from '../../src/core/random.js';
 import { isRightAnswer } from '../../src/learning/scoring.js';
 import { checkAnswer } from '../../src/math/answer.js';
-import { renderFormula, renderText, writeFormula } from '../../src/math/display.js';
+import { renderFormula, writeFormula } from '../../src/math/display.js';
+import { renderText } from '../../src/math/rich-text.js';
 import { evaluateText, isTrue } from '../../src/math/evaluate.js';
 import { readCurves } from '../../src/math/curve.js';
 import { renderFigure } from '../../src/math/figure.js';
@@ -246,4 +247,20 @@ test('fonctions et droites : toute écriture d’une dérivée, équation rédui
     assert.equal(checkAnswer('line', 'y = 9 + 6(x - 3)', '6x - 9'), 'otherForm');
     assert.equal(writeFormula("(uv)' = u'v + uv'"), "(uv)' = u'v + uv'");
     assert.equal(writeFormula('x^(n-1)'), 'x^(n - 1)');
+});
+
+test('condition rarement remplie : un tirage est toujours trouvé', () => {
+    const template = { draw: 'a = 1..40 ; b = 1..40', where: 'a = 7 ; b = 9' };
+    for (let seed = 1; seed <= 5; seed++) {
+        const values = drawTemplate(template, createRandom(seed), (drawn) => drawn);
+        assert.deepEqual(values, { a: 7, b: 9 });
+    }
+});
+
+test('signe prime : écrit à part, hors de l’italique, une seule fois', () => {
+    for (const text of ["f'(x)", "(uv)'", "u'v", "vec(u')"]) {
+        const html = renderFormula(text);
+        assert.equal(html.match(/<span class="prime">′<\/span>/g).length, 1, text);
+        assert.doesNotMatch(html, /<i>[^<]*′/, text);
+    }
 });

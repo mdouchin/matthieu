@@ -5,7 +5,9 @@ skills: de-dem
 preview: 'curve: abs(x) - 1 | x: -3..3 | y: -2..3'
 ---
 
-# Pour aller plus loin : quand la dérivée n’existe pas
+# Quand la dérivée n’existe pas
+
+> Une courbe peut faire un angle. Quelle pente lui donner à cet endroit : celle de gauche, ou celle de droite ? Il n’y a pas de bonne réponse.
 
 Une fonction peut être définie en $a$ sans y être dérivable. C’est le cas si le taux de variation ne tend pas vers un seul nombre quand $h$ tend vers 0.
 

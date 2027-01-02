@@ -14,8 +14,9 @@
  */
 
 /**
- * Groupes de thèmes, dans l'ordre d'affichage. Le premier suit la liste officielle des automatismes
- * évaluables à l'épreuve anticipée (Bulletin officiel n° 24 du 12 juin 2025).
+ * Groupes de thèmes, dans l'ordre d'affichage. Le premier suit la partie « Automatismes » du programme
+ * de première (Bulletin officiel n° 14 du 2 avril 2026), et reprend des automatismes de seconde, qu'il
+ * demande d'entretenir.
  */
 export const AUTOMATISM_GROUPS = [
     { id: 'bac', name: 'À l’épreuve du bac' },
@@ -71,6 +72,12 @@ export const AUTOMATISM_THEMES = [
         name: 'Géométrie et mesures',
         group: 'plus',
         icon: 'M4 20V5l15 15zM4 16h4v4',
+    },
+    {
+        id: 'bases',
+        name: 'À savoir par cœur',
+        group: 'plus',
+        icon: 'M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3',
     },
     {
         id: 'algorithmique',

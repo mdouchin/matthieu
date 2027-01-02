@@ -1,11 +1,11 @@
 /**
- * @file Programme en Python affiché dans un énoncé.
+ * @file Programme en Python, ou algorithme en français, affiché dans un énoncé.
  * @author Michaël Douchin
  * @date 2026-12-31
  * @license GPL-3.0-or-later
  */
 
-import { escapeHtml } from '../core/text.js';
+import { escapeHtml, writePythonNumbers } from '../core/text.js';
 
 const PROGRAM_PREFIX = 'code:';
 
@@ -13,6 +13,9 @@ const PROGRAM_PREFIX = 'code:';
 const INDENT_PATTERN = /→ ?/g;
 
 const INDENT = '    ';
+
+/** Affectation d'un algorithme écrit en français : « u ← 2 ». Python n'a pas ce signe. */
+const NATURAL_SIGN = '←';
 
 /**
  * Affiche un programme.
@@ -25,7 +28,7 @@ export function renderProgram(text) {
     const lines = text
         .replace(PROGRAM_PREFIX, '')
         .split('|')
-        .map((line) => line.trim().replace(INDENT_PATTERN, INDENT))
-        .map((line) => line.replace(/(\d),(\d)/g, '$1.$2'));
-    return `<pre class="program" role="img" aria-label="Programme en Python">${escapeHtml(lines.join('\n'))}</pre>`;
+        .map((line) => writePythonNumbers(line.trim().replace(INDENT_PATTERN, INDENT)));
+    const label = text.includes(NATURAL_SIGN) ? 'Algorithme' : 'Programme en Python';
+    return `<pre class="program" role="img" aria-label="${label}">${escapeHtml(lines.join('\n'))}</pre>`;
 }

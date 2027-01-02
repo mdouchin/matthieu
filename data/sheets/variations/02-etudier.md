@@ -2,10 +2,12 @@
 id: etudier
 level: bases
 skills: va-tab
-preview: 'table: -∞ ; 1 ; 3 ; +∞ | + - + | ↗ 4 ↘ 0 ↗'
+preview: ↗ 4 ↘ 0 ↗
 ---
 
 # Étudier une fonction
+
+> Quand une fonction augmente-t-elle, et quand diminue-t-elle ? On veut une réponse complète, lisible d’un coup d’œil, sans tracer la courbe.
 
 Pour étudier les variations d’une fonction, on dérive, on cherche le signe de la dérivée, puis on dresse un tableau : une ligne pour $x$, une pour $f'(x)$, une pour $f(x)$.
 

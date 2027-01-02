@@ -5,8 +5,10 @@
  * @license GPL-3.0-or-later
  */
 
-import { renderFormula, renderText, writeFormula } from './display.js';
+import { renderFormula, writeFormula } from './display.js';
+import { renderText } from './rich-text.js';
 import { isFigure, renderFigure } from './figure.js';
+import { splitMembers } from './members.js';
 
 /** Au-delà, le membre de gauche a sa propre ligne, et les suivants viennent dessous. */
 const MAX_LEFT_LENGTH = 14;
@@ -24,7 +26,7 @@ const FORMULA_PATTERN = /^\$([^$]+)\$$/;
  * @return {string[]} Membres, dans l'ordre.
  */
 export function splitEqualities(formula) {
-    const members = formula.split('=').map((member) => member.trim());
+    const members = splitMembers(formula);
     return members.filter(
         (member, index) => !index || writeFormula(member) !== writeFormula(members[index - 1]),
     );

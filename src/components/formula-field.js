@@ -9,16 +9,15 @@ import { defineComponent } from '../core/component.js';
 import { getInputMode, usesAppKeyboard } from '../core/keyboard-choice.js';
 import { store } from '../core/state.js';
 import { escapeHtml } from '../core/text.js';
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
 import { checkAnswer } from '../math/answer.js';
 import { ANSWER_STATUS, readSet } from '../math/number-sets.js';
 import { checkLines, findStepName, getWorkAnswer } from '../math/work.js';
 import { AnswerField } from './answer-field.js';
 import {
     DRAFT_ADVICE,
-    FORM_MESSAGES,
     MESSAGES,
     NO_ANSWER_MESSAGE,
-    SET_ADVICE,
     SINGLE_MESSAGE,
     WORK_ADVICE,
 } from './answer-messages.js';
@@ -33,9 +32,9 @@ const READING_SHARE = 0.5;
  * Champ où taper une réponse, avec un aperçu et des touches pour les signes absents du clavier.
  *
  * Props : `kind` (sorte de réponse), `value` (texte de départ), `onInput`, qui reçoit chaque saisie,
- * `question` (énoncé), `letters` (lettres utiles), `expected` (réponse attendue), et celles
- * d'AnswerField. Pour écrire un calcul ligne à ligne : `work`, objet `{ lines, current }` où le
- * champ retient ce qui est écrit, et `isSingleLine` pour une réponse de tête, sur une ligne.
+ * `question` (énoncé), `letters` (lettres utiles), `units` (unités possibles), `expected` (réponse attendue), et celles
+ * d'AnswerField. Pour écrire un calcul ligne à ligne : `work` (voir math/work.js), `onWork`, qui
+ * reçoit ce qui change dans ce calcul, et `isSingleLine` pour une réponse de tête, sur une ligne.
  */
 class FormulaField extends AnswerField {
     state = { answer: '', message: '', isLocked: false, editedLine: -1, warnedLine: '' };
@@ -77,7 +76,7 @@ class FormulaField extends AnswerField {
      * @return {void}
      */
     setProps(props) {
-        this.state = { ...this.state, answer: props.work?.current || props.value || '' };
+        this.keepState({ answer: props.work?.current || props.value || '' });
         super.setProps(props);
     }
 
@@ -104,7 +103,7 @@ class FormulaField extends AnswerField {
                 placeholder="${getPlaceholder(kind)}"
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                 data-on-input="updatePreview" value="${escapeHtml(answer)}">
-            <p class="preview" data-visible aria-live="polite">${renderPreview(answer)}</p>
+            <p class="preview" data-visible aria-live="polite">${renderPreview(answer, this.props.units)}</p>
             ${renderKeyboardLink()}
             ${message ? `<p class="advice" data-visible role="status">${message}</p>` : ''}
             ${renderFieldKeys(kind, letters, hasLines)}
@@ -121,14 +120,18 @@ class FormulaField extends AnswerField {
         const { work, onSubmit } = this.props;
         const { isLocked, editedLine } = this.state;
         if (!work.lines.length) {
-            const answerAdvice = this.props.kind === 'set' ? SET_ADVICE : WORK_ADVICE;
+            const answerAdvice = ANSWER_KINDS[this.props.kind]?.guide || WORK_ADVICE;
             const advice = onSubmit ? answerAdvice : DRAFT_ADVICE;
             return isLocked || !this.hasLines()
                 ? ''
                 : `<p class="small" data-before-answer>${advice}${onSubmit ? ' <m-demo-link></m-demo-link>' : ''}</p>`;
         }
         const checks = checkLines(work.lines, this.props);
-        return renderWork(work.lines, checks, { editedLine, canEdit: !isLocked });
+        return renderWork(work.lines, checks, {
+            editedLine,
+            canEdit: !isLocked,
+            units: this.props.units,
+        });
     }
 
     /**
@@ -140,15 +143,26 @@ class FormulaField extends AnswerField {
         const { work } = this.props;
         const { editedLine } = this.state;
         const text = this.find('.inp').value.trim();
-        if (editedLine >= 0) {
-            work.lines.splice(editedLine, 1, ...(text ? [text] : []));
-        } else if (text) {
-            work.lines.push(text);
-        }
-        work.current = '';
+        const rank = editedLine >= 0 ? editedLine : work.lines.length;
+        const lines = [
+            ...work.lines.slice(0, rank),
+            ...(text ? [text] : []),
+            ...work.lines.slice(rank + 1),
+        ];
+        this.changeWork({ lines, current: '' });
         store.set('isWritingText', false); // le clavier de maths revient
-        this.state.answer = '';
-        this.state.editedLine = -1;
+        this.keepState({ answer: '', editedLine: -1 });
+    }
+
+    /**
+     * Change le calcul en cours, et prévient le parent, qui le garde.
+     *
+     * @param {Object} changes Ce qui change : `lines`, `current`.
+     * @return {void}
+     */
+    changeWork(changes) {
+        this.keepProps({ work: { ...this.props.work, ...changes } });
+        this.props.onWork(changes);
     }
 
     /**
@@ -192,15 +206,13 @@ class FormulaField extends AnswerField {
      * @return {void}
      */
     editLine(button) {
-        const { work } = this.props;
-        const editedLine = Number(button.dataset.line);
         const isReplacing = this.state.editedLine >= 0;
-        const line = work.lines[editedLine];
+        const line = this.props.work.lines[Number(button.dataset.line)];
         if (isReplacing || this.find('.inp').value.trim()) {
             this.storeLine();
         }
-        const rank = work.lines.indexOf(line);
-        work.current = line;
+        const rank = this.props.work.lines.indexOf(line);
+        this.changeWork({ current: line });
         this.setState({ answer: line, editedLine: rank, message: '' });
         this.focusEnd();
     }
@@ -249,11 +261,11 @@ class FormulaField extends AnswerField {
      */
     updatePreview() {
         const { value } = this.find('.inp');
-        this.state.answer = value;
+        this.keepState({ answer: value });
         if (this.props.work) {
-            this.props.work.current = value;
+            this.changeWork({ current: value });
         }
-        this.find('.preview').innerHTML = renderPreview(value);
+        this.find('.preview').innerHTML = renderPreview(value, this.props.units);
         if (this.props.onInput) {
             this.props.onInput(value);
         }
@@ -278,20 +290,19 @@ class FormulaField extends AnswerField {
      * @return {void}
      */
     submit() {
-        const { kind, expected, onSubmit } = this.props;
-        const { work } = this.props;
         if (this.state.editedLine >= 0) {
             this.addLine();
         }
+        const { kind, expected, onSubmit, units, work } = this.props;
         const current = this.find('.inp').value.trim();
-        const answer = getWorkAnswer(kind, work.lines, current);
+        const answer = getWorkAnswer(kind, work.lines, current, units);
         if (!answer) {
             this.setState({ message: work.lines.length || current ? NO_ANSWER_MESSAGE : '' });
             return;
         }
         const status = checkAnswer(kind, answer, expected);
         const stepMessage = status === ANSWER_STATUS.WRONG ? this.warnAboutStep(current) : '';
-        const formMessage = status === ANSWER_STATUS.OTHER_FORM ? FORM_MESSAGES[kind] : '';
+        const formMessage = status === ANSWER_STATUS.OTHER_FORM ? ANSWER_KINDS[kind].advice : '';
         const message =
             formMessage || MESSAGES[status] || stepMessage || this.warnAboutSingle(answer);
         if (!message) {
@@ -317,7 +328,7 @@ class FormulaField extends AnswerField {
         if (!name) {
             return '';
         }
-        this.state.warnedLine = line;
+        this.keepState({ warnedLine: line });
         return `Cette ligne donne ${escapeHtml(name)}. Si c’est une étape, continuez votre calcul. Si c’est votre réponse, validez de nouveau.`;
     }
 
@@ -334,7 +345,7 @@ class FormulaField extends AnswerField {
         if (kind !== 'set' || !work || isWarned || readSet(answer).length !== 1) {
             return '';
         }
-        this.state.warnedLine = answer;
+        this.keepState({ warnedLine: answer });
         return SINGLE_MESSAGE;
     }
 

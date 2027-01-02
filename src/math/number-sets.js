@@ -5,7 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
-import { areEqual, evaluate } from './evaluate.js';
+import { areEqual, evaluate, isSameValue } from './evaluate.js';
 import { parseExpression } from './parser.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
 
@@ -20,6 +20,8 @@ export const ANSWER_STATUS = {
     OTHER_FORM: 'otherForm',
     APPROXIMATE: 'approximate',
     PARENTHESES: 'parentheses',
+    NOT_COMPUTED: 'notComputed',
+    EXPONENT: 'exponent',
 };
 
 /** Écart relatif sous lequel une réponse fausse est sans doute une valeur approchée. */
@@ -31,7 +33,7 @@ export const EMPTY_SET_PATTERN =
 
 /** Début facultatif d'une réponse : « S = », « x = », « x1 = », « f(x) = », « u_n = »… */
 const PREFIX_PATTERN =
-    /^(?:S|P|Δ|[a-zαβ](?:_?\d+)?|[a-zS]_?n|[a-zS]_\([^()]*\)|S_?\d+|[a-zA-Z]'?\([xn]\))\s*(?:=|∈)\s*/;
+    /^(?:Card\([^=]*\)|S|P|Δ|[a-zαβ](?:_?\d+)?|[a-zS]_?n|[a-zS]_\([^()]*\)|S_?\d+|[a-zA-Z]'?\([xn]\))\s*(?:=|∈)\s*/;
 
 /**
  * Retire le début facultatif d'une réponse, par exemple « x = ».
@@ -50,7 +52,9 @@ export function removePrefix(text) {
  * @return {number} Valeur.
  */
 export function readNumber(text) {
-    const [, content, percent] = removePrefix(text).match(/^(.*?)(\s*%)?$/);
+    // « 60° » et « 60 degrés » répondent à une question posée en degrés
+    const number = removePrefix(text).replace(/°$/, '');
+    const [, content, percent] = number.match(/^(.*?)(\s*%)?$/);
     const value = evaluate(parseExpression(content)) / (percent ? 100 : 1);
     if (Number.isNaN(value)) {
         throw new FormulaError('ce calcul n’a pas de résultat');
@@ -85,7 +89,7 @@ export function readSet(text) {
  * @return {string} Résultat (voir ANSWER_STATUS).
  */
 export function compareNumbers(given, expected) {
-    if (areEqual(given, expected)) {
+    if (isSameValue(given, expected)) {
         return ANSWER_STATUS.CORRECT;
     }
     const isClose =

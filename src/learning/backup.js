@@ -12,7 +12,7 @@ import { cleanTests } from '../core/test-history.js';
 import { getExercise } from '../content/exercises.js';
 import { getSheet } from '../content/sheets.js';
 import { getTotalCounts } from './journal.js';
-import { LESSON_STEPS, OLD_APPLY_STEP } from './path.js';
+import { LESSON_STEPS, OLD_APPLY_STEP } from './lesson-steps.js';
 import { clearSeries } from './series.js';
 
 /** Marque des sauvegardes. Ne pas la changer : elle permet de relire les anciennes. */

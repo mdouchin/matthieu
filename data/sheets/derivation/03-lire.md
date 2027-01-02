@@ -7,6 +7,8 @@ preview: 'curve: 1/2x^2 - 1 & x - 1.5 | x: -3..3 | y: -3..3 | points: (1 ; -0.5)
 
 # Lire un nombre dérivé sur une courbe
 
+> On n’a pas toujours la formule d’une fonction : parfois, on n’a que sa courbe. Peut-on y lire à quelle vitesse elle monte ou descend en un point ?
+
 Le nombre dérivé $f'(a)$ est la pente de la tangente au point d’abscisse $a$. Pour le lire, on avance de 1 sur la tangente et on regarde de combien elle monte ou descend.
 
 curve: 1/2(x - 1)^2 + 2(x - 1) + 1 & 2x - 1 | x: -4..4 | y: -4..4 | points: (1 ; 1) | numbers

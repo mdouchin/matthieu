@@ -7,7 +7,11 @@ preview: $P(~A) = 1 - P(A)$
 
 # Événements : contraire, « et », « ou »
 
+> « Il pleut et il y a du vent », « il ne pleut pas » : on combine souvent plusieurs événements. Avant de calculer une probabilité, il faut les décrire sans ambiguïté.
+
 L’événement contraire $~A$ se réalise quand $A$ ne se réalise pas. $A ∩ B$ veut dire « $A$ *et* $B$ » ; $A ∪ B$ veut dire « $A$ *ou* $B$, ou les deux ».
+
+group: sets: not => $~A$ : tout, sauf $A$ // sets: inter => $A ∩ B$ : la partie commune // sets: union => $A ∪ B$ : les deux réunis
 
 | Événement | Se lit | Probabilité |
 |---|---|---|

@@ -24,6 +24,7 @@ import {
     writeTable,
 } from '../math/table.js';
 import { AnswerField } from './answer-field.js';
+import { findConstant } from './keyboard-keys.js';
 import { renderKeyboardLink } from './markup.js';
 
 /** Signes utiles, absents de certains claviers de téléphone. */
@@ -58,7 +59,7 @@ class VariationTableField extends AnswerField {
      * @return {void}
      */
     setProps(props) {
-        this.state = { ...this.state, table: this.createStart(props) };
+        this.keepState({ table: this.createStart(props) });
         super.setProps(props);
     }
 
@@ -93,6 +94,7 @@ class VariationTableField extends AnswerField {
      */
     render() {
         const { table, message, isLocked } = this.state;
+        const { letters = [] } = this.props;
         if (!table || isLocked) {
             return '';
         }
@@ -109,7 +111,7 @@ class VariationTableField extends AnswerField {
             value: (text, index) => this.renderCell('values', text, index),
         });
         const keys = joinHtml(
-            KEYS,
+            [...KEYS, findConstant(letters)].filter(Boolean),
             (key) =>
                 `<button type="button" class="key" data-action="insert" data-key="${key}">${key}</button>`,
         );
@@ -150,7 +152,8 @@ class VariationTableField extends AnswerField {
      */
     renderCell(row, text, index) {
         const name = row === 'bounds' ? 'Valeur de x' : 'Image';
-        return `<input class="cell" data-keyboard="table" ${getInputMode()} aria-label="${name}, colonne ${index + 1}" autocomplete="off"
+        const { letters = [] } = this.props;
+        return `<input class="cell" data-keyboard="table" data-letters="${letters.join(' ')}" ${getInputMode()} aria-label="${name}, colonne ${index + 1}" autocomplete="off"
             data-row="${row}" data-index="${index}" data-on-input="updateCell"
             value="${escapeHtml(text)}">`;
     }

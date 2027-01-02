@@ -2,52 +2,23 @@
 
 # Matthieu
 
-Application libre pour la spécialité mathématiques de première générale. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
+Application libre pour la spécialité mathématiques de première générale : onze chapitres, avec leurs fiches de cours, des exercices à nombres variables, des révisions espacées, des automatismes et une épreuve blanche. Une seule page HTML, sans compte ni publicité, utilisable hors connexion.
 
-Pour les élèves de première, la révision du bac et l'entrée en terminale. Cinq chapitres sont écrits : **les suites numériques**, **le second degré**, **la dérivation**, **les variations des fonctions** et **les probabilités conditionnelles**.
+<img src="docs/images/chapitres.png" width="220" alt="Les chapitres et leur avancement."> <img src="docs/images/parcours.png" width="220" alt="Le parcours d'un chapitre."> <img src="docs/ecrire-une-reponse.gif" width="220" alt="Une équation résolue ligne à ligne, avec une erreur signalée puis corrigée.">
 
-- Un accueil qui liste les chapitres, avec l'avancement de chacun et la leçon en cours
-- Un parcours en quatre étapes par leçon : lire, apprendre les formules, s'exercer de ★ à ★★★, résoudre des problèmes
-- Une carte de chaque chapitre : acquis, en cours, fragile, à faire
-- Révisions du jour, espacées de plus en plus, tous chapitres confondus
-- 87 formules et propriétés à savoir par cœur, réunies par chapitre dans « À retenir »
-- Un bilan de départ par chapitre, sur ce qu'il faut déjà savoir
-- 371 questions à nombres variables : on tape sa réponse ou on la choisit
-- Sur téléphone, un clavier de maths remplace celui du système
-- Tableaux de variations à compléter : valeurs, signe de la dérivée et flèches
-- Lecture de courbes, d'arbres pondérés et de tableaux croisés
-- 25 démonstrations à remettre dans l'ordre
-- 37 problèmes guidés, corrigés question par question, dont 4 en deux parties : étude d'une fonction, puis situation concrète
-- 56 fiches de cours, avec recherche
-- Des exercices au choix : un chapitre ou une leçon, une difficulté, et 10, 20 ou 30 minutes
-- Tests par niveau, et devoir blanc chronométré noté sur 20
-- Automatismes : une courte séance de calcul mental par jour, selon la liste officielle de l'épreuve anticipée
-- Une série, un test et un devoir peuvent rester en cours : on les reprend ou on les abandonne depuis l'accueil
+**Vous voulez utiliser l'application ? Lisez le [guide de Matthieu](docs/guide.md)** : premiers pas, onglets, réglages, sauvegarde, conseils pour les élèves et les professeurs.
 
-Le contenu suit le programme officiel de spécialité de première générale. Il n'a pas été relu par un professeur de mathématiques. Corrections bienvenues.
+**Le programme officiel est-il respecté ?** Voir la [comparaison, partie par partie](docs/programme.md).
 
-## Un exercice, du calcul à la solution
+**Vous voulez corriger ou compléter le contenu ?** Voir [CONTRIBUTING.md](CONTRIBUTING.md). Le contenu n'a pas été relu par un professeur de mathématiques : les relectures sont bienvenues.
 
-<img src="docs/ecrire-une-reponse.gif" width="360" alt="Résolution de x² + 7x + 6 = 0 sur un téléphone : une phrase, le discriminant, une erreur de calcul marquée « à revoir » puis corrigée, et les deux solutions données par une phrase.">
-
-1. On écrit son calcul ligne à ligne. Entrée, en bas à droite du clavier, passe à la ligne suivante. On peut aussi écrire des phrases, avec la touche « abc » : `src/math/prose.js` sépare les mots des calculs, et lit la réponse à la fin de la dernière ligne.
-2. Chaque égalité est vérifiée : ✓ si elle est juste, « à revoir » sinon, sans compter d'erreur.
-3. On touche une ligne pour la corriger.
-4. La dernière ligne est la réponse. Deux solutions peuvent s'écrire sur deux lignes, `x1 = …` puis `x2 = …`.
-5. Après « Valider », la solution montre chaque étape, sous le calcul de l'élève.
-
-L'appli montre la même animation, plus légère, avec le lien « Voir un exemple ». Pour la refaire quand l'écran change : `npm run build && python3 outils/demo.py && npm run build` (demande Playwright et Pillow).
+La suite de cette page s'adresse à ceux qui modifient le code.
 
 ## Le parcours
 
-Les règles sont dans `src/learning/path.js` (étapes et états), `path-plans.js` (choix des questions), `path-series.js` (séries, mini-test) et `path-diagnosis.js` (recherche de ce qui manque).
+Les règles sont dans `src/learning/lesson-steps.js` (étapes), `path.js` (ce qui est terminé), `chapter-check.js` (bilan de départ, affiché « Suis-je prêt ? »), `path-plans.js` (choix des questions), `path-series.js` (séries, mini-test, affiché « Je sais déjà ») et `path-diagnosis.js` (recherche de ce qui manque).
 
-| Étape     | Contenu                                                          | Validée quand                   |
-| --------- | ---------------------------------------------------------------- | ------------------------------- |
-| Lire      | La fiche de cours                                                | elle est ouverte                |
-| Formules  | Les formules de la fiche                                         | toutes sont écrites sans modèle |
-| S'exercer | Les exercices courts, de ★ (une idée) à ★★★ (chercher, combiner) | 2 ★, 2 ★★ et 1 ★★★ sont réussis |
-| Problèmes | Problèmes et démonstrations                                      | 2 sont réussis                  |
+Les quatre étapes d'une leçon, et ce qui valide chacune, sont décrites dans le [guide](docs/guide.md#comment-lapplication-est-organisée).
 
 - Une formule nouvelle a un seul entraînement (compléter, trouver l'erreur ou l'appliquer à une phrase), puis s'écrit en entier. « Je la connais » (`mastery.js`) passe directement à l'écriture.
 - « S'exercer » pose deux exercices par niveau, du plus simple au plus dur. Un niveau où l'on a assez réussi n'est plus posé.
@@ -75,7 +46,7 @@ Les règles sont dans `src/learning/reviews.js`. Un exercice ou une formule réu
     npm run test:unit          # moteur de maths, règles et contenu, sans navigateur : quelques secondes
     npm test                   # tout, en moins de trois minutes : contenu, règles, construction, parcours en navigateur ; demande : pip install playwright && playwright install chromium
 
-`dist/index.html` contient toute l'application, en 1,5 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
+`dist/index.html` contient toute l'application, en 3 Mo environ : on peut l'ouvrir directement ou la mettre en ligne. Les outils installés par npm ne servent qu'à la construction : la page finale n'a aucune dépendance.
 
 Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 
@@ -96,8 +67,8 @@ Ouvrir `dist/index.html#test` contrôle les données dans le navigateur.
 | `build/`          | Construction de la page                                                                                                                    |
 | `data/`           | Tout le contenu, en Markdown, un dossier par chapitre. Décrit dans `data/README.md`.                                                       |
 | `assets/`         | La police Nunito, le logo et les icônes (refaits par `outils/logo.py`)                                                                     |
-| `docs/`           | Images de la documentation                                                                                                                 |
-| `outils/`         | Fabrication du logo, et enregistrement de la démonstration animée (`outils/demo.py`)                                                       |
+| `docs/`           | La documentation utilisateur, et ses images                                                                                                |
+| `outils/`         | Fabrication du logo, démonstration animée (`outils/demo.py`) et captures de la documentation (`outils/captures.py`)                        |
 | `tests/unit/`     | Les tests unitaires, sans navigateur                                                                                                       |
 | `tests/`          | Les parcours dans un vrai navigateur : `npm run test:browser`                                                                              |
 
@@ -110,21 +81,22 @@ Les énoncés contiennent des formules entre deux signes `$` et des nombres vari
     Factorisez $f(x) = x^2 - {r+s}x + {r*s}$.
 
 1. `template.js` tire les nombres et remplit les accolades. La même graine donne toujours les mêmes nombres : un exercice se retrouve par son repère, `sd-fac-04#1234`.
-2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple.
-3. `answer.js` corrige ce que l'on tape, avec `number-sets.js` (nombres et ensembles), `intervals.js` et `forms.js` (forme demandée). `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
-4. `work.js` vérifie un calcul écrit ligne à ligne, et `prose.js` en sépare les mots.
-5. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques, `tree.js` pour les arbres pondérés, `grid.js` pour les tableaux croisés, `cloud.js` pour les nuages de points, `program.js` pour les programmes en Python. Une nouvelle figure s'ajoute aussi à `FIGURE_PATTERN` dans `build/sheets.js`.
+2. `parser.js` lit la formule, `tidy.js` l'allège (`1x` devient `x`, `+ -3` devient `- 3`), `display.js` l'affiche en HTML et en texte simple. L'arbre de calcul est décrit dans `formula-tree.js`. `rich-text.js` affiche un énoncé entier : mots, gras, code et formules.
+3. `answer-kinds.js` décrit chaque sorte de réponse : exemple, touches, lettres, message. `answer.js` corrige ce que l'on tape, avec `number-sets.js` (nombres et ensembles), `intervals.js`, `forms.js` (forme demandée) et `exponentials.js` (exponentielles réunies, développées ou factorisées) et `coordinates.js` (points, équations de droites et de cercles). `1/2`, `2/4` et `0,5` sont égaux. Une expression juste mais pas dans la forme demandée est signalée, sans compter d'erreur.
+4. `work.js` vérifie un calcul écrit ligne à ligne (`members.js` en sépare les membres, `units.js` reconnait les unités selon l'énoncé et vérifie les conversions), et `prose.js` en sépare les mots.
+5. `figure.js` dessine une figure selon le début de sa description : `curve.js` pour les courbes, `table.js` pour les tableaux de variations, `plan.js` pour les figures géométriques, avec ou sans repère (leurs éléments sont dans `plan-elements.js`), `circle.js` pour le cercle trigonométrique, `tree.js` pour les arbres pondérés, `grid.js` pour les tableaux croisés, `law.js` pour la loi d'une variable aléatoire, `cloud.js` pour les nuages de points, `program.js` pour les programmes en Python.
 
 ## Automatismes
 
 - `data/automatisms/<thème>/` contient un fichier par savoir-faire, avec sa méthode rapide. Les thèmes sont dans `src/content/automatism-themes.js`.
-- Le groupe « À l'épreuve du bac » suit la liste du Bulletin officiel n° 24 du 12 juin 2025, pour l'année 2025-2026. Vérifier chaque année si elle change. « En complément » vient du programme de seconde et du document Éduscol d'août 2019.
+- Le groupe « À l'épreuve du bac » suit la partie « Automatismes » du programme de première (Bulletin officiel n° 14 du 2 avril 2026), avec des automatismes de seconde, que ce programme demande d'entretenir. « En complément » vient du programme de seconde et du document Éduscol d'août 2019.
 - `src/learning/automatism-picker.js` choisit les questions : ce qui est à revoir, puis des nouveautés, avec un thème différent à chaque fois.
 - `src/learning/automatism-series.js` mène la séance : six questions, les erreurs reposées à la fin, le temps compté sans être montré.
 - Ces questions ont leur progression, mais ne comptent ni dans le niveau estimé, ni dans les tests, ni dans les révisions de l'accueil.
 
 ## Travaux en cours
 
+- `src/learning/mock-exam.js` compose l'épreuve blanche. Son format vient de la note de service du 11 septembre 2026 (Bulletin officiel spécial n° 4 du 17 septembre 2026, NOR : MENE2622640N), et la grille de langue de son annexe. Deux choix sont les nôtres, car le texte n'en dit rien : 12 automatismes, et les 2 points de langue pris sur les 14 de la seconde partie.
 - `src/learning/running-work.js` décrit ce qui peut rester en cours : une série, un test et un devoir au plus.
 - Un bouton qui change d'écran pendant un travail passe par `leaveTo()`. Un bouton qui en démarre un passe par `startInstead()`, ou `openStep()` pour une étape de leçon.
 - `src/learning/saved-series.js` enregistre la série à chaque changement, dans la tranche `savedSeries`. Les tests, les devoirs et les révisions ont déjà leur tranche.
@@ -145,6 +117,8 @@ Tout ce que l'application sait est dans `store` (`src/core/state.js`), découpé
 - Les tranches de `src/core/persistence.js` sont enregistrées dans le navigateur à chaque changement.
 - Un composant ne change la progression que par les fonctions de `src/learning/`.
 - Ce qui ne concerne qu'un composant (une case cochée, un bouton armé) reste dans son `state`, changé par `setState()`.
+- Pendant une saisie, redessiner ferait perdre le curseur : `keepState()` change l'état sans redessiner.
+- Un composant ne modifie jamais ce que son parent lui donne. Il le prévient, et le parent garde la nouvelle valeur : `<m-formula-field>` appelle `onWork()` quand le calcul change.
 
 ## Écrire un composant
 
@@ -202,9 +176,16 @@ Ordre de grandeur d'un chapitre : dix fiches, une quinzaine de formules, quatre-
 
 Les autres fichiers de `dist/` (icônes, `manifest.json`, `service-worker.js`) sont aussi à la racine, et ne changent presque jamais : les déposer seulement s'ils ont changé.
 
-## Installer sur un téléphone
+## Documentation utilisateur
 
-Ouvrir le site dans Safari (iPhone) ou Chrome (Android), puis l'ajouter à l'écran d'accueil. `src/service-worker.js` garde l'application sur l'appareil : elle s'ouvre sans réseau, et prend la dernière version en ligne quand il y en a une. La progression de l'icône est à part de celle du navigateur : la transférer avec Progrès > Sauvegarde.
+- `docs/guide.md` décrit chaque onglet et chaque option ; `docs/programme.md` compare les leçons au programme officiel. `tests/unit/docs.test.js` vérifie les titres des leçons, les nombres annoncés, les liens et les images.
+- `python3 outils/captures.py` refait les captures de `docs/images/`, après `npm run build`. La semaine de travail qu'elles montrent est inventée, et toujours la même.
+- `python3 outils/demo.py` refait l'animation de la saisie, en deux versions : `docs/ecrire-une-reponse.gif`, et une plus légère pour l'application. Relancer ensuite `npm run build`.
+- Ces deux scripts demandent Playwright et Pillow.
+
+## Hors connexion
+
+`src/service-worker.js` garde l'application sur l'appareil : elle s'ouvre sans réseau, et prend la dernière version en ligne quand il y en a une.
 
 ## Auteur et licences
 

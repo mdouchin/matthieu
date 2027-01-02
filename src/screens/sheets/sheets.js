@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { listSheetPanels } from './sheet-menu.js';
 import { SHEETS } from '../../content/sheets.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { LEVELS } from '../../core/constants.js';
@@ -15,6 +16,19 @@ import { escapeHtml, pluralize } from '../../core/text.js';
 /** Menu des fiches de cours, avec recherche et filtre par niveau. */
 class SheetsScreen extends Component {
     /**
+     * Retient d'où l'on vient. Depuis un parcours, seules les fiches de ce chapitre sont dépliées.
+     *
+     * @return {void}
+     */
+    onMount() {
+        this.chapter = store.get('route').options.chapter;
+        if (this.chapter) {
+            store.set('sheetBrowser', { level: '', query: '' });
+            store.patch('openPanels', listSheetPanels(this.chapter));
+        }
+    }
+
+    /**
      * Affiche la recherche et le menu.
      *
      * @return {string} HTML.
@@ -23,7 +37,7 @@ class SheetsScreen extends Component {
         const readCount = SHEETS.filter((sheet) => store.get('readSheets')[sheet.id]).length;
         const readText = `${readCount} ${pluralize(readCount, 'fiche lue', 'fiches lues')} sur ${SHEETS.length}`;
         return `
-            <button class="back" data-action="showPath">‹ Parcours</button>
+            <button class="back" data-action="goBack">‹ ${this.chapter ? 'Parcours' : 'Chapitres'}</button>
             <input class="inp" type="search" data-on-input="search" autocomplete="off"
                 placeholder="Chercher : racine, sommet, signe…" aria-label="Chercher une fiche"
                 value="${escapeHtml(store.get('sheetBrowser').query)}">
@@ -34,12 +48,12 @@ class SheetsScreen extends Component {
     }
 
     /**
-     * Revient au parcours.
+     * Revient au parcours du chapitre, ou à l'accueil.
      *
      * @return {void}
      */
-    showPath() {
-        navigate('path');
+    goBack() {
+        navigate(this.chapter ? 'path' : 'home');
     }
 
     /**

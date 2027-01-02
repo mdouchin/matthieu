@@ -65,7 +65,7 @@ function readFields(header) {
  * @param {string[]} problems Problèmes trouvés, à compléter.
  * @return {MarkdownDocument} Document.
  */
-function parseDocument(place, problems) {
+export function parseDocument(place, problems) {
     const text = readText(place)
         .replace(/^\uFEFF/, '')
         .replace(/\r\n?/g, '\n');

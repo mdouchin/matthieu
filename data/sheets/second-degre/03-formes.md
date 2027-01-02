@@ -7,7 +7,13 @@ preview: $ax^2 + bx + c$
 
 # Second degré : les trois formes
 
+> La hauteur d’un ballon, l’aire d’un enclos : leur formule contient souvent un $x^2$. Quelle est la hauteur maximale ? Où le ballon retombe-t-il ? Selon la question, une écriture répond mieux qu’une autre.
+
 Une fonction polynôme du second degré s’écrit $f(x) = ax^2 + bx + c$, avec $a ≠ 0$. La même fonction peut s’écrire de trois façons : on choisit la forme qui répond à la question.
+
+curve: x^2 - 2x - 3 | x: -3..5 | y: -5..4 | points: (1 ; -4) (-1 ; 0) (3 ; 0) (0 ; -3) | names: s sommet ; nw x₁ ; ne x₂ ; w f(0)
+
+Ici, $f(x) = x^2 - 2x - 3 = (x - 1)^2 - 4 = (x + 1)(x - 3)$. Chaque forme montre une partie de la courbe.
 
 | forme | écriture | ce qu’on y lit |
 |---|---|---|

@@ -9,7 +9,7 @@ import { renderDiscreetLink, renderHeading } from '../components/markup.js';
 import { getAutomatismSkill, renderThemeIcon } from '../content/automatisms.js';
 import { isTypedQuestion } from '../content/questions.js';
 import { defineComponent } from '../core/component.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { QuestionExercise } from './question.js';
 
 /** Question d'automatisme. Après une erreur, elle rappelle la méthode rapide. */

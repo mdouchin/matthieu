@@ -44,7 +44,7 @@ export const MIN_ANSWERS_FOR_LEVEL = 15;
 /** Seuil de réussite d'un niveau ou d'un test. */
 export const PASS_RATE = 0.7;
 
-/** Note sur 20 à partir de laquelle un devoir blanc est réussi. */
+/** Note sur 20 à partir de laquelle un devoir est réussi. */
 export const EXAM_PASS_MARK = 10;
 
 /** Nature des séries d'exercices. */
@@ -57,8 +57,14 @@ export const SERIES_KINDS = {
     AUTOMATISM: 'automatism',
 };
 
-/** Parties du devoir blanc. Ces noms sont enregistrés avec les résultats : ne pas les changer. */
+/** Parties du devoir. Ces noms sont enregistrés avec les résultats : ne pas les changer. */
 export const EXAM_PART_IDS = ['flash', 'problemes'];
+
+/** Parties de l'épreuve blanche, notées par l'application. Ces noms sont enregistrés aussi. */
+export const MOCK_PART_IDS = ['automatismes', 'exercices'];
+
+/** Maîtrise de la langue, dans l'épreuve blanche : l'élève l'évalue lui-même. */
+export const LANGUAGE_PART_ID = 'langue';
 
 /** Niveau d'un test qui couvre tous les niveaux. */
 export const ALL_LEVELS = 'all';

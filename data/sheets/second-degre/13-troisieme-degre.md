@@ -1,13 +1,20 @@
 ---
 id: troisieme
 level: defis
+extra: oui
 skills:
 preview: $x^3 - 1$
 ---
 
 # Pour aller plus loin : le troisième degré
 
+> On sait résoudre une équation avec $x^2$. Et avec $x^3$ ? Si l’on connaît déjà une solution, on peut se ramener à ce que l’on sait faire.
+
 Si un polynôme $P$ du troisième degré a une racine $r$, alors $P(x) = (x - r)(ax^2 + bx + c)$. On se ramène ainsi au second degré. C’est un approfondissement, il n’est pas exigible.
+
+curve: x^3 - 2x^2 - x + 2 | x: -3..4 | y: -3..4 | points: (-1 ; 0) (1 ; 0) (2 ; 0) | numbers
+
+Ici, $P(x) = x^3 - 2x^2 - x + 2 = (x - 1)(x^2 - x - 2)$. La racine 1 est simple à trouver ; $-1$ et 2 sont celles du second degré.
 
 ## Méthode
 

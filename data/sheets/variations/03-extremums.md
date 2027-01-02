@@ -7,7 +7,11 @@ preview: $f'(a) = 0$
 
 # Minimum et maximum
 
+> Au sommet d’une colline, le sol est plat : on ne monte plus, et on ne descend pas encore. Pour trouver un sommet, on cherche donc où la pente est nulle.
+
 Si $f$ est dérivable et a un extremum local en $a$, à l’intérieur de l’intervalle, alors $f'(a) = 0$ : la tangente est horizontale. La réciproque est fausse : il faut en plus que $f'(x)$ change de signe en $a$.
+
+curve: x^3 - 3x | dashed: 2 & -2 | x: -4..4 | y: -4..4 | points: (-1 ; 2) (1 ; -2) | names: nw maximum ; se minimum
 
 | $f'(x)$ en $a$ | Ce que l’on en déduit |
 |---|---|

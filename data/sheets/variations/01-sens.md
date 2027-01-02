@@ -2,12 +2,18 @@
 id: sens-derivee
 level: bases
 skills: va-sig
-preview: 'table: 0 ; 2 ; 5 | - + | ↘ 1 ↗'
+preview: $f'(x) > 0$ ↗
 ---
 
 # Signe de la dérivée et sens de variation
 
+> Une courbe monte ou descend, mais un dessin n’en montre qu’une partie. La pente d’une tangente, elle, se calcule. Peut-elle dire dans quel sens va la courbe ?
+
 La dérivée donne la pente des tangentes. Là où $f'(x)$ est positif, la courbe monte ; là où il est négatif, elle descend.
+
+curve: 1/2x^2 - 1 | dashed: -2x - 3 & 2x - 3 | x: -4..4 | y: -3..5 | points: (-2 ; 1) (2 ; 1) | names: w pente −2 ; e pente 2
+
+À gauche, les tangentes descendent, et la courbe aussi. À droite, elles montent, et la courbe monte.
 
 | Signe de $f'(x)$ sur un intervalle | Sens de variation de $f$ |
 |---|---|

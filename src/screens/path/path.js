@@ -1,5 +1,5 @@
 /**
- * @file Écran « Parcours » : le chemin d'un chapitre, du bilan de départ au devoir blanc.
+ * @file Écran « Parcours » : le chemin d'un chapitre, du bilan de départ au devoir.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -12,6 +12,7 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
+import { getExamDuration } from '../../learning/exam-parts.js';
 import { findNextLesson, STATUS, STATUS_MARKS, STATUS_NAMES } from '../../learning/path.js';
 
 /** Chemin d'un chapitre, leçon par leçon. */
@@ -35,18 +36,20 @@ class PathScreen extends Component {
         return `
             <button class="back" data-action="showChapters">‹ Chapitres</button>
             <m-path-here chapter="${chapter}"></m-path-here>
+            <div class="duo">
+                ${renderButton('Formules', 'openSummary', 'alt')}
+                ${renderButton('Fiches', 'openSheets', 'alt')}
+            </div>
             <div class="trail">
                 <m-path-check class="tnode" chapter="${chapter}"></m-path-check>
                 ${lessons}
                 <div class="tnode">
                     <button class="plesson" data-action="openExam">
-                        <i class="pmark st-todo">⚑</i><span><b>Devoir blanc du chapitre</b></span>
+                        <i class="pmark st-todo">⚑</i><span><b>Devoir du chapitre</b><small>${getExamDuration()} minutes, noté sur 20</small></span>
                     </button>
                 </div>
             </div>
-            ${this.renderLegend()}
-            ${renderButton('À retenir : toutes les formules', 'openSummary', 'alt')}
-            ${renderButton('Chercher dans toutes les fiches', 'openSheets', 'alt')}`;
+            ${this.renderLegend()}`;
     }
 
     /**
@@ -84,7 +87,7 @@ class PathScreen extends Component {
     }
 
     /**
-     * Présente le devoir blanc du chapitre.
+     * Présente le devoir du chapitre.
      *
      * @return {void}
      */
@@ -102,12 +105,12 @@ class PathScreen extends Component {
     }
 
     /**
-     * Ouvre la recherche dans les fiches.
+     * Ouvre les fiches, celles du chapitre dépliées.
      *
      * @return {void}
      */
     openSheets() {
-        navigate('sheets');
+        navigate('sheets', { chapter: this.getChapterId() });
     }
 }
 

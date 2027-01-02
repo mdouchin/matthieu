@@ -19,8 +19,20 @@ strong .math {
 .math i {
     padding-right: 0.04em;
 }
+/* Un prime droit, plus grand et décalé : il ne touche pas le haut du f. */
+.prime {
+    padding-right: 0.02em;
+    font-size: 1.1em;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 0;
+}
+.math i + .prime {
+    padding-left: 0.05em;
+}
 .math sup,
 .math sub {
+    white-space: nowrap;
     font-size: 0.7em;
     line-height: 0;
 }
@@ -139,10 +151,7 @@ strong .math {
     stroke-linejoin: round;
 }
 .figure .c1 {
-    stroke: #d0480c;
-}
-.dark .figure .c1 {
-    stroke: #ffb08a;
+    stroke: var(--second);
 }
 .figure circle {
     fill: var(--fg);

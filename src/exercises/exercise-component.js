@@ -15,8 +15,10 @@ import { Component } from '../core/component.js';
 import { store } from '../core/state.js';
 import { getOptionOrder } from '../learning/scoring.js';
 import { answerQuestion, isAutomatismSeries } from '../learning/series.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { isFigure, renderFigure } from '../math/figure.js';
+import { listUnits } from '../math/units.js';
+import { createWork } from '../math/work.js';
 
 /** Aide affichée sous un exercice où l'on tape sa réponse. */
 const TYPING_HINT = 'Entrée pour la ligne suivante ; sur une ligne vide, Entrée pour valider.';
@@ -148,6 +150,16 @@ export class ExerciseComponent extends Component {
     }
 
     /**
+     * Liste les unités que l'on peut écrire : celles de la question, et de l'énoncé d'un problème.
+     *
+     * @param {import('../content/questions.js').Question} question Question.
+     * @return {string[]} Unités.
+     */
+    listUnits(question) {
+        return listUnits(`${this.exercise.text || ''} ${question.text}`);
+    }
+
+    /**
      * Installe la réponse à taper ou à choisir.
      *
      * @param {import('../content/questions.js').Question} question Question.
@@ -177,7 +189,13 @@ export class ExerciseComponent extends Component {
         if (draft) {
             const hasKind = isTypedQuestion(question) && question.expect !== 'table';
             const kind = hasKind ? question.expect : 'number';
-            draft.setProps({ kind, work: this.getWork(question), letters });
+            draft.setProps({
+                kind,
+                letters,
+                units: this.listUnits(question),
+                work: this.getWork(question),
+                onWork: (changes) => this.changeWork(changes),
+            });
         }
     }
 
@@ -201,12 +219,12 @@ export class ExerciseComponent extends Component {
             kind: expect,
             isSingleLine,
             letters,
+            units: this.listUnits(question),
             question: statement,
             work,
             value: work.table,
-            onInput: (text) => {
-                work.table = expect === 'table' ? text : '';
-            },
+            onWork: (changes) => this.changeWork(changes),
+            onInput: (text) => this.changeWork({ table: expect === 'table' ? text : '' }),
             expected: options[0],
             onSubmit: (text, isCorrect) => onAnswer({ isCorrect, text, hasGivenUp: false }),
             onGiveUp: () => onAnswer({ isCorrect: false, text: '', hasGivenUp: true }),
@@ -239,15 +257,23 @@ export class ExerciseComponent extends Component {
      * Donne le calcul écrit pour une question. Il reste quand l'exercice est redessiné.
      *
      * @param {import('../content/questions.js').Question} question Question.
-     * @return {{lines: string[], current: string, table: string}} Lignes écrites, ligne en
-     *     cours et tableau commencé.
+     * @return {import('../math/work.js').Work} Calcul.
      */
     getWork(question) {
-        if (this.workQuestion !== question) {
-            this.workQuestion = question;
-            this.work = { lines: [], current: '', table: '' };
+        if (this.state.workQuestion !== question) {
+            this.keepState({ workQuestion: question, work: createWork() });
         }
-        return this.work;
+        return this.state.work;
+    }
+
+    /**
+     * Retient ce qui change dans le calcul, sans redessiner l'exercice pendant la saisie.
+     *
+     * @param {Object} changes Ce qui change (voir Work).
+     * @return {void}
+     */
+    changeWork(changes) {
+        this.keepState({ work: { ...this.state.work, ...changes } });
     }
 
     /**

@@ -119,7 +119,7 @@ def test_exam(browser, check):
     page = browser.open(width=320)
     for is_inside in (True, False):
         open_tests(page)
-        page.click("[data-action=introduceExam]")
+        page.click("[data-action=openExam]")
         press(page, "Commencer le devoir")
         press(page, "Commencer")
         page.locator(".card input[value='0']").first.check()

@@ -7,6 +7,8 @@ preview: 'curve: 1/3x^3 - x | x: -3..3 | y: -3..3'
 
 # Lire les variations sur une courbe
 
+> Une fonction est parfois donnée par sa courbe seulement. On peut tout de même y lire le signe de sa dérivée, sans aucun calcul.
+
 On suit la courbe de gauche à droite. Là où elle monte, $f$ est croissante et $f'(x)$ est positif. Là où elle descend, $f$ est décroissante et $f'(x)$ est négatif.
 
 curve: x^3 - 3x | x: -4..4 | y: -4..4 | points: (-1 ; 2) (1 ; -2) | numbers

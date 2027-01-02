@@ -7,6 +7,8 @@ preview: 'code: for k in range(n): | → u = 2*u + 3'
 
 # Suites et Python
 
+> Calculer 50 termes à la main prend du temps, et une seule erreur fausse tous les suivants. Un programme répète le calcul sans se tromper.
+
 Une variable contient le terme actuel. À chaque tour de boucle, on la remplace par le terme suivant.
 
 | Écriture | Sens |
@@ -24,6 +26,10 @@ On connaît le nombre de tours : on utilise `for`. Ce programme donne $u_5$, ave
 
 code: u = 1 | for k in range(5): | → u = 2*u + 3 | print(u)
 
+| Tour | départ | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| `u` | 1 | 5 | 13 | 29 | 61 | 125 |
+
 ## Calculer une somme
 
 On part de 0, et on ajoute un terme à chaque tour. Ici, $1 + 2 + ⋯ + 10$.
@@ -35,6 +41,22 @@ code: s = 0 | for k in range(1, 11): | → s = s + k | print(s)
 On ne connaît pas le nombre de tours : on utilise `while`, et on compte les tours avec `n`. On écrit la condition pour *continuer*, le contraire de ce que l’on cherche.
 
 code: u = 5 | n = 0 | while u <= 100: | → u = 2*u | → n = n + 1 | print(n)
+
+## Sans Python : le langage naturel
+
+Un algorithme peut aussi s’écrire en français. La flèche ← range une valeur dans une variable. Voici le même calcul de $u_5$ :
+
+code: u ← 1 | Répéter 5 fois : | → u ← 2 × u + 3 | Afficher u
+
+| Langage naturel | Python |
+|---|---|
+| `u ← 2 × u + 3` | `u = 2*u + 3` |
+| `Répéter 5 fois` | `for k in range(5):` |
+| `Pour k allant de 1 à 5` | `for k in range(1, 6):` |
+| `Tant que u < 100` | `while u < 100:` |
+| `Si … alors … sinon` | `if …: else:` |
+
+« De 1 à 5 » compte le 5, alors que `range(1, 6)` s’arrête avant 6.
 
 ## Examples
 

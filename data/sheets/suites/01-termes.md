@@ -7,7 +7,13 @@ preview: $u_(n+1) = 2u_n + 3$
 
 # Calculer les termes d’une suite
 
+> Une épargne mois après mois, une population année après année : on note des valeurs l’une après l’autre. Pour parler de la cinquième ou de la suivante, il faut les *numéroter*.
+
 Une suite est une liste de nombres numérotés. Le nombre de rang $n$ se note $u_n$, ou $u(n)$. Le suivant est $u_(n+1)$, le précédent $u_(n-1)$.
+
+chain: 1 ; 5 ; 13 ; 29 | × 2 + 3
+
+Ici, chaque terme donne le suivant : on multiplie par 2, puis on ajoute 3. On note $u_0 = 1$, $u_1 = 5$, $u_2 = 13$ et $u_3 = 29$.
 
 | Suite définie par… | Exemple | Pour calculer $u_10$ |
 |---|---|---|

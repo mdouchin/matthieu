@@ -1,17 +1,18 @@
 /**
- * @file Déroulement et note du devoir blanc.
+ * @file Déroulement et note du devoir.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
  */
 
-import { getChapter } from '../content/chapters.js';
+import { ALL_CHAPTERS, getChapter } from '../content/chapters.js';
 import { createReference, EXERCISES, getExercise, isLong } from '../content/exercises.js';
 import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from '../core/constants.js';
 import { randomInt, shuffle } from '../core/random.js';
 import { navigate } from '../core/router.js';
 import { store } from '../core/state.js';
-import { EXAM_PARTS } from './exam-parts.js';
+import { EXAM_KINDS, EXAM_PARTS, getExamSteps } from './exam-parts.js';
+import { drawMockExam } from './mock-exam.js';
 import { recordAnswer } from './progress.js';
 import { countCorrectAnswers, countMissingAnswers, isAnswered } from './scoring.js';
 import { createUsageRanking } from './test-builder.js';
@@ -30,19 +31,30 @@ const PART_FILTERS = {
 };
 
 /**
+ * Liste les parties d'un devoir notées par l'application.
+ *
+ * @param {Object} exam Devoir.
+ * @return {string[]} Clés de EXAM_PARTS.
+ */
+function listPartIds(exam) {
+    return getExamSteps(exam).flatMap(({ partIds }) => partIds);
+}
+
+/**
  * Donne le devoir commencé.
  *
  * @return {Object|null} Le devoir, ou null s'il n'y en a pas ou s'il est inutilisable.
  */
 export function getRunningExam() {
     const exam = store.get('exam');
+    if (!exam || !exam.exerciseIds || !exam.answers) {
+        return null;
+    }
+    const steps = getExamSteps(exam);
     const isValid =
-        exam &&
-        getChapter(exam.chapter) &&
-        exam.exerciseIds &&
-        EXAM_PART_IDS[exam.partIndex] &&
-        exam.answers &&
-        EXAM_PART_IDS.every((partId) => {
+        (exam.kind === EXAM_KINDS.MOCK || getChapter(exam.chapter)) &&
+        steps[exam.partIndex] &&
+        listPartIds(exam).every((partId) => {
             const ids = exam.exerciseIds[partId];
             return Array.isArray(ids) && ids.length > 0 && ids.every(getExercise);
         });
@@ -50,7 +62,7 @@ export function getRunningExam() {
 }
 
 /**
- * Choisit les exercices d'une partie, d'abord ceux qui n'ont pas encore servi, et les pose du plus
+ * Choisit les exercices d'une partie, sans approfondissement : d'abord ceux qui n'ont pas encore servi, et les pose du plus
  * simple au plus dur.
  *
  * @param {string} partId Partie.
@@ -60,7 +72,8 @@ export function getRunningExam() {
 function drawExercises(partId, chapter) {
     const getUsageRank = createUsageRanking(store.get('tests').filter(isExam));
     const candidates = EXERCISES.filter(
-        (exercise) => exercise.chapter === chapter && PART_FILTERS[partId](exercise),
+        (exercise) =>
+            exercise.chapter === chapter && !exercise.isExtra && PART_FILTERS[partId](exercise),
     );
     return shuffle(candidates)
         .sort((first, second) => getUsageRank(first) - getUsageRank(second))
@@ -70,7 +83,7 @@ function drawExercises(partId, chapter) {
 }
 
 /**
- * Compose un devoir blanc et le démarre.
+ * Compose un devoir et le démarre.
  *
  * @param {string} chapter Chapitre.
  * @return {void}
@@ -92,12 +105,35 @@ export function startExam(chapter) {
 }
 
 /**
- * Donne la partie en cours.
+ * Compose une épreuve blanche et démarre son chronomètre : les consignes viennent d'être lues.
  *
- * @return {string} Clé de EXAM_PARTS.
+ * @param {string[]} chapters Chapitres voulus.
+ * @return {void}
  */
-export function getCurrentPartId() {
-    return EXAM_PART_IDS[store.get('exam').partIndex];
+export function startMockExam(chapters) {
+    store.set('exam', {
+        kind: EXAM_KINDS.MOCK,
+        chapter: ALL_CHAPTERS,
+        partIndex: 0,
+        stage: EXAM_STAGES.BEFORE,
+        secondsLeft: 0,
+        exerciseIndex: 0,
+        exerciseIds: drawMockExam(chapters, store.get('tests').filter(isExam)),
+        answers: {},
+        seed: randomInt(1e6),
+    });
+    startExamPart();
+    navigate('exam');
+}
+
+/**
+ * Donne l'étape en cours.
+ *
+ * @return {import('./exam-parts.js').ExamStep} Étape.
+ */
+export function getCurrentStep() {
+    const exam = store.get('exam');
+    return getExamSteps(exam)[exam.partIndex];
 }
 
 /**
@@ -106,7 +142,7 @@ export function getCurrentPartId() {
  * @return {void}
  */
 export function startExamPart() {
-    const secondsLeft = EXAM_PARTS[getCurrentPartId()].minutes * 60;
+    const secondsLeft = getCurrentStep().minutes * 60;
     store.patch('exam', { stage: EXAM_STAGES.RUNNING, secondsLeft, exerciseIndex: 0 });
 }
 
@@ -116,8 +152,9 @@ export function startExamPart() {
  * @return {void}
  */
 export function finishExamPart() {
-    const { partIndex } = store.get('exam');
-    if (partIndex === EXAM_PART_IDS.length - 1) {
+    const exam = store.get('exam');
+    const { partIndex } = exam;
+    if (partIndex === getExamSteps(exam).length - 1) {
         finishExam();
         return;
     }
@@ -135,11 +172,13 @@ export function finishExamPart() {
  */
 export function countMissingInPart() {
     const { exerciseIds, answers } = store.get('exam');
-    return exerciseIds[getCurrentPartId()].reduce(
-        (total, reference) =>
-            total + countMissingAnswers(getExercise(reference), answers[reference]),
-        0,
-    );
+    return getCurrentStep()
+        .partIds.flatMap((partId) => exerciseIds[partId])
+        .reduce(
+            (total, reference) =>
+                total + countMissingAnswers(getExercise(reference), answers[reference]),
+            0,
+        );
 }
 
 /**
@@ -189,7 +228,9 @@ export function finishExam() {
         date: Date.now(),
         level: ALL_LEVELS,
         chapter: exam.chapter,
-        parts: Object.fromEntries(EXAM_PART_IDS.map((partId) => [partId, gradePart(exam, partId)])),
+        parts: Object.fromEntries(
+            listPartIds(exam).map((partId) => [partId, gradePart(exam, partId)]),
+        ),
         exerciseIds: Object.values(exam.exerciseIds).flat(),
         results: '',
         answers: collectAnswers(exam),

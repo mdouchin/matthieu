@@ -6,10 +6,17 @@
  */
 
 import { evaluateText, isTrue } from './evaluate.js';
-import { formatDecimal, formatNumber, formatQuadraticRoot, formatRoot } from './numbers.js';
+import {
+    formatAngle,
+    formatDecimal,
+    formatNumber,
+    formatQuadraticRoot,
+    formatRemarkable,
+    formatRoot,
+} from './numbers.js';
 
 /** Tirages essayés avant de renoncer. */
-const MAX_ATTEMPTS = 500;
+const MAX_ATTEMPTS = 20000;
 
 /** Énoncé dont on ne peut pas tirer les valeurs, ou mal écrit. */
 export class TemplateError extends Error {}
@@ -111,6 +118,10 @@ const DIRECTIVES = {
     },
     dec: (text, values) => formatDecimal(evaluateText(text, values)),
     root: (text, values) => formatRoot(evaluateText(text, values)),
+    // « {pi: 2/3} » écrit 2π/3 ; « {cos: 2/3} » et « {sin: 2/3} » donnent la valeur exacte à cet angle
+    pi: (text, values) => formatAngle(evaluateText(text, values)),
+    cos: (text, values) => formatRemarkable(Math.cos(Math.PI * evaluateText(text, values))),
+    sin: (text, values) => formatRemarkable(Math.sin(Math.PI * evaluateText(text, values))),
     quad: (text, values) =>
         formatQuadraticRoot(...text.split(';').map((part) => evaluateText(part, values))),
 };

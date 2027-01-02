@@ -5,37 +5,41 @@
  * @license GPL-3.0-or-later
  */
 
-import { FormulaError, tokenize } from './tokenizer.js';
+import { createProduct, ungroup } from './formula-tree.js';
+import { DOT, FormulaError, tokenize } from './tokenizer.js';
 
-/**
- * @typedef {Object} FormulaNode Élément d'un arbre de calcul. Selon `type` :
- *
- * - number : `value` (texte, avec une virgule) ;
- * - name : `name` ;
- * - sum : `terms`, liste de { sign, node }, où sign vaut '+', '-' ou '±' ;
- * - product : `factors`, liste de { isExplicit, node } ; isExplicit si le signe × est écrit ;
- * - fraction : `top` et `bottom` ;
- * - power : `base` et `exponent` ;
- * - negative, root et group (parenthèses) : `node` ;
- * - call : `name` et `args` ;
- * - events : `operator` (∩ ou ∪), `left` et `right`, des événements ;
- * - prime : `node`, une expression dont on écrit la dérivée, comme (uv)'.
- */
+/** @typedef {import('./formula-tree.js').FormulaNode} FormulaNode */
 
 /** Noms de fonctions : f(x) est une image, alors que a(x) est un produit. */
-const FUNCTION_NAMES = ['f', 'g', 'h', 'u', 'v', 'P', 'A', 'B', 'C', 'V'].flatMap((name) => [
-    name,
-    `${name}'`,
-]);
+const FUNCTION_NAMES = [
+    ...['f', 'g', 'h', 'u', 'v', 'P', 'A', 'B', 'C', 'V'],
+    ...['E', 'X', 'Y', 'σ'],
+].flatMap((name) => [name, `${name}'`]);
 
 /** Probabilité conditionnelle : P_A(B), ou P_~A(B) sachant le contraire de A. */
 const CONDITIONAL_PATTERN = /^P_~?[A-Z]$/;
 
-/** Signes entre deux événements. */
-const EVENT_OPERATORS = ['∩', '∪'];
+/** Signes entre deux événements, ou deux ensembles. */
+const EVENT_OPERATORS = ['∩', '∪', '∖'];
+
+/** Signes d'une comparaison, dans une probabilité. */
+const COMPARISON_SIGNS = ['=', '≠', '<', '>', '≤', '≥'];
 
 /** Morceaux qui peuvent commencer un facteur. */
 const FACTOR_STARTS = ['(', '√'];
+
+/** Sortes de morceaux qui peuvent commencer un facteur. */
+const STARTING_TYPES = ['number', 'name', 'word', 'function', 'vector', 'angle', 'norm', 'event'];
+
+/** Mots qui entourent leur contenu d'un signe : ‖u‖ pour « norm », {X = 2} pour « event ». */
+const WRAPPER_TYPES = ['norm', 'event'];
+
+/** Lecture des morceaux qui forment un élément à eux seuls. Un vecteur s'écrit « vec(AB) ». */
+const LEAF_READERS = {
+    number: (text) => ({ type: 'number', value: text.replace('.', ',') }),
+    vector: (text) => ({ type: 'vector', name: text.replace(/^vec\(|\)$/g, '') }),
+    angle: (text) => ({ type: 'angle', name: text.replace(/^angle\(|\)$/g, '') }),
+};
 
 /** Lecteur de formules, par descente récursive : somme, produit, puissance, atome. */
 class Parser {
@@ -123,7 +127,7 @@ class Parser {
             return { type: 'negative', node: this.parseTerm() };
         }
         let factors = [{ isExplicit: false, node: this.parsePower() }];
-        while (this.isNext('×', '/') || this.startsFactor()) {
+        while (this.isNext('×', DOT, '/') || this.startsFactor()) {
             if (this.isNext('/')) {
                 this.take();
                 // « 2/3 × 4/5 » est un produit de deux quotients : on ne remonte pas avant le signe ×
@@ -137,11 +141,12 @@ class Parser {
                 const quotient = { type: 'fraction', top, bottom };
                 factors = [...factors.slice(0, start), { isExplicit, node: quotient }];
             } else {
-                const isExplicit = this.isNext('×');
+                const isDot = this.isNext(DOT);
+                const isExplicit = isDot || this.isNext('×');
                 if (isExplicit) {
                     this.take();
                 }
-                factors.push({ isExplicit, node: this.parseFactor() });
+                factors.push({ isExplicit, isDot, node: this.parseFactor() });
             }
         }
         return createProduct(factors);
@@ -156,7 +161,7 @@ class Parser {
         const token = this.peek();
         return (
             token !== undefined &&
-            (['number', 'name', 'word'].includes(token.type) || FACTOR_STARTS.includes(token.text))
+            (STARTING_TYPES.includes(token.type) || FACTOR_STARTS.includes(token.text))
         );
     }
 
@@ -192,17 +197,40 @@ class Parser {
     }
 
     /**
+     * Lit la suite de cos, sin ou exp : une puissance facultative, comme dans cos²(x), puis l'angle entre
+     * parenthèses. Sans elles, on ne sait pas où l'angle s'arrête : la formule est refusée.
+     *
+     * @param {string} name Fonction.
+     * @return {FormulaNode} Appel, ou puissance d'un appel.
+     */
+    parseNamedFunction(name) {
+        let exponent = null;
+        if (this.isNext('^')) {
+            this.take();
+            exponent = this.parseAtom();
+        }
+        const call = { type: 'call', name, args: this.parseArguments() };
+        return exponent ? { type: 'power', base: call, exponent } : call;
+    }
+
+    /**
      * Lit un nombre, une lettre, une racine ou une parenthèse.
      *
      * @return {FormulaNode} Atome.
      */
     parseAtom() {
         const token = this.take();
-        if (token.type === 'number') {
-            return { type: 'number', value: token.text.replace('.', ',') };
+        if (LEAF_READERS[token.type]) {
+            return LEAF_READERS[token.type](token.text);
+        }
+        if (WRAPPER_TYPES.includes(token.type)) {
+            return { type: token.type, node: ungroup(this.parseAtom()) };
         }
         if (token.type === 'word') {
             return { type: 'call', name: token.text, args: this.parseArguments() };
+        }
+        if (token.type === 'function') {
+            return this.parseNamedFunction(token.text);
         }
         if (token.type === 'name') {
             const isFunction =
@@ -227,15 +255,31 @@ class Parser {
     }
 
     /**
-     * Lit une valeur donnée à une fonction : un calcul, ou des événements réunis par ∩ ou ∪.
+     * Lit un calcul, ou une comparaison comme X = 2 ou 1 ≤ X ≤ 3.
+     *
+     * @return {FormulaNode} Calcul ou comparaison.
+     */
+    parseComparison() {
+        const members = [this.parseSum()];
+        const signs = [];
+        while (this.isNext(...COMPARISON_SIGNS)) {
+            signs.push(this.take().text);
+            members.push(this.parseSum());
+        }
+        return signs.length ? { type: 'comparison', members, signs } : members[0];
+    }
+
+    /**
+     * Lit une valeur donnée à une fonction : un calcul, une comparaison, ou des événements réunis
+     * par ∩ ou ∪.
      *
      * @return {FormulaNode} Valeur.
      */
     parseArgument() {
-        let left = this.parseSum();
+        let left = this.parseComparison();
         while (this.isNext(...EVENT_OPERATORS)) {
             const operator = this.take().text;
-            left = { type: 'events', operator, left, right: this.parseSum() };
+            left = { type: 'events', operator, left, right: this.parseComparison() };
         }
         return left;
     }
@@ -255,26 +299,6 @@ class Parser {
         this.expect(')');
         return args;
     }
-}
-
-/**
- * Réunit des facteurs.
- *
- * @param {Object[]} factors Facteurs.
- * @return {FormulaNode} Produit, ou son seul facteur.
- */
-export function createProduct(factors) {
-    return factors.length === 1 ? factors[0].node : { type: 'product', factors };
-}
-
-/**
- * Retire des parenthèses.
- *
- * @param {FormulaNode} node Élément.
- * @return {FormulaNode} Son contenu si c'est une parenthèse, sinon lui-même.
- */
-export function ungroup(node) {
-    return node.type === 'group' ? ungroup(node.node) : node;
 }
 
 /**

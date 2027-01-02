@@ -12,6 +12,7 @@ import { store } from './state.js';
  *
  * - `props` : valeurs reçues du parent, changées avec setProps() ;
  * - `state` : état propre au composant, changé avec setState() ;
+ * - keepState() et keepProps() changent l'un ou l'autre sans redessiner, pendant une saisie ;
  * - `static slices` : tranches de l'état central à surveiller.
  *
  * Chaque changement redessine le composant avec render(). Dans le HTML produit,
@@ -112,7 +113,7 @@ export class Component extends HTMLElement {
      * @return {void}
      */
     setProps(props) {
-        this.props = { ...this.props, ...props };
+        this.keepProps(props);
         if (this.isConnected) {
             this.refresh();
         }
@@ -125,10 +126,31 @@ export class Component extends HTMLElement {
      * @return {void}
      */
     setState(changes) {
-        this.state = { ...this.state, ...changes };
+        this.keepState(changes);
         if (this.isConnected) {
             this.refresh();
         }
+    }
+
+    /**
+     * Change l'état propre au composant sans le redessiner : pendant une saisie, redessiner ferait
+     * perdre le curseur.
+     *
+     * @param {Object} changes Champs à changer.
+     * @return {void}
+     */
+    keepState(changes) {
+        this.state = { ...this.state, ...changes };
+    }
+
+    /**
+     * Retient de nouvelles valeurs du parent, qui les connait déjà, sans redessiner.
+     *
+     * @param {Object} props Valeurs à changer.
+     * @return {void}
+     */
+    keepProps(props) {
+        this.props = { ...this.props, ...props };
     }
 
     /**

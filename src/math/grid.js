@@ -6,9 +6,12 @@
  */
 
 import { joinHtml } from '../core/text.js';
-import { renderText } from './display.js';
+import { renderText } from './rich-text.js';
 
 const GRID_PREFIX = 'grid:';
+
+/** Nombre négatif seul dans une case. */
+const NEGATIVE_PATTERN = /^-(?=[\d,]+$)/;
 
 /**
  * Affiche un tableau croisé. Une case « ? » est mise en avant.
@@ -21,7 +24,7 @@ export function renderGrid(text) {
     const [header, ...rows] = text
         .replace(GRID_PREFIX, '')
         .split('|')
-        .map((row) => row.split(';').map((cell) => cell.trim()));
+        .map((row) => row.split(';').map((cell) => cell.trim().replace(NEGATIVE_PATTERN, '−')));
     if (rows.some((row) => row.length !== header.length)) {
         throw new Error(`tableau croisé : lignes de longueurs différentes « ${text} »`);
     }

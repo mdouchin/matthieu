@@ -7,6 +7,8 @@ preview: $P(A ∩ B) = P(A) × P_A(B)$
 
 # Probabilité d’une intersection
 
+> Dans un lycée, 30 % des élèves viennent à vélo, et 80 % d’entre eux portent un casque. Quelle part des élèves vient à vélo *avec* un casque ? On prend 80 % de 30 %.
+
 La probabilité d’un chemin est le *produit* des probabilités de ses branches : $P(A ∩ B) = P(A) × P_A(B)$.
 
 tree: A* 0,3 [B* 0,8 ; ~B 0,2] ; ~A 0,7 [B 0,1 ; ~B 0,9]

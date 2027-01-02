@@ -115,6 +115,16 @@ def open_tab(page, name):
     answer_dialog(page)
 
 
+def open_settings(page):
+    """Ouvre les réglages par la roue du bandeau, depuis l'accueil.
+
+    @param page: Page.
+    @return: Rien.
+    """
+    open_tab(page, "home")
+    page.click("[data-action=toggleSettings]")
+
+
 def read_card(page):
     """Lit le texte de l'écran.
 

@@ -1,6 +1,7 @@
 ---
 id: su-prb-6
 level: defis
+extra: oui
 skill: su-prb
 sheet: geometrique
 draw: n = 5..10 ; s = 2 | 3 | 5

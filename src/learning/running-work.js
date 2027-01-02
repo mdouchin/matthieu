@@ -6,12 +6,12 @@
  */
 
 import { getChapter } from '../content/chapters.js';
-import { EXAM_PART_IDS, SERIES_KINDS } from '../core/constants.js';
+import { SERIES_KINDS } from '../core/constants.js';
 import { isCurrentScreen, navigate } from '../core/router.js';
 import { store } from '../core/state.js';
-import { EXAM_PARTS } from './exam-parts.js';
+import { EXAM_KINDS, getExamSteps } from './exam-parts.js';
 import { getRunningExam } from './exam.js';
-import { LESSON_STEPS } from './path.js';
+import { LESSON_STEPS } from './lesson-steps.js';
 import { PATH_MODES } from './path-diagnosis.js';
 import { startStep } from './path-series.js';
 import {
@@ -42,16 +42,19 @@ export const WORK_KINDS = { SERIES: 'series', TEST: 'test', EXAM: 'exam' };
 const DESCRIBERS = {
     [WORK_KINDS.EXAM]: () => {
         const exam = getRunningExam();
-        return (
-            exam && {
-                title: 'Reprendre le devoir',
-                noun: 'le devoir',
-                details: `${getChapter(exam.chapter).name} · ${EXAM_PARTS[EXAM_PART_IDS[exam.partIndex]].name}`,
-                hasAnswers: exam.partIndex > 0 || Object.keys(exam.answers).length > 0,
-                resume: () => navigate('exam'),
-                discard: () => store.set('exam', null),
-            }
-        );
+        if (!exam) {
+            return null;
+        }
+        const isMock = exam.kind === EXAM_KINDS.MOCK;
+        const step = getExamSteps(exam)[exam.partIndex].name;
+        return {
+            title: isMock ? 'Reprendre l’épreuve blanche' : 'Reprendre le devoir',
+            noun: isMock ? 'l’épreuve blanche' : 'le devoir',
+            details: isMock ? step : `${getChapter(exam.chapter).name} · ${step}`,
+            hasAnswers: exam.partIndex > 0 || Object.keys(exam.answers).length > 0,
+            resume: () => navigate('exam'),
+            discard: () => store.set('exam', null),
+        };
     },
     [WORK_KINDS.TEST]: () => {
         const test = getRunningTest();

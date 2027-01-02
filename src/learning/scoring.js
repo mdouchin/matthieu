@@ -7,6 +7,7 @@
 
 import { TRUE_FALSE } from '../content/questions.js';
 import { createRandom, shuffle } from '../core/random.js';
+import { ANSWER_KINDS } from '../math/answer-kinds.js';
 import { checkAnswer } from '../math/answer.js';
 import { ANSWER_STATUS } from '../math/number-sets.js';
 
@@ -22,7 +23,8 @@ export function isAnswered(answer) {
 
 /**
  * Corrige la réponse à une question. Un nombre juste mais laissé en calcul, comme 0,3 × 0,5, est
- * accepté : dans un devoir, aucun message ne peut demander de le finir.
+ * accepté, comme une équation juste mais pas réduite : dans un devoir, aucun message ne peut
+ * demander de finir.
  *
  * @param {import('../content/questions.js').Question} question Question.
  * @param {number|string|null} [answer] Rang de la proposition choisie, ou texte tapé.
@@ -31,7 +33,8 @@ export function isAnswered(answer) {
 export function isRightAnswer(question, answer) {
     if (typeof answer === 'string') {
         const status = checkAnswer(question.expect, answer, question.options[0]);
-        const isUnfinished = question.expect === 'number' && status === ANSWER_STATUS.OTHER_FORM;
+        const isUnfinished =
+            ANSWER_KINDS[question.expect].isTestable && status === ANSWER_STATUS.OTHER_FORM;
         return status === ANSWER_STATUS.CORRECT || isUnfinished;
     }
     return answer === 0;

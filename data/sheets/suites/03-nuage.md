@@ -7,6 +7,8 @@ preview: 'cloud: 1 ; 2 ; 4 ; 3 | y: 0..5'
 
 # Représenter une suite
 
+> Une longue liste de nombres se lit mal. Un dessin montre tout de suite si elle monte, si elle descend, ou si elle se stabilise.
+
 On place les points de coordonnées $(n ; u_n)$. On obtient un *nuage de points* : on ne les relie pas, car il n’y a pas de terme entre $u_1$ et $u_2$.
 
 cloud: 1 ; 3 ; 4 ; 2 ; 5 | y: 0..6

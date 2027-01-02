@@ -17,7 +17,8 @@
  */
 
 /**
- * Chapitres, dans l'ordre du programme officiel. L'identifiant est aussi le nom du dossier dans
+ * Chapitres, dans l'ordre du programme officiel. La logique, qui sert partout, vient après eux : le
+ * programme demande de l'étudier une fois rencontrée dans les autres chapitres. L'identifiant est aussi le nom du dossier dans
  * data/. Pour en ajouter un, voir « Ajouter un chapitre » dans README.md.
  *
  * @type {Chapter[]}
@@ -45,10 +46,34 @@ export const CHAPTERS = [
         isReady: true,
         letters: ['f(', "f'(", 'a', 'b', 'x1', 'x2', 'u', "'"],
     },
-    { id: 'exponentielle', name: 'Fonction exponentielle', part: 'Analyse', isReady: false },
-    { id: 'trigonometrie', name: 'Trigonométrie', part: 'Analyse', isReady: false },
-    { id: 'produit-scalaire', name: 'Produit scalaire', part: 'Géométrie', isReady: false },
-    { id: 'geometrie-reperee', name: 'Géométrie repérée', part: 'Géométrie', isReady: false },
+    {
+        id: 'exponentielle',
+        name: 'Fonction exponentielle',
+        part: 'Analyse',
+        isReady: true,
+        letters: ['e^(', 'e', 'exp(', 'a', 'b'],
+    },
+    {
+        id: 'trigonometrie',
+        name: 'Trigonométrie',
+        part: 'Analyse',
+        isReady: true,
+        letters: ['π', 'cos(', 'sin('],
+    },
+    {
+        id: 'produit-scalaire',
+        name: 'Produit scalaire',
+        part: 'Géométrie',
+        isReady: true,
+        letters: ['cos(', 'a', 'b'],
+    },
+    {
+        id: 'geometrie-reperee',
+        name: 'Géométrie repérée',
+        part: 'Géométrie',
+        isReady: true,
+        letters: ['y', 'a', 'b', 'c'],
+    },
     {
         id: 'probabilites',
         name: 'Probabilités conditionnelles',
@@ -61,7 +86,16 @@ export const CHAPTERS = [
         id: 'variables-aleatoires',
         name: 'Variables aléatoires',
         part: 'Probabilités',
-        isReady: false,
+        isReady: true,
+        letters: ['E(', 'V(', 'σ(', 'P(', 'X', 'p'],
+        hasEvents: true,
+    },
+    {
+        id: 'logique',
+        name: 'Logique et ensembles',
+        part: 'Raisonnement',
+        isReady: true,
+        letters: ['a', 'b', 'm', 'n'],
     },
 ];
 

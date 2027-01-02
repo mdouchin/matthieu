@@ -8,7 +8,7 @@
 import { Component, defineComponent } from '../core/component.js';
 import { shuffle } from '../core/random.js';
 import { joinHtml } from '../core/text.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { renderButton } from './markup.js';
 
 /**

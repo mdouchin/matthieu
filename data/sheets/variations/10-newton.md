@@ -5,11 +5,15 @@ skills:
 preview: $x - f(x)/f'(x)$
 ---
 
-# Pour aller plus loin : la méthode de Newton
+# La méthode de Newton
+
+> On ne sait pas résoudre $x^3 + x - 1 = 0$ avec les méthodes habituelles. Mais on peut approcher la solution, aussi près que l’on veut.
 
 Pour approcher une solution de $f(x) = 0$, on part d’un nombre $a$ proche d’elle, et on suit la tangente jusqu’à l’axe des abscisses. On trouve $a - f(a)/f'(a)$, en général bien plus proche de la solution. Puis on recommence.
 
-curve: 1/2x^2 - 2 & 3x - 6.5 | x: -1..5 | y: -3..5 | points: (3 ; 2.5) (2.1667 ; 0)
+group: curve: 1/2x^2 - 2 & 4x - 10 | x: -1..5 | y: -3..7 | points: (4 ; 6) (2.5 ; 0) => 1. On part de 4 : la tangente mène à 2,5 // curve: 1/2x^2 - 2 & 2.5x - 5.125 | x: -1..5 | y: -3..7 | points: (2.5 ; 1.125) (2.05 ; 0) => 2. On repart de 2,5 : elle mène à 2,05
+
+Ici, $f(x) = 1/2x^2 - 2$, et la solution exacte est 2. En deux étapes, on passe de 4 à 2,05.
 
 ## Pourquoi cela marche
 

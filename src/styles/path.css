@@ -325,3 +325,21 @@
 .plevels span {
     white-space: nowrap;
 }
+
+/* Formules et fiches du chapitre : deux raccourcis côte à côte. */
+.duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 22px;
+}
+.duo .next {
+    margin: 0;
+}
+
+/* Passer l'étape du moment. */
+.psteps .next small {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+}

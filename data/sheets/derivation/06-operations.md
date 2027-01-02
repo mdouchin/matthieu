@@ -7,6 +7,8 @@ preview: $(u + v)' = u' + v'$
 
 # Dériver une somme
 
+> On connaît la dérivée de $x^2$ et celle de $x$. Pour dériver $5x^2 + 3x$, faut-il repartir de zéro ?
+
 On dérive une somme terme par terme, et une constante qui multiplie reste devant : $(u + v)' = u' + v'$ et $(ku)' = ku'$.
 
 | Fonction | Dérivée |

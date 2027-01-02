@@ -119,3 +119,51 @@ sheet: parabole
 - solution: ${(m-r)*(m-s)}a = {k}$
 - solution: $a = {a}$
 - solution: $f(x) = {a}(x - {r})(x - {s})$
+
+## sd-exp-07
+
+- level: bases
+- draw: m = -6..6 ; a = 2..5 ; b = -4..6
+- where: m ≠ 0 ; b ≠ 0
+- question: La courbe de $f$ passe par le point $A({a} ; {b})$. On pose $g(x) = f(x {if: m > 0 | - {m} | + {-m}})$. Par quel point la courbe de $g$ passe-t-elle forcément ?
+- expect: choice
+- answer: $({a + m} ; {b})$
+- wrong: $({a - m} ; {b})$
+- wrong: $({a} ; {b + m})$
+- wrong: $({a} ; {b - m})$
+- hint: La courbe se déplace horizontalement. Vers la droite, ou vers la gauche ?
+- solution: La courbe de $f(x {if: m > 0 | - {m} | + {-m}})$ est celle de $f$, déplacée de {abs(m)} vers la {if: m > 0 | droite | gauche}.
+- solution: L’abscisse devient ${a} {if: m > 0 | + {m} | - {-m}} = {a + m}$, et l’ordonnée ne change pas.
+- solution: On vérifie : $g({a + m}) = f({a}) = {b}$.
+
+## sd-exp-08
+
+- level: methodes
+- draw: b = -6..6 ; m = -4..5
+- where: b ≠ 0 ; m ≠ 0 ; b ≠ 2*m ; b ≠ m ; b + 2*m ≠ 0
+- question: Soit $f(x) = x^2 + {b}x$. Développez $f(x {if: m > 0 | - {m} | + {-m}})$.
+- expect: expanded
+- answer: x^2 + {b - 2*m}x + {m^2 - b*m}
+- wrong: x^2 + {b}x - {m}
+- wrong: x^2 + {b + 2*m}x + {m^2 + b*m}
+- wrong: x^2 + {b}x + {m^2 - b*m}
+- hint: Remplacez *chaque* $x$ par $(x {if: m > 0 | - {m} | + {-m}})$.
+- solution: On remplace chaque $x$ :
+- solution: $(x {if: m > 0 | - {m} | + {-m}})^2 + {b}(x {if: m > 0 | - {m} | + {-m}}) = x^2 + {-2*m}x + {m^2} + {b}x + {-b*m} = x^2 + {b - 2*m}x + {m^2 - b*m}$
+
+## sd-exp-09
+
+- level: defis
+- draw: p = -3..0 ; m = 2..5 ; k = -3..0
+- where: p + m ≤ 4
+- figure: curve: (x - {p})^2 + {k} & (x - {p + m})^2 + {k} | x: -5..6 | y: -4..5 | points: ({p} ; {k}) ({p + m} ; {k}) | numbers
+- question: La courbe de gauche est celle de $f$, et celle de droite est celle de $x ↦ f(x - m)$. Quelle est la valeur de $m$ ?
+- expect: number
+- answer: {m}
+- wrong: {-m}
+- wrong: {p + m}
+- wrong: {p}
+- hint: De combien un sommet s’est-il déplacé ?
+- solution: Les deux sommets sont $({p} ; {k})$ et $({p + m} ; {k})$.
+- solution: La courbe s’est déplacée vers la droite de ${p + m} - ({p}) = {m}$.
+- solution: $x ↦ f(x - m)$ déplace la courbe de $m$ vers la droite : $m = {m}$.

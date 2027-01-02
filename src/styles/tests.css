@@ -58,3 +58,67 @@ h2.top {
     padding: 10px 0;
     border-top: 1px solid var(--line);
 }
+
+/* Grille de langue de l'épreuve blanche. */
+.criterion {
+    display: grid;
+    gap: 4px;
+    margin: 12px 0;
+}
+.lessons {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+}
+
+/* Devoir : un seul clavier à la fois, celui du champ où l'on écrit. */
+m-question-list [data-field]:not(.is-open) .keys {
+    display: none;
+}
+.tabs {
+    margin-bottom: 14px;
+}
+
+/* Les trois façons de s'évaluer. */
+.assess {
+    margin: 14px 0;
+    padding: 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+}
+.assess-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+}
+.assess-title h2 {
+    margin: 0;
+}
+.assess-title span {
+    color: var(--mut);
+    font-weight: 600;
+}
+.assess p {
+    margin: 6px 0 12px;
+}
+.assess fieldset {
+    margin: 0;
+}
+.assess .next {
+    margin: 12px 0 0;
+}
+.assess.is-main {
+    border-color: var(--acc);
+    background: var(--acc);
+    color: var(--accfg);
+}
+.assess.is-main .assess-title span {
+    color: inherit;
+}
+.assess.is-main .next {
+    background: var(--card);
+    color: var(--link);
+}

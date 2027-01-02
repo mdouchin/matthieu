@@ -39,7 +39,7 @@ export class ResultComponent extends Component {
     renderActions(hasWeakness) {
         return `
             ${hasWeakness ? renderButton('Travailler mes points faibles', 'practiseWeaknesses') : ''}
-            ${renderButton('Tous mes tests', 'showTests', 'alt')}`;
+            ${renderButton('Tous mes résultats', 'showTests', 'alt')}`;
     }
 
     /**

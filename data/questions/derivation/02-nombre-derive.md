@@ -138,3 +138,16 @@ sheet: nombre-derive
 - solution: $2a + {b} = {v}$
 - solution: $2a = {2*p}$
 - solution: $a = {p}$
+
+## de-nom-09
+
+- level: bases
+- draw: t = 0..2
+- question: {if: t = 0 | On a $y = f(x)$. | {if: t = 1 | La distance parcourue $x$ dépend du temps $t$ : $x = f(t)$. | La charge électrique $q$ dépend du temps $t$ : $q = f(t)$.}} Que désigne ${if: t = 0 | (dy)/(dx) | {if: t = 1 | (dx)/(dt) | (dq)/(dt)}}$ ?
+- expect: choice
+- answer: la dérivée, ${if: t = 0 | f'(x) | f'(t)}$
+- wrong: le quotient ${if: t = 0 | y/x | {if: t = 1 | x/t | q/t}}$
+- wrong: le produit ${if: t = 0 | dy × dx | {if: t = 1 | dx × dt | dq × dt}}$
+- hint: C’est l’écriture des physiciens.
+- solution: ${if: t = 0 | (Δy)/(Δx) | {if: t = 1 | (Δx)/(Δt) | (Δq)/(Δt)}}$ est un taux de variation. Avec des $d$, c’est ce vers quoi il tend : la dérivée.
+- solution: ${if: t = 0 | (dy)/(dx) = f'(x) | {if: t = 1 | (dx)/(dt) = f'(t) | (dq)/(dt) = f'(t)}}${if: t = 1 | . C’est la vitesse. | {if: t = 2 | . C’est l’intensité du courant. | .}}

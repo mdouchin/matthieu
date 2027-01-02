@@ -7,6 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { SHEETS } from '../../src/content/sheets.js';
 import { renderPreview } from '../../src/components/work-lines.js';
 import { EXERCISES, FORMULAS, getExercise } from '../../src/content/exercises.js';
 import { findConclusion, isProse, splitProse } from '../../src/math/prose.js';
@@ -108,4 +109,11 @@ test('une phrase s’affiche avec ses mots, et ses calculs en forme', () => {
     assert.match(html, /^donc l’aire est/);
     assert.match(html, /<sup>2<\/sup>/);
     assert.ok(!html.includes('<b>'));
+});
+
+test('chaque leçon dit à quoi elle sert, sans renvoyer à une autre leçon', () => {
+    for (const { id, reason } of SHEETS) {
+        assert.ok(reason, `${id} : pas de raison d’être`);
+        assert.doesNotMatch(reason, /leçon|chapitre|précédent|siècle/, id);
+    }
 });

@@ -28,7 +28,7 @@ export function isNewcomer() {
     return !store.get('hasSeenWelcome') && !hasWorked;
 }
 
-/** Premiers pas : quatre étapes au premier lancement, à revoir depuis « À propos ». */
+/** Premiers pas : quatre étapes au premier lancement, à revoir depuis les réglages. */
 class WelcomeScreen extends Component {
     /**
      * Retient l'étape demandée.
@@ -120,7 +120,7 @@ class WelcomeScreen extends Component {
         return `
             <h2>Une leçon, quatre étapes</h2>
             <ol class="order"><li><b>Lire</b> la leçon</li><li>Apprendre les <b>formules</b> par cœur</li><li><b>S’exercer</b>, de ★ à ★★★</li><li>Résoudre des <b>problèmes</b></li></ol>
-            <p>Vous savez déjà ? Un mini-test de trois questions permet de sauter des étapes.</p>
+            <p>Vous savez déjà ? Trois questions sans faute permettent de passer une étape.</p>
             <p>Pour ne pas oublier, ce que vous apprenez revient les jours suivants, sur la ligne « À revoir aujourd’hui ».</p>`;
     }
 
@@ -148,8 +148,10 @@ class WelcomeScreen extends Component {
             <h2>Où trouver quoi</h2>
             <dl class="where">
                 <dt>Chapitres</dt><dd>vos révisions du jour, et le parcours de chaque chapitre, leçon par leçon</dd>
-                <dt>S’entraîner</dt><dd>des exercices à votre choix, des tests et des devoirs blancs</dd>
-                <dt>Progrès</dt><dd>vos résultats et vos sauvegardes</dd>
+                <dt>S’entraîner</dt><dd>des exercices à votre choix, et de quoi vous évaluer</dd>
+                <dt>Automatismes</dt><dd>quelques questions de tête chaque jour, comme au début de l’épreuve du bac</dd>
+                <dt>Progrès</dt><dd>vos résultats, et ce qu’il faut renforcer</dd>
+                <dt>Réglages</dt><dd>la roue, en haut à droite : thème, clavier, sauvegarde</dd>
             </dl>
             <p class="small mut">Votre progression reste sur cet appareil, sans compte à créer.</p>`;
     }

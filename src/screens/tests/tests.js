@@ -1,47 +1,67 @@
 /**
- * @file Écran « Tests » : tests de niveau, devoirs blancs et tableau des résultats.
+ * @file Écran « S’évaluer » : épreuve blanche, devoir, test et tableau des résultats.
  * @author Michaël Douchin
  * @date 2026-12-28
  * @license GPL-3.0-or-later
  */
 
-import { ALL_CHAPTERS, getChapter, READY_CHAPTERS } from '../../content/chapters.js';
+import { renderButton } from '../../components/markup.js';
+import { renderSegments } from '../../components/segments.js';
+import { READY_CHAPTERS } from '../../content/chapters.js';
 import { Component, defineComponent } from '../../core/component.js';
-import { ALL_LEVELS, LEVELS } from '../../core/constants.js';
+import { ALL_LEVELS, LEVEL_NAMES, LEVEL_STARS, LEVELS } from '../../core/constants.js';
 import { formatShortDate } from '../../core/dates.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
 import { getRunningExam } from '../../learning/exam.js';
-import { getExamDuration } from '../../learning/exam-parts.js';
+import { EXAM_KINDS, getExamDuration } from '../../learning/exam-parts.js';
 import { startInstead, WORK_KINDS } from '../../learning/running-work.js';
 import { getTestLength } from '../../learning/test-builder.js';
 import {
     getMark,
     getShortName,
-    getTestName,
     getVerdict,
     isExam,
+    isMockExam,
     isPassed,
 } from '../../learning/test-results.js';
 import { getRunningTest, startTest } from '../../learning/test-series.js';
 
+/** Niveaux du test. */
+const LEVEL_CHOICES = [
+    { value: ALL_LEVELS, html: 'Tous' },
+    ...LEVELS.map((level) => ({
+        value: level,
+        html: `${LEVEL_STARS[level]}<small>${LEVEL_NAMES[level]}</small>`,
+    })),
+];
+
 /**
- * Affiche la meilleure note d'une liste de tests.
+ * Affiche le nom d'une évaluation, et sa longueur à droite.
  *
- * @param {Object[]} tests Tests du même type.
- * @return {string} HTML, vide si la liste l'est.
+ * @param {string} name Nom.
+ * @param {string} length Durée, ou nombre de questions.
+ * @return {string} HTML.
  */
-function renderBestMark(tests) {
-    if (!tests.length) {
-        return '';
-    }
-    return `<br>Meilleure note : ${Math.max(...tests.map(getMark))}/20`;
+function renderTitle(name, length) {
+    return `<div class="assess-title"><h2>${name}</h2><span>${length}</span></div>`;
 }
 
-/** Écran « Tests » : tests de niveau, devoirs blancs et tableau des résultats. */
+/**
+ * Affiche la meilleure note déjà obtenue.
+ *
+ * @param {function(Object): boolean} isWanted Dit si un résultat compte.
+ * @return {string} Phrase, vide s'il n'y en a pas.
+ */
+function renderBestMark(isWanted) {
+    const marks = store.get('tests').filter(isWanted).map(getMark);
+    return marks.length ? ` <b>Meilleure note : ${Math.max(...marks)}/20.</b>` : '';
+}
+
+/** Écran « S'évaluer » : épreuve blanche, devoir, test et résultats. */
 class TestsScreen extends Component {
-    static slices = ['testChapter'];
+    static slices = ['examChapter', 'testLevel'];
 
     /**
      * Oublie un test ou un devoir commencé avec des données qui n'existent plus.
@@ -58,7 +78,7 @@ class TestsScreen extends Component {
     }
 
     /**
-     * Affiche les trois parties de l'écran.
+     * Affiche les trois façons de s'évaluer, de la plus longue à la plus courte, puis les résultats.
      *
      * @return {string} HTML.
      */
@@ -66,90 +86,97 @@ class TestsScreen extends Component {
         return `
             <m-practice-tabs></m-practice-tabs>
             <m-running-work kinds="exam test"></m-running-work>
-            <h2>Passer un test</h2>
-            ${this.renderChapters()}
-            <div class="quick">
-                ${joinHtml([ALL_LEVELS, ...LEVELS], (level) => this.renderTestButton(level))}
-            </div>
-            <p class="small mut">Les questions changent à chaque test. La correction s’affiche à la fin.</p>
-            <h2>Passer un devoir blanc</h2>
-            <div class="quick">
-                ${joinHtml(READY_CHAPTERS, (chapter) => this.renderExamButton(chapter))}
-            </div>
-            <p class="small mut">Des questions flash, puis des problèmes, avec un chronomètre et une note sur 20.</p>
-            <h2>Mes tests</h2>
+            ${this.renderMockExam()}
+            ${this.renderExam()}
+            ${this.renderTest()}
+            <h2>Mes résultats</h2>
             ${this.renderHistory()}`;
     }
 
     /**
-     * Donne le chapitre des tests : le dernier touché, sinon tous.
-     *
-     * @return {string} Chapitre, ou ALL_CHAPTERS.
-     */
-    getChapterChoice() {
-        return store.get('testChapter') || ALL_CHAPTERS;
-    }
-
-    /**
-     * Affiche le choix du chapitre.
+     * Affiche l'épreuve blanche, mise en avant.
      *
      * @return {string} HTML.
      */
-    renderChapters() {
-        const current = this.getChapterChoice();
-        const options = joinHtml([ALL_CHAPTERS, ...READY_CHAPTERS.map(({ id }) => id)], (id) => {
-            const chapter = getChapter(id);
-            const name = chapter ? chapter.name : 'Tous les chapitres';
-            return `<option value="${id}" ${id === current ? 'selected' : ''}>${name}</option>`;
-        });
-        return `<select class="above" aria-label="Chapitre du test" data-on-change="chooseChapter">${options}</select>`;
+    renderMockExam() {
+        const hours = getExamDuration(EXAM_KINDS.MOCK) / 60;
+        return `
+            <section class="assess is-main">
+                ${renderTitle('Épreuve blanche', `${hours} heures`)}
+                <p>Tout le programme, comme le jour du bac.${renderBestMark(isMockExam)}</p>
+                ${renderButton('Préparer l’épreuve', 'openMockExam')}
+            </section>`;
     }
 
     /**
-     * Change le chapitre des tests.
+     * Affiche le devoir, et le choix de son chapitre.
+     *
+     * @return {string} HTML.
+     */
+    renderExam() {
+        const current = this.getExamChapter();
+        const isSame = (test) => isExam(test) && test.chapter === current;
+        const options = joinHtml(
+            READY_CHAPTERS,
+            ({ id, name }) =>
+                `<option value="${id}" ${id === current ? 'selected' : ''}>${name}</option>`,
+        );
+        return `
+            <section class="assess">
+                ${renderTitle('Devoir', `${getExamDuration()} minutes`)}
+                <p>Un chapitre, noté sur 20 : des questions flash, puis deux problèmes.${renderBestMark(isSame)}</p>
+                <select aria-label="Chapitre du devoir" data-on-change="chooseChapter">${options}</select>
+                ${renderButton('Commencer le devoir', 'openExam')}
+            </section>`;
+    }
+
+    /**
+     * Affiche le test, et le choix de son niveau.
+     *
+     * @return {string} HTML.
+     */
+    renderTest() {
+        const level = store.get('testLevel');
+        const isSame = (test) => test.level === level && Boolean(test.results);
+        return `
+            <section class="assess">
+                ${renderTitle('Test', `${getTestLength(level)} questions`)}
+                <p>Pour situer votre niveau, sans chronomètre.${renderBestMark(isSame)}</p>
+                ${renderSegments({ name: 'Difficulté', action: 'chooseLevel', choices: LEVEL_CHOICES, selected: level })}
+                ${renderButton('Commencer le test', 'startTest')}
+            </section>`;
+    }
+
+    /**
+     * Donne le chapitre du devoir : le dernier choisi, sinon celui du parcours, sinon le premier.
+     *
+     * @return {string} Chapitre.
+     */
+    getExamChapter() {
+        return store.get('examChapter') || store.get('pathChapter') || READY_CHAPTERS[0].id;
+    }
+
+    /**
+     * Change le chapitre du devoir.
      *
      * @param {HTMLSelectElement} select Liste.
      * @return {void}
      */
     chooseChapter(select) {
-        store.set('testChapter', select.value);
-        this.find('select').focus();
+        store.set('examChapter', select.value);
+        this.find('select').focus({ preventScroll: true });
     }
 
     /**
-     * Affiche le bouton d'un test de niveau.
+     * Change le niveau du test.
      *
-     * @param {string} level Niveau, ou ALL_LEVELS.
-     * @return {string} HTML.
+     * @param {HTMLElement} button Niveau touché.
+     * @return {void}
      */
-    renderTestButton(level) {
-        const isGeneral = level === ALL_LEVELS;
-        const name = isGeneral ? 'Test général, tous niveaux' : getTestName(level);
-        const previousTests = store
-            .get('tests')
-            .filter((test) => test.level === level && test.results);
-        return `
-            <button class="${isGeneral ? 'wide' : ''}" data-action="startTest" data-level="${level}">
-                <b>${name}</b>
-                <span>${getTestLength(level)} questions${renderBestMark(previousTests)}</span>
-            </button>`;
-    }
-
-    /**
-     * Affiche le bouton d'un devoir blanc.
-     *
-     * @param {{id: string, name: string}} chapter Chapitre.
-     * @return {string} HTML.
-     */
-    renderExamButton({ id, name }) {
-        const previousExams = store
-            .get('tests')
-            .filter((test) => isExam(test) && test.chapter === id);
-        return `
-            <button data-action="introduceExam" data-chapter="${id}">
-                <b>${name}</b>
-                <span>${getExamDuration()} min${renderBestMark(previousExams)}</span>
-            </button>`;
+    chooseLevel(button) {
+        const { value } = button.dataset;
+        store.set('testLevel', value);
+        this.find(`[data-value="${value}"]`).focus({ preventScroll: true });
     }
 
     /**
@@ -160,13 +187,13 @@ class TestsScreen extends Component {
     renderHistory() {
         const tests = store.get('tests');
         if (!tests.length) {
-            return '<p class="mut">Aucun test pour l’instant. Vos notes s’afficheront ici.</p>';
+            return '<p class="mut">Aucun résultat pour l’instant. Vos notes s’afficheront ici.</p>';
         }
         const rows = tests.map((test, index) => this.renderHistoryRow(test, index)).reverse();
         return `
             <table class="tests">
                 <thead>
-                    <tr><th>Date</th><th>Test</th><th>Note</th><th>Résultat</th></tr>
+                    <tr><th>Date</th><th>Évaluation</th><th>Note</th><th>Résultat</th></tr>
                 </thead>
                 <tbody>${rows.join('')}</tbody>
             </table>
@@ -197,22 +224,28 @@ class TestsScreen extends Component {
     /**
      * Démarre un nouveau test.
      *
-     * @param {HTMLElement} button Bouton touché.
      * @return {void}
      */
-    startTest(button) {
-        const { level } = button.dataset;
-        startInstead(WORK_KINDS.TEST, () => startTest(level, this.getChapterChoice()));
+    startTest() {
+        startInstead(WORK_KINDS.TEST, () => startTest(store.get('testLevel')));
     }
 
     /**
-     * Présente un devoir avant de le commencer.
+     * Présente le devoir avant de le commencer.
      *
-     * @param {HTMLElement} button Bouton touché.
      * @return {void}
      */
-    introduceExam(button) {
-        navigate('examIntro', { chapter: button.dataset.chapter });
+    openExam() {
+        navigate('examIntro', { chapter: this.getExamChapter() });
+    }
+
+    /**
+     * Présente l'épreuve blanche avant de la commencer.
+     *
+     * @return {void}
+     */
+    openMockExam() {
+        navigate('mockExamIntro');
     }
 
     /**

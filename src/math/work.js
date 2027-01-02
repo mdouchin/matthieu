@@ -5,19 +5,27 @@
  * @license GPL-3.0-or-later
  */
 
+import { ANSWER_KINDS } from './answer-kinds.js';
+import { joinCoordinates } from './coordinates.js';
 import { readSet } from './number-sets.js';
-import { areEqual, evaluate } from './evaluate.js';
+import { areEqual, evaluate, isSameValue } from './evaluate.js';
+import { getLastMember, splitMembers } from './members.js';
 import { parseExpression } from './parser.js';
 import { findConclusion, getLinkedFormula, isProse, removeUnit } from './prose.js';
 import { SAMPLES } from './samples.js';
 import { describeTerms, normalizeTerms } from './sequences.js';
 import { FormulaError, normalizeFormula } from './tokenizer.js';
+import { eraseUnits, hasUnits, isMeasure, markUnits } from './units.js';
 
 /**
- * Réponses qui sont une expression en x : deux écritures doivent y être égales pour tout x, et une
- * lettre seule, comme b = 3, n'en est qu'un coefficient.
+ * Décrit une sorte de réponse.
+ *
+ * @param {string} kind Sorte, vide si l'on ne la connaît pas.
+ * @return {import('./answer-kinds.js').AnswerKind} Description.
  */
-const EXPRESSION_KINDS = ['expanded', 'factored', 'canonical', 'function', 'line', 'sequence'];
+function getKind(kind) {
+    return ANSWER_KINDS[kind] || {};
+}
 
 /** Écart relatif sous lequel deux nombres différents sont sans doute un arrondi. */
 const ROUNDING = 0.02;
@@ -28,27 +36,48 @@ export const LINK_PATTERN = /\bou\b|\bet\b/;
 /** Signes d'une ligne que l'on ne vérifie pas : inégalités, ensembles, équivalences. */
 const UNCHECKED_PATTERN = /[<>≤≥≠≈∈⇔⇒;[\]∪]/;
 
+/** Probabilité, où une comparaison ne gêne pas : P(X ≤ 2) = 0,7. */
+const PROBABILITY_PATTERN = /P\([^()]*\)/g;
+
 /** Début d'une ligne qui donne un résultat : « x = », « x₁ = » ou « S = ». */
 const RESULT_PATTERN = /^(?:S|x(?:_\d)?)\s*=/;
 
-/**
- * Nom de la fonction cherchée : f(x), ou f'(x) si l'on demande une dérivée. Dans une équation de
- * tangente, ni f(x) ni f'(x) n'est la réponse.
- */
-const TARGET_PATTERNS = { function: /^[^uv]'\(x\)$/, line: /^$/, sequence: /^$/ };
-
-/** Nom de la fonction cherchée pour les autres réponses. */
-const DEFAULT_TARGET = /^[a-zA-Z]\(x\)$/;
-
 /** Lettres qui n'ont pas de valeur fixe : x, h dans un taux de variation, et le rang n. */
 const UNKNOWN_PATTERN = /[xhn]/;
+
+/**
+ * Dit si un calcul contient une lettre sans valeur fixe. Le n de sin et le x de exp n'en sont pas.
+ *
+ * @param {string} text Calcul.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+export function hasUnknown(text) {
+    return UNKNOWN_PATTERN.test(text.replace(/cos|sin|exp/g, ''));
+}
 
 /** Terme de rang variable, seul : il porte un nom, on ne le calcule pas. */
 const LONE_TERM = /^[a-zA-Z]_(?:n|\([^()]*\))$/;
 
 /**
+ * @typedef {Object} Work Calcul qu'un élève est en train d'écrire.
+ * @property {string[]} lines Lignes écrites.
+ * @property {string} current Ligne en cours.
+ * @property {string} table Tableau de variations commencé.
+ */
+
+/**
+ * Crée un calcul vide.
+ *
+ * @return {Work} Calcul.
+ */
+export function createWork() {
+    return { lines: [], current: '', table: '' };
+}
+
+/**
  * @typedef {Object} WorkContext Ce que l'on sait de la question.
  * @property {string} kind Sorte de réponse (voir answer.js).
+ * @property {string[]} [units] Unités que l'on peut écrire (voir units.js).
  * @property {string} [expected] Réponse attendue ; sans elle, seules les identités sont vérifiées.
  */
 
@@ -74,9 +103,8 @@ function evaluateMember(member, { kind, expected }, values) {
     if (LONE_TERM.test(member)) {
         return null;
     }
-    const isExpression = EXPRESSION_KINDS.includes(kind);
-    const target = TARGET_PATTERNS[kind] || DEFAULT_TARGET;
-    const source = target.test(member) && isExpression && expected ? expected : member;
+    const { target } = getKind(kind);
+    const source = target && target.test(member) && expected ? expected : member;
     try {
         const node = parseExpression(source);
         const results = SAMPLES.map((sample) =>
@@ -113,6 +141,20 @@ function hasExpectedSolution(left, right, { kind, expected }, values) {
 }
 
 /**
+ * Dit si deux membres ont les mêmes valeurs. Avec des exponentielles, elles sont parfois
+ * minuscules : e^(-24) n'est pas 0.
+ *
+ * @param {{results: number[]}} left Membre de gauche.
+ * @param {{results: number[]}} right Membre de droite.
+ * @param {WorkContext} context Question.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+function haveSameResults(left, right, { kind }) {
+    const compare = kind === 'expo' ? isSameValue : areEqual;
+    return left.results.every((result, index) => compare(result, right.results[index]));
+}
+
+/**
  * Vérifie une égalité entre deux membres que l'on sait calculer.
  *
  * @param {{text: string, results: number[]}} left Membre de gauche.
@@ -122,14 +164,14 @@ function hasExpectedSolution(left, right, { kind, expected }, values) {
  * @return {boolean|null} Vrai, faux, ou null si l'on ne peut pas trancher.
  */
 function checkEquality(left, right, context, values) {
-    if (left.results.every((result, index) => areEqual(result, right.results[index]))) {
+    if (haveSameResults(left, right, context)) {
         return true;
     }
     if (describeTerms(left.text) !== describeTerms(right.text)) {
         return null; // v_n et u_n sont liées par l'énoncé : on ne peut pas trancher
     }
-    const isLeftUnknown = UNKNOWN_PATTERN.test(left.text);
-    const isRightUnknown = UNKNOWN_PATTERN.test(right.text);
+    const isLeftUnknown = hasUnknown(left.text);
+    const isRightUnknown = hasUnknown(right.text);
     if (!isLeftUnknown && !isRightUnknown) {
         const [first, second] = [left.results[0], right.results[0]];
         return Math.abs(first - second) <= ROUNDING * Math.abs(second) ? null : false;
@@ -139,8 +181,36 @@ function checkEquality(left, right, context, values) {
         return isSatisfied;
     }
     const hasEquation = left.text.includes('x') || right.text.includes('x');
-    const isIdentity = EXPRESSION_KINDS.includes(context.kind) || !hasEquation;
+    const isIdentity = getKind(context.kind).isExpression || !hasEquation;
     return isLeftUnknown && isRightUnknown && isIdentity ? false : null;
+}
+
+/**
+ * Vérifie une égalité où il y a peut-être des unités. Un élève ne les écrit pas partout : si une
+ * lecture avec ou sans elles est juste, on ne dit jamais qu'il se trompe. Seule une conversion,
+ * comme 25 cm = 2,5 m, est jugée strictement.
+ *
+ * @param {{text: string, results: number[]}} left Membre de gauche.
+ * @param {{text: string, results: number[]}} right Membre de droite.
+ * @param {WorkContext} context Question.
+ * @param {Object<string, number>} values Lettres déjà connues.
+ * @return {boolean|null} Vrai, faux, ou null si l'on ne peut pas trancher.
+ */
+function checkMeasures(left, right, context, values) {
+    const measured = [left, right].filter(({ text }) => hasUnits(text));
+    const status = checkEquality(left, right, context, values);
+    if (!measured.length || status || [left, right].every(({ text }) => isMeasure(text))) {
+        return status;
+    }
+    const [first, second] = [left, right].map(({ text }) => {
+        const bare = eraseUnits(text);
+        return { text: bare, results: evaluateMember(bare, context, values) };
+    });
+    const isEqual = haveSameResults(first, second, context);
+    if (measured.length === 1) {
+        return isEqual ? true : null;
+    }
+    return isEqual ? null : status;
 }
 
 /**
@@ -158,12 +228,12 @@ function checkMembers(members, context, values) {
         .map((text) => ({ text, results: evaluateMember(text, context, values) }))
         .filter(({ results }) => results);
     const last = evaluated[evaluated.length - 1];
-    if (isDefinition && last && !UNKNOWN_PATTERN.test(last.text)) {
-        [values[name]] = last.results;
+    if (isDefinition && last && !hasUnknown(last.text)) {
+        [values[name]] = evaluateMember(eraseUnits(last.text), context, values);
     }
     const checks = evaluated
         .slice(1)
-        .map((member, index) => checkEquality(evaluated[index], member, context, values));
+        .map((member, index) => checkMeasures(evaluated[index], member, context, values));
     if (checks.includes(false)) {
         return false;
     }
@@ -181,15 +251,16 @@ function checkMembers(members, context, values) {
 export function checkLines(lines, context) {
     const values = {};
     let previousMember = '';
-    return lines.map((line) => {
+    return lines.map((typed) => {
+        const line = markUnits(typed, context.units);
         const formula = isProse(line) ? getLinkedFormula(line) : line;
         const text = normalizeLine(formula).trim();
-        if (!text || UNCHECKED_PATTERN.test(text)) {
+        if (!text || UNCHECKED_PATTERN.test(text.replace(PROBABILITY_PATTERN, 'P'))) {
             previousMember = '';
             return null;
         }
         const checks = text.split(LINK_PATTERN).map((part) => {
-            const members = part.split('=').map((member) => member.trim());
+            const members = splitMembers(part);
             if (!members[0]) {
                 members[0] = previousMember;
             }
@@ -230,7 +301,8 @@ export function findStepName(line, question, kind = '') {
         return findStepName(findConclusion(line, kind), question, kind);
     }
     const [, letter] = line.match(/^\s*([a-wzα-ω]|[a-zS]_?\d+)\s*=/) || [];
-    if (letter && EXPRESSION_KINDS.includes(kind)) {
+    const { isExpression, isWhole } = getKind(kind);
+    if (letter && (isExpression || isWhole)) {
         return letter;
     }
     const [, name = ''] = line.match(/^\s*(P[^=]*\([^=]*\))\s*=/i) || [];
@@ -248,13 +320,19 @@ export function findStepName(line, question, kind = '') {
  *     quand on attend des solutions.
  */
 function extractAnswer(kind, line) {
+    if (getKind(kind).isWhole) {
+        return line; // l'équation entière, ou les deux coordonnées
+    }
+    if (getKind(kind).isSet && /=\s*\{.*\}$/.test(line)) {
+        return getLastMember(line); // « A ∩ B = {2 ; 5} » : l'ensemble a le nom que l'on veut
+    }
     const parts = line.split(/;|\bou\b|\bet\b/).map((part) => part.trim());
-    const isAnswer = ['set', 'interval'].includes(kind)
+    const isAnswer = getKind(kind).isSet
         ? parts.every((part) => !part.includes('=') || RESULT_PATTERN.test(normalizeLine(part)))
         : true;
     return isAnswer
         ? parts
-              .map((part) => part.slice(part.lastIndexOf('=') + 1).trim())
+              .map((part) => getLastMember(part))
               .map((part) => (kind === 'number' ? removeUnit(part) : part))
               .join(' ; ')
         : '';
@@ -267,13 +345,15 @@ function extractAnswer(kind, line) {
  * @param {string} kind Sorte de réponse.
  * @param {string[]} lines Lignes écrites.
  * @param {string} current Ligne en cours.
+ * @param {string[]} [units] Unités possibles : elles ne comptent pas dans la réponse.
  * @return {string} Réponse, vide s'il n'y en a pas encore.
  */
-export function getWorkAnswer(kind, lines, current) {
+export function getWorkAnswer(kind, lines, current, units) {
     const isPhrase = (line) => kind !== 'formula' && isProse(line);
     const written = [...lines, current]
         .map((line) => line.trim())
         .filter(Boolean)
+        .map((line) => eraseUnits(markUnits(line, units)))
         .map((line) => (isPhrase(line) ? findConclusion(line, kind) : line));
     if (!written.length) {
         return '';
@@ -287,5 +367,5 @@ export function getWorkAnswer(kind, lines, current) {
             return [first, second].map((line) => extractAnswer(kind, line)).join(' ; ');
         }
     }
-    return extractAnswer(kind, last);
+    return (kind === 'point' && joinCoordinates(written)) || extractAnswer(kind, last);
 }

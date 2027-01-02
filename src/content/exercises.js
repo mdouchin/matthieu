@@ -21,6 +21,7 @@ import { LONG_TYPES } from './skills.js';
  * @property {string} chapter Chapitre (voir chapters.js).
  * @property {string} level Niveau.
  * @property {string} sheet Fiche de cours liée.
+ * @property {boolean} [isExtra] Vrai pour un approfondissement : jamais dans un test ni un devoir.
  * @property {string} [title] Titre d'un problème ou d'une démonstration.
  * @property {string} [text] Texte d'un problème.
  * @property {string} [figure] Figure d'un problème (voir math/figure.js).

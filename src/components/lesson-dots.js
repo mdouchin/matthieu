@@ -6,7 +6,8 @@
  */
 
 import { joinHtml, pluralize } from '../core/text.js';
-import { getLessonSteps, getStepStatus, STATUS } from '../learning/path.js';
+import { getStepStatus, STATUS } from '../learning/path.js';
+import { getLessonSteps } from '../learning/lesson-steps.js';
 
 /**
  * Affiche un point par étape d'une leçon. La forme double la couleur : plein, moitié, vide.
@@ -18,7 +19,7 @@ export function renderLessonDots(sheetId) {
     const statuses = getLessonSteps(sheetId).map((step) => getStepStatus(sheetId, step));
     const doneCount = statuses.filter((status) => status === STATUS.DONE).length;
     const fragileCount = statuses.filter((status) => status === STATUS.FRAGILE).length;
-    const done = `${doneCount} ${pluralize(doneCount, 'étape acquise', 'étapes acquises')} sur ${statuses.length}`;
+    const done = `${doneCount} ${pluralize(doneCount, 'étape terminée', 'étapes terminées')} sur ${statuses.length}`;
     const label = fragileCount ? `${done}, ${fragileCount} à consolider` : done;
     const dots = joinHtml(statuses, (status) => `<i class="st-${status}"></i>`);
     return `<span class="pdots" role="img" aria-label="${label}">${dots}</span>`;

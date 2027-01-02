@@ -5,20 +5,20 @@
  * @license GPL-3.0-or-later
  */
 
-import { ALL_LEVELS, EXAM_PART_IDS, LEVELS } from './constants.js';
+import { ALL_LEVELS, EXAM_PART_IDS, LANGUAGE_PART_ID, LEVELS, MOCK_PART_IDS } from './constants.js';
 
 /** Longueur gardée d'une réponse tapée. */
 const MAX_ANSWER_LENGTH = 200;
 
 /**
- * Garde les points des parties bien formées d'un devoir blanc.
+ * Garde les points des parties bien formées d'un devoir.
  *
  * @param {Object} parts Points enregistrés, par partie : [obtenus, possibles].
  * @return {Object} Points valides.
  */
 function cleanParts(parts) {
     const cleaned = {};
-    for (const partId of EXAM_PART_IDS) {
+    for (const partId of [...EXAM_PART_IDS, ...MOCK_PART_IDS, LANGUAGE_PART_ID]) {
         const points = parts[partId];
         if (Array.isArray(points) && points[1] > 0 && points[0] >= 0 && points[0] <= points[1]) {
             cleaned[partId] = [Math.trunc(points[0]), Math.trunc(points[1])];
@@ -41,14 +41,15 @@ function cleanAnswer(answer) {
 }
 
 /**
- * Contrôle un devoir blanc enregistré.
+ * Contrôle un devoir enregistré.
  *
  * @param {Object} exam Devoir relu.
  * @return {Object|null} Devoir valide, ou null s'il est inutilisable.
  */
 function cleanExam(exam) {
     const parts = cleanParts(exam.parts);
-    if (Object.keys(parts).length < EXAM_PART_IDS.length) {
+    const isComplete = [EXAM_PART_IDS, MOCK_PART_IDS].some((ids) => ids.every((id) => parts[id]));
+    if (!isComplete) {
         return null;
     }
     const answers = {};

@@ -7,7 +7,7 @@
 
 import { renderOption } from '../content/questions.js';
 import { defineComponent } from '../core/component.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
 import { describeResult, ExerciseComponent } from './exercise-component.js';

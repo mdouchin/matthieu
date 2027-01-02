@@ -14,12 +14,13 @@ import { navigate } from '../../core/router.js';
 import { pluralize } from '../../core/text.js';
 import { openStep } from '../../learning/running-work.js';
 import {
+    countFinishedLessons,
     findNextLesson,
     getLessonStatus,
     listPendingSteps,
     STATUS,
-    STEP_TEXTS,
 } from '../../learning/path.js';
+import { STEP_TEXTS } from '../../learning/lesson-steps.js';
 
 /** Haut du parcours : <m-path-here chapter="derivation"></m-path-here>. */
 class PathHere extends Component {
@@ -32,14 +33,14 @@ class PathHere extends Component {
         const chapter = this.getAttribute('chapter');
         const sheets = listChapterSheets(chapter);
         const next = findNextLesson(chapter);
-        const doneCount = sheets.filter(({ id }) => getLessonStatus(id) === STATUS.DONE).length;
-        const acquired = `${doneCount} ${pluralize(doneCount, 'acquise', 'acquises')}`;
+        const count = countFinishedLessons(sheets);
+        const finished = `${count} ${pluralize(count, 'leçon terminée', 'leçons terminées')}`;
         const content = next ? this.renderNext(next, sheets) : this.renderEnd(sheets);
         return `
             <section class="here-card">
                 <h2 class="top">${getChapter(chapter).name}</h2>
                 ${renderChapterBar(sheets, next ? next.id : '')}
-                <p class="small mut">${sheets.length} leçons, ${acquired}</p>
+                <p class="small mut"><b>${finished}</b> sur ${sheets.length}</p>
                 ${content}
             </section>`;
     }
@@ -56,7 +57,7 @@ class PathHere extends Component {
         const isStarted = getLessonStatus(lesson.id) !== STATUS.TODO;
         return `
             <p class="here-main">
-                <small>Vous en êtes là · Leçon ${sheets.indexOf(lesson) + 1} sur ${sheets.length}</small>
+                <small>Leçon ${sheets.indexOf(lesson) + 1}</small>
                 <b>${lesson.title}</b>
                 <span>Prochaine étape : ${STEP_TEXTS[step.key].name}</span>
             </p>
@@ -73,8 +74,8 @@ class PathHere extends Component {
         const isFragile = sheets.some(({ id }) => getLessonStatus(id) === STATUS.FRAGILE);
         const text = isFragile
             ? 'Toutes les étapes sont faites. Quelques-unes sont devenues fragiles : reprenez-les.'
-            : 'Tout le chapitre est acquis. Bravo !';
-        return `<p class="here-main"><b>${text}</b></p>${renderButton('Passer le devoir blanc', 'openExam')}`;
+            : 'Chapitre terminé. Bravo !';
+        return `<p class="here-main"><b>${text}</b></p>${renderButton('Passer le devoir', 'openExam')}`;
     }
 
     /**
@@ -88,7 +89,7 @@ class PathHere extends Component {
     }
 
     /**
-     * Présente le devoir blanc du chapitre.
+     * Présente le devoir du chapitre.
      *
      * @return {void}
      */

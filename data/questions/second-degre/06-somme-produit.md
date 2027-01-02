@@ -59,6 +59,7 @@ sheet: somme
 ## sd-som-04
 
 - level: methodes
+- extra: oui
 - draw: r = -8..8 ; s = -8..8
 - where: r < s ; r * s ≠ 0 ; r + s ≠ 0
 - question: Trouvez les deux nombres dont la somme est ${r+s}$ et le produit ${r*s}$.
@@ -80,6 +81,7 @@ sheet: somme
 ## sd-som-05
 
 - level: defis
+- extra: oui
 - draw: r = 3..12 ; s = 4..15
 - where: r < s
 - question: Un rectangle a un périmètre de ${2*(r+s)}$ cm et une aire de ${r*s}$ cm². Quelles sont ses dimensions, en centimètres ?

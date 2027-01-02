@@ -1,4 +1,4 @@
-"""Tests de niveau et devoirs blancs.
+"""Tests de niveau et devoirs.
 
 @author Michaël Douchin
 @date 2026-12-30
@@ -18,6 +18,7 @@ def run(browser, check):
     test_level_test(browser, check)
     test_exam(browser, check)
     test_clock(browser, check)
+    test_mock_exam(browser, check)
     test_chapters(browser, check)
 
 
@@ -30,7 +31,8 @@ def test_level_test(browser, check):
     """
     page = browser.open()
     open_tests(page)
-    page.click("[data-action=startTest][data-level=methodes]")
+    page.click("[data-action=chooseLevel][data-value=methodes]")
+    page.click("[data-action=startTest]")
     page.evaluate("matthieu.answerQuestion({ isCorrect: true })")
     page.wait_for_timeout(350)
     page.evaluate("matthieu.answerQuestion({ isCorrect: false, text: '<b>é' })")
@@ -61,7 +63,7 @@ def test_level_test(browser, check):
 
 
 def test_chapters(browser, check):
-    """Choisit un chapitre pour un test.
+    """Choisit le chapitre du devoir ; le test, lui, porte sur tous les chapitres.
 
     @param browser: Navigateur de test.
     @param check: Fonction qui enregistre une vérification.
@@ -69,19 +71,26 @@ def test_chapters(browser, check):
     """
     page = browser.open(width=320)
     open_tests(page)
+    width = get_page_width(page)
     page.select_option("[data-on-change=chooseChapter]", "derivation")
-    page.click("[data-action=startTest][data-level=bases]")
+    page.click("[data-action=openExam]")
+    press(page, "Commencer le devoir")
+    chapter = page.evaluate("helpers.get('exam').chapter")
+    page = browser.open(width=320)
+    open_tests(page)
+    page.click("[data-action=chooseLevel][data-value=bases]")
+    page.click("[data-action=startTest]")
     ids = page.evaluate("helpers.get('runningTest').exerciseIds")
-    is_filtered = len(ids) == 12 and all(name.startswith("de-") for name in ids)
+    prefixes = {name[:3] for name in ids}
     check(
-        "chapitre au choix pour les tests, dans une liste",
-        is_filtered and get_page_width(page) <= 320,
-        ids,
+        "s'évaluer : chapitre du devoir au choix, test sur plusieurs chapitres",
+        chapter == "derivation" and len(ids) == 12 and len(prefixes) > 1 and width <= 320,
+        [chapter, ids, width],
     )
 
 
 def test_exam(browser, check):
-    """Passe un devoir blanc entier.
+    """Passe un devoir entier.
 
     @param browser: Navigateur de test.
     @param check: Fonction qui enregistre une vérification.
@@ -89,7 +98,7 @@ def test_exam(browser, check):
     """
     page = browser.open(width=320)
     open_tests(page)
-    page.click("[data-action=introduceExam]")
+    page.click("[data-action=openExam]")
     press(page, "Commencer le devoir")
     press(page, "Commencer")
     page.evaluate("""
@@ -133,7 +142,7 @@ def test_exam(browser, check):
     parts = page.evaluate("helpers.get('tests')[0].parts")
     has_marks = parts["flash"] == [10, 10] and parts["problemes"][0] in (4, 5)
     check(
-        "devoir blanc : réponses gardées, repris après fermeture, noté par partie",
+        "devoir : réponses gardées, repris après fermeture, noté par partie",
         has_check and is_kept and is_resumed and has_marks,
         [has_check, is_kept, is_resumed, parts],
     )
@@ -141,7 +150,7 @@ def test_exam(browser, check):
     has_corrections = page.locator("details.cor[open] .ro.bad").count() >= 4
     widths.append(get_page_width(page))
     check(
-        "devoir blanc : solutions, et rien ne déborde",
+        "devoir : solutions, et rien ne déborde",
         has_corrections and max(widths) <= 320,
         widths,
     )
@@ -157,7 +166,7 @@ def test_clock(browser, check):
     page = browser.open()
     page.clock.install()
     open_tests(page)
-    page.click("[data-action=introduceExam]")
+    page.click("[data-action=openExam]")
     press(page, "Commencer le devoir")
     press(page, "Commencer")
     page.clock.run_for(62000)
@@ -174,4 +183,74 @@ def test_clock(browser, check):
         "chronomètre : arrêté pendant l'absence, puis partie terminée à zéro",
         before == after == "10:58" and is_ended,
         [before, after, is_ended],
+    )
+
+
+def test_mock_exam(browser, check):
+    """Passe une épreuve blanche : réponses tapées, reprise, langue et note.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320)
+    open_tests(page)
+    widths = [get_page_width(page)]
+    press(page, "Préparer l’épreuve")
+    page.click("[data-action=toggleChapter][data-value=suites]")
+    widths.append(get_page_width(page))
+    press(page, "Commencer l’épreuve")
+    has_only_fields = page.locator(".card input[type=radio]").count() == 0
+    fields = page.locator("[data-field]")
+    count = fields.count()
+    answers = page.evaluate("""
+        helpers.get('exam').exerciseIds.automatismes
+            .map((reference) => matthieu.getExercise(reference).questions[0].options[0])
+    """)
+    for index in range(count):
+        fields.nth(index).locator(".inp").fill(answers[index])
+    has_one_keyboard = page.locator("[data-field] .keys:visible").count() >= 1 and (
+        page.locator("[data-field].is-open").count() == 1
+    )
+    widths.append(get_page_width(page))
+    press(page, "Exercice suivant")
+    page.reload()
+    open_tests(page)
+    press(page, "Reprendre l’épreuve")
+    is_resumed = page.locator(".tabs [aria-pressed=true]").inner_text() == "Exercice 1"
+    has_check = page.locator(".tabs .fc", has_text="Automatismes ✓").count() == 1
+    chapters = page.evaluate("""
+        helpers.get('exam').exerciseIds.exercices.map((id) => matthieu.getExercise(id).chapter)
+    """)
+    check(
+        "épreuve blanche : réponses tapées, un clavier à la fois, reprise au même exercice",
+        has_only_fields
+        and count == 12
+        and has_one_keyboard
+        and is_resumed
+        and has_check
+        and "suites" not in chapters,
+        [has_only_fields, count, has_one_keyboard, is_resumed, has_check, chapters],
+    )
+    press(page, "Rendre ma copie")
+    press(page, "sans réponse")
+    parts = page.evaluate("helpers.get('tests')[0].parts")
+    is_provisional = "provisoire" in read_card(page)
+    for index in range(4):
+        page.select_option(f"m-language-grid [data-index='{index}']", "3")
+    widths.append(get_page_width(page))
+    press(page, "Ajouter à ma note")
+    page.reload()
+    mark = page.evaluate("matthieu.getMark(helpers.get('tests')[0])")
+    open_tests(page)
+    row = page.inner_text("table.tests tbody tr")
+    check(
+        "épreuve blanche : 12 automatismes justes, puis la langue ajoutée à la note",
+        parts["automatismes"] == [12, 12]
+        and is_provisional
+        and mark == 8
+        and "Épreuve" in row
+        and "8/20" in row
+        and max(widths) <= 320,
+        [parts, is_provisional, mark, row, widths],
     )

@@ -7,6 +7,8 @@ preview: $1/2 × 1/6 = 1/12$
 
 # Deux épreuves indépendantes
 
+> On lance deux dés, ou on tire deux fois une carte en la remettant. Le premier résultat ne change rien au second : le calcul devient plus simple.
+
 Deux épreuves sont indépendantes si le résultat de l’une ne change pas l’autre : deux dés, ou deux tirages *avec remise*. On multiplie alors les probabilités.
 
 ## Avec un tableau

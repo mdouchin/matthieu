@@ -5,7 +5,7 @@
 @license GPL-3.0-or-later
 """
 
-from browser import get_page_width, open_path, press, read_card
+from browser import get_page_width, open_path, open_tab, press, read_card
 
 
 def run(browser, check):
@@ -17,6 +17,7 @@ def run(browser, check):
     """
     test_lesson(browser, check)
     test_skip(browser, check)
+    test_known_step(browser, check)
     test_gap(browser, check)
     test_formula(browser, check)
     test_check(browser, check)
@@ -49,12 +50,12 @@ def test_lesson(browser, check):
     page.click("[data-step=read]")
     press(page, "Étape suivante : Formules")
     answer_all(page, True)
-    has_passed = "étape acquise" in read_card(page)
+    has_passed = "étape terminée" in read_card(page)
     press(page, "Voir le parcours")
     marks = page.locator("[sheet=identites] .pstep .st-done").count()
     is_next = page.inner_text(".pstep.now b >> nth=0").strip() == "S’exercer"
     check("parcours : lire, formules, puis s'exercer", has_passed and marks == 2 and is_next)
-    is_located = page.inner_text(".here-main small") == "Vous en êtes là · Leçon 1 sur 13"
+    is_located = page.inner_text(".here-main small") == "Leçon 1"
     open_count = page.locator(".psteps").count()
     check(
         "chemin : leçon en cours nommée, seule dépliée, entier à 320 px",
@@ -77,21 +78,51 @@ def test_skip(browser, check):
     open_path(page)
     page.click("[data-step=solve]")
     is_stopped = "il reste" in read_card(page)
-    press(page, "Passer le mini-test")
+    press(page, "Je sais déjà")
     page.evaluate("helpers.answer(false)")
     answer_all(page, True)
     is_refused = "À reprendre" in read_card(page)
     open_path(page)
     page.click("[data-step=solve]")
-    press(page, "Passer le mini-test")
+    press(page, "Je sais déjà")
     answer_all(page, True)
-    is_accepted = "Mini-test réussi" in read_card(page)
+    is_accepted = "Vous le savez" in read_card(page)
     press(page, "Étape suivante : Problèmes")
     is_solving = page.evaluate("helpers.get('series').path.stepKey") == "solve"
     check(
         "mini-test : arrêté, refusé après une erreur, accepté sans faute",
         is_stopped and is_refused and is_accepted and is_solving,
         [is_stopped, is_refused, is_accepted, is_solving],
+    )
+
+
+def test_known_step(browser, check):
+    """Passe directement l'étape du moment, puis retrouve la leçon comptée sur l'accueil.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open()
+    open_path(page)
+    has_link = page.locator("[data-action=startSkip]").count() == 1
+    if not has_link:
+        page.evaluate("""
+            (() => {
+                const sheetId = document.querySelector('m-path-lesson[sheet]').getAttribute('sheet');
+                matthieu.store.patch('path', { [sheetId]: ['read'] });
+            })()
+        """)
+        open_path(page)
+    page.click("[data-action=startSkip]")
+    answer_all(page, True)
+    is_accepted = "Vous le savez" in read_card(page)
+    open_tab(page, "home")
+    is_counted = "0 sur " in page.inner_text(".chrow:has(.chcount:not(.is-new)) .chcount")
+    check(
+        "je sais déjà : l'étape du moment passée, chapitre commencé sur l'accueil",
+        not has_link and is_accepted and is_counted,
+        [has_link, is_accepted, is_counted],
     )
 
 
@@ -167,11 +198,11 @@ def test_summary(browser, check):
         widths.append(get_page_width(page))
     count = page.locator(".recall").count()
     total = page.evaluate(
-        "matthieu.FORMULAS.filter(({ chapter }) => chapter === 'probabilites').length"
+        "(shown) => matthieu.FORMULAS.filter(({ chapter }) => chapter === shown).length", chapter
     )
     press(page, "Me tester")
     exercise = page.evaluate("helpers.get('series').exercise")
-    is_asked = exercise["type"] == "formula" and exercise["chapter"] == "probabilites"
+    is_asked = exercise["type"] == "formula" and exercise["chapter"] == chapter
     check(
         "à retenir : toutes les formules, à 320 px, puis de mémoire",
         max(widths) <= 320 and count == total and is_asked,
@@ -246,7 +277,7 @@ def test_claim(browser, check):
     press(page, "Je connais toute la leçon")
     total = page.evaluate("helpers.get('series').total")
     answer_all(page, True)
-    has_passed = "étape acquise" in read_card(page)
+    has_passed = "étape terminée" in read_card(page)
     page.evaluate("matthieu.startStep('identites', 'formulas')")
     press(page, "Je la connais")
     is_writing = page.evaluate("helpers.get('series').exercise.form") == 3

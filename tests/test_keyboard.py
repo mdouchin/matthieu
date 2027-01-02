@@ -22,6 +22,7 @@ def run(browser, check):
     test_line(browser, check)
     test_two_solutions(browser, check)
     test_sequence(browser, check)
+    test_trigonometry(browser, check)
 
 
 def tap_keys(page, *keys):
@@ -108,6 +109,36 @@ def test_table(browser, check):
         "clavier de l'application : tableau de variations, case suivante et flèches",
         is_readable and is_open and values[:3] == ["0", "3", ""],
         [is_readable, is_open, values],
+    )
+
+
+def test_trigonometry(browser, check):
+    """Écrit un cosinus et des angles avec les touches du chapitre.
+
+    @param browser: Navigateur de test.
+    @param check: Fonction qui enregistre une vérification.
+    @return: Rien.
+    """
+    page = browser.open(width=320, has_touch=True)
+    page.evaluate("helpers.showExercise('tr-ass-02#2')")  # cos(π + x)
+    page.tap(".inp")
+    tap_keys(page, "−", "cos(", "x", ")")
+    tap_action(page, "submit")
+    is_simplified = page.evaluate("helpers.get('series').score") == 1
+    page.evaluate("helpers.showExercise('tr-equ-01#1')")  # solutions -2π/3 et 2π/3
+    page.tap(".inp")
+    tap_keys(page, "x", "=", "−", "2", "π", "/", "3", "ou", "x", "=", "2", "π", "/", "3")
+    width = get_page_width(page)
+    tap_action(page, "submit")
+    is_solved = page.evaluate("helpers.get('series').score") == 1
+    page.evaluate("helpers.showExercise('tr-cou-04#1')")
+    page.tap(".cell >> nth=1")
+    tap_keys(page, "π", "/", "2")
+    is_in_table = page.input_value(".cell >> nth=1") == "π/2"
+    check(
+        "clavier de l'application : π et cos(, dans une réponse et dans un tableau",
+        is_simplified and is_solved and is_in_table and width <= 320,
+        [is_simplified, is_solved, is_in_table, width],
     )
 
 

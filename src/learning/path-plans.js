@@ -10,7 +10,8 @@ import { FORMULA_FORMS, isProperty, listForms } from '../content/formulas.js';
 import { SHEETS } from '../content/sheets.js';
 import { LEVELS } from '../core/constants.js';
 import { shuffle } from '../core/random.js';
-import { countLevelSuccesses, isSucceeded, LESSON_STEPS } from './path.js';
+import { countLevelSuccesses, isSucceeded } from './path.js';
+import { LESSON_STEPS } from './lesson-steps.js';
 import { getEntry, hasBeenSeen } from './progress.js';
 
 /** Exercices de chaque niveau posés en une fois dans « S'exercer ». */
@@ -174,7 +175,7 @@ function sortByNeed(exercises) {
  * Choisit les exercices de « S'exercer », du plus simple au plus dur. Un niveau où l'on a déjà
  * assez réussi n'est plus posé, sauf si toute l'étape est acquise : on la refait alors en entier.
  *
- * @param {import('./path.js').LessonStep} step Étape.
+ * @param {import('./lesson-steps.js').LessonStep} step Étape.
  * @return {import('../content/exercises.js').Exercise[]} Exercices.
  */
 function planTraining(step) {
@@ -192,7 +193,7 @@ function planTraining(step) {
 /**
  * Choisit les questions d'une étape.
  *
- * @param {import('./path.js').LessonStep} step Étape.
+ * @param {import('./lesson-steps.js').LessonStep} step Étape.
  * @return {string[]} Repères.
  */
 export function planStep(step) {

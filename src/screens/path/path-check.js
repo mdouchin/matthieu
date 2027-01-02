@@ -10,7 +10,7 @@ import { renderDiscreetLink } from '../../components/markup.js';
 import { Component, defineComponent } from '../../core/component.js';
 import { joinHtml, pluralize } from '../../core/text.js';
 import { startCheck } from '../../learning/path-series.js';
-import { getCheckResults, listChecks } from '../../learning/path.js';
+import { getCheckResults, listChecks } from '../../learning/chapter-check.js';
 
 /** Départ du chemin : <m-path-check chapter="derivation"></m-path-check>. */
 class PathCheck extends Component {
@@ -25,7 +25,7 @@ class PathCheck extends Component {
         const chapter = this.getAttribute('chapter');
         const results = getCheckResults(chapter);
         if (!results) {
-            const text = `${listChecks(chapter).length} questions, rien n’est noté`;
+            const text = `${listChecks(chapter).length} questions sur ce qu’il faut déjà savoir`;
             return this.renderTitle('start', 'todo', '?', text);
         }
         const count = results.missing.length;
@@ -52,7 +52,7 @@ class PathCheck extends Component {
         const expanded = action === 'toggle' ? `aria-expanded="${this.state.isOpen}"` : '';
         return `
             <button class="plesson" data-action="${action}" ${expanded}>
-                <i class="pmark st-${status}">${mark}</i><span><b>Bilan de départ</b><small>${text}</small></span>
+                <i class="pmark st-${status}">${mark}</i><span><b>Suis-je prêt ?</b><small>${text}</small></span>
             </button>`;
     }
 
@@ -68,7 +68,7 @@ class PathCheck extends Component {
             ({ about, sheet }) =>
                 `<li>${about}${sheet ? `<m-sheet-link sheet="${sheet}"></m-sheet-link>` : ''}</li>`,
         );
-        return `<div class="psteps"><ul>${items}</ul>${renderDiscreetLink('Refaire le bilan', 'start')}</div>`;
+        return `<div class="psteps"><ul>${items}</ul>${renderDiscreetLink('Refaire ces questions', 'start')}</div>`;
     }
 
     /**

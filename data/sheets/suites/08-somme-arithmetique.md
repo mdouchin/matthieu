@@ -7,7 +7,13 @@ preview: $1 + 2 + ⋯ + n = n(n + 1)/2$
 
 # Somme de termes d’une suite arithmétique
 
+> Combien font 1 + 2 + 3, et ainsi de suite jusqu’à 100 ? On associe le premier et le dernier, puis le deuxième et l’avant-dernier : chaque paire donne 101.
+
 La somme des $n$ premiers entiers est $1 + 2 + ⋯ + n = n(n + 1)/2$.
+
+plan: 5 4 | zone: 0,0 1,0 1,1 2,1 2,2 3,2 3,3 4,3 4,4 0,4 | shape: 0,0 5,0 5,4 0,4 | line: 1,0 1,4 | line: 2,0 2,4 | line: 3,0 3,4 | line: 4,0 4,4 | line: 0,1 5,1 | line: 0,2 5,2 | line: 0,3 5,3 | label: 5/2,0 n 4 + 1 | label: 0,2 w 4
+
+L’escalier coloré contient $1 + 2 + 3 + 4$ carreaux, et l’escalier blanc autant. Ensemble, ils forment un rectangle de $4 × 5 = 20$ carreaux : la somme est $20/2 = 10$.
 
 L’idée : on écrit la somme dans un sens, puis dans l’autre. Chaque colonne vaut $n + 1$, et il y a $n$ colonnes.
 

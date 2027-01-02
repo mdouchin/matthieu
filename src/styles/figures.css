@@ -1,0 +1,122 @@
+/* Dessins des fiches : repères, arcs, aires, ensembles, groupes et chaînes. */
+.figure .dashed {
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+}
+.figure .wedge {
+    fill: var(--acc);
+    fill-opacity: 0.22;
+}
+.figure circle.over-level {
+    fill: var(--second);
+}
+.figure .point-name {
+    fill: var(--fg);
+}
+.arcs text {
+    fill: var(--fg);
+    font-size: 13px;
+}
+
+.plan .missing {
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+/* Points lancés au hasard. */
+.darts rect {
+    fill: none;
+}
+.figure.darts circle {
+    fill: var(--mut);
+    stroke: none;
+}
+.figure.darts .hit {
+    fill: var(--second);
+}
+
+/* Deux ensembles, avec une partie en couleur. */
+.small-sets .frame,
+.small-sets .set {
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 1.5;
+}
+.small-sets .part {
+    fill: var(--acc);
+    fill-opacity: 0.45;
+}
+.small-sets .universe {
+    fill: var(--acc);
+    fill-opacity: 0.16;
+}
+.small-sets .faded {
+    opacity: 0.35;
+}
+.small-sets text {
+    fill: var(--fg);
+}
+
+/* En sombre, une aire se voit moins bien. */
+.dark .plan .zone {
+    fill-opacity: 0.4;
+}
+
+/* Petites figures côte à côte. */
+.figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.figs figure {
+    flex: 0 1 114px;
+    margin: 0;
+}
+.figs .figure {
+    margin-bottom: 4px;
+}
+.figs figcaption {
+    font-size: 0.85rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+/* Chaîne de termes reliés par des flèches. */
+.term-chain {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 0 0 16px;
+}
+.term-chain > b {
+    min-width: 25px;
+    padding: 3px 4px;
+    border-radius: 8px;
+    background: var(--bg);
+    text-align: center;
+}
+.term-chain > i {
+    display: grid;
+    justify-items: center;
+    font-style: normal;
+}
+.term-chain small {
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+.term-chain svg {
+    width: 22px;
+    margin-bottom: 9px;
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

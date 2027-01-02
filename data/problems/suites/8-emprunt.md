@@ -1,6 +1,7 @@
 ---
 id: su-prb-8
 level: defis
+extra: oui
 skill: su-prb
 sheet: geometrique
 draw: t = 5 | 10 | 20 ; m = 2..9 ; c = 1..6

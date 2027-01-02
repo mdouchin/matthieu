@@ -26,7 +26,7 @@ class MeterComponent extends Component {
         const note = this.hasAttribute('note') ? `${this.getAttribute('note')} · ` : '';
         return `
             <span class="mn">${this.getAttribute('label')}</span>
-            <span class="mv">${note}${percent}${value} / ${max}</span>
+            <span class="mv">${note}${percent}${value} sur ${max}</span>
             <span class="lb"><i style="width:${width}%"></i></span>`;
     }
 }

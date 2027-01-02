@@ -11,6 +11,7 @@ import {
     LEVEL_LABELS,
     LEVEL_NAMES,
     LEVELS,
+    MOCK_PART_IDS,
     PASS_RATE,
 } from '../core/constants.js';
 import { getExercise, getExerciseId } from '../content/exercises.js';
@@ -18,7 +19,7 @@ import { getGroupIndex } from '../content/skills.js';
 import { EXAM_PARTS } from './exam-parts.js';
 
 /**
- * Dit si un résultat est celui d'un devoir blanc.
+ * Dit si un résultat est celui d'un devoir.
  *
  * @param {Object} test Test terminé.
  * @return {boolean} Vrai pour un devoir, faux pour un test de niveau.
@@ -38,7 +39,18 @@ export function countHits(test) {
 }
 
 /**
- * Calcule la note sur 20. Dans un devoir, chaque partie a son nombre de points.
+ * Dit si un résultat est celui d'une épreuve blanche.
+ *
+ * @param {Object} test Test terminé.
+ * @return {boolean} Vrai pour une épreuve blanche.
+ */
+export function isMockExam(test) {
+    return isExam(test) && MOCK_PART_IDS.every((partId) => test.parts[partId]);
+}
+
+/**
+ * Calcule la note sur 20. Dans un devoir, chaque partie a son nombre de points. Tant que l'élève n'a
+ * pas évalué sa langue, la note d'une épreuve vient des autres points, ramenés à 20.
  *
  * @param {Object} test Test terminé.
  * @return {number} Note arrondie.
@@ -47,12 +59,14 @@ export function getMark(test) {
     if (!isExam(test)) {
         return Math.round((countHits(test) / test.results.length) * 20);
     }
-    const mark = Object.entries(test.parts).reduce(
+    const parts = Object.entries(test.parts);
+    const mark = parts.reduce(
         (total, [partId, [points, maximum]]) =>
             total + (points / maximum) * EXAM_PARTS[partId].points,
         0,
     );
-    return Math.round(mark);
+    const scale = parts.reduce((total, [partId]) => total + EXAM_PARTS[partId].points, 0);
+    return Math.round((mark / scale) * 20);
 }
 
 /**
@@ -75,7 +89,7 @@ export function isPassed(test) {
  * @return {string} Niveau estimé, « Réussi » ou « Non réussi ».
  */
 export function getVerdict(test) {
-    if (test.level === ALL_LEVELS) {
+    if (test.level === ALL_LEVELS && !isExam(test)) {
         return LEVEL_NAMES[test.estimate] || 'Bases à revoir';
     }
     return isPassed(test) ? 'Réussi' : 'Non réussi';
@@ -89,9 +103,9 @@ export function getVerdict(test) {
  */
 export function getShortName(test) {
     if (isExam(test)) {
-        return 'Devoir';
+        return isMockExam(test) ? 'Épreuve' : 'Devoir';
     }
-    return test.level === ALL_LEVELS ? 'Général' : LEVEL_LABELS[test.level];
+    return test.level === ALL_LEVELS ? 'Tous niveaux' : LEVEL_LABELS[test.level];
 }
 
 /**
@@ -101,7 +115,7 @@ export function getShortName(test) {
  * @return {string} Nom complet.
  */
 export function getTestName(level) {
-    return level === ALL_LEVELS ? 'Test général' : `Test ${LEVEL_LABELS[level]}`;
+    return level === ALL_LEVELS ? 'Test, tous niveaux' : `Test ${LEVEL_LABELS[level]}`;
 }
 
 /**

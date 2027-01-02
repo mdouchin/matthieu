@@ -9,10 +9,12 @@ import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 import { EXERCISES, getExerciseId } from '../../src/content/exercises.js';
 import { DAY } from '../../src/core/constants.js';
+import { createRandom } from '../../src/core/random.js';
 import { store } from '../../src/core/state.js';
 import { eraseProgress } from '../../src/learning/backup.js';
 import { startStep } from '../../src/learning/path-series.js';
-import { findNextLesson, LESSON_STEPS, listPendingSteps } from '../../src/learning/path.js';
+import { findNextLesson, listPendingSteps } from '../../src/learning/path.js';
+import { LESSON_STEPS } from '../../src/learning/lesson-steps.js';
 import { hasBeenSeen, recordAnswer } from '../../src/learning/progress.js';
 import {
     getReviewSummary,
@@ -107,7 +109,8 @@ test('une série commencée se reprend ; celle d’une ancienne version est oubl
     assert.equal(store.get('daily').position, 0);
 });
 
-test('180 jours avec 85 % de réussite, une étape par jour : retard contenu', () => {
+test('180 jours avec 85 % de réussite, une étape par jour : retard contenu', (context) => {
+    context.mock.method(Math, 'random', createRandom(1)); // toujours les mêmes 180 jours
     let maxWaiting = 0;
     const isAnswerCorrect = () => Math.random() < 0.85;
     for (let day = 0; day < 180; day++) {

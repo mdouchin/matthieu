@@ -165,3 +165,33 @@ sheet: algorithmes
 - solution: {a} est impair : $3 × {a} + 1 = {b}$.
 - solution: {b} est pair : ${b}/2 = {c}$.
 - solution: {if: r = 0 | {c} est pair : ${c}/2 = {c/2}$. | {c} est impair : $3 × {c} + 1 = {3*c + 1}$.}
+
+## su-alg-11
+
+- level: bases
+- draw: a = 1..9 ; r = 2..9 ; n = 4..9
+- figure: code: u ← {a} | Pour k allant de 1 à {n} : | → u ← u + {r} | Afficher u
+- question: Quel nombre cet algorithme affiche-t-il ?
+- expect: number
+- answer: {a + n*r}
+- wrong: {a + (n-1)*r}
+- wrong: {a + r}
+- wrong: {n*r}
+- hint: « De 1 à {n} » compte le {n}.
+- solution: La flèche ← range une valeur dans la variable. De 1 à {n}, il y a {n} tours.
+- solution: À chaque tour, on ajoute {r} :
+- solution: ${a} + {n} × {r} = {a + n*r}$
+
+## su-alg-12
+
+- level: methodes
+- draw: n = 5..20
+- question: Comment écrit-on en Python « Pour k allant de 1 à {n} » ?
+- expect: choice
+- answer: `for k in range(1, {n + 1}):`
+- wrong: `for k in range(1, {n}):`
+- wrong: `for k in range({n}):`
+- wrong: `while k <= {n}:`
+- hint: Dans `range`, le dernier nombre n’est jamais atteint.
+- solution: `range(1, {n + 1})` donne les entiers de 1 à {n}.
+- solution: Avec `range(1, {n})`, on s’arrêterait à {n - 1}.

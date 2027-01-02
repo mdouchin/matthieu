@@ -10,7 +10,7 @@ import { renderWork } from '../components/work-lines.js';
 import { defineComponent } from '../core/component.js';
 import { store } from '../core/state.js';
 import { joinHtml } from '../core/text.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
 import { checkLines } from '../math/work.js';
@@ -71,11 +71,14 @@ export class ProblemExercise extends ExerciseComponent {
      * @return {string} HTML.
      */
     renderDone({ isCorrect, verdict, lines, text: given }, index) {
-        const { text, solution, expect, options } = this.exercise.questions[index];
+        const question = this.exercise.questions[index];
+        const { text, solution, expect, options } = question;
+        const units = this.listUnits(question);
+        const checks = checkLines(lines, { kind: expect, expected: options[0], units });
         return `
             <section class="done">
                 <p><b>${index + 1}.</b> ${renderText(text)}</p>
-                ${lines.length ? renderWork(lines, checkLines(lines, { kind: expect, expected: options[0] })) : ''}
+                ${lines.length ? renderWork(lines, checks, { units }) : ''}
                 ${!isCorrect && isFigure(given) ? renderFigure(given) : ''}
                 <div class="fb res ${isCorrect ? 'y' : 'n'}">
                     <strong>${verdict}</strong>${renderSolution(solution)}

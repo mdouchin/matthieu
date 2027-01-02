@@ -5,7 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
-import { SERIES_KINDS } from './constants.js';
+import { ALL_LEVELS, SERIES_KINDS } from './constants.js';
 import { loadPersistedState } from './persistence.js';
 import { Store } from './store.js';
 
@@ -45,7 +45,8 @@ export const store = new Store({
     pathChapter: '', // chapitre montré dans le parcours ; vide pour le premier à finir
     sheetBrowser: { level: '', query: '' },
     openPanels: {}, // volets dépliés à garder ouverts quand un écran est redessiné
-    testChapter: '', // chapitre des tests de niveau ; vide pour tous
+    examChapter: '', // chapitre du devoir ; vide pour celui du parcours
+    testLevel: ALL_LEVELS, // niveau du test
     isWritingText: false, // vrai pendant qu'on écrit une phrase au clavier du téléphone
     isDemoOpen: false, // vrai quand l'exemple animé couvre la page
     dialog: null, // question posée par-dessus la page (voir components/dialog.js)

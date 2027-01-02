@@ -7,7 +7,13 @@ preview: $1 + q + ⋯ + q^n = (1 - q^(n+1))/(1 - q)$
 
 # Somme de termes d’une suite géométrique
 
+> On met de côté 1 euro la première semaine, puis le double chaque semaine. Combien a-t-on en tout ? Additionner tous les termes serait long, mais il existe un raccourci.
+
 Pour $q ≠ 1$, on a $1 + q + q^2 + ⋯ + q^n = (1 - q^(n+1))/(1 - q)$.
+
+plan: 2 1 | zone: 0,0 1,0 1,1 0,1 | zone: 1,0 3/2,0 3/2,1 1,1 | zone: 3/2,0 2,0 2,1/2 3/2,1/2 | zone: 3/2,1/2 7/4,1/2 7/4,1 3/2,1 | gap: 7/4,1/2 2,1/2 2,1 7/4,1 | label: 1/2,1/2 c 1 | label: 5/4,1/2 c 1/2 | label: 7/4,1/4 c 1/4 | label: 13/8,3/4 c 1/8
+
+Avec $q = 1/2$, chaque morceau est la moitié du précédent. La somme $1 + 1/2 + 1/4 + 1/8$ remplit presque un rectangle d’aire 2 : il manque seulement $1/8$.
 
 L’idée : on multiplie la somme par $q$. Presque tous les termes sont les mêmes, et ils s’éliminent quand on soustrait.
 

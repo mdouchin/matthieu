@@ -20,6 +20,7 @@ const DESCRIPTIONS = {
     automatisms: 'Questions d’automatismes',
     automatismSkills: 'Savoir-faire des automatismes, avec leur méthode',
     sheets: 'Fiches de cours',
+    basics: 'Aide-mémoire : ce qu’il faut savoir avant la première',
 };
 
 /**

@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { renderSegments } from '../../components/segments.js';
 import { READY_CHAPTERS } from '../../content/chapters.js';
 import { createFilters } from '../../content/filters.js';
 import { getSheetExercises, SHEETS } from '../../content/sheets.js';
@@ -94,24 +95,6 @@ class ChooseScreen extends Component {
     }
 
     /**
-     * Affiche une rangée de boutons, dont un seul est choisi.
-     *
-     * @param {string} name Titre.
-     * @param {string} action Méthode appelée.
-     * @param {{value: (string|number), html: string}[]} choices Choix.
-     * @param {string|number} selected Valeur choisie.
-     * @return {string} HTML.
-     */
-    renderSegments(name, action, choices, selected) {
-        const buttons = joinHtml(
-            choices,
-            ({ value, html }) =>
-                `<button data-action="${action}" data-value="${value}" aria-pressed="${value === selected}">${html}</button>`,
-        );
-        return `<fieldset><legend>${name}</legend><div class="seg">${buttons}</div></fieldset>`;
-    }
-
-    /**
      * Affiche les difficultés.
      *
      * @return {string} HTML.
@@ -123,7 +106,7 @@ class ChooseScreen extends Component {
         }));
         const [selected = ''] = store.get('draftFilters').level;
         const choices = [{ value: '', html: 'Toutes' }, ...levels];
-        return this.renderSegments('Difficulté', 'chooseLevel', choices, selected);
+        return renderSegments({ name: 'Difficulté', action: 'chooseLevel', choices, selected });
     }
 
     /**
@@ -134,7 +117,12 @@ class ChooseScreen extends Component {
     renderDurations() {
         const choices = DURATIONS.map((value) => ({ value, html: `${value} min` }));
         const { minutes } = store.get('draftFilters');
-        return this.renderSegments('Temps disponible', 'chooseDuration', choices, minutes);
+        return renderSegments({
+            name: 'Temps disponible',
+            action: 'chooseDuration',
+            choices,
+            selected: minutes,
+        });
     }
 
     /**

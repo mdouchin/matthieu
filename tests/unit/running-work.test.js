@@ -13,7 +13,7 @@ import { createEmptySeries, store } from '../../src/core/state.js';
 import { eraseProgress } from '../../src/learning/backup.js';
 import { startExam } from '../../src/learning/exam.js';
 import { startFilteredSeries, startSheetPractice } from '../../src/learning/free-series.js';
-import { LESSON_STEPS } from '../../src/learning/path.js';
+import { LESSON_STEPS } from '../../src/learning/lesson-steps.js';
 import { startCheck, startStep } from '../../src/learning/path-series.js';
 import { startReviews } from '../../src/learning/reviews.js';
 import {

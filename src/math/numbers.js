@@ -6,6 +6,7 @@
  */
 
 import { areEqual, gcd } from './evaluate.js';
+import { FormulaError } from './tokenizer.js';
 
 /** Plus grand dénominateur cherché : au-delà, le nombre s'écrit avec une virgule. */
 const MAX_DENOMINATOR = 144;
@@ -57,6 +58,41 @@ export function formatNumber(value) {
         return String(top === 0 ? 0 : top);
     }
     return `${top < 0 ? '-' : ''}(${Math.abs(top)}/${bottom})`;
+}
+
+/**
+ * Écrit un multiple de π.
+ *
+ * @param {number} share Nombre qui multiplie π, par exemple 2/3.
+ * @return {string} « 2π/3 », « -π/4 », « π » ou « 0 ».
+ */
+export function formatAngle(share) {
+    const { top, bottom } = findFraction(share) || { top: NaN, bottom: NaN };
+    if (Number.isNaN(top)) {
+        throw new FormulaError(`angle trop compliqué : ${share} fois π`);
+    }
+    if (top === 0) {
+        return '0';
+    }
+    const size = Math.abs(top) === 1 ? '' : Math.abs(top);
+    return `${top < 0 ? '-' : ''}${size}π${bottom === 1 ? '' : `/${bottom}`}`;
+}
+
+/** Valeurs exactes d'un cosinus ou d'un sinus, selon quatre fois leur carré. */
+const EXACT_VALUES = ['0', '1/2', '√2/2', '√3/2', '1'];
+
+/**
+ * Écrit la valeur exacte d'un cosinus ou d'un sinus remarquable.
+ *
+ * @param {number} value Valeur, par exemple 0,7071…
+ * @return {string} « √2/2 », « -1/2 », « 0 »…
+ */
+export function formatRemarkable(value) {
+    const rank = Math.round(4 * value ** 2);
+    if (!areEqual(4 * value ** 2, rank)) {
+        throw new FormulaError(`valeur non remarquable : ${value}`);
+    }
+    return `${value < 0 && rank ? '-' : ''}${EXACT_VALUES[rank]}`;
 }
 
 /**

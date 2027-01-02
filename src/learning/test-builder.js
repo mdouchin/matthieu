@@ -82,7 +82,7 @@ function drawQuestions(candidates, count, getUsageRank, usedIds) {
 }
 
 /**
- * Compose un test.
+ * Compose un test, sans approfondissement : il ne contient que le programme.
  *
  * @param {string} level Niveau, ou ALL_LEVELS.
  * @param {string} [chapter] Chapitre, ou ALL_CHAPTERS.
@@ -98,6 +98,7 @@ export function buildTest(level, chapter = ALL_CHAPTERS) {
             (exercise) =>
                 exercise.level === currentLevel &&
                 !isLong(exercise) &&
+                !exercise.isExtra &&
                 isInChapter(exercise, chapter),
         );
         const questions = Object.entries(mix).flatMap(([family, count]) => {

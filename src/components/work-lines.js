@@ -9,6 +9,7 @@ import { escapeHtml, joinHtml } from '../core/text.js';
 import { renderFormula } from '../math/display.js';
 import { isProse, splitProse } from '../math/prose.js';
 import { FormulaError } from '../math/tokenizer.js';
+import { markUnits } from '../math/units.js';
 import { LINK_PATTERN, normalizeLine } from '../math/work.js';
 
 /** Marque d'une ligne vérifiée ou à revoir. */
@@ -20,17 +21,19 @@ const MARKS = {
 /**
  * Affiche une saisie : les calculs comme des formules, les mots tels quels.
  *
- * @param {string} text Saisie, par exemple « donc l’aire est (x + 3)^2 ».
+ * @param {string} typed Saisie, par exemple « donc l’aire est (x + 3)^2 ».
+ * @param {string[]} [units] Unités possibles (voir math/units.js).
  * @return {string} HTML, vide si la saisie n'est pas encore lisible.
  */
-export function renderPreview(text) {
+export function renderPreview(typed, units) {
+    const text = markUnits(typed, units);
     if (!isProse(text)) {
         return renderFormulas(text);
     }
     return joinHtml(splitProse(text), (segment) => {
         const html = segment.isText ? '' : renderFormulas(segment.text);
         const [end] = segment.text.match(/\s*$/);
-        return html ? html + end : escapeHtml(segment.text);
+        return html ? html + end : escapeHtml(segment.text.replace(/[⟨⟩]/g, ''));
     });
 }
 
@@ -61,11 +64,11 @@ function renderFormulas(text) {
  *
  * @param {string[]} lines Lignes.
  * @param {Array<boolean|null>} checks Vérification de chaque ligne (voir checkLines).
- * @param {{editedLine?: number, canEdit?: boolean}} [options] Rang de la ligne reprise, et vrai si
+ * @param {{editedLine?: number, canEdit?: boolean, units?: string[]}} [options] Rang de la ligne reprise, et vrai si
  *     l'on peut toucher une ligne pour la reprendre.
  * @return {string} HTML.
  */
-export function renderWork(lines, checks, { editedLine = -1, canEdit = false } = {}) {
+export function renderWork(lines, checks, { editedLine = -1, canEdit = false, units } = {}) {
     const rows = joinHtml(lines, (line, index) => {
         const check = checks[index];
         const className = [
@@ -73,7 +76,7 @@ export function renderWork(lines, checks, { editedLine = -1, canEdit = false } =
             check === false ? 'n' : '',
             index === editedLine ? 'edited' : '',
         ].join(' ');
-        const content = `<span>${renderPreview(line) || escapeHtml(line)}</span>${MARKS[check] || ''}`;
+        const content = `<span>${renderPreview(line, units) || escapeHtml(line)}</span>${MARKS[check] || ''}`;
         return canEdit
             ? `<li><button type="button" class="${className}" data-action="editLine" data-line="${index}">${content}</button></li>`
             : `<li><div class="${className}">${content}</div></li>`;

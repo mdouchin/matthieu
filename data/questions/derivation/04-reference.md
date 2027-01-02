@@ -293,3 +293,19 @@ sheet: derivees
 - solution: On calcule le taux entre 0 et $h$, avec $h > 0$ :
 - solution: $(f(h) - f(0))/h = ({k}√h)/h = {k}/√h$
 - solution: Quand $h$ tend vers 0, $√h$ aussi : le taux devient aussi grand que l’on veut. La tangente est verticale.
+
+## de-fon-19
+
+- level: methodes
+- draw: n = 3..8 ; k = 2..9
+- where: k ≠ n
+- question: On a $y = x^{n} + {k}$. Calculez $(dy)/(dx)$.
+- expect: function
+- answer: {n}x^{n - 1}
+- wrong: {n}x^{n - 1} + {k}
+- wrong: x^{n - 1}
+- wrong: {n}x^{n}
+- hint: $(dy)/(dx)$ est une autre écriture de la dérivée.
+- solution: $(dy)/(dx)$ est la dérivée de $x^{n} + {k}$.
+- solution: La dérivée de $x^{n}$ est ${n}x^{n - 1}$, et celle d’une constante est 0.
+- solution: $(dy)/(dx) = {n}x^{n - 1}$

@@ -7,19 +7,21 @@ preview: $f(x) - g(x) > 0$
 
 # Comparer deux courbes
 
-Pour savoir quelle courbe est au-dessus de l’autre, on étudie le signe de la différence $f(x) - g(x)$.
+> Deux tarifs : lequel est le moins cher, et à partir de quelle quantité ? Cela revient à comparer deux courbes.
 
-| Signe de $f(x) - g(x)$ | Position |
-|---|---|
-| positif | la courbe de $f$ est au-dessus |
-| négatif | la courbe de $f$ est en dessous |
-| nul | les deux courbes se rencontrent |
+Pour savoir quelle courbe est au-dessus de l’autre, on étudie le signe de la différence $f(x) - g(x)$.
 
 Exemple avec $f(x) = x^2 - 2$ et $g(x) = x$ : $f(x) - g(x) = x^2 - x - 2 = (x + 1)(x - 2)$.
 
 curve: x^2 - 2 & x | x: -4..4 | y: -3..5 | points: (-1 ; -1) (2 ; 2)
 
 La parabole est en dessous de la droite entre $-1$ et 2, au-dessus ailleurs.
+
+| Signe de $f(x) - g(x)$ | Position |
+|---|---|
+| positif | la courbe de $f$ est au-dessus |
+| négatif | la courbe de $f$ est en dessous |
+| nul | les deux courbes se rencontrent |
 
 ## Trouver le signe de la différence
 

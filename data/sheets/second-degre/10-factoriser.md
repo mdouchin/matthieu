@@ -7,6 +7,8 @@ preview: $x^2 - 9 = (x - 3)(x + 3)$
 
 # Factoriser : choisir sa stratégie
 
+> Faut-il un discriminant pour résoudre $x^2 - 9 = 0$ ? Non : on voit tout de suite une différence de deux carrés.
+
 Le discriminant marche toujours, mais il est rarement le plus rapide. Cherchez d’abord une factorisation directe.
 
 | ce qu’on voit | ce qu’on fait |

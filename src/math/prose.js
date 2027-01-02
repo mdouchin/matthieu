@@ -5,6 +5,8 @@
  * @license GPL-3.0-or-later
  */
 
+import { ANSWER_KINDS } from './answer-kinds.js';
+
 /**
  * @typedef {Object} Segment Morceau d'une phrase.
  * @property {boolean} isText Vrai pour des mots, faux pour des maths.
@@ -13,7 +15,7 @@
 
 /** Morceaux d'une ligne : probabilité, nombre, mot avec ou sans élision, espaces, autre signe. */
 const PIECE_PATTERN =
-    /P(?:_~?[A-Z]|[A-Z])?\([^()]*\)|\d+(?:[.,]\d+)?|\p{L}+(?:['’]\p{L}+)?|\s+|./gu;
+    /P(?:_~?[A-Z]|[A-Z])?\([^()]*\)|\d+(?:[.,]\d+)?(?:⟨[^⟩]+⟩)?|\p{L}+(?:['’]\p{L}+)?|\s+|./gu;
 
 const WORD_PATTERN = /^\p{L}+(?:['’]\p{L}+)?$/u;
 
@@ -28,7 +30,11 @@ const SHORT_WORDS = new Set(
 );
 
 /** Mots que l'on peut écrire à la place d'un signe. */
-const SIGN_WORDS = /^(?:sqrt|racine|inter|non|abs|max|min|cos|sin|tan|exp|ln)$/i;
+const SIGN_WORDS = /^(?:sqrt|racine|inter|non|abs|max|min|tan|ln)$/i;
+
+/** cos, sin et exp font partie d'un calcul, sauf suivis d'un mot : « le cos est positif ». */
+const FUNCTION_WORDS = /^(?:cos|sin|exp)$/;
+const NEXT_WORD = /^\s+(?!cos|sin|exp)\p{L}{2,}/u;
 
 /** Ce qui suit un mot écrit à la place d'un signe : une parenthèse, un nombre ou un événement. */
 const SIGN_WORD_END = /^\s*[(\d]|^\s+[A-Z]\b|^$/;
@@ -72,6 +78,7 @@ function isSignWord(piece, after) {
     return (
         INFINITY_WORDS.test(piece) ||
         (piece === 'un' && TERM_END.test(after)) ||
+        (FUNCTION_WORDS.test(piece) && !NEXT_WORD.test(after)) ||
         (SIGN_WORDS.test(piece) && SIGN_WORD_END.test(after))
     );
 }
@@ -203,5 +210,5 @@ export function findConclusion(line, kind) {
     if (!last.isText && !NEGATION.test(previous ? previous.text : '')) {
         return last.text.trim();
     }
-    return ['set', 'interval'].includes(kind) && NO_SOLUTION.test(line) ? '∅' : '';
+    return ANSWER_KINDS[kind]?.isSet && NO_SOLUTION.test(line) ? '∅' : '';
 }

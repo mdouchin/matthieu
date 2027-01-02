@@ -57,7 +57,7 @@ class ReviewResultScreen extends Component {
         if (!startingLevel || !isHigherLevel(level, startingLevel)) {
             return '';
         }
-        return `<p class="mid"><b>Nouveau niveau estimé : ${LEVEL_NAMES[level]}</b></p>`;
+        return `<p class="mid"><b>Nouveau niveau : ${LEVEL_NAMES[level]}</b></p>`;
     }
 
     /**

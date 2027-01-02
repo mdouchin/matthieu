@@ -21,11 +21,9 @@ import {
     countLevelSuccesses,
     countSuccesses,
     findNextLesson,
-    getLessonStep,
-    LESSON_STEPS,
     listPendingSteps,
-    STEP_TEXTS,
 } from '../../learning/path.js';
+import { getLessonStep, LESSON_STEPS, STEP_TEXTS } from '../../learning/lesson-steps.js';
 
 /** Ce qui manque, selon la raison trouvée (voir diagnose). */
 const REASONS = {
@@ -34,7 +32,7 @@ const REASONS = {
         'Une partie de vos erreurs vient des formules : vous ne les avez pas encore toutes en tête.',
     read: 'Les exercices ★ bloquent encore, plus que la formule. Relisez l’exemple de la leçon, ligne par ligne, puis recommencez.',
     train: 'Un problème demande de choisir la méthode tout seul. Entraînez-vous d’abord à la choisir.',
-    method: 'Les étapes d’avant sont acquises : c’est le choix de la méthode qui manque. Relisez les corrections, puis refaites une série.',
+    method: 'Les étapes d’avant sont terminées : c’est le choix de la méthode qui manque. Relisez les corrections, puis refaites une série.',
 };
 
 /** Bilan d'une étape, d'un mini-test ou d'un bilan de départ. */
@@ -90,7 +88,7 @@ class PathResult extends Component {
             : 'Les corrections ci-dessous reprennent ce qui manque. Le parcours garde la liste.';
         const count = Object.values(firstTries).filter(Boolean).length;
         return `
-            ${renderHeading(`Bilan de départ · ${getChapter(chapter).name}`)}
+            ${renderHeading(`Suis-je prêt ? · ${getChapter(chapter).name}`)}
             <h2 class="top">${count} sur ${Object.keys(firstTries).length}</h2>
             <p>${text}</p>
             ${renderButton('Commencer le chapitre', 'startChapter')}`;
@@ -105,12 +103,12 @@ class PathResult extends Component {
         const { mode, stepKey } = this.path;
         const { name } = STEP_TEXTS[stepKey];
         const isSkip = mode === PATH_MODES.SKIP;
-        const title = isSkip ? 'Mini-test réussi' : `«\u00a0${name}\u00a0» : étape acquise`;
+        const title = isSkip ? 'Vous le savez déjà' : `«\u00a0${name}\u00a0» : étape terminée`;
         const next = isSkip ? { key: stepKey } : this.findNextStep();
         const label = next ? `Étape suivante : ${STEP_TEXTS[next.key].name}` : '';
         return `
             <div class="cheer"><m-logo></m-logo><p>${title}</p></div>
-            ${next ? renderButton(label, 'goOn') : '<p class="mid">Toute la leçon est acquise. Bravo !</p>'}`;
+            ${next ? renderButton(label, 'goOn') : '<p class="mid">Leçon terminée. Bravo !</p>'}`;
     }
 
     /**
@@ -151,7 +149,7 @@ class PathResult extends Component {
     /**
      * Énumère les exercices qui manquent dans « S'exercer ».
      *
-     * @param {import('../../learning/path.js').LessonStep} step Étape.
+     * @param {import('../../learning/lesson-steps.js').LessonStep} step Étape.
      * @return {string} Par exemple « 1 exercice ★★ et 1 exercice ★★★ ».
      */
     listMissingStars(step) {
@@ -169,7 +167,7 @@ class PathResult extends Component {
     /**
      * Trouve l'étape à proposer ensuite.
      *
-     * @return {import('../../learning/path.js').LessonStep|undefined} Étape, si la leçon en a encore.
+     * @return {import('../../learning/lesson-steps.js').LessonStep|undefined} Étape, si la leçon en a encore.
      */
     findNextStep() {
         return listPendingSteps(this.path.sheetId).find(({ exercises }) => exercises.length > 0);

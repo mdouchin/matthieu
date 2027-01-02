@@ -71,6 +71,18 @@
     font-size: 0.92rem;
     font-weight: 700;
 }
+.chcount.is-new {
+    color: var(--mut);
+    font-weight: 600;
+}
+@media (max-width: 340px) {
+    .chtitle {
+        gap: 6px;
+    }
+    .chtitle b {
+        font-size: 1rem;
+    }
+}
 .chmain small {
     display: block;
     margin-top: 6px;

@@ -45,7 +45,7 @@ class SeriesResult extends Component {
         const plural = score > 1 ? 's' : '';
         const level = estimateLevel();
         const levelHtml = isHigherLevel(level, startingLevel)
-            ? `<p><b>Nouveau niveau estimé : ${LEVEL_NAMES[level]}</b></p>`
+            ? `<p><b>Nouveau niveau : ${LEVEL_NAMES[level]}</b></p>`
             : '';
         return `
             ${renderHeading('Série terminée')}

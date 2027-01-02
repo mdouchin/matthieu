@@ -5,17 +5,20 @@
  * @license GPL-3.0-or-later
  */
 
-import { createProduct, ungroup } from './parser.js';
+import { createProduct, ungroup } from './formula-tree.js';
 
 /** Contenus qui n'ont pas besoin de parenthèses. */
-const SIMPLE_TYPES = ['number', 'name', 'root', 'call', 'fraction'];
+const SIMPLE_TYPES = ['number', 'name', 'root', 'call', 'fraction', 'vector', 'angle', 'norm'];
+
+/** Bases d'une puissance qui s'écrivent sans parenthèses. */
+const SIMPLE_BASES = ['number', 'name', 'call', 'group', 'vector', 'norm'];
 
 const ZERO = { type: 'number', value: '0' };
 
 /**
  * Dit si un élément est un nombre donné.
  *
- * @param {import('./parser.js').FormulaNode} node Élément.
+ * @param {import('./formula-tree.js').FormulaNode} node Élément.
  * @param {string} value Nombre.
  * @return {boolean} Vrai si c'est lui.
  */
@@ -37,7 +40,7 @@ function flipSign(sign) {
  * Simplifie une somme : pas de zéro, pas de deux signes de suite.
  *
  * @param {{terms: Object[]}} node Somme.
- * @return {import('./parser.js').FormulaNode} Somme simplifiée.
+ * @return {import('./formula-tree.js').FormulaNode} Somme simplifiée.
  */
 function tidySum({ terms }) {
     const tidied = terms
@@ -84,10 +87,10 @@ function isUselessOne({ node }, next) {
  * tel quel, car il montre un calcul.
  *
  * @param {{factors: Object[]}} node Produit.
- * @return {import('./parser.js').FormulaNode} Produit simplifié.
+ * @return {import('./formula-tree.js').FormulaNode} Produit simplifié.
  */
 function tidyProduct({ factors }) {
-    const tidied = factors.map(({ isExplicit, node }) => ({ isExplicit, node: tidy(node) }));
+    const tidied = factors.map((factor) => ({ ...factor, node: tidy(factor.node) }));
     const hasExplicitSign = tidied.some(({ isExplicit }) => isExplicit);
     if (!hasExplicitSign && tidied.some(({ node }) => isNumber(node, '0'))) {
         return ZERO;
@@ -105,7 +108,7 @@ function tidyProduct({ factors }) {
  * Simplifie des parenthèses.
  *
  * @param {{node: Object}} node Parenthèses.
- * @return {import('./parser.js').FormulaNode} Leur contenu, si elles sont inutiles.
+ * @return {import('./formula-tree.js').FormulaNode} Leur contenu, si elles sont inutiles.
  */
 function tidyGroup({ node }) {
     const content = tidy(node);
@@ -117,7 +120,7 @@ function tidyGroup({ node }) {
  * Simplifie un quotient. Le signe moins d'un numérateur passe devant.
  *
  * @param {{top: Object, bottom: Object}} node Quotient.
- * @return {import('./parser.js').FormulaNode} Quotient simplifié.
+ * @return {import('./formula-tree.js').FormulaNode} Quotient simplifié.
  */
 function tidyFraction(node) {
     const [top, bottom] = [node.top, node.bottom].map((part) => ungroup(tidy(part)));
@@ -141,7 +144,7 @@ const TIDIERS = {
     },
     power: ({ base, exponent }) => {
         const tidied = tidy(base);
-        const needsGroup = !['number', 'name', 'call', 'group'].includes(tidied.type);
+        const needsGroup = !SIMPLE_BASES.includes(tidied.type);
         return {
             type: 'power',
             base: needsGroup ? { type: 'group', node: tidied } : tidied,
@@ -149,20 +152,27 @@ const TIDIERS = {
         };
     },
     root: ({ node }) => ({ type: 'root', node: tidy(node) }),
+    norm: ({ node }) => ({ type: 'norm', node: tidy(node) }),
     events: ({ operator, left, right }) => ({
         type: 'events',
         operator,
         left: tidy(left),
         right: tidy(right),
     }),
+    comparison: ({ members, signs }) => ({
+        type: 'comparison',
+        members: members.map(tidy),
+        signs,
+    }),
+    event: ({ node }) => ({ type: 'event', node: tidy(node) }),
     call: ({ name, args }) => ({ type: 'call', name, args: args.map(tidy) }),
 };
 
 /**
  * Simplifie l'écriture d'un calcul, sans changer sa valeur.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
- * @return {import('./parser.js').FormulaNode} Arbre plus court à lire.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
+ * @return {import('./formula-tree.js').FormulaNode} Arbre plus court à lire.
  */
 export function tidy(node) {
     return TIDIERS[node.type] ? TIDIERS[node.type](node) : node;

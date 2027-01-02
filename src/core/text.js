@@ -8,6 +8,16 @@
 const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
 /**
+ * Écrit les nombres d'un programme comme Python : 0,5 devient 0.5.
+ *
+ * @param {string} code Programme, où une virgule suivie d'un espace sépare deux valeurs.
+ * @return {string} Programme.
+ */
+export function writePythonNumbers(code) {
+    return code.replace(/(\d),(\d)/g, '$1.$2');
+}
+
+/**
  * Protège un texte avant de l'insérer dans du HTML.
  *
  * @param {string} text Texte saisi ou venu de l'extérieur.

@@ -5,9 +5,9 @@
 @license GPL-3.0-or-later
 """
 
-from browser import get_page_width, open_tab, press, read_card, start_series
+from browser import get_page_width, open_settings, open_tab, press, read_card, start_series
 
-SCREENS = ["home", "path", "choose", "sheets", "tests", "progress", "backup", "about"]
+SCREENS = ["home", "path", "choose", "sheets", "tests", "progress", "settings", "backup", "about"]
 
 
 def run(browser, check):
@@ -33,7 +33,7 @@ def test_about(browser, check):
     @return: Rien.
     """
     page = browser.open()
-    open_tab(page, "progress")
+    open_settings(page)
     press(page, "À propos")
     text = read_card(page)
     version = page.evaluate("matthieu.APP_INFO.version")
@@ -120,13 +120,17 @@ def test_theme(browser, check):
     is_dark = "document.documentElement.classList.contains('dark')"
     page = browser.open(width=320)
     states = [page.evaluate(is_dark)]
+    page.evaluate("helpers.showExercise('sd-log-02')")
     page.click("m-theme-button button")
     states.append(page.evaluate(is_dark))
     page.reload()
     states.append(page.evaluate(is_dark))
-    page.click("m-theme-button button")
-    states.append(page.evaluate(is_dark))
-    check("thème sombre : bouton et choix retenu", states == [False, True, True, False], states)
+    open_settings(page)
+    for name in ("Clair", "Sombre", "Auto"):
+        press(page, name)
+        states.append(page.evaluate(is_dark))
+    expected = [False, True, True, False, True, False]
+    check("thème : bouton pendant un exercice, puis réglages", states == expected, states)
     start_series(page, skill=["sd-log"])
     check("bandeau à 320 px", get_page_width(page) <= 320, get_page_width(page))
 

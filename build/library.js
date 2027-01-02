@@ -5,6 +5,7 @@
  * @license GPL-3.0-or-later
  */
 
+import { readBasics } from './basics.js';
 import { LEVELS } from '../src/core/constants.js';
 import {
     readAutomatisms,
@@ -25,6 +26,7 @@ import { readSheets } from './sheets.js';
  * @property {Object[]} automatisms Questions d'automatismes.
  * @property {Object[]} automatismSkills Savoir-faire de ces questions.
  * @property {Object[]} sheets Fiches de cours.
+ * @property {Object[]} basics Parties de l'aide-mémoire.
  */
 
 /**
@@ -51,6 +53,21 @@ function checkEntries(entries) {
 }
 
 /**
+ * Signale les approfondissements : ils ne sont jamais posés dans un test ni dans un devoir. Un
+ * exercice en est un s'il le dit lui-même, ou si c'est sa leçon.
+ *
+ * @param {Object[]} exercises Exercices, avec leur champ `extra` s'ils en ont un.
+ * @param {Object[]} sheets Fiches.
+ * @return {Object[]} Exercices, avec `isExtra` pour les approfondissements seulement.
+ */
+function markExtras(exercises, sheets) {
+    const extraSheets = new Set(sheets.filter(({ isExtra }) => isExtra).map(({ id }) => id));
+    return exercises.map(({ extra, ...exercise }) =>
+        extra || extraSheets.has(exercise.sheet) ? { ...exercise, isExtra: true } : exercise,
+    );
+}
+
+/**
  * Lit la bibliothèque et note tout ce qui ne va pas dans la forme des fichiers. Les énoncés
  * eux-mêmes sont contrôlés par src/learning/content-check.js.
  *
@@ -67,6 +84,7 @@ export function inspectLibrary() {
     const formulas = readFormulas(problems);
     const checks = readChecks(problems);
     const automatisms = readAutomatisms(problems);
+    const basics = readBasics(problems);
     const automatismSkills = readAutomatismSkills(problems);
     problems.push(
         ...checkEntries([...entries, ...formulas, ...checks, ...automatisms]),
@@ -74,11 +92,12 @@ export function inspectLibrary() {
     );
     // le chapitre est le nom du dossier ; l'endroit ne sert qu'aux messages
     const addChapter = ({ place, ...entry }) => ({ ...entry, chapter: place.split('/')[2] });
-    const lists = { exercises: entries, formulas, checks, automatisms, automatismSkills };
+    const exercises = markExtras(entries, sheets);
+    const lists = { exercises, formulas, checks, automatisms, automatismSkills };
     const library = Object.fromEntries(
         Object.entries(lists).map(([name, list]) => [name, list.map(addChapter)]),
     );
-    return { library: { ...library, sheets }, problems };
+    return { library: { ...library, sheets, basics }, problems };
 }
 
 /**

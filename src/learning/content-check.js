@@ -12,16 +12,17 @@ import { AUTOMATISM_SKILLS, listAutomatisms } from '../content/automatisms.js';
 import { AUTOMATISMS, CHECKS, drawExercise, EXERCISES, FORMULAS } from '../content/exercises.js';
 import { isProperty, listForms } from '../content/formulas.js';
 import { isTypedQuestion, renderOption } from '../content/questions.js';
-import { getSheet, getSheetExercises, SHEETS } from '../content/sheets.js';
+import { BASICS, getSheet, getSheetExercises, SHEETS } from '../content/sheets.js';
 import { getGroupIndex, SKILL_GROUPS } from '../content/skills.js';
 import { ALL_LEVELS, LEVELS } from '../core/constants.js';
 import { checkAnswer } from '../math/answer.js';
 import { ANSWER_STATUS } from '../math/number-sets.js';
-import { renderText, writeText } from '../math/display.js';
+import { renderText, writeText } from '../math/rich-text.js';
 import { isFigure, renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
+import { splitMembers } from '../math/members.js';
 import { areSameFormulas } from '../math/symbolic.js';
-import { checkLines } from '../math/work.js';
+import { checkLines, hasUnknown } from '../math/work.js';
 import { EXAM_PARTS } from './exam-parts.js';
 import { buildTest, getTestLength } from './test-builder.js';
 import { getTestName } from './test-results.js';
@@ -49,7 +50,7 @@ function checkSolution(solution) {
         .map((line) => line.slice(1, -1));
     // seules comptent les suites d'au moins trois membres, et celles qui n'ont pas d'inconnue
     const chains = calculations.filter(
-        (line) => line.split('=').length > 2 || !/n|x(?!_)/.test(line),
+        (line) => splitMembers(line).length > 2 || !hasUnknown(line.replace(/x_/g, '')),
     );
     const results = checkLines(chains, { kind: 'expanded' });
     return chains
@@ -232,6 +233,32 @@ export function checkExercise(exercise) {
 }
 
 /**
+ * Liste les textes et les figures de blocs.
+ *
+ * @param {Object[]} blocks Blocs.
+ * @return {string[]} Textes.
+ */
+function listBlockTexts(blocks) {
+    return blocks.flatMap((block) => (block.type === 'table' ? block.rows.flat() : block.text));
+}
+
+/**
+ * Contrôle que des formules et des figures s'affichent.
+ *
+ * @param {string[]} texts Textes.
+ * @param {string} place Endroit, pour le message.
+ * @return {string[]} Problèmes trouvés.
+ */
+function checkTexts(texts, place) {
+    try {
+        texts.forEach((text) => (isFigure(text) ? renderFigure(text) : renderText(text)));
+        return [];
+    } catch (error) {
+        return [`${place} : ${error.message}`];
+    }
+}
+
+/**
  * Contrôle les formules et les figures d'une fiche.
  *
  * @param {import('../content/sheets.js').Sheet} sheet Fiche.
@@ -240,19 +267,13 @@ export function checkExercise(exercise) {
 function checkSheet(sheet) {
     const texts = [
         sheet.preview,
+        sheet.reason,
         sheet.idea,
         sheet.trap,
         ...sheet.examples.flat(),
-        ...sheet.blocks.flatMap((block) =>
-            block.type === 'table' ? block.rows.flat() : block.text,
-        ),
+        ...listBlockTexts(sheet.blocks),
     ];
-    try {
-        texts.forEach((text) => (isFigure(text) ? renderFigure(text) : renderText(text)));
-        return [];
-    } catch (error) {
-        return [`fiche ${sheet.id} : ${error.message}`];
-    }
+    return checkTexts(texts, `fiche ${sheet.id}`);
 }
 
 /**
@@ -268,7 +289,7 @@ function checkCollections() {
     );
     const poorChapters = READY_CHAPTERS.filter(({ id }) => {
         const problems = EXERCISES.filter(
-            ({ type, chapter }) => type === 'problem' && chapter === id,
+            ({ type, chapter, isExtra }) => type === 'problem' && chapter === id && !isExtra,
         );
         return problems.length < EXAM_PARTS.problemes.exerciseCount;
     }).map(({ name }) => `pas assez de problèmes : ${name}`);
@@ -315,5 +336,6 @@ export function checkContent() {
         ...AUTOMATISMS.flatMap(checkAutomatism),
         ...checkAutomatismSkills(),
         ...SHEETS.flatMap(checkSheet),
+        ...BASICS.flatMap(({ title, blocks }) => checkTexts(listBlockTexts(blocks), title)),
     ];
 }

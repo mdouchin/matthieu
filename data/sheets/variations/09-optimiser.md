@@ -2,10 +2,12 @@
 id: optimiser
 level: methodes
 skills: va-prb
-preview: 'table: 0 ; 2 ; 6 | + - | 0 ↗ 32 ↘ 0'
+preview: 0 ↗ 32 ↘ 0
 ---
 
 # Résoudre un problème d’optimisation
+
+> On découpe un carré à chaque coin d’une feuille de carton, puis on plie les bords. Quelle taille de carré donne la plus grande boîte ?
 
 Chercher le plus grand volume, le plus petit coût ou la plus courte distance, c’est chercher un maximum ou un minimum. On traduit la situation par une fonction, puis on l’étudie.
 
@@ -19,6 +21,8 @@ Chercher le plus grand volume, le plus petit coût ou la plus courte distance, c
 ## S’il y a deux inconnues
 
 On utilise la condition de l’énoncé pour en éliminer une. Pour un rectangle d’aire 36, l’autre côté mesure $36/x$. Le périmètre devient $P(x) = 2x + 72/x$.
+
+plan: 9 4 | shape: 0,0 9,0 9,4 0,4 | label: 9/2,2 c aire 36 | label: 0,2 w x | label: 9/2,0 n 36/x
 
 table: 0 ; 6 ; +∞ | - + | ↘ 24 ↗
 

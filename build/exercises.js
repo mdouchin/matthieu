@@ -21,6 +21,7 @@ const SINGLE_FIELDS = [
     ...DRAW_FIELDS,
     'level',
     'sheet',
+    'extra',
     'figure',
     'question',
     'expect',
@@ -143,6 +144,7 @@ export function readQuestions(problems) {
         type: 'question',
         skill: header.skill,
         level: fields.level,
+        extra: fields.extra,
         sheet: fields.sheet || header.sheet,
     }));
 }
@@ -155,7 +157,7 @@ export function readQuestions(problems) {
  */
 export function readProblems(problems) {
     return readDocuments('problems', problems).map(({ place, fields, title, intro, sections }) => ({
-        ...pickFields(fields, ['id', 'skill', 'level', 'sheet', 'figure', ...DRAW_FIELDS]),
+        ...pickFields(fields, ['id', 'skill', 'level', 'extra', 'sheet', 'figure', ...DRAW_FIELDS]),
         type: 'problem',
         title,
         text: readParagraphs(intro),

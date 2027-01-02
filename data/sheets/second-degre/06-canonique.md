@@ -7,7 +7,13 @@ preview: $a(x - α)^2 + β$
 
 # La forme canonique
 
+> Dans $x^2 - 6x + 5$, la lettre $x$ apparaît deux fois : difficile de voir la plus petite valeur. Si elle n’apparaissait qu’une fois, tout serait plus simple.
+
 Dans la forme canonique $a(x - α)^2 + β$, la lettre $x$ n’est écrite qu’une fois. Le sommet de la parabole est $(α ; β)$, avec $α = -b/(2a)$ et $β = f(α)$.
+
+plan: 10 10 | zone: 0,0 7,0 7,7 0,7 | zone: 7,0 10,0 10,7 7,7 | zone: 0,7 7,7 7,10 0,10 | gap: 7,7 10,7 10,10 7,10 | label: 7/2,7/2 c x² | label: 17/2,7/2 c 3x | label: 7/2,17/2 c 3x | label: 17/2,17/2 c 9 | label: 7/2,0 n x | label: 17/2,0 n 3 | label: 0,7/2 w x | label: 0,17/2 w 3
+
+La partie colorée a pour aire $x^2 + 6x$. Il manque le coin, d’aire 9, pour faire un carré de côté $x + 3$ : $x^2 + 6x = (x + 3)^2 - 9$.
 
 ## Compléter le carré
 

@@ -7,6 +7,8 @@ preview: $(f(b) - f(a))/(b - a)$
 
 # Le taux de variation
 
+> Une voiture parcourt 150 km en 2 heures : en moyenne, 75 km par heure. On a divisé une variation par une autre. Ce calcul marche avec toute fonction : il dit si elle varie vite ou lentement entre deux valeurs.
+
 Le taux de variation de $f$ entre $a$ et $b$ est $(f(b) - f(a))/(b - a)$ : on divise la variation de $f(x)$ par celle de $x$. C’est la pente de la droite qui passe par les deux points de la courbe, appelée *sécante*.
 
 curve: 1/2x^2 - 2 & 1/2x + 1 | x: -4..4 | y: -3..5 | points: (-2 ; 0) (3 ; 2.5)

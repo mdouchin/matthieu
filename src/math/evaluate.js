@@ -7,9 +7,13 @@
 
 import { parseExpression, parseRow } from './parser.js';
 import { FormulaError } from './tokenizer.js';
+import { splitMeasure } from './units.js';
 
 /** Écart toléré entre deux nombres égaux, à cause des arrondis de l'ordinateur. */
 const TOLERANCE = 1e-9;
+
+/** En dessous, une valeur n'est qu'un reste d'arrondi : elle compte comme zéro. */
+const ROUNDING_NOISE = 1e-15;
 
 const CONSTANTS = { π: Math.PI, e: Math.E, '∞': Infinity, '+∞': Infinity };
 
@@ -24,9 +28,12 @@ export function gcd(first, second) {
     return second ? gcd(second, first % second) : Math.abs(first);
 }
 
-/** Fonctions des calculs de data/. Elles ne s'affichent jamais. */
+/** Fonctions que l'on sait calculer. Seuls cos, sin et exp s'affichent ; les autres servent à data/. */
 const FUNCTIONS = {
     abs: Math.abs,
+    cos: Math.cos,
+    sin: Math.sin,
+    exp: Math.exp,
     gcd,
     isSquare: (value) => (value >= 0 && Number.isInteger(Math.sqrt(value)) ? 1 : 0),
     max: Math.max,
@@ -47,7 +54,10 @@ const COMPARISONS = {
 
 /** Calcul de chaque sorte d'élément. */
 const EVALUATORS = {
-    number: ({ value }) => Number(value.replace(',', '.')),
+    number: ({ value }) => {
+        const number = parseFloat(value.replace(',', '.'));
+        return value.endsWith('°') ? (number * Math.PI) / 180 : number * splitMeasure(value).factor;
+    },
     name: ({ name }, values) => {
         const value = name in values ? values[name] : CONSTANTS[name];
         if (value === undefined) {
@@ -69,7 +79,22 @@ const EVALUATORS = {
     negative: ({ node }, values) => -evaluate(node, values),
     root: ({ node }, values) => Math.sqrt(evaluate(node, values)),
     group: ({ node }, values) => evaluate(node, values),
+    vector: () => {
+        throw new FormulaError('un vecteur n’est pas un nombre');
+    },
+    angle: () => {
+        throw new FormulaError('la mesure de cet angle n’est pas connue');
+    },
+    norm: () => {
+        throw new FormulaError('cette norme n’est pas connue');
+    },
     events: () => {
+        throw new FormulaError('un événement n’est pas un nombre');
+    },
+    comparison: () => {
+        throw new FormulaError('une comparaison n’est pas un nombre');
+    },
+    event: () => {
         throw new FormulaError('un événement n’est pas un nombre');
     },
     prime: () => {
@@ -86,7 +111,7 @@ const EVALUATORS = {
 /**
  * Calcule la valeur d'un arbre.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @param {Object<string, number>} [values] Valeur des lettres.
  * @return {number} Valeur.
  */
@@ -118,6 +143,19 @@ export function areEqual(first, second) {
     }
     const scale = Math.max(1, Math.abs(first), Math.abs(second));
     return Math.abs(first - second) <= TOLERANCE * scale;
+}
+
+/**
+ * Dit si une réponse vaut le nombre attendu, même quand il est minuscule : e^(-24) n'est pas 0.
+ *
+ * @param {number} given Nombre donné.
+ * @param {number} expected Nombre attendu.
+ * @return {boolean} Vrai s'ils sont égaux, aux arrondis près.
+ */
+export function isSameValue(given, expected) {
+    const size = Math.abs(expected);
+    const isTiny = size > ROUNDING_NOISE && size < 1;
+    return areEqual(given, expected) && (!isTiny || areEqual(given / expected, 1));
 }
 
 /**

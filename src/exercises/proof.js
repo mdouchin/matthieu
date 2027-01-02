@@ -7,7 +7,7 @@
 
 import { defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { ExerciseComponent } from './exercise-component.js';
 
 /** Démonstration à remettre dans l'ordre, avec une étape en trop. */

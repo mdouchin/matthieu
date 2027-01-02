@@ -7,7 +7,13 @@ preview: $P(A ∩ B) = P(A) × P(B)$
 
 # Événements indépendants
 
+> Obtenir pile au premier lancer ne change rien au second. Mais si le ciel est gris, la pluie devient plus probable. Comment savoir, par le calcul, si une information change une probabilité ?
+
 $A$ et $B$ sont indépendants si $P(A ∩ B) = P(A) × P(B)$. Autrement dit : savoir que l’un est réalisé *ne change pas* la probabilité de l’autre, $P_A(B) = P(B)$.
+
+plan: 1 1 | shape: 0,0 1,0 1,1 0,1 | zone: 0,0 0.4,0 0.4,1 0,1 | zone: 0,0 1,0 1,1/2 0,1/2 | label: 0.2,0 n 0,4 | label: 0,1/4 w 0,5 | label: 0.2,1/4 c 0,2 | label: 0.2,3/4 c A | label: 0.7,1/4 c B
+
+Le carré a pour aire 1. La bande $A$ a pour aire 0,4, et la bande $B$ 0,5. Leur partie commune a pour aire $0,4 × 0,5 = 0,2$ : c’est $P(A ∩ B)$.
 
 | Pour prouver l’indépendance | On compare |
 |---|---|

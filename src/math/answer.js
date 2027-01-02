@@ -5,9 +5,12 @@
  * @license GPL-3.0-or-later
  */
 
-import { areEqual, evaluate } from './evaluate.js';
-import { hasForm } from './forms.js';
+import { compareEquations, comparePoints } from './coordinates.js';
+import { evaluate, isSameValue } from './evaluate.js';
+import { hasSameExponentialForm } from './exponentials.js';
+import { hasForm, listTrigonometricCalls } from './forms.js';
 import { compareIntervals } from './intervals.js';
+import { getLastMember } from './members.js';
 import {
     ANSWER_STATUS,
     compareNumbers,
@@ -27,7 +30,8 @@ import { FormulaError, normalizeFormula } from './tokenizer.js';
 const EXTRA_SAMPLE = { x: 5.3, h: 1.82 };
 
 /**
- * Compare deux nombres tapés, puis demande de finir un calcul comme 24 × 36.
+ * Compare deux nombres tapés, puis demande de finir un calcul comme 24 × 36. Une réponse juste où
+ * il reste cos ou sin ne fait que recopier l'énoncé.
  *
  * @param {string} given Nombre donné.
  * @param {string} expected Nombre attendu.
@@ -36,9 +40,29 @@ const EXTRA_SAMPLE = { x: 5.3, h: 1.82 };
 function compareResults(given, expected) {
     const status = compareNumbers(readNumber(given), readNumber(expected));
     const node = parseExpression(removePrefix(given).replace(/\s*%$/, ''));
+    if (status === ANSWER_STATUS.CORRECT && listTrigonometricCalls(node).length) {
+        return ANSWER_STATUS.NOT_COMPUTED;
+    }
     return status === ANSWER_STATUS.CORRECT && !hasForm(node, 'result')
         ? ANSWER_STATUS.OTHER_FORM
         : status;
+}
+
+/**
+ * Compare deux expressions en cos(x) et sin(x). Une expression égale est simplifiée si elle n'a que
+ * cos(x) et sin(x), sans autre angle, et pas plus que la réponse attendue.
+ *
+ * @param {string} given Expression donnée.
+ * @param {string} expected Expression attendue.
+ * @return {string} Résultat.
+ */
+function compareTrigonometric(given, expected) {
+    const status = compareFunctions(given, expected);
+    const calls = listTrigonometricCalls(parseExpression(removePrefix(given)));
+    const isSimple =
+        calls.length <= listTrigonometricCalls(parseExpression(expected)).length &&
+        calls.every(({ args }) => args[0].name === 'x');
+    return status === ANSWER_STATUS.CORRECT && !isSimple ? ANSWER_STATUS.OTHER_FORM : status;
 }
 
 /**
@@ -53,12 +77,28 @@ function compareExpressions(given, expected, form) {
     const givenNode = parseExpression(removePrefix(given));
     const expectedNode = parseExpression(expected);
     const isEqual = SAMPLES.every(({ x }) =>
-        areEqual(evaluate(givenNode, { x }), evaluate(expectedNode, { x })),
+        isSameValue(evaluate(givenNode, { x }), evaluate(expectedNode, { x })),
     );
     if (!isEqual) {
         return ANSWER_STATUS.WRONG;
     }
     return hasForm(givenNode, form) ? ANSWER_STATUS.CORRECT : ANSWER_STATUS.OTHER_FORM;
+}
+
+/** Exposants sans parenthèses : « e^2x » se lit (e^2)x, et « e^x+1 » se lit (e^x) + 1. */
+const LOOSE_EXPONENTS = [/\^(-?\d*(?:[.,]\d+)?[a-z])(?![a-z(])/g, /\^([^()]+)$/];
+
+/**
+ * Dit si une réponse fausse devient juste avec des parenthèses autour de l'exposant.
+ *
+ * @param {string} given Réponse.
+ * @param {function(string): boolean} isRight Dit si une écriture est juste.
+ * @return {boolean} Vrai s'il ne manque que des parenthèses.
+ */
+function lacksExponentParentheses(given, isRight) {
+    return LOOSE_EXPONENTS.map((pattern) => given.replace(pattern, '^($1)')).some(
+        (text) => text !== given && isRight(text),
+    );
 }
 
 /**
@@ -70,13 +110,41 @@ function compareExpressions(given, expected, form) {
  * @return {string} Résultat.
  */
 function compareFunctions(given, expected) {
-    const [givenNode, expectedNode] = [removePrefix(given), expected].map(parseExpression);
-    const isEqual = [...SAMPLES, EXTRA_SAMPLE].every(({ x, h }) => {
-        const values = { x, h };
-        const image = evaluate(expectedNode, values);
-        return Number.isNaN(image) || areEqual(evaluate(givenNode, values), image);
-    });
-    return isEqual ? ANSWER_STATUS.CORRECT : ANSWER_STATUS.WRONG;
+    const expectedNode = parseExpression(expected);
+    /**
+     * Dit si une écriture a les mêmes valeurs que la réponse attendue.
+     *
+     * @param {string} text Écriture.
+     * @return {boolean} Vrai si c'est le cas.
+     */
+    const isRight = (text) => {
+        const givenNode = parseExpression(text);
+        return [...SAMPLES, EXTRA_SAMPLE].every(({ x, h }) => {
+            const values = { x, h };
+            const image = evaluate(expectedNode, values);
+            return Number.isNaN(image) || isSameValue(evaluate(givenNode, values), image);
+        });
+    };
+    const text = removePrefix(given);
+    if (isRight(text)) {
+        return ANSWER_STATUS.CORRECT;
+    }
+    return lacksExponentParentheses(text, isRight) ? ANSWER_STATUS.EXPONENT : ANSWER_STATUS.WRONG;
+}
+
+/**
+ * Compare deux expressions avec des exponentielles, puis contrôle la forme : une somme si l'on
+ * développe, un produit si l'on factorise, et pas plus d'exponentielles que la réponse attendue.
+ *
+ * @param {string} given Expression donnée.
+ * @param {string} expected Expression attendue.
+ * @return {string} Résultat.
+ */
+function compareExponentials(given, expected) {
+    const status = compareFunctions(given, expected);
+    const nodes = [removePrefix(given), expected].map(parseExpression);
+    const isSimple = hasSameExponentialForm(...nodes);
+    return status === ANSWER_STATUS.CORRECT && !isSimple ? ANSWER_STATUS.OTHER_FORM : status;
 }
 
 /**
@@ -138,13 +206,16 @@ function compareTables(givenText, expectedText) {
  * @return {string} Résultat.
  */
 function compareFormulas(given, expected) {
-    const text = normalizeTerms(normalizeFormula(given.slice(given.lastIndexOf('=') + 1)))
+    const text = normalizeTerms(normalizeFormula(getLastMember(given)))
         .replace(/x([0-2])/g, 'x_$1')
         .replace(/p(?=_|\(\s*~?[A-Z])/g, 'P')
         .replace(/P(~?[A-Z])\(/g, 'P_$1(')
         .trim();
     if (areSameFormulas(text, expected)) {
         return ANSWER_STATUS.CORRECT;
+    }
+    if (lacksExponentParentheses(text, (other) => areSameFormulas(other, expected))) {
+        return ANSWER_STATUS.EXPONENT;
     }
     const grouped = text.replace(/\/(\d+(?:√?[a-zα-ω](?:_\d)?'?)+)/g, '/($1)');
     return grouped !== text && areSameFormulas(grouped, expected)
@@ -163,18 +234,23 @@ function comparePercents(given, expected) {
     return compareResults(given.includes('%') ? given : `${given} %`, expected);
 }
 
-/** Correction de chaque sorte de réponse. Les clés sont les valeurs du champ `expect`. */
+/** Correction de chaque sorte de réponse. Les clés sont celles de `answer-kinds.js`. */
 const COMPARERS = {
     number: compareResults,
     percent: comparePercents,
     set: (given, expected) => compareSets(readSet(given), readSet(expected)),
+    elements: (given, expected) => compareSets(readSet(given), readSet(expected)),
     interval: compareIntervals,
     expanded: (given, expected) => compareExpressions(given, expected, 'expanded'),
     factored: (given, expected) => compareExpressions(given, expected, 'factored'),
     canonical: (given, expected) => compareExpressions(given, expected, 'canonical'),
     function: compareFunctions,
+    trigo: compareTrigonometric,
+    expo: compareExponentials,
     sequence: compareSequences,
     line: (given, expected) => compareExpressions(given, expected, 'expanded'),
+    equation: compareEquations,
+    point: comparePoints,
     table: compareTables,
     formula: compareFormulas,
 };

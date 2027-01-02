@@ -1,5 +1,5 @@
 /**
- * @file Questions d’un exercice, toutes à la fois : pour le devoir blanc et ses corrections.
+ * @file Questions d’un exercice, toutes à la fois : pour le devoir et ses corrections.
  * @author Michaël Douchin
  * @date 2026-12-30
  * @license GPL-3.0-or-later
@@ -10,7 +10,7 @@ import { getFieldTag, isTypedQuestion, renderOption } from '../content/questions
 import { Component, defineComponent } from '../core/component.js';
 import { joinHtml } from '../core/text.js';
 import { getOptionOrder, isAnswered, isRightAnswer } from '../learning/scoring.js';
-import { renderText } from '../math/display.js';
+import { renderText } from '../math/rich-text.js';
 import { renderFigure } from '../math/figure.js';
 import { renderSolution } from '../math/solution.js';
 import './formula-field.js';
@@ -26,6 +26,25 @@ import './variation-table.js';
  * toutes les réponses.
  */
 class QuestionList extends Component {
+    /**
+     * Montre le clavier du champ où l'on écrit, et seulement celui-là : la page reste courte. Il
+     * reste ouvert quand on touche autre chose, pour ne pas déplacer un bouton sous le doigt.
+     *
+     * @return {void}
+     */
+    onMount() {
+        this.addEventListener('focusin', ({ target }) => {
+            const field = target.closest('[data-field]');
+            if (!field || field.classList.contains('is-open')) {
+                return;
+            }
+            document
+                .querySelectorAll('[data-field].is-open')
+                .forEach((other) => other.classList.remove('is-open'));
+            field.classList.add('is-open');
+        });
+    }
+
     /**
      * Affiche les questions.
      *
@@ -136,7 +155,7 @@ class QuestionList extends Component {
     saveAnswer(index, answer) {
         const answers = [...(this.props.answers || [])];
         answers[index] = answer;
-        this.props.answers = answers;
+        this.keepProps({ answers });
         this.props.onAnswer(answers);
     }
 }

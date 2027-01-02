@@ -78,7 +78,7 @@ test('quotient de longueurs : (MN)/(AC), et non MN/AC, où la barre ne couvre qu
     }
 });
 
-test('devoir blanc : le problème le plus simple vient en premier', () => {
+test('devoir : le problème le plus simple vient en premier', () => {
     for (let trial = 0; trial < DRAW_COUNT; trial++) {
         startExam('second-degre');
         const ranks = store

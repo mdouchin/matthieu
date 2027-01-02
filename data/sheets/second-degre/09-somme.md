@@ -7,6 +7,8 @@ preview: $x_1 + x_2 = -b/a$
 
 # Somme et produit des racines
 
+> On développe $(x - 2)(x - 3)$ : on obtient $x^2 - 5x + 6$. Or $2 + 3 = 5$ et $2 × 3 = 6$. Les coefficients cachent donc la somme et le produit des racines.
+
 Si $ax^2 + bx + c$ a deux racines $x_1$ et $x_2$, alors leur somme est $-b/a$ et leur produit est $c/a$. On les connaît donc sans résoudre l’équation.
 
 - Ces formules servent à vérifier des racines, ou à trouver la seconde quand on connaît la première.

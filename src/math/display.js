@@ -5,17 +5,18 @@
  * @license GPL-3.0-or-later
  */
 
-import { escapeHtml } from '../core/text.js';
-import { parseExpression, parseRow, ungroup } from './parser.js';
+import { ungroup } from './formula-tree.js';
+import { parseExpression, parseRow } from './parser.js';
 import { tidy } from './tidy.js';
+import { splitMeasure } from './units.js';
+import { NAMED_FUNCTIONS, TRIGONOMETRIC_NAMES } from './tokenizer.js';
+import { PRIME_HTML, renderLetters } from './prime.js';
+import { isVectorProduct, VECTOR_RENDERERS, VECTOR_WRITERS } from './vectors.js';
 
 const THIN_SPACE = '\u2009';
 
 /** Longueur jusqu'à laquelle une expression ne se coupe pas en fin de ligne. */
 const MAX_UNBROKEN_LENGTH = 18;
-
-/** Empêche d'aller à la ligne entre une formule et la ponctuation qui la suit. */
-const WORD_JOINER = '\u2060';
 
 /** Signes collés à ce qui les suit ou les précède : crochets et accolades. */
 const TIGHT_SYMBOLS = ['[', ']', '\\{', '\\}', '|', '%'];
@@ -30,7 +31,15 @@ const LONE_SIGNS = { '…': '<span class="gap">…</span>', '⋯': '…' };
 const SUBSCRIPTS = { ...'₀₁₂₃₄₅₆₇₈₉', n: 'ₙ', '+': '₊', '-': '₋' };
 
 /** Signes qui changent dans la page. */
-const HTML_SIGNS = { '<': '&lt;', '>': '&gt;', '-': '−', '\\{': '{', '\\}': '}', '%': '\u00a0%' };
+const HTML_SIGNS = {
+    '<': '&lt;',
+    '>': '&gt;',
+    '-': '−',
+    '\\{': '{',
+    '\\}': '}',
+    '∖': '\\',
+    '%': '\u00a0%',
+};
 
 /**
  * Écrit un signe.
@@ -52,8 +61,12 @@ function renderName(name) {
     if (name.startsWith('~')) {
         return `<span class="opposite">${name.slice(1)}</span>`;
     }
-    const [letter, index] = name.replace("'", '′').split('_');
-    const letterHtml = /[a-zα-ω]/.test(letter) && letter !== 'π' ? `<i>${letter}</i>` : letter;
+    if (NAMED_FUNCTIONS.includes(name)) {
+        return name; // un nom de fonction reste droit : cos n'est pas c × o × s
+    }
+    const [letter, index] = name.split('_');
+    const isItalic = /[a-zα-ω]/.test(letter) && letter !== 'π';
+    const letterHtml = renderLetters(letter, isItalic);
     if (!index) {
         return letterHtml;
     }
@@ -65,19 +78,57 @@ function renderName(name) {
 }
 
 /**
- * Dit s'il faut écrire le signe × entre deux facteurs.
+ * Écrit le signe entre deux facteurs : ×, le point d'un produit scalaire, ou rien.
  *
- * @param {{isExplicit: boolean, node: Object}} factor Second facteur.
- * @return {boolean} Vrai si le signe est écrit, ou si l'on lirait un seul nombre sans lui.
+ * @param {{isExplicit: boolean, isDot: boolean, node: Object}} factor Second facteur.
+ * @return {string} Signe écrit, ou celui sans lequel on lirait un seul nombre.
  */
-function needsTimes({ isExplicit, node }) {
+function writeTimes({ isExplicit, isDot, node }) {
+    if (isDot) {
+        return '\u00a0·\u00a0'; // u · v ne se coupe pas en fin de ligne
+    }
     const start = node.type === 'power' ? node.base : node;
-    return isExplicit || start.type === 'number';
+    return isExplicit || start.type === 'number' ? ' × ' : '';
+}
+
+/** Longueur d'une parenthèse au carré qui reste sur une ligne. */
+const MAX_UNBROKEN = 14;
+
+/**
+ * Dit si un élément est une puissance de cos ou sin : l'exposant s'écrit avant l'angle, cos²(x).
+ *
+ * @param {import('./formula-tree.js').FormulaNode} base Base de la puissance.
+ * @return {boolean} Vrai si c'est le cas.
+ */
+function isTrigonometric(base) {
+    return base.type === 'call' && TRIGONOMETRIC_NAMES.includes(base.name);
+}
+
+/**
+ * Écrit ce qui est entre parenthèses, avec des parenthèses à la hauteur d'un quotient.
+ *
+ * @param {string} html Contenu.
+ * @return {string} HTML.
+ */
+function renderParentheses(html) {
+    return `<span class="${html.includes('class="frac"') ? 'par tall' : 'par'}">${html}</span>`;
+}
+
+/**
+ * Écrit un nombre, et son unité s'il en a une.
+ *
+ * @param {string} value Nombre, par exemple « 25⟨cm⟩ ».
+ * @return {string} Texte.
+ */
+function writeMeasure(value) {
+    const { number, unit } = splitMeasure(value);
+    return unit ? `${number}\u00a0${unit}` : number;
 }
 
 /** HTML de chaque sorte d'élément. */
 const HTML_RENDERERS = {
-    number: ({ value }) => value,
+    ...VECTOR_RENDERERS,
+    number: ({ value }) => writeMeasure(value),
     name: ({ name }) => LONE_SIGNS[name] || renderName(name),
     sum: ({ terms }) =>
         terms
@@ -87,39 +138,64 @@ const HTML_RENDERERS = {
                 return signHtml + renderNode(node);
             })
             .join(''),
-    product: ({ factors }) =>
-        factors
-            .map((factor, index) => {
-                const times = index && needsTimes(factor) ? ' × ' : '';
-                return times + renderNode(factor.node);
-            })
-            .join(''),
+    product: ({ factors }) => {
+        const html = factors
+            .map((factor, index) => (index ? writeTimes(factor) : '') + renderNode(factor.node))
+            .join('');
+        return isVectorProduct(factors) ? `<span class="expr">${html}</span>` : html;
+    },
     fraction: ({ top, bottom }) =>
         `<span class="frac"><span>${renderNode(ungroup(top))}</span><span>${renderNode(ungroup(bottom))}</span></span>`,
-    power: ({ base, exponent }) => `${renderNode(base)}<sup>${renderNode(exponent)}</sup>`,
+    power: ({ base, exponent }) => {
+        const exponentHtml = `<sup>${renderNode(exponent)}</sup>`;
+        if (isTrigonometric(base)) {
+            return `<span class="expr">${base.name}${exponentHtml}${renderArguments(base)}</span>`;
+        }
+        const html = `${renderNode(base)}${exponentHtml}`;
+        // (x − 3)² ne se coupe pas en fin de ligne
+        const isShort = base.type === 'group' && writeNode(base).length <= MAX_UNBROKEN;
+        return isShort ? `<span class="expr">${html}</span>` : html;
+    },
     negative: ({ node }) => `−${renderNode(node)}`,
     root: ({ node }) => `<span class="root"><span>${renderNode(node)}</span></span>`,
-    group: ({ node }) => {
-        const isTall = node.type === 'fraction' || /class="frac"/.test(renderNode(node));
-        return `<span class="${isTall ? 'par tall' : 'par'}">${renderNode(node)}</span>`;
-    },
+    group: ({ node }) => renderParentheses(renderNode(node)),
     events: ({ operator, left, right }) =>
-        `${renderNode(left)}\u00a0${operator}\u00a0${renderNode(right)}`,
-    prime: ({ node }) => `${renderNode(node)}′`,
-    call: ({ name, args }) => {
-        const html = `${renderName(name)}<span class="par">${args.map(renderNode).join(' ; ')}</span>`;
-        return name.startsWith('P_') ? `<span class="expr">${html}</span>` : html;
+        `${renderNode(left)}\u00a0${renderSign(operator)}\u00a0${renderNode(right)}`,
+    comparison: ({ members, signs }) =>
+        members
+            .map(
+                (node, index) =>
+                    (index ? ` ${renderSign(signs[index - 1])} ` : '') + renderNode(node),
+            )
+            .join(''),
+    event: ({ node }) => `<span class="expr">{${renderNode(node)}}</span>`,
+    prime: ({ node }) => renderNode(node) + PRIME_HTML,
+    call: (node) => {
+        const { name } = node;
+        const html = `${renderName(name)}${renderArguments(node)}`;
+        const isUnbroken = name.startsWith('P') || NAMED_FUNCTIONS.includes(name);
+        return isUnbroken ? `<span class="expr">${html}</span>` : html;
     },
 };
 
 /**
+ * Écrit les valeurs données à une fonction, entre parenthèses.
+ *
+ * @param {import('./formula-tree.js').FormulaNode} call Appel.
+ * @return {string} HTML.
+ */
+function renderArguments({ args }) {
+    return renderParentheses(args.map(renderNode).join(' ; '));
+}
+
+/**
  * Écrit un calcul en HTML.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre simplifié.
  * @return {string} HTML.
  */
 function renderNode(node) {
-    return HTML_RENDERERS[node.type](node);
+    return HTML_RENDERERS[node.type](node, renderNode);
 }
 
 /**
@@ -137,7 +213,8 @@ function writeName(name) {
 
 /** Texte de chaque sorte d'élément. */
 const TEXT_WRITERS = {
-    number: ({ value }) => value,
+    ...VECTOR_WRITERS,
+    number: ({ value }) => writeMeasure(value),
     name: ({ name }) => writeName(name),
     sum: ({ terms }) =>
         terms
@@ -150,7 +227,7 @@ const TEXT_WRITERS = {
     product: ({ factors }) =>
         factors
             .map((factor, index) => {
-                const times = index && needsTimes(factor) ? ' × ' : '';
+                const times = index ? writeTimes(factor) : '';
                 const isFraction = factor.node.type === 'fraction';
                 return (
                     times + (isFraction ? `(${writeNode(factor.node)})` : writeNode(factor.node))
@@ -161,14 +238,20 @@ const TEXT_WRITERS = {
     power: ({ base, exponent }) => {
         const text = writeNode(exponent);
         const isShort = ['number', 'name'].includes(exponent.type);
-        return (
-            writeNode(base) + ({ 2: '²', 3: '³' }[text] || (isShort ? `^${text}` : `^(${text})`))
-        );
+        const sign = { 2: '²', 3: '³' }[text] || (isShort ? `^${text}` : `^(${text})`);
+        return isTrigonometric(base)
+            ? base.name + sign + writeNode({ ...base, name: '' })
+            : writeNode(base) + sign;
     },
     negative: ({ node }) => `-${writeNode(node)}`,
     root: ({ node }) =>
         ['number', 'name'].includes(node.type) ? `√${writeNode(node)}` : `√(${writeNode(node)})`,
     group: ({ node }) => `(${writeNode(node)})`,
+    comparison: ({ members, signs }) =>
+        members
+            .map((node, index) => (index ? ` ${signs[index - 1]} ` : '') + writeNode(node))
+            .join(''),
+    event: ({ node }) => `{${writeNode(node)}}`,
     events: ({ operator, left, right }) => `${writeNode(left)} ${operator} ${writeNode(right)}`,
     prime: ({ node }) => `${writeNode(node)}'`,
     call: ({ name, args }) => `${name}(${args.map(writeNode).join(' ; ')})`,
@@ -177,17 +260,17 @@ const TEXT_WRITERS = {
 /**
  * Écrit un calcul sur une ligne de texte.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre simplifié.
  * @return {string} Texte, que l'on peut relire avec parseExpression().
  */
 function writeNode(node) {
-    return TEXT_WRITERS[node.type](node);
+    return TEXT_WRITERS[node.type](node, writeNode);
 }
 
 /**
  * Écrit le haut ou le bas d'un quotient, entre parenthèses si besoin.
  *
- * @param {import('./parser.js').FormulaNode} node Élément.
+ * @param {import('./formula-tree.js').FormulaNode} node Élément.
  * @return {string} Texte.
  */
 function writeFractionPart(node) {
@@ -223,7 +306,7 @@ function assembleRow(text, writeExpression, writeSign) {
 /**
  * Affiche un calcul, d'un seul tenant s'il est court.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre simplifié.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre simplifié.
  * @return {string} HTML.
  */
 function renderExpression(node) {
@@ -252,61 +335,4 @@ export function renderFormula(text) {
  */
 export function writeFormula(text) {
     return assembleRow(text, writeNode, (sign) => sign.replace('\\', ''));
-}
-
-/** Formule entre deux signes $, ou code Python entre deux accents graves. */
-const MARKED_PARTS = /(\$[^$]+\$|`[^`]+`)/;
-
-/**
- * Affiche un morceau de texte sans formule : du code, ou des mots avec du gras. Un nombre ne se
- * sépare pas de son unité en fin de ligne.
- *
- * @param {string} part Morceau.
- * @return {string} HTML.
- */
-function renderWords(part) {
-    return part.startsWith('`')
-        ? `<code>${escapeHtml(part.slice(1, -1))}</code>`
-        : part.replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/(\d) ([%€])/g, '$1\u00a0$2');
-}
-
-/**
- * Remplace les formules d'un texte, écrites entre deux signes $.
- *
- * @param {string} text Texte.
- * @param {function(string): string} convert Écriture d'une formule.
- * @return {string} Texte converti.
- */
-function replaceFormulas(text, convert) {
-    return text.replace(/\$([^$]+)\$/g, (match, formula) => convert(formula));
-}
-
-/**
- * Affiche un texte : les formules entre $, le gras entre astérisques, le code entre accents graves.
- *
- * @param {string} text Texte.
- * @return {string} HTML.
- */
-export function renderText(text) {
-    const parts = text.split(MARKED_PARTS);
-    const withBold = parts.map((part) => (part.startsWith('$') ? part : renderWords(part)));
-    return replaceFormulas(withBold.join(''), renderFormula).replace(
-        /<\/span>(?=[.,)])/g,
-        `</span>${WORD_JOINER}`,
-    );
-}
-
-/**
- * Écrit un texte sans mise en forme, par exemple pour une recherche.
- *
- * @param {string} text Texte.
- * @return {string} Texte simple.
- */
-export function writeText(text) {
-    const parts = text
-        .split(MARKED_PARTS)
-        .map((part) =>
-            part.startsWith('`') ? part.slice(1, -1) : part.replace(/\*([^*$]+)\*/g, '$1'),
-        );
-    return replaceFormulas(parts.join(''), writeFormula);
 }

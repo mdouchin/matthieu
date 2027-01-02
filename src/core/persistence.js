@@ -40,6 +40,12 @@ const PERSISTED_SLICES = {
     },
     savedSeries: { key: 'matthieu.series', format: formats.plainFormat, getDefault: () => null },
     exam: { key: 'matthieu.exam', format: formats.plainFormat, getDefault: () => null },
+    // chapitres cochés pour l'épreuve blanche ; null pour tous, même ceux qui viendront
+    mockChapters: {
+        key: 'matthieu.mockChapters',
+        format: formats.plainFormat,
+        getDefault: () => null,
+    },
     daily: { key: 'matthieu.daily', format: formats.plainFormat, getDefault: () => null },
     // réglages de l'ancienne séance du jour : gardés pour relire ce qui est déjà enregistré
     dailySettings: {

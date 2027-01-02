@@ -23,12 +23,22 @@ export function hasTouchScreen() {
 }
 
 /**
+ * Dit si l'application est affichée dans la page d'un autre site, qui peut bloquer les fichiers.
+ *
+ * @return {boolean} Vrai si c'est le cas.
+ */
+export function isEmbedded() {
+    return window.self !== window.top;
+}
+
+/**
  * Dit si l'application peut être ajoutée à l'écran d'accueil du téléphone.
  *
  * @return {boolean} Faux si elle y est déjà, ou si elle est affichée dans une autre page.
  */
 export function canInstallApp() {
     const isInstalled = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    const isTopPage = window.self === window.top;
-    return (IS_IOS || IS_ANDROID) && location.protocol === 'https:' && isTopPage && !isInstalled;
+    return (
+        (IS_IOS || IS_ANDROID) && location.protocol === 'https:' && !isEmbedded() && !isInstalled
+    );
 }

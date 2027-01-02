@@ -7,6 +7,8 @@ preview: $f(x) ≤ 0$
 
 # Signe et inéquations
 
+> À partir de quelle quantité une entreprise gagne-t-elle de l’argent ? On ne cherche plus quand une expression est nulle, mais quand elle est *positive*.
+
 Une fonction du second degré a le signe de $a$, sauf entre ses racines quand elle en a deux.
 
 curve: x^2 - 4 | x: -4..4 | y: -5..4 | points: (-2 ; 0) (2 ; 0) | numbers

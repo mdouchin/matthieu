@@ -35,11 +35,16 @@ function chooseValue(name, trial) {
  * Remplace les images, comme f(a + h), par des lettres : on ne connaît pas la fonction, mais deux
  * images d'un même nombre sont égales.
  *
- * @param {import('./parser.js').FormulaNode} node Arbre de calcul.
+ * @param {import('./formula-tree.js').FormulaNode} node Arbre de calcul.
  * @param {Object<string, number>} values Valeur des lettres.
- * @return {import('./parser.js').FormulaNode} Arbre sans fonction.
+ * @return {import('./formula-tree.js').FormulaNode} Arbre sans fonction.
  */
 function replaceImages(node, values) {
+    if (node.type === 'call' && node.name === 'exp') {
+        // exp(x) et e^x sont la même chose
+        const base = { type: 'name', name: 'e' };
+        return { type: 'power', base, exponent: replaceImages(node.args[0], values) };
+    }
     if (node.type === 'call') {
         const args = node.args.map((argument) =>
             evaluate(replaceImages(argument, values), values).toFixed(6),

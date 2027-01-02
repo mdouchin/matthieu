@@ -13,7 +13,8 @@ import { Component, defineComponent } from '../../core/component.js';
 import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { startSheetPractice } from '../../learning/free-series.js';
-import { listPendingSteps, STEP_TEXTS } from '../../learning/path.js';
+import { listPendingSteps } from '../../learning/path.js';
+import { STEP_TEXTS } from '../../learning/lesson-steps.js';
 import { hasSeries, resumeSeries } from '../../learning/series.js';
 
 /** Une fiche de cours. */
@@ -24,7 +25,9 @@ class SheetScreen extends Component {
      * @return {void}
      */
     onMount() {
-        this.sheet = getSheet(store.get('route').options.id);
+        const { id, isFromMenu } = store.get('route').options;
+        this.sheet = getSheet(id);
+        this.isFromMenu = isFromMenu;
         store.patch('readSheets', { [this.sheet.id]: 1 });
     }
 
@@ -37,7 +40,7 @@ class SheetScreen extends Component {
         const next = this.findNextStep();
         const nextLabel = next ? `C’est lu. Étape suivante : ${STEP_TEXTS[next.key].name}` : '';
         return `
-            <button class="back" data-action="showAll">‹ Parcours</button>
+            <button class="back" data-action="goBack">‹ ${this.isFromMenu ? 'Toutes les fiches' : 'Parcours'}</button>
             <m-sheet-body sheet="${this.sheet.id}"></m-sheet-body>
             <p class="mid">${renderLessonDots(this.sheet.id)}</p>
             ${next ? renderButton(nextLabel, 'openNextStep') : renderButton('M’entraîner sur cette leçon', 'practise')}
@@ -49,7 +52,7 @@ class SheetScreen extends Component {
     /**
      * Trouve la première étape à valider après la lecture.
      *
-     * @return {import('../../learning/path.js').LessonStep|undefined} Étape, si la leçon en a une.
+     * @return {import('../../learning/lesson-steps.js').LessonStep|undefined} Étape, si la leçon en a une.
      */
     findNextStep() {
         return listPendingSteps(this.sheet.id)[0];
@@ -83,11 +86,15 @@ class SheetScreen extends Component {
     }
 
     /**
-     * Revient au parcours, sur le chapitre de la fiche.
+     * Revient à la liste des fiches si l'on en vient, sinon au parcours du chapitre.
      *
      * @return {void}
      */
-    showAll() {
+    goBack() {
+        if (this.isFromMenu) {
+            navigate('sheets');
+            return;
+        }
         store.set('pathChapter', this.sheet.chapter);
         navigate('path');
     }
@@ -99,7 +106,7 @@ class SheetScreen extends Component {
      * @return {void}
      */
     openNeighbour(button) {
-        navigate('sheet', { id: button.dataset.sheet });
+        navigate('sheet', { id: button.dataset.sheet, isFromMenu: this.isFromMenu });
     }
 
     /**

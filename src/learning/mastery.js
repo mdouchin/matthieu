@@ -10,7 +10,7 @@ import { FORMULA_FORMS, isProperty } from '../content/formulas.js';
 import { SERIES_KINDS } from '../core/constants.js';
 import { store } from '../core/state.js';
 import { referToFormula } from './path-plans.js';
-import { LESSON_STEPS } from './path.js';
+import { LESSON_STEPS } from './lesson-steps.js';
 import { showExercise } from './series.js';
 
 /**

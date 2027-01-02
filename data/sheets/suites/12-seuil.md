@@ -7,7 +7,13 @@ preview: $u_n > 1000$
 
 # Trouver un seuil
 
+> Dans combien d’années l’épargne dépassera-t-elle 1 000 euros ? Ici, on connaît la valeur, et on cherche le *rang*.
+
 Chercher un *seuil*, c’est trouver le premier rang $n$ où la suite dépasse une valeur, ou passe en dessous.
+
+cloud: 1 ; 1.5 ; 2.25 ; 3.375 ; 5.0625 | y: 0..6 | level: 4
+
+Ici, $u_n = 1,5^n$, et le seuil est 4. Le premier terme au-dessus de la ligne est $u_4$ : $u_3 ≈ 3,4$ est trop petit, et $u_4 ≈ 5,1$ dépasse 4. La réponse est $n = 4$.
 
 | Suite | Méthode |
 |---|---|

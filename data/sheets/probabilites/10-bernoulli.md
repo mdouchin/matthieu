@@ -7,6 +7,8 @@ preview: 'tree: S p [S p ; E] ; E [S p ; E]'
 
 # Répéter une épreuve de Bernoulli
 
+> Un tir réussi ou raté, une pièce bonne ou défectueuse : souvent, il n’y a que deux résultats possibles. Que se passe-t-il quand on recommence plusieurs fois ?
+
 Une épreuve de Bernoulli a deux issues : *succès* S, de probabilité $p$, et *échec* E, de probabilité $1 - p$. Quand on la répète de façon indépendante, l’arbre a les mêmes probabilités à chaque niveau.
 
 tree: S p [S p [S p ; E] ; E [S p ; E]] ; E [S p [S p ; E] ; E [S p ; E]]

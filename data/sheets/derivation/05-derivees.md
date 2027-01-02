@@ -7,7 +7,13 @@ preview: $(x^n)' = nx^(n-1)$
 
 # Les dérivées à connaître
 
+> Calculer un nombre dérivé avec le taux de variation est long, et il faut recommencer pour chaque valeur de $a$. Peut-on trouver une formule qui les donne tous d’un coup ?
+
 La fonction qui donne $f'(x)$ pour chaque $x$ s’appelle la *dérivée* de $f$, et se note $f'$. On l’apprend pour quelques fonctions, puis on n’a plus besoin du taux de variation.
+
+curve: x^2 | dashed: -2x - 1 & 0 & 2x - 1 | x: -4..4 | y: -2..5 | points: (-1 ; 1) (1 ; 1) (0 ; 0) | names: w pente −2 ; e pente 2
+
+Pour $f(x) = x^2$, la pente de la tangente est $-2$ en $-1$, 0 en 0 et 2 en 1. À chaque fois, c’est $2x$ : on écrit $f'(x) = 2x$.
 
 | Fonction | Dérivée | Valable pour |
 |---|---|---|

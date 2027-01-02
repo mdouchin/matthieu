@@ -16,7 +16,7 @@ import { navigate } from '../../core/router.js';
 import { store } from '../../core/state.js';
 import { joinHtml } from '../../core/text.js';
 import { startPractice } from '../../learning/free-series.js';
-import { renderText } from '../../math/display.js';
+import { renderText } from '../../math/rich-text.js';
 
 /**
  * Affiche une formule, ou une propriété avec sa réponse.
